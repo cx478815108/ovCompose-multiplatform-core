@@ -174,8 +174,8 @@ fi
 # remove studio-specific caches
 if [ "$cleanSettings" == "true" ]; then
   # make backups of files that users might have customized
-  remove ~/.AndroidStudioAndroidX
-  remove ~/.AndroidStudioAndroidXPlayground
+  remove ~/.AndroidStudioAndroidXComposeiOS
+  remove ~/.AndroidStudioAndroidXComposeiOSPlayground
   remove ~/.android
 fi
 
