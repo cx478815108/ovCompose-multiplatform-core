@@ -434,6 +434,10 @@ internal class LayoutNodeLayoutDelegate(
         private fun markSubtreeAsNotPlaced() {
             if (isPlaced) {
                 isPlaced = false
+
+                // iOS Binding: not placed.
+                layoutNode.platformLayoutNode.onNodeNotPlaced()
+
                 forEachChildDelegate {
                     it.markSubtreeAsNotPlaced()
                 }
@@ -445,6 +449,9 @@ internal class LayoutNodeLayoutDelegate(
             isPlaced = true
             with(layoutNode) {
                 if (!wasPlaced) {
+                    // iOS Binding: placed.
+                    layoutNode.platformLayoutNode.onNodePlaced()
+
                     // if the node was not placed previous remeasure request could have been ignored
                     if (measurePending) {
                         requestRemeasure(forceRequest = true)
@@ -1153,6 +1160,10 @@ internal class LayoutNodeLayoutDelegate(
         private fun markSubtreeAsNotPlaced() {
             if (isPlaced) {
                 isPlaced = false
+
+                // iOS Binding: not placed.
+                layoutNode.platformLayoutNode.onNodeNotPlaced()
+
                 forEachChildDelegate { it.markSubtreeAsNotPlaced() }
             }
         }
@@ -1525,6 +1536,9 @@ internal class LayoutNodeLayoutDelegate(
             val wasPlaced = isPlaced
             isPlaced = true
             if (!wasPlaced) {
+                // iOS Binding: placed.
+                layoutNode.platformLayoutNode.onNodePlaced()
+
                 if (lookaheadMeasurePending) {
                     // if the node was not placed previous remeasure request could have been ignored
                     layoutNode.requestLookaheadRemeasure(forceRequest = true)

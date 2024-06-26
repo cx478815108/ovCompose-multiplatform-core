@@ -215,6 +215,9 @@ internal abstract class NodeCoordinator(
             it.onMeasureResultChanged()
         }
         layoutNode.owner?.onLayoutChange(layoutNode)
+
+        // iOS Binding: Notify the corresponding platform node.
+        layoutNode.platformLayoutNode.onSizeChange(width, height)
     }
 
     override var position: IntOffset = IntOffset.Zero
@@ -327,6 +330,9 @@ internal abstract class NodeCoordinator(
             }
             invalidateAlignmentLinesFromPositionChange()
             layoutNode.owner?.onLayoutChange(layoutNode)
+
+            // iOS Binding: Notify the corresponding platform node.
+            layoutNode.platformLayoutNode.onPositionChange(position.x, position.y, zIndex)
         }
         this.zIndex = zIndex
     }
@@ -447,6 +453,11 @@ internal abstract class NodeCoordinator(
                 ?: LayerPositionalProperties().also { layerPositionalProperties = it }
             layerPositionalProperties.copyFrom(graphicsLayerScope)
             layer.updateLayerProperties(
+                graphicsLayerScope,
+                layoutNode.layoutDirection,
+                layoutNode.density,
+            )
+            layoutNode.platformLayoutNode.updateLayerProperties(
                 graphicsLayerScope,
                 layoutNode.layoutDirection,
                 layoutNode.density,
@@ -1016,6 +1027,12 @@ internal abstract class NodeCoordinator(
      * Invalidates the layer that this coordinator will draw into.
      */
     open fun invalidateLayer() {
+        // iOS Binding: invalidate the corresponding platform node.
+        // May be wrapped by a LayoutModifierNodeCoordinator with same layout node.
+        if (wrapped?.layoutNode != layoutNode) {
+            layoutNode.platformLayoutNode.invalidate()
+        }
+
         val layer = layer
         if (layer != null) {
             layer.invalidate()

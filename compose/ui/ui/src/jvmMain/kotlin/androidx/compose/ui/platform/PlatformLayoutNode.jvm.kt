@@ -1,0 +1,40 @@
+package androidx.compose.ui.platform
+
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.node.LayoutNode
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+
+internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
+    actual fun insertAt(index: Int, node: PlatformLayoutNode) {
+    }
+
+    actual fun remove(node: PlatformLayoutNode) {
+    }
+
+    actual fun removeAll() {
+    }
+
+    actual fun onSizeChange(width: Int, height: Int) {
+    }
+
+    actual fun onPositionChange(x: Int, y: Int, zIndex: Float) {
+    }
+
+    actual fun onNodePlaced() {
+    }
+
+    actual fun onNodeNotPlaced() {
+    }
+
+    actual fun invalidate() {
+    }
+
+    actual fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ) {
+    }
+
+}

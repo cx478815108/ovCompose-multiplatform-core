@@ -50,6 +50,7 @@ import androidx.compose.ui.node.Nodes.PointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.PlatformLayoutNode
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.simpleIdentityToString
 import androidx.compose.ui.semantics.SemanticsConfiguration
@@ -296,6 +297,9 @@ internal class LayoutNode(
             println("$instance added to $this at index $index")
         }
 
+        // iOS Binding: insert a child node at index.
+        platformLayoutNode.insertAt(index, instance.platformLayoutNode)
+
         instance._foldedParent = this
         _foldedChildren.add(index, instance)
         onZSortedChildrenInvalidated()
@@ -332,6 +336,10 @@ internal class LayoutNode(
         }
         for (i in index + count - 1 downTo index) {
             val child = _foldedChildren.removeAt(i)
+
+            // iOS Binding: remove a child.
+            platformLayoutNode.remove(child.platformLayoutNode)
+
             onChildRemoved(child)
             if (DebugChanges) {
                 println("$child removed from $this at index $i")
@@ -347,6 +355,9 @@ internal class LayoutNode(
             onChildRemoved(_foldedChildren[i])
         }
         _foldedChildren.clear()
+
+        // iOS Binding: remove all children.
+        platformLayoutNode.removeAll()
 
         if (DebugChanges) {
             println("Removed all children from $this")
@@ -783,6 +794,9 @@ internal class LayoutNode(
     internal val layoutDelegate = LayoutNodeLayoutDelegate(this)
     internal val outerCoordinator: NodeCoordinator
         get() = nodes.outerCoordinator
+
+    // iOS Binding: Map to native layout node.
+    val platformLayoutNode: PlatformLayoutNode = PlatformLayoutNode(this)
 
     /**
      * zIndex defines the drawing order of the LayoutNode. Children with larger zIndex are drawn
