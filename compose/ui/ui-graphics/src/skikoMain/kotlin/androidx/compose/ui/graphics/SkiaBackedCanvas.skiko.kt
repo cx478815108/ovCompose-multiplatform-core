@@ -36,6 +36,8 @@ import org.jetbrains.skia.impl.use
 
 actual typealias NativeCanvas = org.jetbrains.skia.Canvas
 
+var SkiaBackedCanvasLogEnable = false
+
 internal actual fun ActualCanvas(image: ImageBitmap): Canvas {
     val skiaBitmap = image.asSkiaBitmap()
     require(!skiaBitmap.isImmutable) {
@@ -63,14 +65,23 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
     }.skia
 
     override fun save() {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] save")
+        }
         skia.save()
     }
 
     override fun restore() {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] restore")
+        }
         skia.restore()
     }
 
     override fun saveLayer(bounds: Rect, paint: Paint) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] saveLayer $bounds")
+        }
         skia.saveLayer(
             bounds.left,
             bounds.top,
@@ -81,42 +92,59 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
     }
 
     override fun translate(dx: Float, dy: Float) {
+        if (SkiaBackedCanvasLogEnable) { println("[SkiaBackedCanvas] translate dx dy = ${dx} ${dy}") }
         skia.translate(dx, dy)
     }
 
     override fun scale(sx: Float, sy: Float) {
+        if (SkiaBackedCanvasLogEnable) { println("[SkiaBackedCanvas] scale dx dy = ${sx} ${sy}")}
         skia.scale(sx, sy)
     }
 
     override fun rotate(degrees: Float) {
+        if (SkiaBackedCanvasLogEnable) { println("[SkiaBackedCanvas] rotate degrees = ${degrees}") }
         skia.rotate(degrees)
     }
 
     override fun skew(sx: Float, sy: Float) {
+        if (SkiaBackedCanvasLogEnable) { println("[SkiaBackedCanvas] skew sx = ${sx} sy:${Float}") }
         skia.skew(sx, sy)
     }
 
     override fun concat(matrix: Matrix) {
+        if (SkiaBackedCanvasLogEnable) { println("[SkiaBackedCanvas] concat matrix = ${matrix}") }
         if (!matrix.isIdentity()) {
             skia.concat(matrix.toSkia())
         }
     }
 
     override fun clipRect(left: Float, top: Float, right: Float, bottom: Float, clipOp: ClipOp) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] clipRect left:${left}  top:${top} right:${right} bottom:${bottom} clipOp:${clipOp}")
+        }
         val antiAlias = true
         skia.clipRect(SkRect.makeLTRB(left, top, right, bottom), clipOp.toSkia(), antiAlias)
     }
 
     override fun clipPath(path: Path, clipOp: ClipOp) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] clipPath path:${path} clipOp:${clipOp}")
+        }
         val antiAlias = true
         skia.clipPath(path.asSkiaPath(), clipOp.toSkia(), antiAlias)
     }
 
     override fun drawLine(p1: Offset, p2: Offset, paint: Paint) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] drawLine p1:${p1} p2:${p2} paint:${paint}")
+        }
         skia.drawLine(p1.x, p1.y, p2.x, p2.y, paint.skia)
     }
 
     override fun drawRect(left: Float, top: Float, right: Float, bottom: Float, paint: Paint) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[SkiaBackedCanvas] drawRect left:${left} top:${top} right:${right} bottom:${bottom} paint:${paint}")
+        }
         skia.drawRect(SkRect.makeLTRB(left, top, right, bottom), paint.skia)
     }
 
@@ -129,6 +157,9 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
         radiusY: Float,
         paint: Paint
     ) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[drawRoundRect] drawRoundRect left:${left} top:${top} right:${paint} bottom:${bottom} radiusX:${radiusX} radiusY:${radiusY} paint:${paint}")
+        }
         skia.drawRRect(
             SkRRect.makeLTRB(
                 left,
@@ -173,6 +204,9 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
     }
 
     override fun drawPath(path: Path, paint: Paint) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[drawRoundRect] drawPath path:${path}  paint:${paint}")
+        }
         skia.drawPath(path.asSkiaPath(), paint.skia)
     }
 
@@ -237,6 +271,9 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
     }
 
     override fun drawPoints(pointMode: PointMode, points: List<Offset>, paint: Paint) {
+        if (SkiaBackedCanvasLogEnable) {
+            println("[drawRoundRect] drawPoints pointMode:${pointMode}  points:${points} paint:${paint}")
+        }
         when (pointMode) {
             // Draw a line between each pair of points, each point has at most one line
             // If the number of points is odd, then the last point is ignored.

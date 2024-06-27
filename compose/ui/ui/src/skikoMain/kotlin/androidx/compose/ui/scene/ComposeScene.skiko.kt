@@ -36,6 +36,8 @@ import androidx.compose.ui.input.pointer.PointerKeyboardModifiers
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.PlatformLayoutNode
+import androidx.compose.ui.platform.PlatformRenderLayer
 import androidx.compose.ui.platform.setContent
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -253,6 +255,9 @@ interface ComposeScene {
         focusable: Boolean,
         compositionContext: CompositionContext,
     ): ComposeSceneLayer
+
+
+    fun platformRootRenderLayer() : PlatformRenderLayer
 }
 
 private fun currentTimeForEvent(): Long =

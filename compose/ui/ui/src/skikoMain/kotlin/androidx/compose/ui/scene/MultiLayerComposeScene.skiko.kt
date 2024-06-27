@@ -44,6 +44,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.node.RootNodeOwner
 import androidx.compose.ui.platform.PlatformContext
+import androidx.compose.ui.platform.PlatformRenderLayer
 import androidx.compose.ui.platform.setContent
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -120,6 +121,10 @@ private class MultiLayerComposeSceneImpl(
         snapshotInvalidationTracker = snapshotInvalidationTracker,
         inputHandler = inputHandler,
     )
+
+    override fun platformRootRenderLayer(): PlatformRenderLayer {
+        return mainOwner.owner.root.platformLayoutNode.renderLayer
+    }
 
     override var density: Density = density
         set(value) {

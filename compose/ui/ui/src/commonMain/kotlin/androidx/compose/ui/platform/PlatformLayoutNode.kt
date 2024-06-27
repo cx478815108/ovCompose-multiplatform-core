@@ -5,7 +5,11 @@ import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
+expect interface PlatformRenderLayer
+
 internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
+
+    val renderLayer : PlatformRenderLayer
 
     val layoutNode: LayoutNode
 

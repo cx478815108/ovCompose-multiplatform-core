@@ -6,6 +6,29 @@ import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
+actual interface PlatformRenderLayer {
+
+    fun insertAt(index: Int, layer: PlatformRenderLayer)
+
+    fun removeFromSuperLayer()
+
+    fun removeAll()
+
+    fun setSize(width: Int, height: Int)
+
+    fun setPosition(x: Int, y: Int, zIndex: Float)
+
+    companion object {
+        private var renderLayerFactory: () -> PlatformRenderLayer = { EmptyPlatformRenderLayer() }
+
+        fun setPlatformRenderLayerFactory(factory: () -> PlatformRenderLayer) {
+            renderLayerFactory = factory
+        }
+
+        fun createPlatformRenderLayer(): PlatformRenderLayer = renderLayerFactory()
+    }
+}
+
 private var nodeId = 0
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
@@ -16,24 +39,31 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         println("$this: constructor")
     }
 
+    actual val renderLayer: PlatformRenderLayer = PlatformRenderLayer.createPlatformRenderLayer()
+
     actual fun insertAt(index: Int, node: PlatformLayoutNode) {
         println("$this: insertAt($index, $node)")
+        renderLayer.insertAt(index, node.renderLayer)
     }
 
     actual fun remove(node: PlatformLayoutNode) {
         println("$this: remove($node)")
+        node.renderLayer.removeFromSuperLayer()
     }
 
     actual fun removeAll() {
         println("$this: removeAll")
+        renderLayer.removeAll()
     }
 
     actual fun onSizeChange(width: Int, height: Int) {
         println("$this: onSizeChange($width, $height)")
+        renderLayer.setSize(width, height)
     }
 
     actual fun onPositionChange(x: Int, y: Int, zIndex: Float) {
         println("$this: onPositionChange($x, $y, $zIndex)")
+        renderLayer.setPosition(x, y, zIndex)
     }
 
     actual fun onNodePlaced() {
@@ -57,7 +87,9 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     }
 
     override fun toString(): String {
-        val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${layoutNode.coordinates.positionInRoot().let{ "(${it.x}, ${it.y})" }}, ${layoutNode.coordinates.size}" else "not attached"
+        val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${
+            layoutNode.coordinates.positionInRoot().let { "(${it.x}, ${it.y})" }
+        }, ${layoutNode.coordinates.size}" else "not attached"
         return "PlatformNode@$id($coordinatesInfo)"
     }
 }

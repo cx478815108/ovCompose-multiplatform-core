@@ -5,7 +5,15 @@ import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
+actual interface PlatformRenderLayer
+
+private class EmptyRenderLayer : PlatformRenderLayer
+
+
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
+
+    actual val renderLayer: PlatformRenderLayer = EmptyRenderLayer()
+
     actual fun insertAt(index: Int, node: PlatformLayoutNode) {
     }
 
