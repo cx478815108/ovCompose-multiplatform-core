@@ -57,7 +57,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     }
 
     override fun toString(): String {
-        val coordinatesInfo = if (layoutNode.isAttached) "${layoutNode.coordinates.positionInRoot().let{ "(${it.x}, ${it.y})" }}, ${layoutNode.coordinates.size}" else "not attached"
+        val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${layoutNode.coordinates.positionInRoot().let{ "(${it.x}, ${it.y})" }}, ${layoutNode.coordinates.size}" else "not attached"
         return "PlatformNode@$id($coordinatesInfo)"
     }
 }
