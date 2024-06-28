@@ -190,9 +190,10 @@ internal class RootNodeOwner(
     }
 
     fun draw(canvas: Canvas) {
-        if (RootNodeOwnerEnableDraw) {
+        // 先打开，用于画背景
+//        if (RootNodeOwnerEnableDraw) {
             owner.root.draw(canvas)
-        }
+//        }
         clearInvalidObservations()
     }
 

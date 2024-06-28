@@ -1,5 +1,7 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Color
+
 
 internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
     override fun insertAt(index: Int, layer: PlatformRenderLayer) {
@@ -17,4 +19,7 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
     override fun setPosition(x: Int, y: Int, zIndex: Float) {
     }
 
+    override fun setBackgroundColor(color: Color) {
+
+    }
 }

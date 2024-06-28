@@ -1,8 +1,10 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.LayoutNode
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -17,6 +19,8 @@ actual interface PlatformRenderLayer {
     fun setSize(width: Int, height: Int)
 
     fun setPosition(x: Int, y: Int, zIndex: Float)
+
+    fun setBackgroundColor(color: Color)
 
     companion object {
         private var renderLayerFactory: () -> PlatformRenderLayer = { EmptyPlatformRenderLayer() }
@@ -33,7 +37,7 @@ private var nodeId = 0
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
 
-    val id = nodeId++
+    actual val id = nodeId++
 
     init {
         println("$this: constructor")
@@ -90,6 +94,10 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${
             layoutNode.coordinates.positionInRoot().let { "(${it.x}, ${it.y})" }
         }, ${layoutNode.coordinates.size}" else "not attached"
-        return "PlatformNode@$id($coordinatesInfo)"
+        return "PlatformNode@$id($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
+    }
+
+    actual fun setBackgroundColor(color: Color) {
+        this.renderLayer.setBackgroundColor(color)
     }
 }

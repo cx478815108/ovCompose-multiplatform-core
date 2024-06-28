@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
@@ -43,6 +44,12 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         layoutDirection: LayoutDirection,
         density: Density
     ) {
+    }
+
+    actual val id: Int
+        get() = 0
+
+    actual fun setBackgroundColor(color: Color) {
     }
 
 }

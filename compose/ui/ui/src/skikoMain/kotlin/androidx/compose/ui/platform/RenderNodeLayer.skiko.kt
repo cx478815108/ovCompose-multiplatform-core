@@ -224,12 +224,12 @@ internal class RenderNodeLayer(
             performDrawLayer(pictureCanvas.asComposeCanvas(), bounds)
             picture = pictureRecorder.finishRecordingAsPicture()
         }
-
-        canvas.save()
-        canvas.concat(matrix)
-        canvas.translate(position.x.toFloat(), position.y.toFloat())
-        canvas.nativeCanvas.drawPicture(picture!!, null, null)
-        canvas.restore()
+//        先注释掉，绘制有强转崩溃
+//        canvas.save()
+//        canvas.concat(matrix)
+//        canvas.translate(position.x.toFloat(), position.y.toFloat())
+//        canvas.nativeCanvas.drawPicture(picture!!, null, null)
+//        canvas.restore()
     }
 
     override fun transform(matrix: Matrix) {

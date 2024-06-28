@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
@@ -11,6 +12,7 @@ internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
 
     val renderLayer : PlatformRenderLayer
 
+    val id: Int
     val layoutNode: LayoutNode
 
     /**
@@ -42,4 +44,6 @@ internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
         layoutDirection: LayoutDirection,
         density: Density,
     )
+
+    fun setBackgroundColor(color: Color)
 }

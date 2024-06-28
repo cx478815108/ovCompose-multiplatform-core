@@ -150,6 +150,8 @@ private class BackgroundNode(
     private var lastShape: Shape? = null
 
     override fun ContentDrawScope.draw() {
+        drawBackground(color)
+
         if (shape === RectangleShape) {
             // shortcut to avoid Outline calculation and allocation
             drawRect()

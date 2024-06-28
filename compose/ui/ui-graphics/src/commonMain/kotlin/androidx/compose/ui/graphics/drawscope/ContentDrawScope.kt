@@ -23,7 +23,7 @@ import androidx.compose.ui.graphics.internal.JvmDefaultWithCompatibility
  * the contents of the layout will not be drawn.
  */
 @JvmDefaultWithCompatibility
-interface ContentDrawScope : DrawScope {
+interface ContentDrawScope : DrawScope, PlatformContentDrawScope {
     /**
      * Causes child drawing operations to run during the `onPaint` lambda.
      */
