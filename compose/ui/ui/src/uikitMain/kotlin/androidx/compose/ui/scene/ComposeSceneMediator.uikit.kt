@@ -649,7 +649,7 @@ private fun getConstraintsToCenterInParent(
     )
 }
 
-private fun UITouchesEventPhase.toPointerEventType(): PointerEventType =
+fun UITouchesEventPhase.toPointerEventType(): PointerEventType =
     when (this) {
         UITouchesEventPhase.BEGAN -> PointerEventType.Press
         UITouchesEventPhase.MOVED -> PointerEventType.Move
@@ -657,7 +657,7 @@ private fun UITouchesEventPhase.toPointerEventType(): PointerEventType =
         UITouchesEventPhase.CANCELLED -> PointerEventType.Release
     }
 
-private fun UIEvent.historicalChangesForTouch(
+fun UIEvent.historicalChangesForTouch(
     touch: UITouch,
     view: UIView,
     density: Float
@@ -681,18 +681,18 @@ private fun UIEvent.historicalChangesForTouch(
     }
 }
 
-private val UITouch.isPressed
+val UITouch.isPressed
     get() = when (phase) {
         UITouchPhase.UITouchPhaseEnded, UITouchPhase.UITouchPhaseCancelled -> false
         else -> true
     }
 
-private fun UITouch.offsetInView(view: UIView, density: Float): Offset =
+fun UITouch.offsetInView(view: UIView, density: Float): Offset =
     locationInView(view).useContents {
         Offset(x.toFloat() * density, y.toFloat() * density)
     }
 
-private fun NSTimeInterval.toNanoSeconds(): Long {
+fun NSTimeInterval.toNanoSeconds(): Long {
     // The calculation is split in two instead of
     // `(targetTimestamp * 1e9).toLong()`
     // to avoid losing precision for fractional part

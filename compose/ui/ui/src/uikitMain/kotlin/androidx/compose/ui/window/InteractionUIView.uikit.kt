@@ -36,7 +36,7 @@ import platform.UIKit.UIPress
 import platform.UIKit.UIPressesEvent
 import platform.UIKit.UIView
 
-internal enum class UITouchesEventPhase {
+enum class UITouchesEventPhase {
     BEGAN, MOVED, ENDED, CANCELLED
 }
 

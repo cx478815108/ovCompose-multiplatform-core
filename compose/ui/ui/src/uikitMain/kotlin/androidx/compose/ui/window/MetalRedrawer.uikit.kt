@@ -42,7 +42,7 @@ import platform.Metal.MTLDeviceProtocol
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationState
 
-private class DisplayLinkConditions(
+class DisplayLinkConditions(
     val setPausedCallback: (Boolean) -> Unit
 ) {
     /**
@@ -68,7 +68,7 @@ private class DisplayLinkConditions(
     /**
      * Number of subsequent vsync that will issue a draw
      */
-    private var scheduledRedrawsCount = 0
+    var scheduledRedrawsCount = 0
         set(value) {
             field = value
 
@@ -507,7 +507,7 @@ internal class MetalRedrawer(
     }
 }
 
-private class DisplayLinkProxy(
+class DisplayLinkProxy(
     private val callback: () -> Unit
 ) : NSObject() {
     @ObjCAction
