@@ -7,6 +7,8 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
@@ -44,6 +46,13 @@ private var nodeId = 0
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
 
     actual val id = nodeId++
+
+    val tag: Any?
+        get() {
+            return if (layoutNode.isAttached) {
+                layoutNode.collapsedSemantics?.getOrNull(SemanticsProperties.TestTag)
+            } else "<not attached>"
+        }
 
     private var width: Int = -1
     private var height: Int = -1
@@ -116,7 +125,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${
             layoutNode.coordinates.positionInRoot().let { "(${it.x}, ${it.y})" }
         }, ${layoutNode.coordinates.size}" else "not attached"
-        return "PlatformNode@$id($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
+        return "PlatformNode@$id-$tag($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
     }
 
     actual fun setBackgroundColor(color: Color) {
