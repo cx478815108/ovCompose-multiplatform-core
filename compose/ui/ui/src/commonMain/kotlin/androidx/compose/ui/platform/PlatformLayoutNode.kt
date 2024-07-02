@@ -32,7 +32,7 @@ internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
 
 
     fun onSizeChange(width: Int, height: Int)
-    fun onPositionChange(x: Int, y: Int, zIndex: Float)
+    fun onPositionChange(x: Float, y: Float, zIndex: Float)
 
     fun onNodePlaced()
     fun onNodeNotPlaced()

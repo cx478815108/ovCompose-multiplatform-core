@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.Remeasurement
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.node.LayoutNode.LayoutState.Idle
 import androidx.compose.ui.node.LayoutNode.LayoutState.LayingOut
 import androidx.compose.ui.node.LayoutNode.LayoutState.LookaheadLayingOut
@@ -1113,6 +1114,11 @@ internal class LayoutNode(
         nodes.headToTail(Nodes.GlobalPositionAware) {
             it.onGloballyPositioned(it.requireCoordinator(Nodes.GlobalPositionAware))
         }
+
+        // iOS Binding: Notify the corresponding platform node.
+        val position = coordinates.positionInParent()
+        platformLayoutNode.onPositionChange(position.x, position.y, zIndex)
+        platformLayoutNode.onSizeChange(coordinates.size.width ,coordinates.size.height)
     }
 
     /**

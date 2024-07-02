@@ -26,6 +26,7 @@ import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSize
+import kotlin.math.abs
 
 fun Rect.toCGRect() =
     CGRectMake(left.toDouble(), top.toDouble(), size.width.toDouble(), size.height.toDouble())
@@ -44,3 +45,9 @@ operator fun IntRect.div(divider: Float) =
 fun CGSize.toDpSize(): DpSize = DpSize(width.dp, height.dp)
 fun CGPoint.toDpOffset(): DpOffset = DpOffset(x.dp, y.dp)
 fun CGRect.toDpRect(): DpRect = DpRect(origin.toDpOffset(), size.toDpSize())
+
+const val EPSILON = 0.00001F
+
+fun Float.equalsRelaxed(other: Float): Boolean {
+    return abs(this - other) < EPSILON
+}

@@ -215,9 +215,6 @@ internal abstract class NodeCoordinator(
             it.onMeasureResultChanged()
         }
         layoutNode.owner?.onLayoutChange(layoutNode)
-
-        // iOS Binding: Notify the corresponding platform node.
-        layoutNode.platformLayoutNode.onSizeChange(width, height)
     }
 
     override var position: IntOffset = IntOffset.Zero
@@ -330,9 +327,6 @@ internal abstract class NodeCoordinator(
             }
             invalidateAlignmentLinesFromPositionChange()
             layoutNode.owner?.onLayoutChange(layoutNode)
-
-            // iOS Binding: Notify the corresponding platform node.
-            layoutNode.platformLayoutNode.onPositionChange(position.x, position.y, zIndex)
         }
         this.zIndex = zIndex
     }

@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.equalsRelaxed
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.positionInRoot
@@ -18,7 +19,7 @@ actual interface PlatformRenderLayer {
 
     fun setSize(width: Int, height: Int)
 
-    fun setPosition(x: Int, y: Int, zIndex: Float)
+    fun setPosition(x: Float, y: Float, zIndex: Float)
 
     fun setBackgroundColor(color: Color)
 
@@ -39,9 +40,12 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
 
     actual val id = nodeId++
 
-    init {
-        println("$this: constructor")
-    }
+    private var width: Int = -1
+    private var height: Int = -1
+
+    private var x: Float = -1F
+    private var y: Float = -1F
+    private var zIndex: Float = -1F
 
     actual val renderLayer: PlatformRenderLayer = PlatformRenderLayer.createPlatformRenderLayer()
 
@@ -61,13 +65,24 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     }
 
     actual fun onSizeChange(width: Int, height: Int) {
-        println("$this: onSizeChange($width, $height)")
+        if (this.width == width && this.height == height) return
+
+        this.width = width
+        this.height = height
         renderLayer.setSize(width, height)
+
+        println("$this: onSizeChange($width, $height)")
     }
 
-    actual fun onPositionChange(x: Int, y: Int, zIndex: Float) {
-        println("$this: onPositionChange($x, $y, $zIndex)")
+    actual fun onPositionChange(x: Float, y: Float, zIndex: Float) {
+        if (this.x.equalsRelaxed(x) && this.y.equalsRelaxed(y) && this.zIndex.equalsRelaxed(zIndex)) return
+
+        this.x = x
+        this.y = y
+        this.zIndex = zIndex
         renderLayer.setPosition(x, y, zIndex)
+
+        println("$this: onPositionChange($x, $y, $zIndex)")
     }
 
     actual fun onNodePlaced() {

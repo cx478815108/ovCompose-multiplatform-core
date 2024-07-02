@@ -16,7 +16,7 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
     override fun setSize(width: Int, height: Int) {
     }
 
-    override fun setPosition(x: Int, y: Int, zIndex: Float) {
+    override fun setPosition(x: Float, y: Float, zIndex: Float) {
     }
 
     override fun setBackgroundColor(color: Color) {

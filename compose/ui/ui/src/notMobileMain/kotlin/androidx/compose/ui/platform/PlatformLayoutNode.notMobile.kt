@@ -24,7 +24,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     actual fun onSizeChange(width: Int, height: Int) {
     }
 
-    actual fun onPositionChange(x: Int, y: Int, zIndex: Float) {
+    actual fun onPositionChange(x: Float, y: Float, zIndex: Float) {
     }
 
     actual fun onNodePlaced() {
