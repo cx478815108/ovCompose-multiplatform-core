@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.node
 
+import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Canvas
@@ -170,6 +171,12 @@ internal class LayoutModifierNodeCoordinator(
     override fun calculateAlignmentLine(alignmentLine: AlignmentLine): Int {
         return lookaheadDelegate?.getCachedAlignmentLine(alignmentLine)
             ?: calculateAlignmentAndPlaceChildAsNeeded(alignmentLine)
+    }
+
+    override fun shouldTranslateCanvas(): Boolean {
+        // Position of LayoutModifier will be applied to CALayer
+        // via setPosition, do not translate canvas while drawing.
+        return !EnableIosRenderLayer
     }
 
     override fun performDraw(canvas: Canvas) {
