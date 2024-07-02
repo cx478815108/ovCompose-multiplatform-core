@@ -1,14 +1,19 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
-actual interface PlatformRenderLayer
+actual interface PlatformRenderLayer {
+    actual fun adaptiveCanvas(): Canvas
+}
 
-private class EmptyRenderLayer : PlatformRenderLayer
+private class EmptyRenderLayer : PlatformRenderLayer {
+    override fun adaptiveCanvas(): Canvas = TODO("暂时不用处理")
+}
 
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {

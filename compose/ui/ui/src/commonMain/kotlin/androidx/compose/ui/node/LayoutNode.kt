@@ -17,6 +17,7 @@ package androidx.compose.ui.node
 
 import androidx.compose.runtime.ComposeNodeLifecycleCallback
 import androidx.compose.runtime.CompositionLocalMap
+import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.collection.MutableVector
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -938,7 +939,13 @@ internal class LayoutNode(
         lookaheadPassDelegate!!.replace()
     }
 
-    internal fun draw(canvas: Canvas) = outerCoordinator.draw(canvas)
+    internal fun draw(canvas: Canvas) {
+        if (EnableIosRenderLayer) {
+            outerCoordinator.draw(platformLayoutNode.renderLayer.adaptiveCanvas())
+        } else {
+            outerCoordinator.draw(canvas)
+        }
+    }
 
     /**
      * Carries out a hit test on the [PointerInputModifier]s associated with this [LayoutNode] and

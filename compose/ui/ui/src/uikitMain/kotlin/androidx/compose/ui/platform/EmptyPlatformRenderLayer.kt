@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 
 
@@ -21,5 +22,9 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
 
     override fun setBackgroundColor(color: Color) {
 
+    }
+
+    override fun adaptiveCanvas(): Canvas {
+        TODO("Not yet implemented")
     }
 }

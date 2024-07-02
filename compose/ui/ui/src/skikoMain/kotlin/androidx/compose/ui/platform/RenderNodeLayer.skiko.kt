@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
@@ -202,6 +203,12 @@ internal class RenderNodeLayer(
     }
 
     override fun drawLayer(canvas: Canvas) {
+        if (EnableIosRenderLayer) {
+            val bounds = size.toSize().toRect()
+            performDrawLayer(canvas, bounds)
+            return
+        }
+
         if (picture == null) {
             val bounds = size.toSize().toRect()
             val pictureCanvas = pictureRecorder.beginRecording(
@@ -224,12 +231,11 @@ internal class RenderNodeLayer(
             performDrawLayer(pictureCanvas.asComposeCanvas(), bounds)
             picture = pictureRecorder.finishRecordingAsPicture()
         }
-//        先注释掉，绘制有强转崩溃
-//        canvas.save()
-//        canvas.concat(matrix)
-//        canvas.translate(position.x.toFloat(), position.y.toFloat())
-//        canvas.nativeCanvas.drawPicture(picture!!, null, null)
-//        canvas.restore()
+        canvas.save()
+        canvas.concat(matrix)
+        canvas.translate(position.x.toFloat(), position.y.toFloat())
+        canvas.nativeCanvas.drawPicture(picture!!, null, null)
+        canvas.restore()
     }
 
     override fun transform(matrix: Matrix) {
@@ -271,10 +277,12 @@ internal class RenderNodeLayer(
             } else {
                 canvas.save()
             }
-            canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
-                alpha
-            } else {
-                1.0f
+            if (!EnableIosRenderLayer) {
+                canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
+                    alpha
+                } else {
+                    1.0f
+                }
             }
 
             drawBlock(canvas)

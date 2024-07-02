@@ -1,6 +1,7 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.ui.equalsRelaxed
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.positionInRoot
@@ -32,6 +33,8 @@ actual interface PlatformRenderLayer {
 
         fun createPlatformRenderLayer(): PlatformRenderLayer = renderLayerFactory()
     }
+
+    actual fun adaptiveCanvas(): Canvas
 }
 
 private var nodeId = 0

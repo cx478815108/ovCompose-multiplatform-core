@@ -108,11 +108,6 @@ internal class LayoutNodeDrawScope(
         }
         this.drawNode = previousDrawNode
     }
-
-    override fun drawBackground(color: Color) {
-        println("DrawScope: drawBackground = $color")
-        drawNode?.requireLayoutNode()?.platformLayoutNode?.setBackgroundColor(color)
-    }
 }
 
 @OptIn(ExperimentalComposeUiApi::class)

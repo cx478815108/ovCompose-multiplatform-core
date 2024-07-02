@@ -78,8 +78,6 @@ import androidx.compose.ui.unit.toOffset
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.awaitCancellation
 
-var RootNodeOwnerEnableDraw = true
-
 /**
  * Owner of root [LayoutNode].
  *
@@ -190,10 +188,7 @@ internal class RootNodeOwner(
     }
 
     fun draw(canvas: Canvas) {
-        // 先打开，用于画背景
-//        if (RootNodeOwnerEnableDraw) {
-            owner.root.draw(canvas)
-//        }
+        owner.root.draw(canvas)
         clearInvalidObservations()
     }
 
