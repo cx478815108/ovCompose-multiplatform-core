@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 
 
 internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
+    override var isHidden: Boolean = false
+
     override fun insertAt(index: Int, layer: PlatformRenderLayer) {
     }
 

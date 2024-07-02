@@ -12,6 +12,8 @@ import androidx.compose.ui.unit.LayoutDirection
 
 actual interface PlatformRenderLayer {
 
+    var isHidden: Boolean
+
     fun insertAt(index: Int, layer: PlatformRenderLayer)
 
     fun removeFromSuperLayer()
@@ -90,10 +92,12 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
 
     actual fun onNodePlaced() {
         println("$this: onNodePlaced")
+        renderLayer.isHidden = false
     }
 
     actual fun onNodeNotPlaced() {
         println("$this: onNodeNotPlaced")
+        renderLayer.isHidden = true
     }
 
     actual fun invalidate() {
