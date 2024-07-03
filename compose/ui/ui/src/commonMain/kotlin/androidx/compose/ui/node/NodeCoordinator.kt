@@ -342,17 +342,22 @@ internal abstract class NodeCoordinator(
     /**
      * Draws the content of the LayoutNode
      */
-    fun draw(canvas: Canvas) {
-        val layer = layer
-        if (layer != null) {
-            layer.drawLayer(canvas)
-        } else {
-            val x = position.x.toFloat()
-            val y = position.y.toFloat()
-            canvas.translate(x, y)
-            drawContainedDrawModifiers(canvas)
-            canvas.translate(-x, -y)
-        }
+    fun draw(canvas: Canvas, needTranslate: Boolean = true) {
+//        先注掉，后续处理 layer 的问题
+//        val layer = layer
+//        if (layer != null) {
+//            layer.drawLayer(canvas)
+//        } else {
+            if (needTranslate) {
+                val x = position.x.toFloat()
+                val y = position.y.toFloat()
+                canvas.translate(x, y)
+                drawContainedDrawModifiers(canvas)
+                canvas.translate(-x, -y)
+            } else {
+                drawContainedDrawModifiers(canvas)
+            }
+//        }
     }
 
     private fun drawContainedDrawModifiers(canvas: Canvas) {
