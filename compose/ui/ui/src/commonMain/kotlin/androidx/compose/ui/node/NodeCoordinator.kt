@@ -339,20 +339,6 @@ internal abstract class NodeCoordinator(
         placeSelf(position + apparentToRealOffset, zIndex, layerBlock)
     }
 
-    open fun shouldTranslateCanvas() = true
-
-    private inline fun Canvas.withTranslate(block: Canvas.() -> Unit) {
-        if (shouldTranslateCanvas()) {
-            val x = position.x.toFloat()
-            val y = position.y.toFloat()
-            translate(x, y)
-            block()
-            translate(-x, -y)
-        } else {
-            block()
-        }
-    }
-
     /**
      * Draws the content of the LayoutNode
      */
@@ -361,9 +347,11 @@ internal abstract class NodeCoordinator(
         if (layer != null) {
             layer.drawLayer(canvas)
         } else {
-            canvas.withTranslate {
-                drawContainedDrawModifiers(canvas)
-            }
+            val x = position.x.toFloat()
+            val y = position.y.toFloat()
+            canvas.translate(x, y)
+            drawContainedDrawModifiers(canvas)
+            canvas.translate(-x, -y)
         }
     }
 
