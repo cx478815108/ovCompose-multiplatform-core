@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.graphics
 
+import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -24,7 +25,19 @@ import org.jetbrains.skia.PathDirection
 import org.jetbrains.skia.PathFillMode
 import org.jetbrains.skia.PathOp
 
-actual fun Path(): Path = SkiaBackedPath()
+actual fun Path(): Path {
+    return if (!EnableIosRenderLayer) {
+        SkiaBackedPath()
+    } else {
+        pathFactory?.invoke() ?: throw RuntimeException("Native 未注入实现")
+    }
+}
+
+private var pathFactory : (()->Path)? = null
+
+fun setNativePathFactory(factory : ()->Path) {
+    pathFactory = factory
+}
 
 /**
  * Convert the [org.jetbrains.skia.Path] instance into a Compose-compatible Path

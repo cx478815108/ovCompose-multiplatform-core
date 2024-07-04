@@ -16,13 +16,26 @@
 
 package androidx.compose.ui.graphics
 
+import androidx.compose.runtime.EnableIosRenderLayer
 import org.jetbrains.skia.PaintMode as SkPaintMode
 import org.jetbrains.skia.PaintStrokeCap as SkPaintStrokeCap
 import org.jetbrains.skia.PaintStrokeJoin as SkPaintStrokeJoin
 
 actual typealias NativePaint = org.jetbrains.skia.Paint
 
-actual fun Paint(): Paint = SkiaBackedPaint()
+private var nativePaintFactory:(()->Paint)? = null
+actual fun Paint(): Paint {
+    return  if (!EnableIosRenderLayer)  {
+        SkiaBackedPaint()
+    } else {
+        // 先验证功能，后续再根据开关来优化
+        nativePaintFactory?.invoke() ?: throw RuntimeException("Native 侧未注入对应的实现")
+    }
+}
+
+fun setPaintFactory(factory:()->Paint) {
+    nativePaintFactory = factory
+}
 
 /**
  * Convert the [org.jetbrains.skia.Paint] instance into a Compose-compatible Paint
