@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.utils.kLog
 
 actual interface PlatformRenderLayer {
 
@@ -68,17 +69,17 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     actual val renderLayer: PlatformRenderLayer = PlatformRenderLayer.createPlatformRenderLayer()
 
     actual fun insertAt(index: Int, node: PlatformLayoutNode) {
-        println("$this: insertAt($index, $node)")
+        kLog("$this: insertAt($index, $node)")
         renderLayer.insertAt(index, node.renderLayer)
     }
 
     actual fun remove(node: PlatformLayoutNode) {
-        println("$this: remove($node)")
+        kLog("$this: remove($node)")
         node.renderLayer.removeFromSuperLayer()
     }
 
     actual fun removeAll() {
-        println("$this: removeAll")
+        kLog("$this: removeAll")
         renderLayer.removeAll()
     }
 
@@ -89,7 +90,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         this.height = height
         renderLayer.setSize(width, height)
 
-        println("$this: onSizeChange($width, $height)")
+        kLog("$this: onSizeChange($width, $height)")
     }
 
     actual fun onPositionChange(x: Float, y: Float, zIndex: Float) {
@@ -100,21 +101,21 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         this.zIndex = zIndex
         renderLayer.setPosition(x, y, zIndex)
 
-        println("$this: onPositionChange($x, $y, $zIndex)")
+        kLog("$this: onPositionChange($x, $y, $zIndex)")
     }
 
     actual fun onNodePlaced() {
-        println("$this: onNodePlaced")
+        kLog("$this: onNodePlaced")
         renderLayer.isHidden = false
     }
 
     actual fun onNodeNotPlaced() {
-        println("$this: onNodeNotPlaced")
+        kLog("$this: onNodeNotPlaced")
         renderLayer.isHidden = true
     }
 
     actual fun invalidate() {
-        println("$this: invalidate")
+        kLog("$this: invalidate")
     }
 
     actual fun updateLayerProperties(
@@ -122,13 +123,13 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         layoutDirection: LayoutDirection,
         density: Density
     ) {
-        println("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, $layoutDirection, $density)")
+        kLog("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, $layoutDirection, $density)")
     }
 
     override fun toString(): String {
-        val coordinatesInfo = if (layoutNode.coordinates.isAttached) "${
-            layoutNode.coordinates.positionInRoot().let { "(${it.x}, ${it.y})" }
-        }, ${layoutNode.coordinates.size}" else "not attached"
+        val coordinatesInfo = if (layoutNode.outerCoordinator.isAttached) "${
+            layoutNode.outerCoordinator.positionInRoot().let { "(${it.x}, ${it.y})" }
+        }, ${layoutNode.outerCoordinator.size}" else "not attached"
         return "PlatformNode@$id-$tag($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
     }
 
