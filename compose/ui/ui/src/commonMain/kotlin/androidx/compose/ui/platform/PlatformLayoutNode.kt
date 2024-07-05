@@ -13,7 +13,7 @@ expect interface PlatformRenderLayer {
 
 internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
 
-    val renderLayer : PlatformRenderLayer
+    val renderLayer: PlatformRenderLayer
 
     val id: Int
     val layoutNode: LayoutNode
@@ -49,4 +49,6 @@ internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
     )
 
     fun setBackgroundColor(color: Color)
+
+    fun addSubLayer(layoutNode: LayoutNode)
 }

@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.equalsRelaxed
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -7,6 +8,7 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.TextLayerProvider
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
@@ -27,6 +29,8 @@ actual interface PlatformRenderLayer {
     fun setPosition(x: Float, y: Float, zIndex: Float)
 
     fun setBackgroundColor(color: Color)
+
+    fun addSubLayer(provider: TextLayerProvider)
 
     companion object {
         private var renderLayerFactory: () -> PlatformRenderLayer = { EmptyPlatformRenderLayer() }
@@ -130,5 +134,22 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
 
     actual fun setBackgroundColor(color: Color) {
         this.renderLayer.setBackgroundColor(color)
+    }
+
+    actual fun addSubLayer(layoutNode: LayoutNode) {
+        findTextMetaProvider(layoutNode)?.let {
+            this@PlatformLayoutNode.renderLayer.addSubLayer(it)
+        }
+    }
+
+    private fun findTextMetaProvider(layoutNode: LayoutNode): TextLayerProvider? {
+        var head: Modifier.Node? = layoutNode.nodes.head
+        while (head != null) {
+            if (head is TextLayerProvider) {
+                return head
+            }
+            head = head.child;
+        }
+        return null
     }
 }

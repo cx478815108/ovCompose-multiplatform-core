@@ -2,6 +2,7 @@ package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.node.TextLayerProvider
 
 
 internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
@@ -26,6 +27,9 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
 
     }
 
+    override fun addSubLayer(provider: TextLayerProvider) {
+
+    }
     override fun adaptiveCanvas(): Canvas {
         TODO("Not yet implemented")
     }

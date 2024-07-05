@@ -868,6 +868,8 @@ internal class LayoutNode(
             }
             field = value
             nodes.updateFrom(value)
+            // 更新Modifier的时候，更新一下PlatformLayoutNode创建CATextLayer
+            platformLayoutNode.addSubLayer(this)
             layoutDelegate.updateParentData()
             if (nodes.has(Nodes.IntermediateMeasure)) {
                 if (lookaheadRoot == null) {

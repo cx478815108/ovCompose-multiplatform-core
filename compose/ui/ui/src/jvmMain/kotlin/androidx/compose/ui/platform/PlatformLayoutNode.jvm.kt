@@ -57,4 +57,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     actual fun setBackgroundColor(color: Color) {
     }
 
+    actual fun addSubLayer(layoutNode: LayoutNode) {
+    }
+
 }

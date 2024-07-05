@@ -42,10 +42,12 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.TextLayerProvider
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateLayer
 import androidx.compose.ui.node.invalidateMeasurement
 import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.platform.PlatformTextNodeFactory
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearTextSubstitution
 import androidx.compose.ui.semantics.getTextLayoutResult
@@ -80,7 +82,26 @@ internal class TextStringSimpleNode(
     private var maxLines: Int = Int.MAX_VALUE,
     private var minLines: Int = DefaultMinLines,
     private var overrideColor: ColorProducer? = null
-) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode {
+) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode,
+    TextLayerProvider {
+
+    /**
+     * 平台文本的代理接口，用于代理原本Paragraph的实现
+     */
+    private val platformTextDelegate =
+        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()?.apply {
+            this.updateText(text)
+            this.updateLayoutRelatedArgs(
+                style,
+                minLines,
+                maxLines,
+                softWrap,
+                fontFamilyResolver,
+                overflow,
+                overrideColor?.invoke() ?: Color.Black
+            )
+        }
+
     private var baselineCache: MutableMap<AlignmentLine, Int>? = null
 
     private var _layoutCache: ParagraphLayoutCache? = null
@@ -125,6 +146,9 @@ internal class TextStringSimpleNode(
      * Element has text params to update
      */
     fun updateText(text: String): Boolean {
+        platformTextDelegate?.run {
+            return this.updateText(text)
+        }
         if (this.text == text) return false
         this.text = text
         clearSubstitution()
@@ -142,6 +166,17 @@ internal class TextStringSimpleNode(
         fontFamilyResolver: FontFamily.Resolver,
         overflow: TextOverflow
     ): Boolean {
+        platformTextDelegate?.run {
+            return updateLayoutRelatedArgs(
+                style,
+                minLines,
+                maxLines,
+                softWrap,
+                fontFamilyResolver,
+                overflow,
+                overrideColor?.invoke() ?: Color.Black
+            )
+        }
         var changed: Boolean
 
         changed = !this.style.hasSameLayoutAffectingAttributes(style)
@@ -321,8 +356,12 @@ internal class TextStringSimpleNode(
         measurable: Measurable,
         constraints: Constraints
     ): MeasureResult {
+        platformTextDelegate?.run {
+            measure(measurable, constraints)?.let { measureResult ->
+                return measureResult
+            }
+        }
         val layoutCache = getLayoutCache(this)
-
         val didChangeLayout = layoutCache.layoutWithConstraints(constraints, layoutDirection)
         // ensure measure restarts when hasStaleResolvedFonts by reading in measure
         layoutCache.observeFontChanges
@@ -361,29 +400,47 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         height: Int
     ): Int {
+        platformTextDelegate?.run {
+            return minIntrinsicWidth(measurable, height)
+        }
         return getLayoutCache(this).minIntrinsicWidth(layoutDirection)
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int
-    ): Int = getLayoutCache(this).intrinsicHeight(width, layoutDirection)
+    ): Int {
+        platformTextDelegate?.run {
+            return minIntrinsicHeight(measurable, width)
+        }
+        return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
+    }
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurable: IntrinsicMeasurable,
         height: Int
-    ): Int = getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
+    ): Int {
+        platformTextDelegate?.run {
+            return maxIntrinsicWidth(measurable, height)
+        }
+        return getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
+    }
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int
-    ): Int = getLayoutCache(this).intrinsicHeight(width, layoutDirection)
+    ): Int {
+        platformTextDelegate?.run {
+            return maxIntrinsicHeight(measurable, width)
+        }
+        return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
+    }
 
     /**
      * Optimized Text draw.
      */
     override fun ContentDrawScope.draw() {
-        if (!isAttached) {
+        if (!isAttached || platformTextDelegate != null) {
             // no-up for !isAttached. The node will invalidate when attaching again.
             return
         }
@@ -436,4 +493,9 @@ internal class TextStringSimpleNode(
             }
         }
     }
+
+    /**
+     * 返回平台的Layer
+     */
+    override fun getTextLayer(): Any? = platformTextDelegate?.getLayer()
 }
