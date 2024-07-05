@@ -1123,7 +1123,7 @@ internal class LayoutNode(
         }
 
         // iOS Binding: Notify the corresponding platform node.
-        val position = outerCoordinator.positionInParent()
+        val position = parent?.outerCoordinator?.localPositionOf(outerCoordinator, Offset.Zero) ?: Offset.Zero
         platformLayoutNode.onPositionChange(position.x, position.y, zIndex)
         platformLayoutNode.onSizeChange(outerCoordinator.size.width ,outerCoordinator.size.height)
     }
