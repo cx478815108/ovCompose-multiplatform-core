@@ -356,11 +356,14 @@ internal class TextStringSimpleNode(
         measurable: Measurable,
         constraints: Constraints
     ): MeasureResult {
-        platformTextDelegate?.run {
-            measure(measurable, constraints)?.let { measureResult ->
-                return measureResult
-            }
+        val result = platformTextDelegate?.run {
+            measure(measurable,constraints)
         }
+
+        if (result != null) {
+            return result
+        }
+
         val layoutCache = getLayoutCache(this)
         val didChangeLayout = layoutCache.layoutWithConstraints(constraints, layoutDirection)
         // ensure measure restarts when hasStaleResolvedFonts by reading in measure

@@ -1,6 +1,7 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -86,4 +87,9 @@ interface PlatformTextNode {
      * 返回平台的Layer
      */
     fun getLayer(): Any?
+
+    /**
+     * 设置文本图片
+     */
+    fun updateImage(image: ImageBitmap) : Unit
 }
