@@ -17,6 +17,7 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.runtime.EnableIosRenderLayer
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.*
@@ -277,7 +278,7 @@ internal class RenderNodeLayer(
             } else {
                 canvas.save()
             }
-            if (!EnableIosRenderLayer) {
+            if (!EnableIosRenderLayer || !EnableIosRenderLayerV2) {
                 canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
                     alpha
                 } else {

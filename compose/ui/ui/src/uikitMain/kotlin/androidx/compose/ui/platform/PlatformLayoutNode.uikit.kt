@@ -137,7 +137,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         val coordinatesInfo = if (layoutNode.outerCoordinator.isAttached) "${
             layoutNode.outerCoordinator.positionInRoot().let { "(${it.x}, ${it.y})" }
         }, ${layoutNode.outerCoordinator.size}" else "not attached"
-        return "PlatformNode@$id-$tag($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
+        return "PlatformNode@$id-$tag($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}|layer=${layoutNode.outerLayer}]"
     }
 
     actual fun addSubLayer(layoutNode: LayoutNode) {

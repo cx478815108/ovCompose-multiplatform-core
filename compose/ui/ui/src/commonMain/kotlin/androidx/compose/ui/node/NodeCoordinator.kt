@@ -17,6 +17,7 @@
 package androidx.compose.ui.node
 
 import androidx.compose.runtime.EnableIosRenderLayer
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.MutableRect
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.minus
 import androidx.compose.ui.unit.plus
+import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 
 /**
@@ -322,7 +324,7 @@ internal abstract class NodeCoordinator(
                 .notifyChildrenUsingCoordinatesWhilePlacing()
             val layer = layer
             if (layer != null) {
-                layer.move(position)
+                updateLayerPosition(layer)
             } else {
                 wrappedBy?.invalidateLayer()
             }
@@ -344,7 +346,16 @@ internal abstract class NodeCoordinator(
      * Draws the content of the LayoutNode
      */
     fun draw(canvas: Canvas, needTranslate: Boolean = true) {
-        if (EnableIosRenderLayer) {
+        // Handle text..
+        if (updateTextLayer()) return
+
+        val layer = layer
+        if (!EnableIosRenderLayer && layer != null) {
+            if (EnableIosRenderLayerV2) {
+                updateLayerPosition(layer)
+            }
+            layer.drawLayer(canvas)
+        } else {
             if (needTranslate) {
                 val x = position.x.toFloat()
                 val y = position.y.toFloat()
@@ -353,18 +364,6 @@ internal abstract class NodeCoordinator(
                 canvas.translate(-x, -y)
             } else {
                 drawContainedDrawModifiers(canvas)
-            }
-        } else {
-            // 暂时先保持原有的 Skia 绘制逻辑
-            val layer = layer
-            if (layer != null) {
-                layer.drawLayer(canvas)
-            } else {
-                val x = position.x.toFloat()
-                val y = position.y.toFloat()
-                canvas.translate(x, y)
-                drawContainedDrawModifiers(canvas)
-                canvas.translate(-x, -y)
             }
         }
     }
@@ -423,7 +422,7 @@ internal abstract class NodeCoordinator(
                     invalidateParentLayer
                 ).apply {
                     resize(measuredSize)
-                    move(position)
+                    updateLayerPosition(this)
                 }
                 updateLayerParameters()
                 layoutNode.innerLayerCoordinatorIsDirty = true
@@ -490,6 +489,18 @@ internal abstract class NodeCoordinator(
      */
     internal var lastLayerDrawingWasSkipped = false
         private set
+
+    val parentLayerNode: NodeCoordinator?
+        get() {
+            return if (wrappedBy?.layer == null) {
+                wrappedBy?.parentLayerNode
+            } else {
+                wrappedBy
+            }
+        }
+
+    val parentLayer: OwnedLayer?
+        get() = parentLayerNode?.layer
 
     var layer: OwnedLayer? = null
         private set
@@ -1152,6 +1163,46 @@ internal abstract class NodeCoordinator(
         } else {
             Float.POSITIVE_INFINITY // miss
         }
+    }
+
+    private fun updateLayerPosition(layer: OwnedLayer) {
+        val parentLayerNode = this.parentLayerNode
+        if (EnableIosRenderLayerV2) {
+            // TODO: parent layer may be changed according to the layer block updates
+            //  of layout nodes.
+            layer.updateParentLayer(parentLayerNode?.layer)
+            // iOS Binding: position relative to parent layer in iOS.
+            if (parentLayerNode == null) {
+                layer.move(position)
+            } else {
+                // TODO: Work out a better way to keep track on position changes.
+                //  Position of UIViewLayer is relative to its parent layer
+                //  Any changes happened to the nodes between parent layer and current layer
+                //  will not be notified.
+                val layerPosition = parentLayerNode.localPositionOf(this, Offset.Zero)
+                layer.move(layerPosition.round())
+            }
+        } else {
+            layer.move(position)
+        }
+    }
+
+    private fun updateTextLayer(): Boolean {
+        if (EnableIosRenderLayerV2) {
+            val tail = this.tail
+            if (tail is TextLayerProvider) {
+                val parentLayerNode = parentLayerNode
+                if (parentLayerNode == null) {
+                    // Not likely to happen.
+                } else {
+                    val textPosition = parentLayerNode.localPositionOf(this, Offset.Zero)
+                    val textLayer = tail.getTextLayer()
+                    parentLayerNode.layer?.updateTextLayer(textLayer, textPosition, size)
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     /**

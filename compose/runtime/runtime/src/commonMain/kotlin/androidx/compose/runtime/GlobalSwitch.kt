@@ -1,6 +1,20 @@
 package androidx.compose.runtime
 
 var EnableIosRenderLayer = false
+    set(value) {
+        field = value
+        if (value) {
+            EnableIosRenderLayerV2 = false
+        }
+    }
+
+var EnableIosRenderLayerV2 = false
+    set(value) {
+        field = value
+        if (value) {
+            EnableIosRenderLayer = false
+        }
+    }
 
 var EnableSkiaBackedCanvasLog = true
 

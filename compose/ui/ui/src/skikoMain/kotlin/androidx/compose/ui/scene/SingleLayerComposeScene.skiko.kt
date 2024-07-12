@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.PointerInputEvent
+import androidx.compose.ui.node.OwnedLayerFactory
 import androidx.compose.ui.node.RootNodeOwner
 import androidx.compose.ui.platform.PlatformRenderLayer
 import androidx.compose.ui.platform.setContent
@@ -37,9 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.toIntRect
-import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
+import kotlin.coroutines.CoroutineContext
 
 /**
  * Constructs a single-layer [ComposeScene] using the specified parameters.
@@ -101,6 +101,10 @@ private class SingleLayerComposeSceneImpl(
             snapshotInvalidationTracker = snapshotInvalidationTracker,
             inputHandler = inputHandler,
         )
+    }
+
+    override fun setLayerFactory(factory: OwnedLayerFactory) {
+        mainOwner.layerFactory = factory
     }
 
     override fun platformRootRenderLayer(): PlatformRenderLayer {

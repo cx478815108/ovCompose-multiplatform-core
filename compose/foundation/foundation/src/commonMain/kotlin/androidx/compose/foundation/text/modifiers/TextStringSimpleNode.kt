@@ -18,6 +18,7 @@ package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
 import androidx.compose.runtime.EnableIosRenderLayer
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -485,7 +486,7 @@ internal class TextStringSimpleNode(
             }
         }
         drawIntoCanvas { canvas ->
-            if (!EnableIosRenderLayer || !EnableTextSkiaLayer) {
+            if (!EnableIosRenderLayer || !EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
                 localCanvas = canvas
             }
             val  renderCanvas = localCanvas!!

@@ -796,6 +796,9 @@ internal class LayoutNode(
     internal val outerCoordinator: NodeCoordinator
         get() = nodes.outerCoordinator
 
+    val outerLayer: OwnedLayer?
+        get() = nodes.head.requireCoordinator(Nodes.Layout).wrapped?.layer
+
     // iOS Binding: Map to native layout node.
     val platformLayoutNode: PlatformLayoutNode = PlatformLayoutNode(this)
 
@@ -867,8 +870,12 @@ internal class LayoutNode(
             }
             field = value
             nodes.updateFrom(value)
-            // 更新Modifier的时候，更新一下PlatformLayoutNode创建CATextLayer
-            platformLayoutNode.addSubLayer(this)
+
+            if (EnableIosRenderLayer) {
+                // 更新Modifier的时候，更新一下PlatformLayoutNode创建CATextLayer
+                platformLayoutNode.addSubLayer(this)
+            }
+
             layoutDelegate.updateParentData()
             if (nodes.has(Nodes.IntermediateMeasure)) {
                 if (lookaheadRoot == null) {

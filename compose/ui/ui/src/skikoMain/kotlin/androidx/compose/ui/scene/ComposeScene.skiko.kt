@@ -35,8 +35,8 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerKeyboardModifiers
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.node.LayoutNode
+import androidx.compose.ui.node.OwnedLayerFactory
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.PlatformLayoutNode
 import androidx.compose.ui.platform.PlatformRenderLayer
 import androidx.compose.ui.platform.setContent
 import androidx.compose.ui.unit.Density
@@ -256,6 +256,7 @@ interface ComposeScene {
         compositionContext: CompositionContext,
     ): ComposeSceneLayer
 
+    fun setLayerFactory(factory: OwnedLayerFactory)
 
     fun platformRootRenderLayer() : PlatformRenderLayer
 }

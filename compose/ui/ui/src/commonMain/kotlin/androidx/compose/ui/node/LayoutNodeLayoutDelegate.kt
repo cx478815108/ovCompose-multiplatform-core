@@ -437,6 +437,9 @@ internal class LayoutNodeLayoutDelegate(
 
                 // iOS Binding: not placed.
                 layoutNode.platformLayoutNode.onNodeNotPlaced()
+                layoutNode.forEachCoordinatorIncludingInner {
+                    it.layer?.setPlaced(false)
+                }
 
                 forEachChildDelegate {
                     it.markSubtreeAsNotPlaced()
@@ -461,6 +464,7 @@ internal class LayoutNodeLayoutDelegate(
                 }
                 // invalidate all the nodes layers that were invalidated while the node was not placed
                 forEachCoordinatorIncludingInner {
+                    it.layer?.setPlaced(true)
                     if (it.lastLayerDrawingWasSkipped) {
                         it.invalidateLayer()
                     }

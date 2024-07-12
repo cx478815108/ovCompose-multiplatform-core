@@ -115,4 +115,14 @@ internal interface OwnedLayer {
      * the transform.
      */
     fun inverseTransform(matrix: Matrix)
+
+    //region iOS Binding
+    fun setPlaced(isPlaced: Boolean) = Unit
+
+    fun updateParentLayer(layer: OwnedLayer?) = Unit
+
+    fun updateTextLayer(textLayer: Any?, position: Offset, size: IntSize) = Unit
+
+    fun removeFromParent() = Unit
+    //endregion
 }

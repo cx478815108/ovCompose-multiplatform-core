@@ -31,6 +31,8 @@ import androidx.compose.ui.focus.FocusOwnerImpl
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toolingGraphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -117,6 +119,8 @@ internal class RootNodeOwner(
         }
     val owner: Owner = OwnerImpl(layoutDirection, coroutineContext)
     val semanticsOwner = SemanticsOwner(owner.root)
+
+    var layerFactory: OwnedLayerFactory? = null
 
     /**
      * Bounds of [Owner] in window coordinates.
@@ -343,7 +347,12 @@ internal class RootNodeOwner(
         override fun createLayer(
             drawBlock: (Canvas) -> Unit,
             invalidateParentLayer: () -> Unit
-        ) = RenderNodeLayer(
+        ) = layerFactory?.createLayer(
+            Snapshot.withoutReadObservation { density },
+            drawBlock,
+            invalidateParentLayer,
+            { needClearObservations = true }
+        ) ?: RenderNodeLayer(
             Snapshot.withoutReadObservation {
                 // density is a mutable state that is observed whenever layer is created. the layer
                 // is updated manually on draw, so not observing the density changes here helps with
