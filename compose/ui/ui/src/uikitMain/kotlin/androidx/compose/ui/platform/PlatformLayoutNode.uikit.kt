@@ -44,6 +44,7 @@ actual interface PlatformRenderLayer {
     }
 
     actual fun adaptiveCanvas(): Canvas
+    actual fun prepareForDraw()
 }
 
 private var nodeId = 0

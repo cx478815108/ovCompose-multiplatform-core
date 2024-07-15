@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.LayoutDirection
 
 expect interface PlatformRenderLayer {
     fun adaptiveCanvas() : Canvas
+
+    fun prepareForDraw()
 }
 
 internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {

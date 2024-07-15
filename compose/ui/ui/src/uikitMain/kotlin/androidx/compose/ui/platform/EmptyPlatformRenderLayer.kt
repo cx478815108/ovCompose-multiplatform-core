@@ -30,7 +30,11 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
     override fun addSubLayer(provider: TextLayerProvider) {
 
     }
+
     override fun adaptiveCanvas(): Canvas {
         TODO("Not yet implemented")
+    }
+
+    override fun prepareForDraw() {
     }
 }

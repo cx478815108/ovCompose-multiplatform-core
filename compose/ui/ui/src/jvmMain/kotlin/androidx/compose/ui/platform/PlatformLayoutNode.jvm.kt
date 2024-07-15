@@ -9,10 +9,15 @@ import androidx.compose.ui.unit.LayoutDirection
 
 actual interface PlatformRenderLayer {
     actual fun adaptiveCanvas(): Canvas
+
+    actual fun prepareForDraw()
 }
 
 private class EmptyRenderLayer : PlatformRenderLayer {
     override fun adaptiveCanvas(): Canvas = TODO("暂时不用处理")
+    override fun prepareForDraw() {
+        TODO("Not yet implemented")
+    }
 }
 
 

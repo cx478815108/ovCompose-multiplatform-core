@@ -943,6 +943,7 @@ internal class LayoutNode(
 
     internal fun draw(canvas: Canvas) {
         if (EnableIosRenderLayer) {
+            platformLayoutNode.renderLayer.prepareForDraw()
             outerCoordinator.draw(platformLayoutNode.renderLayer.adaptiveCanvas(), false)
         } else {
             outerCoordinator.draw(canvas)

@@ -9,6 +9,8 @@ import androidx.compose.ui.unit.LayoutDirection
 
 actual interface PlatformRenderLayer {
     actual fun adaptiveCanvas(): Canvas
+
+    actual fun prepareForDraw()
 }
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
