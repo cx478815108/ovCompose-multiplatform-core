@@ -1,7 +1,6 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
@@ -10,7 +9,9 @@ import androidx.compose.ui.unit.LayoutDirection
 expect interface PlatformRenderLayer {
     fun adaptiveCanvas() : Canvas
 
-    fun prepareForDraw()
+    fun beginDraw()
+
+    fun finishDraw()
 }
 
 internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
@@ -49,8 +50,6 @@ internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {
         layoutDirection: LayoutDirection,
         density: Density,
     )
-
-    fun setBackgroundColor(color: Color)
 
     fun addSubLayer(layoutNode: LayoutNode)
 }

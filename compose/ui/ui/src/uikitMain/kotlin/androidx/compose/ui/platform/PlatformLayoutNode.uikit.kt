@@ -29,8 +29,6 @@ actual interface PlatformRenderLayer {
 
     fun setPosition(x: Float, y: Float, zIndex: Float)
 
-    fun setBackgroundColor(color: Color)
-
     fun addSubLayer(provider: TextLayerProvider)
 
     companion object {
@@ -44,7 +42,8 @@ actual interface PlatformRenderLayer {
     }
 
     actual fun adaptiveCanvas(): Canvas
-    actual fun prepareForDraw()
+    actual fun beginDraw()
+    actual fun finishDraw()
 }
 
 private var nodeId = 0
@@ -132,10 +131,6 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
             layoutNode.outerCoordinator.positionInRoot().let { "(${it.x}, ${it.y})" }
         }, ${layoutNode.outerCoordinator.size}" else "not attached"
         return "PlatformNode@$id-$tag($coordinatesInfo)[${layoutNode.getModifierInfo().map { it.modifier }.filterIsInstance<ModifierNodeElement<*>>().mapNotNull { it::class.simpleName }.joinToString()}]"
-    }
-
-    actual fun setBackgroundColor(color: Color) {
-        this.renderLayer.setBackgroundColor(color)
     }
 
     actual fun addSubLayer(layoutNode: LayoutNode) {

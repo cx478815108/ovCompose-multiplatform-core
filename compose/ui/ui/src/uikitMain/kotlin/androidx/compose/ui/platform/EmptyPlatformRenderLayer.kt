@@ -23,10 +23,6 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
     override fun setPosition(x: Float, y: Float, zIndex: Float) {
     }
 
-    override fun setBackgroundColor(color: Color) {
-
-    }
-
     override fun addSubLayer(provider: TextLayerProvider) {
 
     }
@@ -35,6 +31,9 @@ internal class EmptyPlatformRenderLayer : PlatformRenderLayer {
         TODO("Not yet implemented")
     }
 
-    override fun prepareForDraw() {
+    override fun beginDraw() {
+    }
+
+    override fun finishDraw() {
     }
 }

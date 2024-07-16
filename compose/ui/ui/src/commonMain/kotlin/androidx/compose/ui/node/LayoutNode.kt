@@ -39,7 +39,6 @@ import androidx.compose.ui.layout.ModifierInfo
 import androidx.compose.ui.layout.OnGloballyPositionedModifier
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.Remeasurement
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.node.LayoutNode.LayoutState.Idle
 import androidx.compose.ui.node.LayoutNode.LayoutState.LayingOut
 import androidx.compose.ui.node.LayoutNode.LayoutState.LookaheadLayingOut
@@ -943,8 +942,9 @@ internal class LayoutNode(
 
     internal fun draw(canvas: Canvas) {
         if (EnableIosRenderLayer) {
-            platformLayoutNode.renderLayer.prepareForDraw()
+            platformLayoutNode.renderLayer.beginDraw()
             outerCoordinator.draw(platformLayoutNode.renderLayer.adaptiveCanvas(), false)
+            platformLayoutNode.renderLayer.finishDraw()
         } else {
             outerCoordinator.draw(canvas)
         }
