@@ -17,6 +17,7 @@
 package androidx.compose.ui.graphics
 
 import androidx.compose.runtime.EnableIosRenderLayer
+import androidx.compose.runtime.EnableTextSkiaLayer
 import org.jetbrains.skia.PaintMode as SkPaintMode
 import org.jetbrains.skia.PaintStrokeCap as SkPaintStrokeCap
 import org.jetbrains.skia.PaintStrokeJoin as SkPaintStrokeJoin

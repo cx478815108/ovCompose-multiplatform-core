@@ -17,6 +17,8 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
+import androidx.compose.runtime.EnableIosRenderLayer
+import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,13 +26,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -57,6 +67,7 @@ import androidx.compose.ui.semantics.showTextSubstitution
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.textSubstitution
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -90,20 +101,22 @@ internal class TextStringSimpleNode(
      */
     private val platformTextDelegate =
         PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()?.apply {
-            this.updateText(text)
-            this.updateLayoutRelatedArgs(
-                style,
-                minLines,
-                maxLines,
-                softWrap,
-                fontFamilyResolver,
-                overflow,
-                overrideColor?.invoke() ?: Color.Black
-            )
+            if (!EnableTextSkiaLayer) {
+                this.updateText(text)
+                this.updateLayoutRelatedArgs(
+                    style,
+                    minLines,
+                    maxLines,
+                    softWrap,
+                    fontFamilyResolver,
+                    overflow,
+                    overrideColor?.invoke() ?: Color.Black
+                )
+            }
         }
-
+    private var localBitmap: ImageBitmap? = null
+    private var localCanvas: Canvas? = null
     private var baselineCache: MutableMap<AlignmentLine, Int>? = null
-
     private var _layoutCache: ParagraphLayoutCache? = null
     private val layoutCache: ParagraphLayoutCache
         get() {
@@ -146,9 +159,12 @@ internal class TextStringSimpleNode(
      * Element has text params to update
      */
     fun updateText(text: String): Boolean {
-        platformTextDelegate?.run {
-            return this.updateText(text)
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+                return this.updateText(text)
+            }
         }
+
         if (this.text == text) return false
         this.text = text
         clearSubstitution()
@@ -166,17 +182,20 @@ internal class TextStringSimpleNode(
         fontFamilyResolver: FontFamily.Resolver,
         overflow: TextOverflow
     ): Boolean {
-        platformTextDelegate?.run {
-            return updateLayoutRelatedArgs(
-                style,
-                minLines,
-                maxLines,
-                softWrap,
-                fontFamilyResolver,
-                overflow,
-                overrideColor?.invoke() ?: Color.Black
-            )
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+               return updateLayoutRelatedArgs(
+                    style,
+                    minLines,
+                    maxLines,
+                    softWrap,
+                    fontFamilyResolver,
+                    overflow,
+                    overrideColor?.invoke() ?: Color.Black
+                )
+            }
         }
+
         var changed: Boolean
 
         changed = !this.style.hasSameLayoutAffectingAttributes(style)
@@ -356,12 +375,14 @@ internal class TextStringSimpleNode(
         measurable: Measurable,
         constraints: Constraints
     ): MeasureResult {
-        val result = platformTextDelegate?.run {
-            measure(measurable,constraints)
-        }
 
-        if (result != null) {
-            return result
+        if (!EnableTextSkiaLayer) {
+            val result = platformTextDelegate?.run {
+                measure(measurable, constraints)
+            }
+            if (result != null) {
+                return result
+            }
         }
 
         val layoutCache = getLayoutCache(this)
@@ -403,8 +424,10 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         height: Int
     ): Int {
-        platformTextDelegate?.run {
-            return minIntrinsicWidth(measurable, height)
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+                return minIntrinsicWidth(measurable, height)
+            }
         }
         return getLayoutCache(this).minIntrinsicWidth(layoutDirection)
     }
@@ -413,8 +436,10 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         width: Int
     ): Int {
-        platformTextDelegate?.run {
-            return minIntrinsicHeight(measurable, width)
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+                return minIntrinsicHeight(measurable, width)
+            }
         }
         return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
     }
@@ -423,8 +448,10 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         height: Int
     ): Int {
-        platformTextDelegate?.run {
-            return maxIntrinsicWidth(measurable, height)
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+                return maxIntrinsicWidth(measurable, height)
+            }
         }
         return getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
     }
@@ -433,8 +460,10 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         width: Int
     ): Int {
-        platformTextDelegate?.run {
-            return maxIntrinsicHeight(measurable, width)
+        if (!EnableTextSkiaLayer) {
+            platformTextDelegate?.run {
+                return maxIntrinsicHeight(measurable, width)
+            }
         }
         return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
     }
@@ -443,19 +472,30 @@ internal class TextStringSimpleNode(
      * Optimized Text draw.
      */
     override fun ContentDrawScope.draw() {
-        if (!isAttached || platformTextDelegate != null) {
+        if (!isAttached || (!EnableTextSkiaLayer && platformTextDelegate != null)) {
             // no-up for !isAttached. The node will invalidate when attaching again.
             return
         }
+
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
+        if (localBitmap?.width != layoutCache.layoutSize.width || localBitmap?.height != layoutCache.layoutSize.height) {
+            ImageBitmap(layoutCache.layoutSize.width,layoutCache.layoutSize.height).let {
+                localCanvas = Canvas(it)
+                localBitmap = it
+            }
+        }
         drawIntoCanvas { canvas ->
+            if (!EnableIosRenderLayer || !EnableTextSkiaLayer) {
+                localCanvas = canvas
+            }
+            val  renderCanvas = localCanvas!!
             val willClip = layoutCache.didOverflow
             if (willClip) {
                 val width = layoutCache.layoutSize.width.toFloat()
                 val height = layoutCache.layoutSize.height.toFloat()
                 val bounds = Rect(Offset.Zero, Size(width, height))
-                canvas.save()
-                canvas.clipRect(bounds)
+                renderCanvas.save()
+                renderCanvas.clipRect(bounds)
             }
             try {
                 val textDecoration = style.textDecoration ?: TextDecoration.None
@@ -465,7 +505,7 @@ internal class TextStringSimpleNode(
                 if (brush != null) {
                     val alpha = style.alpha
                     localParagraph.paint(
-                        canvas = canvas,
+                        canvas = renderCanvas,
                         brush = brush,
                         alpha = alpha,
                         shadow = shadow,
@@ -482,7 +522,7 @@ internal class TextStringSimpleNode(
                         Color.Black
                     }
                     localParagraph.paint(
-                        canvas = canvas,
+                        canvas = renderCanvas,
                         color = color,
                         shadow = shadow,
                         drawStyle = drawStyle,
@@ -490,9 +530,13 @@ internal class TextStringSimpleNode(
                     )
                 }
             } finally {
-                if (willClip) {
-                    canvas.restore()
+                if (EnableTextSkiaLayer) {
+                    platformTextDelegate?.renderTextImage(localBitmap, layoutCache.layoutSize.width, layoutCache.layoutSize.height)
                 }
+                if (willClip) {
+                    renderCanvas.restore()
+                }
+
             }
         }
     }
