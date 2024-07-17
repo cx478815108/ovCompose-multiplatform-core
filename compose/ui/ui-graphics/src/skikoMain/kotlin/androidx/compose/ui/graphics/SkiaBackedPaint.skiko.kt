@@ -25,14 +25,7 @@ import org.jetbrains.skia.PaintStrokeJoin as SkPaintStrokeJoin
 actual typealias NativePaint = org.jetbrains.skia.Paint
 
 private var nativePaintFactory:(()->Paint)? = null
-actual fun Paint(): Paint {
-    return  if (!EnableIosRenderLayer)  {
-        SkiaBackedPaint()
-    } else {
-        // 先验证功能，后续再根据开关来优化
-        nativePaintFactory?.invoke() ?: throw RuntimeException("Native 侧未注入对应的实现")
-    }
-}
+actual fun Paint(): Paint = SkiaBackedPaint()
 
 fun setPaintFactory(factory:()->Paint) {
     nativePaintFactory = factory
@@ -43,10 +36,16 @@ fun setPaintFactory(factory:()->Paint) {
  */
 fun org.jetbrains.skia.Paint.asComposePaint(): Paint = SkiaBackedPaint(this)
 
+fun Paint.getNativePaint() : Paint? {
+    return (this as? SkiaBackedPaint)?.nativePaint
+}
+
 internal class SkiaBackedPaint(
     val skia: org.jetbrains.skia.Paint = org.jetbrains.skia.Paint()
 ) : Paint {
     override fun asFrameworkPaint(): NativePaint = skia
+
+    val nativePaint = nativePaintFactory?.invoke() ?: throw RuntimeException("Native 侧未注入对应的实现")
 
     private var mAlphaMultiplier = 1.0f
 
@@ -56,10 +55,13 @@ internal class SkiaBackedPaint(
             val multiplier = value.coerceIn(0f, 1f)
             updateAlpha(multiplier = multiplier)
             mAlphaMultiplier = multiplier
+            nativePaint.alpha = mAlphaMultiplier
         }
 
     private fun updateAlpha(alpha: Float = this.alpha, multiplier: Float = this.mAlphaMultiplier) {
-        skia.color = Color(skia.color).copy(alpha = alpha * multiplier).toArgb()
+        val color = Color(skia.color).copy(alpha = alpha * multiplier)
+        skia.color = color.toArgb()
+        nativePaint.color = color
     }
 
     override var alpha: Float
@@ -72,68 +74,79 @@ internal class SkiaBackedPaint(
         get() = skia.isAntiAlias
         set(value) {
             skia.isAntiAlias = value
+            nativePaint.isAntiAlias = value
         }
 
     override var color: Color
         get() = Color(skia.color)
         set(color) {
             skia.color = color.toArgb()
+            nativePaint.color = color
         }
 
     override var blendMode: BlendMode = BlendMode.SrcOver
         set(value) {
             skia.blendMode = value.toSkia()
             field = value
+            nativePaint.blendMode = value
         }
 
     override var style: PaintingStyle = PaintingStyle.Fill
         set(value) {
             skia.mode = value.toSkia()
             field = value
+            nativePaint.style = value
         }
 
     override var strokeWidth: Float
         get() = skia.strokeWidth
         set(value) {
             skia.strokeWidth = value
+            nativePaint.strokeWidth = value
         }
 
     override var strokeCap: StrokeCap = StrokeCap.Butt
         set(value) {
             skia.strokeCap = value.toSkia()
             field = value
+            nativePaint.strokeCap = value
         }
 
     override var strokeJoin: StrokeJoin = StrokeJoin.Round
         set(value) {
             skia.strokeJoin = value.toSkia()
             field = value
+            nativePaint.strokeJoin = value
         }
 
     override var strokeMiterLimit: Float = 0f
         set(value) {
             skia.strokeMiter = value
             field = value
+            nativePaint.strokeMiterLimit = value
         }
 
     override var filterQuality: FilterQuality = FilterQuality.Medium
 
     override var shader: Shader? = null
         set(value) {
-            skia.shader = value
+            skia.shader = value?.skiaShader
             field = value
+            nativePaint.shader = value
         }
 
     override var colorFilter: ColorFilter? = null
         set(value) {
             skia.colorFilter = value?.asSkiaColorFilter()
             field = value
+            nativePaint.colorFilter = value
         }
 
     override var pathEffect: PathEffect? = null
         set(value) {
             skia.pathEffect = (value as SkiaBackedPathEffect?)?.asSkiaPathEffect()
             field = value
+            nativePaint.pathEffect = value
         }
 
     private fun PaintingStyle.toSkia() = when (this) {
