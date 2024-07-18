@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.node
 
+import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.MutableRect
@@ -343,11 +344,7 @@ internal abstract class NodeCoordinator(
      * Draws the content of the LayoutNode
      */
     fun draw(canvas: Canvas, needTranslate: Boolean = true) {
-//        先注掉，后续处理 layer 的问题
-//        val layer = layer
-//        if (layer != null) {
-//            layer.drawLayer(canvas)
-//        } else {
+        if (EnableIosRenderLayer) {
             if (needTranslate) {
                 val x = position.x.toFloat()
                 val y = position.y.toFloat()
@@ -357,7 +354,19 @@ internal abstract class NodeCoordinator(
             } else {
                 drawContainedDrawModifiers(canvas)
             }
-//        }
+        } else {
+            // 暂时先保持原有的 Skia 绘制逻辑
+            val layer = layer
+            if (layer != null) {
+                layer.drawLayer(canvas)
+            } else {
+                val x = position.x.toFloat()
+                val y = position.y.toFloat()
+                canvas.translate(x, y)
+                drawContainedDrawModifiers(canvas)
+                canvas.translate(-x, -y)
+            }
+        }
     }
 
     private fun drawContainedDrawModifiers(canvas: Canvas) {
