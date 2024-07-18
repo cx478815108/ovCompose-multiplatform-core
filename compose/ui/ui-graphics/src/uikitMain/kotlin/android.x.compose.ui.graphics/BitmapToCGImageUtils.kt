@@ -1,10 +1,9 @@
-package androidx.compose.ui.platform
+package android.x.compose.ui.graphics
 
 import kotlinx.cinterop.toCValues
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
-import platform.CoreFoundation.CFRelease
 import platform.CoreGraphics.CGBitmapInfo
 import platform.CoreGraphics.CGBlendMode
 import platform.CoreGraphics.CGColorRenderingIntent

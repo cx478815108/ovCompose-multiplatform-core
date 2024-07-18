@@ -18,11 +18,14 @@ package android.x.compose.ui.graphics
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
+import androidx.compose.ui.graphics.SkiaBackedImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.toCValues
+import org.jetbrains.skia.Bitmap
 import platform.CoreFoundation.CFDataCreate
 import platform.CoreFoundation.CFRelease
 import platform.CoreGraphics.CGColorSpaceGetModel
@@ -34,6 +37,7 @@ import platform.CoreGraphics.CGImageGetHeight
 import platform.CoreGraphics.CGImageGetWidth
 import platform.CoreGraphics.CGImageRef
 import platform.CoreGraphics.CGImageRelease
+import platform.CoreGraphics.CGImageRetain
 import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB

@@ -251,6 +251,9 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
         dstSize: Size,
         paint: Paint
     ) {
+        if (EnableSkiaBackedCanvasLog) {
+            kLog("[drawImageRect] srcOffset=${srcOffset}")
+        }
         val bitmap = image.asSkiaBitmap()
         // TODO(gorshenev): need to use skiko's .use() rather than jvm one here.
         // But can't do that as skiko is jvmTarget=11 for now, so can't inline

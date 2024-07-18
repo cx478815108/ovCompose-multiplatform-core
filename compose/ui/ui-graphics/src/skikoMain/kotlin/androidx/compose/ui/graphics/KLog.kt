@@ -1,6 +1,6 @@
 package androidx.compose.ui.graphics
 
-const val isDebugLogEnabled = false
+const val isDebugLogEnabled = true
 
 fun Any?.kLog(vararg values: Any?) {
     if (isDebugLogEnabled) {
