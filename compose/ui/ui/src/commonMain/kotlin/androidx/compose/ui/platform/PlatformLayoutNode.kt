@@ -12,6 +12,12 @@ expect interface PlatformRenderLayer {
     fun beginDraw()
 
     fun finishDraw()
+
+    fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    )
 }
 
 internal expect class PlatformLayoutNode(layoutNode: LayoutNode) {

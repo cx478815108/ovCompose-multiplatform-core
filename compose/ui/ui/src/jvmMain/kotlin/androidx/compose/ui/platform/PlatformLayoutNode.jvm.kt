@@ -1,7 +1,6 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.unit.Density
@@ -13,6 +12,12 @@ actual interface PlatformRenderLayer {
     actual fun beginDraw()
 
     actual fun finishDraw()
+
+    actual fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    )
 }
 
 private class EmptyRenderLayer : PlatformRenderLayer {
@@ -21,6 +26,13 @@ private class EmptyRenderLayer : PlatformRenderLayer {
     }
 
     override fun finishDraw() {
+    }
+
+    override fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    ) {
     }
 }
 

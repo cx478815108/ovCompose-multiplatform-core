@@ -44,6 +44,12 @@ actual interface PlatformRenderLayer {
     actual fun adaptiveCanvas(): Canvas
     actual fun beginDraw()
     actual fun finishDraw()
+
+    actual fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    )
 }
 
 private var nodeId = 0
@@ -123,7 +129,8 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         layoutDirection: LayoutDirection,
         density: Density
     ) {
-        kLog("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, $layoutDirection, $density)")
+        kLog("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, shape = ${scope.shape}$layoutDirection, $density)")
+        renderLayer.updateLayerProperties(scope, layoutDirection, density)
     }
 
     override fun toString(): String {

@@ -11,6 +11,13 @@ actual interface PlatformRenderLayer {
     actual fun adaptiveCanvas(): Canvas
 
     actual fun beginDraw()
+    actual fun finishDraw()
+
+    actual fun updateLayerProperties(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    )
 }
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
@@ -50,9 +57,6 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
 
     actual val id: Int
         get() = 0
-
-    actual fun setBackgroundColor(color: Color) {
-    }
 
     actual fun addSubLayer(layoutNode: LayoutNode) {
     }
