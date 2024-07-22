@@ -2,6 +2,7 @@ package androidx.compose.ui.graphics
 
 import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.Offset
 
 class PlatformShader(
@@ -52,15 +53,15 @@ internal fun NativeShaderFactory() : NativeShaderFactory {
     return nativeShaderFactoryImpl ?: throw RuntimeException("未注入 NativeShaderFactory 实现")
 }
 
-private var nativePaintFactory: (() -> Paint)? = null
+private var nativePaintFactory: ((Paint) -> Any)? = null
 
-fun setPaintFactory(factory: () -> Paint) {
+fun setPaintFactory(factory: (Paint) -> Any) {
     nativePaintFactory = factory
 }
 
-internal fun PlatfromNativePaint() : Paint? {
+internal fun PlatfromNativePaint(skiaPaint: Paint): Any? {
     return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
-        nativePaintFactory?.invoke() ?: throw RuntimeException("Native 侧未注入对应的 Paint 实现")
+        nativePaintFactory?.invoke(skiaPaint) ?: throw RuntimeException("Native 侧未注入对应的 Paint 实现")
     } else {
         null
     }

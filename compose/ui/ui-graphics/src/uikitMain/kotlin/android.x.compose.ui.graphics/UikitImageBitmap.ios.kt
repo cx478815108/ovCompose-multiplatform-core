@@ -127,8 +127,9 @@ fun ByteArray.toCGImageRef(): ImageBitmap? {
     }
 }
 
-fun ImageBitmap.asCGImage(): CGImageRef =
+fun ImageBitmap.asCGImage(): CGImageRef? =
     when (this) {
         is UikitImageBitmap -> bitmap
+        is SkiaBackedImageBitmap -> bitmapToCGImage(bitmap)?.CGImage
         else -> throw UnsupportedOperationException("Unable to obtain CGImageRef")
     }

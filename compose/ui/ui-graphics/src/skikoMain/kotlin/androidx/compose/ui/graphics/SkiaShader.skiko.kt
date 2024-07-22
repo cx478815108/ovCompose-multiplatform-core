@@ -32,24 +32,21 @@ internal actual fun ActualLinearGradientShader(
     tileMode: TileMode
 ): Shader {
     validateColorStops(colors, colorStops)
-    return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
-        PlatformShader(
-            nativeShader = NativeShaderFactory().makeLinearGradientShader(
+    return PlatformShader(
+        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+            NativeShaderFactory().makeLinearGradientShader(
                 from,
                 to,
                 colors,
                 colorStops,
                 tileMode
             )
+        } else null,
+        skiaShader = org.jetbrains.skia.Shader.makeLinearGradient(
+            from.x, from.y, to.x, to.y, colors.toIntArray(), colorStops?.toFloatArray(),
+            GradientStyle(tileMode.toSkiaTileMode(), true, identityMatrix33())
         )
-    } else {
-        PlatformShader(
-            skiaShader = org.jetbrains.skia.Shader.makeLinearGradient(
-                from.x, from.y, to.x, to.y, colors.toIntArray(), colorStops?.toFloatArray(),
-                GradientStyle(tileMode.toSkiaTileMode(), true, identityMatrix33())
-            )
-        )
-    }
+    )
 }
 
 internal actual fun ActualRadialGradientShader(
@@ -60,28 +57,25 @@ internal actual fun ActualRadialGradientShader(
     tileMode: TileMode
 ): Shader {
     validateColorStops(colors, colorStops)
-    return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
-        PlatformShader(
-            nativeShader = NativeShaderFactory().makeRadialGradientShader(
+    return PlatformShader(
+        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+            NativeShaderFactory().makeRadialGradientShader(
                 center,
                 radius,
                 colors,
                 colorStops,
                 tileMode
             )
+        } else null,
+        skiaShader = org.jetbrains.skia.Shader.makeRadialGradient(
+            center.x,
+            center.y,
+            radius,
+            colors.toIntArray(),
+            colorStops?.toFloatArray(),
+            GradientStyle(tileMode.toSkiaTileMode(), true, identityMatrix33())
         )
-    } else {
-        PlatformShader(
-            skiaShader = org.jetbrains.skia.Shader.makeRadialGradient(
-                center.x,
-                center.y,
-                radius,
-                colors.toIntArray(),
-                colorStops?.toFloatArray(),
-                GradientStyle(tileMode.toSkiaTileMode(), true, identityMatrix33())
-            )
-        )
-    }
+    )
 }
 
 internal actual fun ActualSweepGradientShader(
@@ -90,20 +84,17 @@ internal actual fun ActualSweepGradientShader(
     colorStops: List<Float>?
 ): Shader {
     validateColorStops(colors, colorStops)
-    return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
-        PlatformShader(
-            nativeShader = NativeShaderFactory().makeSweepGradientShader(center, colors, colorStops)
+    return PlatformShader(
+        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+            NativeShaderFactory().makeSweepGradientShader(center, colors, colorStops)
+        } else null,
+        skiaShader = org.jetbrains.skia.Shader.makeSweepGradient(
+            center.x,
+            center.y,
+            colors.toIntArray(),
+            colorStops?.toFloatArray()
         )
-    } else {
-        PlatformShader(
-            skiaShader = org.jetbrains.skia.Shader.makeSweepGradient(
-                center.x,
-                center.y,
-                colors.toIntArray(),
-                colorStops?.toFloatArray()
-            )
-        )
-    }
+    )
 }
 
 internal actual fun ActualImageShader(
@@ -111,22 +102,19 @@ internal actual fun ActualImageShader(
     tileModeX: TileMode,
     tileModeY: TileMode
 ): Shader {
-    return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
-        PlatformShader(
-            nativeShader = NativeShaderFactory().makeImageShader(
+    return PlatformShader(
+        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+            NativeShaderFactory().makeImageShader(
                 image,
                 tileModeX,
                 tileModeY
             )
+        } else null,
+        skiaShader = image.asSkiaBitmap().makeShader(
+            tileModeX.toSkiaTileMode(),
+            tileModeY.toSkiaTileMode()
         )
-    } else {
-        PlatformShader(
-            skiaShader = image.asSkiaBitmap().makeShader(
-                tileModeX.toSkiaTileMode(),
-                tileModeY.toSkiaTileMode()
-            )
-        )
-    }
+    )
 }
 
 private fun List<Color>.toIntArray(): IntArray =
