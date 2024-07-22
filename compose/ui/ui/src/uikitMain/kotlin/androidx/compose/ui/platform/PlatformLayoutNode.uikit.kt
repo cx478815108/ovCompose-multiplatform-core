@@ -32,13 +32,15 @@ actual interface PlatformRenderLayer {
     fun addSubLayer(provider: TextLayerProvider)
 
     companion object {
-        private var renderLayerFactory: () -> PlatformRenderLayer = { EmptyPlatformRenderLayer() }
+        private var renderLayerFactory: (() -> PlatformRenderLayer)? = null
 
-        fun setPlatformRenderLayerFactory(factory: () -> PlatformRenderLayer) {
+        fun setPlatformRenderLayerFactory(factory: (() -> PlatformRenderLayer)?) {
             renderLayerFactory = factory
         }
 
-        fun createPlatformRenderLayer(): PlatformRenderLayer = renderLayerFactory()
+        fun createPlatformRenderLayer(): PlatformRenderLayer {
+            return renderLayerFactory?.invoke() ?: EmptyPlatformRenderLayer()
+        }
     }
 
     actual fun adaptiveCanvas(): Canvas

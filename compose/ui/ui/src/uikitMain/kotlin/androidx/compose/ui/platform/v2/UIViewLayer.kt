@@ -8,12 +8,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.DefaultCameraDistance
 import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.graphics.Fields
+import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -27,7 +27,6 @@ import androidx.compose.ui.graphics.asSkiaPath
 import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.toSkiaRRect
 import androidx.compose.ui.node.OwnedLayer
 import androidx.compose.ui.platform.OutlineCache
 import androidx.compose.ui.platform.invertTo
@@ -39,12 +38,11 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import kotlinx.cinterop.useContents
-import org.jetbrains.skia.ClipMode
 import org.jetbrains.skia.Point3
 import org.jetbrains.skia.ShadowUtils
+import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.QuartzCore.CALayer
-import platform.QuartzCore.CAShapeLayer
 import platform.QuartzCore.CATransaction
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
@@ -54,17 +52,24 @@ import kotlin.math.max
 private var lastId = 0
 private const val DEBUG = false
 
-interface DrawInterceptor {
+interface IOSNativeCanvas: Canvas {
+
+    val layer: CALayer
+
     fun onPreDraw()
 
     fun onPostDraw()
+
+    fun clipRoundRect(rect: RoundRect)
+
+    fun updateLayerProperty(
+        scope: GraphicsLayerScope,
+        layoutDirection: LayoutDirection,
+        density: Density
+    )
 }
 
-class IOSCanvas(
-    val delegate: Canvas, val interceptor: DrawInterceptor, val canvasLayer: CALayer
-) : Canvas by delegate, DrawInterceptor by interceptor
-
-var layerBackedCanvasFactory: ((layer: CALayer) -> IOSCanvas)? = null
+var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null
 
 internal class UIViewLayer(
     private var density: Density,
@@ -106,7 +111,7 @@ internal class UIViewLayer(
 
     val view: UIView = UIView()
 
-    val canvas = layerBackedCanvasFactory!!.invoke(view.layer)
+    val canvas = layerBackedCanvasFactory!!.invoke()
 
     private var isInvalidated = true
 
@@ -114,7 +119,7 @@ internal class UIViewLayer(
         this.view.layer.masksToBounds = true
         this.view.userInteractionEnabled = false
 
-        this.view.layer.addSublayer(canvas.canvasLayer)
+        this.view.layer.addSublayer(canvas.layer)
 
         if (DEBUG) setupDebugView()
     }
@@ -149,7 +154,7 @@ internal class UIViewLayer(
             withNoTransactions {
                 view.frame.useContents {
                     view.setFrame(CGRectMake(origin.x, origin.y, layerWidth, layerHeight))
-                    canvas.canvasLayer.setFrame(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+                    canvas.layer.setFrame(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
                 }
             }
             kLog("@$id = ${view.toDebugString()} setSize layerWidth:${layerWidth} layerHeight:${layerHeight}")
@@ -240,11 +245,18 @@ internal class UIViewLayer(
             updateMatrix()
         }
         mutatedFields = scope.mutatedFields
+
+        this.canvas.updateLayerProperty(scope, layoutDirection, density)
     }
 
     private fun updateMatrix() {
         val pivotX = transformOrigin.pivotFractionX * size.width
         val pivotY = transformOrigin.pivotFractionY * size.height
+
+        this.view.anchorPoint = CGPointMake(
+            transformOrigin.pivotFractionX.toDouble(),
+            transformOrigin.pivotFractionY.toDouble()
+        )
 
         matrix.reset()
         matrix.translate(x = -pivotX, y = -pivotY)
@@ -280,11 +292,6 @@ internal class UIViewLayer(
 
     override fun invalidate() {
         if (!isDestroyed && !isInvalidated) {
-//            withNoTransactions {
-//                view.layer.sublayers?.forEach {
-//                    (it as? CALayer)?.removeFromSuperlayer()
-//                }
-//            }
             isInvalidated = true
             invalidateParentLayer()
         }
@@ -308,7 +315,7 @@ internal class UIViewLayer(
         matrix.timesAssign(inverseMatrix)
     }
 
-    private fun performDrawLayer(canvas: Canvas, bounds: Rect) {
+    private fun performDrawLayer(canvas: IOSNativeCanvas, bounds: Rect) {
         if (alpha > 0) {
             if (shadowElevation > 0) {
                 drawShadow(canvas)
@@ -318,12 +325,7 @@ internal class UIViewLayer(
                 canvas.save()
                 when (val outline = outlineCache.outline) {
                     is Outline.Rectangle -> canvas.clipRect(outline.rect)
-                    is Outline.Rounded -> {
-                        if (!EnableIosRenderLayerV2) {
-                            // will be cast to skia canvas. not work for this.
-                            canvas.clipRoundRect(outline.roundRect)
-                        }
-                    }
+                    is Outline.Rounded -> canvas.clipRoundRect(outline.roundRect)
                     is Outline.Generic -> canvas.clipPath(outline.path)
                 }
             }
@@ -358,17 +360,6 @@ internal class UIViewLayer(
                 canvas.restore()
             }
         }
-    }
-
-    private fun Canvas.clipRoundRect(rect: RoundRect, clipOp: ClipOp = ClipOp.Intersect) {
-        val antiAlias = true
-        nativeCanvas.clipRRect(rect.toSkiaRRect(), clipOp.toSkia(), antiAlias)
-    }
-
-    private fun ClipOp.toSkia() = when (this) {
-        ClipOp.Difference -> ClipMode.DIFFERENCE
-        ClipOp.Intersect -> ClipMode.INTERSECT
-        else -> ClipMode.INTERSECT
     }
 
     override fun updateDisplayList() = Unit
