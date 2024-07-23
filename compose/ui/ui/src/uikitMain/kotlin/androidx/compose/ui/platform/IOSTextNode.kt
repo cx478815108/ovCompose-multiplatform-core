@@ -1,9 +1,9 @@
 package androidx.compose.ui.platform
 
-import android.x.compose.ui.graphics.bitmapToCGImage
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
@@ -15,8 +15,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
-import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIImage
 import platform.UIKit.UIImageView
 import platform.UIKit.UILabel
 import platform.UIKit.UIScreen
@@ -46,10 +46,7 @@ class IOSTextNode : PlatformTextNode {
     private var content: String? = null
     private var layoutWidth = 0
     private var layoutHeight = 0
-    //TODO: 后期调整成CGImage
-    private var renderImageView: UIImageView? = null
-    //TODO: 暂时用UIScreen方式获取, 后期改成Density
-    private val scale = UIScreen.mainScreen.scale
+    private val paint = Paint()
     override fun updateLayoutRelatedArgs(
         style: TextStyle,
         minLines: Int,
@@ -166,22 +163,10 @@ class IOSTextNode : PlatformTextNode {
     override fun renderTextImage(
         imageBitmap: ImageBitmap?,
         width: Int,
-        height: Int
-    ): Unit {
-        renderImageView?.removeFromSuperview()
+        height: Int,
+        nativeCanvas: androidx.compose.ui.graphics.Canvas
+    ) {
         val bitmap = imageBitmap?: return
-        val textImage = bitmapToCGImage(bitmap.asSkiaBitmap())
-        renderImageView = UIImageView(textImage)
-        uiLabel.frame.useContents {
-            val imageWidth = width.toDouble() / scale
-            val imageHeight = height.toDouble() / scale
-            val x = (size.width - imageWidth) / 2
-            val y = (size.height - imageHeight) / 2
-            renderImageView?.setFrame(CGRectMake(x, y, imageWidth, imageHeight))
-        }
-        renderImageView?.let {
-            uiLabel.addSubview(it)
-        }
-        refreshUILabel()
+        nativeCanvas.drawImage(imageBitmap, Offset.Zero, paint)
     }
 }

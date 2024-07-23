@@ -115,6 +115,7 @@ internal class TextStringSimpleNode(
                 )
             }
         }
+    private var lastParagraphHashCode = 0
     private var localBitmap: ImageBitmap? = null
     private var localCanvas: Canvas? = null
     private var baselineCache: MutableMap<AlignmentLine, Int>? = null
@@ -479,17 +480,16 @@ internal class TextStringSimpleNode(
         }
 
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
-        if (localBitmap?.width != layoutCache.layoutSize.width || localBitmap?.height != layoutCache.layoutSize.height) {
-            ImageBitmap(layoutCache.layoutSize.width,layoutCache.layoutSize.height).let {
-                localCanvas = Canvas(it)
-                localBitmap = it
-            }
+        ImageBitmap(layoutCache.layoutSize.width, layoutCache.layoutSize.height).let {
+            localCanvas = Canvas(it)
+            localBitmap = it
         }
+
         drawIntoCanvas { canvas ->
-            if (!EnableIosRenderLayer || !EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
+            if (!(EnableIosRenderLayer || EnableIosRenderLayerV2) || !EnableTextSkiaLayer) {
                 localCanvas = canvas
             }
-            val  renderCanvas = localCanvas!!
+            val renderCanvas = localCanvas!!
             val willClip = layoutCache.didOverflow
             if (willClip) {
                 val width = layoutCache.layoutSize.width.toFloat()
@@ -530,16 +530,31 @@ internal class TextStringSimpleNode(
                         textDecoration = textDecoration
                     )
                 }
-            } finally {
                 if (EnableTextSkiaLayer) {
-                    platformTextDelegate?.renderTextImage(localBitmap, layoutCache.layoutSize.width, layoutCache.layoutSize.height)
+                    val currentParagraphHashCode = paragraphHashCode()
+                    lastParagraphHashCode = if(lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
+                    localBitmap?.extensionValue = lastParagraphHashCode
+                    platformTextDelegate?.renderTextImage(localBitmap, layoutCache.layoutSize.width, layoutCache.layoutSize.height, canvas)
                 }
+            } finally {
                 if (willClip) {
                     renderCanvas.restore()
                 }
 
             }
         }
+    }
+
+    private fun paragraphHashCode(): Int {
+        var result = text.hashCode()
+        result = 31 * result + style.hashCode()
+        result = 31 * result + overflow.hashCode()
+        result = 31 * result + softWrap.hashCode()
+        result = 31 * result + maxLines
+        result = 31 * result + minLines
+        result = 31 * result + (overrideColor?.hashCode() ?: 0)
+        result = 31 * result + (layoutCache.layoutSize.hashCode() ?: 0)
+        return result
     }
 
     /**

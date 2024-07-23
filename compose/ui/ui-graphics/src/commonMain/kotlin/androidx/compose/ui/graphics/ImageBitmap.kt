@@ -49,6 +49,8 @@ interface ImageBitmap {
      */
     val config: ImageBitmapConfig
 
+    /** Extension property value */
+    var extensionValue: Int
     /**
      * Copies the pixel data within the ImageBitmap into the given array. Each value is
      * represented as ARGB values packed into an Int.
