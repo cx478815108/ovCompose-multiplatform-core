@@ -253,7 +253,7 @@ internal class UIViewLayer(
         val pivotX = transformOrigin.pivotFractionX * size.width
         val pivotY = transformOrigin.pivotFractionY * size.height
 
-        this.view.anchorPoint = CGPointMake(
+        this.view.layer.anchorPoint = CGPointMake(
             transformOrigin.pivotFractionX.toDouble(),
             transformOrigin.pivotFractionY.toDouble()
         )
