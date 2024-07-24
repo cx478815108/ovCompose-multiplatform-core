@@ -88,7 +88,7 @@ class UIViewBackedComposeController(
 
     override fun viewDidDisappear(animated: Boolean) {
         super.viewDidDisappear(animated)
-        EnableIosRenderLayer = false
+        EnableIosRenderLayerV2 = false
         kLog("viewDidDisappear RootNodeOwnerEnableDraw = true")
     }
 

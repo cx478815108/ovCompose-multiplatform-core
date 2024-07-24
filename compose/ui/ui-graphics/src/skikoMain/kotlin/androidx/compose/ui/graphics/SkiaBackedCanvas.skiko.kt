@@ -92,7 +92,7 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
 
     override fun translate(dx: Float, dy: Float) {
         if (EnableSkiaBackedCanvasLog) {
-            kLog("hashCode=${hashCode()} translate dx:${dx} dy:${dy}")
+            kLog("[SkiaBackedCanvas] translate dx:${dx} dy:${dy}")
         }
         skia.translate(dx, dy)
     }
@@ -252,7 +252,7 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
         paint: Paint
     ) {
         if (EnableSkiaBackedCanvasLog) {
-            kLog("[drawImageRect] srcOffset=${srcOffset}")
+            kLog("[drawImageRect] srcOffset=$srcOffset, srcSize=$srcSize, dstOffset=$dstOffset, dstSize$dstSize")
         }
         val bitmap = image.asSkiaBitmap()
         // TODO(gorshenev): need to use skiko's .use() rather than jvm one here.
