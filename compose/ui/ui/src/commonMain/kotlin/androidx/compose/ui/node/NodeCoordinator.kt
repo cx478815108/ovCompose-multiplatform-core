@@ -1179,7 +1179,7 @@ internal abstract class NodeCoordinator(
                 //  Position of UIViewLayer is relative to its parent layer
                 //  Any changes happened to the nodes between parent layer and current layer
                 //  will not be notified.
-                val layerPosition = parentLayerNode.localPositionOf(this, Offset.Zero)
+                val layerPosition = parentLayerNode.localPositionOf(wrappedBy!!, position.toOffset())
                 layer.move(layerPosition.round())
             }
         } else {
@@ -1195,7 +1195,7 @@ internal abstract class NodeCoordinator(
                 if (parentLayerNode == null) {
                     // Not likely to happen.
                 } else {
-                    val textPosition = parentLayerNode.localPositionOf(this, Offset.Zero)
+                    val textPosition = parentLayerNode.localPositionOf(wrappedBy!!, position.toOffset())
                     val textLayer = tail.getTextLayer()
                     parentLayerNode.layer?.updateTextLayer(textLayer, textPosition, size)
                     return true

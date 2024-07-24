@@ -54,6 +54,8 @@ actual interface PlatformRenderLayer {
     )
 }
 
+
+private const val DEBUG = false
 private var nodeId = 0
 
 internal actual class PlatformLayoutNode actual constructor(actual val layoutNode: LayoutNode) {
@@ -77,17 +79,17 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
     actual val renderLayer: PlatformRenderLayer = PlatformRenderLayer.createPlatformRenderLayer()
 
     actual fun insertAt(index: Int, node: PlatformLayoutNode) {
-        kLog("$this: insertAt($index, $node)")
+        if(DEBUG) kLog("$this: insertAt($index, $node)")
         renderLayer.insertAt(index, node.renderLayer)
     }
 
     actual fun remove(node: PlatformLayoutNode) {
-        kLog("$this: remove($node)")
+        if(DEBUG) kLog("$this: remove($node)")
         node.renderLayer.removeFromSuperLayer()
     }
 
     actual fun removeAll() {
-        kLog("$this: removeAll")
+        if(DEBUG) kLog("$this: removeAll")
         renderLayer.removeAll()
     }
 
@@ -98,7 +100,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         this.height = height
         renderLayer.setSize(width, height)
 
-        kLog("$this: onSizeChange($width, $height)")
+        if(DEBUG) kLog("$this: onSizeChange($width, $height)")
     }
 
     actual fun onPositionChange(x: Float, y: Float, zIndex: Float) {
@@ -109,21 +111,21 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         this.zIndex = zIndex
         renderLayer.setPosition(x, y, zIndex)
 
-        kLog("$this: onPositionChange($x, $y, $zIndex)")
+        if(DEBUG) kLog("$this: onPositionChange($x, $y, $zIndex)")
     }
 
     actual fun onNodePlaced() {
-        kLog("$this: onNodePlaced")
+        if(DEBUG) kLog("$this: onNodePlaced")
         renderLayer.isHidden = false
     }
 
     actual fun onNodeNotPlaced() {
-        kLog("$this: onNodeNotPlaced")
+        if(DEBUG) kLog("$this: onNodeNotPlaced")
         renderLayer.isHidden = true
     }
 
     actual fun invalidate() {
-        kLog("$this: invalidate")
+        if(DEBUG) kLog("$this: invalidate")
     }
 
     actual fun updateLayerProperties(
@@ -131,7 +133,7 @@ internal actual class PlatformLayoutNode actual constructor(actual val layoutNod
         layoutDirection: LayoutDirection,
         density: Density
     ) {
-        kLog("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, shape = ${scope.shape}$layoutDirection, $density)")
+        if(DEBUG) kLog("$this: updateLayerProperties(scale=${scope.scaleX}x${scope.scaleY}, shape = ${scope.shape}$layoutDirection, $density)")
         renderLayer.updateLayerProperties(scope, layoutDirection, density)
     }
 

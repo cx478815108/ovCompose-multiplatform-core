@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import kotlinx.cinterop.copy
+import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
 import org.jetbrains.skia.Point3
 import org.jetbrains.skia.ShadowUtils
@@ -44,13 +46,14 @@ import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.QuartzCore.CALayer
 import platform.QuartzCore.CATransaction
+import platform.QuartzCore.CATransform3DIdentity
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
 import kotlin.math.abs
 import kotlin.math.max
 
 private var lastId = 0
-private const val DEBUG = false
+private const val DEBUG = true
 
 interface IOSNativeCanvas: Canvas {
 
@@ -80,7 +83,7 @@ internal class UIViewLayer(
 ) : OwnedLayer {
     private val id = lastId++
     private var size = IntSize.Zero
-    private var position = IntOffset.Zero
+    private var position = IntOffset(-1, -1)
     private var outlineCache =
         OutlineCache(density, size, RectangleShape, LayoutDirection.Ltr)
     // Internal for testing
@@ -152,13 +155,14 @@ internal class UIViewLayer(
             val layerWidth = (size.width / Density.density).toDouble()
             val layerHeight = (size.height / Density.density).toDouble()
             withNoTransactions {
-                view.frame.useContents {
-                    view.setFrame(CGRectMake(origin.x, origin.y, layerWidth, layerHeight))
-                    canvas.layer.setFrame(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+                view.bounds.useContents {
+                    view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+                    canvas.layer.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+                    canvas.layer.anchorPoint.useContents {
+                        canvas.layer.setPosition(CGPointMake(layerWidth * x, layerHeight * y))
+                    }
                 }
             }
-            kLog("@$id = ${view.toDebugString()} setSize layerWidth:${layerWidth} layerHeight:${layerHeight}")
-
             updateMatrix()
             invalidate()
         }
@@ -168,17 +172,14 @@ internal class UIViewLayer(
         if (position != this.position) {
             this.position = position
 
-            val density = Density.density
-            val positionX = (position.x / density).toDouble()
-            val positionY = (position.y / density).toDouble()
+            val centerX = transformOrigin.pivotFractionX * size.width
+            val centerPositionX = ((position.x + centerX)  / density.density).toDouble()
+            val centerY = transformOrigin.pivotFractionY * size.height
+            val centerPositionY = ((position.y + centerY)/ density.density).toDouble()
 
             withNoTransactions {
-                view.frame.useContents {
-                    view.setFrame(CGRectMake(positionX, positionY, size.width, size.height))
-                }
+                view.setCenter(CGPointMake(centerPositionX, centerPositionY))
             }
-            kLog("@$id = ${view.toDebugString()} setPosition positionX:${positionX} positionY:${positionY}")
-
             invalidateParentLayer()
         }
     }
@@ -246,17 +247,14 @@ internal class UIViewLayer(
         }
         mutatedFields = scope.mutatedFields
 
-        this.canvas.updateLayerProperty(scope, layoutDirection, density)
+        this.view.alpha = scope.alpha.toDouble()
+        // Set properties to UIView directly.
+        // TODO: process shadow and clip.
     }
 
     private fun updateMatrix() {
         val pivotX = transformOrigin.pivotFractionX * size.width
         val pivotY = transformOrigin.pivotFractionY * size.height
-
-        this.view.layer.anchorPoint = CGPointMake(
-            transformOrigin.pivotFractionX.toDouble(),
-            transformOrigin.pivotFractionY.toDouble()
-        )
 
         matrix.reset()
         matrix.translate(x = -pivotX, y = -pivotY)
@@ -266,19 +264,34 @@ internal class UIViewLayer(
             rotateX(rotationX)
             scale(scaleX, scaleY)
         }
+
+        var transform = CATransform3DIdentity.readValue()
+            .rotateZ(rotationZ)
+            .rotateY(rotationY)
+            .rotateX(rotationX)
+            .scale(scaleX, scaleY)
+
         // Perspective transform should be applied only in case of rotations to avoid
         // multiply application in hierarchies.
         // See Android's frameworks/base/libs/hwui/RenderProperties.cpp for reference
         if (!rotationX.isZero() || !rotationY.isZero()) {
+            // The camera location is passed in inches, set in pt
+            val depth = cameraDistance * 72f
+            val value = -1f / depth
             matrix *= Matrix().apply {
-                // The camera location is passed in inches, set in pt
-                val depth = cameraDistance * 72f
-                this[2, 3] = -1f / depth
+                this[2, 3] = value
             }
+
+            transform *= CATransform3DIdentity.readValue().copy { m34 = value.toDouble() }
         }
         matrix *= Matrix().apply {
             translate(x = pivotX + translationX, y = pivotY + translationY)
         }
+
+        transform = transform.translate(
+            translationX / density.density,
+            translationY / density.density
+        )
 
         // Third column and row are irrelevant for 2D space.
         // Zeroing required to get correct inverse transformation matrix.
@@ -288,6 +301,22 @@ internal class UIViewLayer(
         matrix[0, 2] = 0f
         matrix[1, 2] = 0f
         matrix[3, 2] = 0f
+
+        transform = transform.copy {
+            m31 = 0.0
+            m32 = 0.0
+            m34 = 0.0
+            m13 = 0.0
+            m23 = 0.0
+            m43 = 0.0
+        }
+
+        this.view.layer.anchorPoint = CGPointMake(
+            transformOrigin.pivotFractionX.toDouble(),
+            transformOrigin.pivotFractionY.toDouble()
+        )
+
+        this.view.setTransform3D(transform)
     }
 
     override fun invalidate() {
@@ -317,9 +346,10 @@ internal class UIViewLayer(
 
     private fun performDrawLayer(canvas: IOSNativeCanvas, bounds: Rect) {
         if (alpha > 0) {
-            if (shadowElevation > 0) {
-                drawShadow(canvas)
-            }
+// TODO: support shadow
+//            if (shadowElevation > 0) {
+//                drawShadow(canvas)
+//            }
 
             if (clip) {
                 canvas.save()
@@ -441,7 +471,7 @@ private inline fun withNoTransactions(block: () -> Unit) {
 }
 
 private fun UIView.toDebugString(): String {
-    val origin = frame.useContents { origin.x to origin.y }
-    val size = frame.useContents { size.width to size.height }
-    return "UIView(${origin}, $size)"
+    val center = center.useContents { x to y }
+    val size = bounds.useContents { size.width to size.height }
+    return "UIView(${center}, $size)"
 }
