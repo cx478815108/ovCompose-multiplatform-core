@@ -18,6 +18,7 @@ package androidx.compose.ui.node
 
 import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
+import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.MutableRect
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.minus
 import androidx.compose.ui.unit.plus
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.unit.toSize
 
 /**
@@ -347,7 +349,7 @@ internal abstract class NodeCoordinator(
      */
     fun draw(canvas: Canvas, needTranslate: Boolean = true) {
         // Handle text..
-        if (updateTextLayer()) return
+        if (updateTextLayer() && !EnableTextSkiaLayer) return
 
         val layer = layer
         if (!EnableIosRenderLayer && layer != null) {
