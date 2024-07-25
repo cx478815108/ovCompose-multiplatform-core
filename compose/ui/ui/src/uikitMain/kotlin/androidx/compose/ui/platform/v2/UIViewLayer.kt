@@ -6,6 +6,7 @@ import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.boundingRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
@@ -17,33 +18,32 @@ import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.ReusableGraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.alphaMultiplier
-import androidx.compose.ui.graphics.asSkiaPath
-import androidx.compose.ui.graphics.kLog
-import androidx.compose.ui.graphics.nativeCanvas
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.node.OwnedLayer
 import androidx.compose.ui.platform.OutlineCache
 import androidx.compose.ui.platform.invertTo
 import androidx.compose.ui.platform.isInOutline
+import androidx.compose.ui.toCGRect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import kotlinx.cinterop.copy
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
-import org.jetbrains.skia.Point3
-import org.jetbrains.skia.ShadowUtils
+import platform.CoreFoundation.CFRelease
+import platform.CoreGraphics.CGColorCreateSRGB
+import platform.CoreGraphics.CGPathCreateWithRect
+import platform.CoreGraphics.CGPathCreateWithRoundedRect
+import platform.CoreGraphics.CGPathRef
 import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
 import platform.QuartzCore.CALayer
 import platform.QuartzCore.CATransaction
 import platform.QuartzCore.CATransform3DIdentity
@@ -53,7 +53,7 @@ import kotlin.math.abs
 import kotlin.math.max
 
 private var lastId = 0
-private const val DEBUG = true
+private const val DEBUG = false
 
 interface IOSNativeCanvas: Canvas {
 
@@ -119,7 +119,6 @@ internal class UIViewLayer(
     private var isInvalidated = true
 
     init {
-        this.view.layer.masksToBounds = true
         this.view.userInteractionEnabled = false
 
         this.view.layer.addSublayer(canvas.layer)
@@ -248,8 +247,7 @@ internal class UIViewLayer(
         mutatedFields = scope.mutatedFields
 
         this.view.alpha = scope.alpha.toDouble()
-        // Set properties to UIView directly.
-        // TODO: process shadow and clip.
+        updateShadow()
     }
 
     private fun updateMatrix() {
@@ -346,11 +344,6 @@ internal class UIViewLayer(
 
     private fun performDrawLayer(canvas: IOSNativeCanvas, bounds: Rect) {
         if (alpha > 0) {
-// TODO: support shadow
-//            if (shadowElevation > 0) {
-//                drawShadow(canvas)
-//            }
-
             if (clip) {
                 canvas.save()
                 when (val outline = outlineCache.outline) {
@@ -394,32 +387,48 @@ internal class UIViewLayer(
 
     override fun updateDisplayList() = Unit
 
-    fun drawShadow(canvas: Canvas) = with(density) {
-        val path = when (val outline = outlineCache.outline) {
-            is Outline.Rectangle -> Path().apply { addRect(outline.rect) }
-            is Outline.Rounded -> Path().apply { addRoundRect(outline.roundRect) }
-            is Outline.Generic -> outline.path
-            else -> return
+    private fun updateShadow() {
+        if (shadowElevation > 0) {
+            val density = density.density
+            val path: CGPathRef? = when (val outline = outlineCache.outline) {
+                is Outline.Rectangle -> CGPathCreateWithRect(
+                    outline.rect.toCGRect(density.toDouble()),
+                    null
+                )
+
+                is Outline.Rounded -> with(outline.roundRect) {
+                    CGPathCreateWithRoundedRect(
+                        boundingRect.toCGRect(density.toDouble()),
+                        topLeftCornerRadius.x.toDouble() / density,
+                        topLeftCornerRadius.y.toDouble() / density,
+                        null
+                    )
+                }
+
+                is Outline.Generic -> throw UnsupportedOperationException("Generic outline is not supported.")
+                else -> return
+            }
+
+            view.layer.apply {
+                shadowColor = CGColorCreateSRGB(
+                    ambientShadowColor.red.toDouble(),
+                    ambientShadowColor.green.toDouble(),
+                    ambientShadowColor.blue.toDouble(),
+                    ambientShadowColor.alpha.toDouble()
+                )
+
+                shadowPath = path
+                shadowOffset = CGSizeMake(0.0, 0.0)
+                shadowOpacity = 0.2f
+                // Android & Skia calculate shadow according to the z position (i.e. elevation) of the view.
+                // We mimic this behaviour with shadowRadius on iOS.
+                shadowRadius = minOf(shadowElevation.toDouble() / density, 10.0)
+            }
+
+            CFRelease(path)
+        } else {
+            view.layer.shadowOpacity = 0f
         }
-
-        // TODO: perspective?
-        val zParams = Point3(0f, 0f, shadowElevation)
-
-        // TODO: configurable?
-        val lightPos = Point3(0f, -300.dp.toPx(), 600.dp.toPx())
-        val lightRad = 800.dp.toPx()
-
-        val ambientAlpha = 0.039f * alpha
-        val spotAlpha = 0.19f * alpha
-        val ambientColor = ambientShadowColor.copy(alpha = ambientAlpha)
-        val spotColor = spotShadowColor.copy(alpha = spotAlpha)
-
-        ShadowUtils.drawShadow(
-            canvas.nativeCanvas, path.asSkiaPath(), zParams, lightPos,
-            lightRad,
-            ambientColor.toArgb(),
-            spotColor.toArgb(), alpha < 1f, false
-        )
     }
 
     override fun setPlaced(isPlaced: Boolean) {
