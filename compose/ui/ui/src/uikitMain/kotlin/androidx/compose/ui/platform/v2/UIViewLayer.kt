@@ -437,10 +437,13 @@ internal class UIViewLayer(
 
     override fun updateParentLayer(layer: OwnedLayer?) {
         val superView = layer?.let { (it as UIViewLayer).view } ?: rootView
-        if (superView == this.view.superview) return
-
-        this.view.removeFromSuperview()
-        superView.addSubview(this.view)
+        if (superView == this.view.superview) {
+            // Bring this view to the front to respect the drawing order.
+            superView.bringSubviewToFront(this.view)
+        } else {
+            this.view.removeFromSuperview()
+            superView.addSubview(this.view)
+        }
     }
 
     override fun updateTextLayer(textLayer: Any?, position: Offset, size: IntSize) {
