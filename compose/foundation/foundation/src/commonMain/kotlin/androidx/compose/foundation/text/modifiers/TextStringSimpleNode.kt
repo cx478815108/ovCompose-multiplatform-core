@@ -17,7 +17,6 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
@@ -27,21 +26,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.isSpecified
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -68,7 +61,6 @@ import androidx.compose.ui.semantics.showTextSubstitution
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.textSubstitution
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -486,7 +478,7 @@ internal class TextStringSimpleNode(
         }
 
         drawIntoCanvas { canvas ->
-            if (!(EnableIosRenderLayer || EnableIosRenderLayerV2) || !EnableTextSkiaLayer) {
+            if (!EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
                 localCanvas = canvas
             }
             val renderCanvas = localCanvas!!

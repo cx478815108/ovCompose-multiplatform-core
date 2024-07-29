@@ -16,7 +16,6 @@
 
 package androidx.compose.ui.graphics
 
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.Offset
 import org.jetbrains.skia.GradientStyle
@@ -33,7 +32,7 @@ internal actual fun ActualLinearGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return PlatformShader(
-        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+        nativeShader = if (EnableIosRenderLayerV2) {
             NativeShaderFactory().makeLinearGradientShader(
                 from,
                 to,
@@ -58,7 +57,7 @@ internal actual fun ActualRadialGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return PlatformShader(
-        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+        nativeShader = if (EnableIosRenderLayerV2) {
             NativeShaderFactory().makeRadialGradientShader(
                 center,
                 radius,
@@ -85,7 +84,7 @@ internal actual fun ActualSweepGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return PlatformShader(
-        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+        nativeShader = if (EnableIosRenderLayerV2) {
             NativeShaderFactory().makeSweepGradientShader(center, colors, colorStops)
         } else null,
         skiaShader = org.jetbrains.skia.Shader.makeSweepGradient(
@@ -103,7 +102,7 @@ internal actual fun ActualImageShader(
     tileModeY: TileMode
 ): Shader {
     return PlatformShader(
-        nativeShader = if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+        nativeShader = if (EnableIosRenderLayerV2) {
             NativeShaderFactory().makeImageShader(
                 image,
                 tileModeX,

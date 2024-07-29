@@ -17,7 +17,6 @@ package androidx.compose.ui.node
 
 import androidx.compose.runtime.ComposeNodeLifecycleCallback
 import androidx.compose.runtime.CompositionLocalMap
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.collection.MutableVector
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -51,7 +50,6 @@ import androidx.compose.ui.node.Nodes.PointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.platform.PlatformLayoutNode
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.simpleIdentityToString
 import androidx.compose.ui.semantics.SemanticsConfiguration
@@ -298,9 +296,6 @@ internal class LayoutNode(
             println("$instance added to $this at index $index")
         }
 
-        // iOS Binding: insert a child node at index.
-        platformLayoutNode.insertAt(index, instance.platformLayoutNode)
-
         instance._foldedParent = this
         _foldedChildren.add(index, instance)
         onZSortedChildrenInvalidated()
@@ -338,9 +333,6 @@ internal class LayoutNode(
         for (i in index + count - 1 downTo index) {
             val child = _foldedChildren.removeAt(i)
 
-            // iOS Binding: remove a child.
-            platformLayoutNode.remove(child.platformLayoutNode)
-
             onChildRemoved(child)
             if (DebugChanges) {
                 println("$child removed from $this at index $i")
@@ -356,9 +348,6 @@ internal class LayoutNode(
             onChildRemoved(_foldedChildren[i])
         }
         _foldedChildren.clear()
-
-        // iOS Binding: remove all children.
-        platformLayoutNode.removeAll()
 
         if (DebugChanges) {
             println("Removed all children from $this")
@@ -799,9 +788,6 @@ internal class LayoutNode(
     val outerLayer: OwnedLayer?
         get() = nodes.head.requireCoordinator(Nodes.Layout).wrapped?.layer
 
-    // iOS Binding: Map to native layout node.
-    val platformLayoutNode: PlatformLayoutNode = PlatformLayoutNode(this)
-
     /**
      * zIndex defines the drawing order of the LayoutNode. Children with larger zIndex are drawn
      * on top of others (the original order is used for the nodes with the same zIndex).
@@ -870,11 +856,6 @@ internal class LayoutNode(
             }
             field = value
             nodes.updateFrom(value)
-
-            if (EnableIosRenderLayer) {
-                // 更新Modifier的时候，更新一下PlatformLayoutNode创建CATextLayer
-                platformLayoutNode.addSubLayer(this)
-            }
 
             layoutDelegate.updateParentData()
             if (nodes.has(Nodes.IntermediateMeasure)) {
@@ -947,15 +928,7 @@ internal class LayoutNode(
         lookaheadPassDelegate!!.replace()
     }
 
-    internal fun draw(canvas: Canvas) {
-        if (EnableIosRenderLayer) {
-            platformLayoutNode.renderLayer.beginDraw()
-            outerCoordinator.draw(platformLayoutNode.renderLayer.adaptiveCanvas(), false)
-            platformLayoutNode.renderLayer.finishDraw()
-        } else {
-            outerCoordinator.draw(canvas)
-        }
-    }
+    internal fun draw(canvas: Canvas) = outerCoordinator.draw(canvas)
 
     /**
      * Carries out a hit test on the [PointerInputModifier]s associated with this [LayoutNode] and
@@ -1131,11 +1104,6 @@ internal class LayoutNode(
         nodes.headToTail(Nodes.GlobalPositionAware) {
             it.onGloballyPositioned(it.requireCoordinator(Nodes.GlobalPositionAware))
         }
-
-        // iOS Binding: Notify the corresponding platform node.
-        val position = parent?.outerCoordinator?.localPositionOf(outerCoordinator, Offset.Zero) ?: Offset.Zero
-        platformLayoutNode.onPositionChange(position.x, position.y, zIndex)
-        platformLayoutNode.onSizeChange(outerCoordinator.size.width ,outerCoordinator.size.height)
     }
 
     /**

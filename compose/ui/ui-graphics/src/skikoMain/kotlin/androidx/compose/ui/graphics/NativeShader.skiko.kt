@@ -1,7 +1,5 @@
 package androidx.compose.ui.graphics
 
-import androidx.compose.runtime.EnableIosRenderLayer
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.Offset
 
@@ -60,7 +58,7 @@ fun setPaintFactory(factory: (Paint) -> Any) {
 }
 
 internal fun PlatfromNativePaint(skiaPaint: Paint): Any? {
-    return if (EnableIosRenderLayer || EnableIosRenderLayerV2) {
+    return if (EnableIosRenderLayerV2) {
         nativePaintFactory?.invoke(skiaPaint) ?: throw RuntimeException("Native 侧未注入对应的 Paint 实现")
     } else {
         null

@@ -16,7 +16,6 @@
 
 package androidx.compose.ui.node
 
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.snapshots.Snapshot
@@ -347,26 +346,22 @@ internal abstract class NodeCoordinator(
     /**
      * Draws the content of the LayoutNode
      */
-    fun draw(canvas: Canvas, needTranslate: Boolean = true) {
+    fun draw(canvas: Canvas) {
         // Handle text..
         if (updateTextLayer() && !EnableTextSkiaLayer) return
 
         val layer = layer
-        if (!EnableIosRenderLayer && layer != null) {
+        if (layer != null) {
             if (EnableIosRenderLayerV2) {
                 updateLayerPosition(layer)
             }
             layer.drawLayer(canvas)
         } else {
-            if (needTranslate) {
-                val x = position.x.toFloat()
-                val y = position.y.toFloat()
-                canvas.translate(x, y)
-                drawContainedDrawModifiers(canvas)
-                canvas.translate(-x, -y)
-            } else {
-                drawContainedDrawModifiers(canvas)
-            }
+            val x = position.x.toFloat()
+            val y = position.y.toFloat()
+            canvas.translate(x, y)
+            drawContainedDrawModifiers(canvas)
+            canvas.translate(-x, -y)
         }
     }
 
@@ -462,11 +457,6 @@ internal abstract class NodeCoordinator(
                 ?: LayerPositionalProperties().also { layerPositionalProperties = it }
             layerPositionalProperties.copyFrom(graphicsLayerScope)
             layer.updateLayerProperties(
-                graphicsLayerScope,
-                layoutNode.layoutDirection,
-                layoutNode.density,
-            )
-            layoutNode.platformLayoutNode.updateLayerProperties(
                 graphicsLayerScope,
                 layoutNode.layoutDirection,
                 layoutNode.density,
@@ -1048,12 +1038,6 @@ internal abstract class NodeCoordinator(
      * Invalidates the layer that this coordinator will draw into.
      */
     open fun invalidateLayer() {
-        // iOS Binding: invalidate the corresponding platform node.
-        // May be wrapped by a LayoutModifierNodeCoordinator with same layout node.
-        if (wrapped?.layoutNode != layoutNode) {
-            layoutNode.platformLayoutNode.invalidate()
-        }
-
         val layer = layer
         if (layer != null) {
             layer.invalidate()

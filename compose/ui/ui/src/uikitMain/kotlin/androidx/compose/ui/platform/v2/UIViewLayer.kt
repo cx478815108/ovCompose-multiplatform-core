@@ -1,6 +1,5 @@
 package androidx.compose.ui.platform.v2
 
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
@@ -369,7 +368,7 @@ internal class UIViewLayer(
             } else {
                 canvas.save()
             }
-            if (!EnableIosRenderLayer && !EnableIosRenderLayerV2) {
+            if (!EnableIosRenderLayerV2) {
                 canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
                     alpha
                 } else {

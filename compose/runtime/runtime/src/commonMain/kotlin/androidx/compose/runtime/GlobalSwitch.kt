@@ -1,20 +1,8 @@
 package androidx.compose.runtime
 
-var EnableIosRenderLayer = false
-    set(value) {
-        field = value
-        if (value) {
-            EnableIosRenderLayerV2 = false
-        }
-        GlobalSwitch.notifyObservers()
-    }
-
 var EnableIosRenderLayerV2 = false
     set(value) {
         field = value
-        if (value) {
-            EnableIosRenderLayer = false
-        }
         GlobalSwitch.notifyObservers()
     }
 
@@ -37,7 +25,7 @@ object GlobalSwitch {
 
     fun notifyObservers() {
         observers.forEach {
-            it(EnableIosRenderLayerV2 || EnableIosRenderLayer)
+            it(EnableIosRenderLayerV2)
         }
     }
 }

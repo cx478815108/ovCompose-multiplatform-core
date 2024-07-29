@@ -4,7 +4,6 @@ package androidx.compose.ui.platform.v2
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableSkiaBackedCanvasLog
 import androidx.compose.ui.InternalComposeUiApi
@@ -67,6 +66,7 @@ class UIViewBackedComposeController(
         super.viewDidLoad()
         EnableIosRenderLayerV2 = true
 
+        view.layer.masksToBounds = true
         mediator.scene.setLayerFactory(layerFactory)
         mediator.setContent { content() }
     }

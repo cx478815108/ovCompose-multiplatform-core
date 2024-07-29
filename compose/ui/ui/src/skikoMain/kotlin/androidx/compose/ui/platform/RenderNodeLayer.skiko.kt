@@ -16,7 +16,6 @@
 
 package androidx.compose.ui.platform
 
-import androidx.compose.runtime.EnableIosRenderLayer
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.geometry.Rect
@@ -204,12 +203,6 @@ internal class RenderNodeLayer(
     }
 
     override fun drawLayer(canvas: Canvas) {
-        if (EnableIosRenderLayer) {
-            val bounds = size.toSize().toRect()
-            performDrawLayer(canvas, bounds)
-            return
-        }
-
         if (picture == null) {
             val bounds = size.toSize().toRect()
             val pictureCanvas = pictureRecorder.beginRecording(
@@ -278,7 +271,7 @@ internal class RenderNodeLayer(
             } else {
                 canvas.save()
             }
-            if (!EnableIosRenderLayer || !EnableIosRenderLayerV2) {
+            if (!EnableIosRenderLayerV2) {
                 canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
                     alpha
                 } else {
