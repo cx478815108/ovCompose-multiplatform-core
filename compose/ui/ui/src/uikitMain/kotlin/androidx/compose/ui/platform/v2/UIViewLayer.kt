@@ -153,14 +153,14 @@ internal class UIViewLayer(
             val layerWidth = (size.width / Density.density).toDouble()
             val layerHeight = (size.height / Density.density).toDouble()
             withNoTransactions {
-                view.bounds.useContents {
-                    view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
-                    canvas.layer.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
-                    canvas.layer.anchorPoint.useContents {
-                        canvas.layer.setPosition(CGPointMake(layerWidth * x, layerHeight * y))
-                    }
-                }
+                // IMPORTANT: set bounds instead of frame to work with transform3D properly.
+                // Frame should be ignored when transform is applied.
+                // Likely, we update the position of view by updating its center property.
+                view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+                // Updating frame of layer is meaningful, since we will always keep it not transformed.
+                canvas.layer.setFrame(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
             }
+            updateLayerCenter()
             updateMatrix()
             invalidate()
         }
@@ -169,16 +169,22 @@ internal class UIViewLayer(
     override fun move(position: IntOffset) {
         if (position != this.position) {
             this.position = position
+            updateLayerCenter()
 
-            val centerX = transformOrigin.pivotFractionX * size.width
-            val centerPositionX = ((position.x + centerX)  / density.density).toDouble()
-            val centerY = transformOrigin.pivotFractionY * size.height
-            val centerPositionY = ((position.y + centerY)/ density.density).toDouble()
-
-            withNoTransactions {
-                view.setCenter(CGPointMake(centerPositionX, centerPositionY))
-            }
             invalidateParentLayer()
+        }
+    }
+
+    private fun updateLayerCenter() {
+        val centerX = transformOrigin.pivotFractionX * size.width
+        val centerPositionX = ((position.x + centerX)  / density.density).toDouble()
+        val centerY = transformOrigin.pivotFractionY * size.height
+        val centerPositionY = ((position.y + centerY)/ density.density).toDouble()
+
+        withNoTransactions {
+            // IMPORTANT: updating the position of view with center rather than frame
+            // to respect the transformation applied in [updateMatrix].
+            view.setCenter(CGPointMake(centerPositionX, centerPositionY))
         }
     }
 
@@ -220,7 +226,12 @@ internal class UIViewLayer(
         density: Density,
     ) {
         val maybeChangedFields = scope.mutatedFields or mutatedFields
-        this.transformOrigin = scope.transformOrigin
+        if (this.transformOrigin != scope.transformOrigin) {
+            this.transformOrigin = scope.transformOrigin
+            // TODO: move this to updateMatrix together with the updating of anchorPoint
+            //  after we properly handle the transitions on the out most draw call.
+            updateLayerCenter()
+        }
         this.translationX = scope.translationX
         this.translationY = scope.translationY
         this.rotationX = scope.rotationX
