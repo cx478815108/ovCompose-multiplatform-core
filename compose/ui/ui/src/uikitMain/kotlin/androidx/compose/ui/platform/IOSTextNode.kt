@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -16,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGSizeMake
+import platform.QuartzCore.CALayer
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageView
 import platform.UIKit.UILabel
@@ -42,6 +44,7 @@ private const val tinyConstraintValue = (1 shl 13) - 1
  */
 class IOSTextNode : PlatformTextNode {
     private val uiLabel = UILabel()
+    private val layer by lazy { CALayer() }
     private var textAttribute :IOSTextAttribute? = null
     private var content: String? = null
     private var layoutWidth = 0
@@ -159,7 +162,7 @@ class IOSTextNode : PlatformTextNode {
         return fixed(safeWidth, safeHeight)
     }
 
-    override fun getLayer(): Any = uiLabel.layer
+    override fun getLayer(): Any = if (EnableTextSkiaLayer) layer else uiLabel.layer
     override fun renderTextImage(
         imageBitmap: ImageBitmap?,
         width: Int,

@@ -17,6 +17,8 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
+import androidx.compose.runtime.EnableIosRenderLayerV2
+import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,8 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
@@ -42,10 +46,12 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
+import androidx.compose.ui.node.TextLayerProvider
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateLayer
 import androidx.compose.ui.node.invalidateMeasurement
 import androidx.compose.ui.node.invalidateSemantics
+import androidx.compose.ui.platform.PlatformTextNodeFactory
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.clearTextSubstitution
 import androidx.compose.ui.semantics.getTextLayoutResult
@@ -82,7 +88,17 @@ internal class TextAnnotatedStringNode(
     private var onPlaceholderLayout: ((List<Rect?>) -> Unit)? = null,
     private var selectionController: SelectionController? = null,
     private var overrideColor: ColorProducer? = null
-) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode {
+) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode,
+    TextLayerProvider {
+    /**
+     * 平台文本的代理接口，用于代理原本Paragraph的实现
+     */
+    private val platformTextDelegate =
+        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()?.apply {
+        }
+    private var lastParagraphHashCode = 0
+    private var localBitmap: ImageBitmap? = null
+    private var localCanvas: Canvas? = null
     private var baselineCache: Map<AlignmentLine, Int>? = null
 
     private var _layoutCache: MultiParagraphLayoutCache? = null
@@ -487,13 +503,23 @@ internal class TextAnnotatedStringNode(
             val layoutCache = getLayoutCache(this)
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
+            if (!EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
+                localCanvas = canvas
+            } else {
+                ImageBitmap(textLayoutResult.size.width, textLayoutResult.size.height).let {
+                    localCanvas = Canvas(it)
+                    localBitmap = it
+                }
+            }
+            val renderCanvas = localCanvas!!
+
             val willClip = textLayoutResult.hasVisualOverflow && overflow != TextOverflow.Visible
             if (willClip) {
                 val width = textLayoutResult.size.width.toFloat()
                 val height = textLayoutResult.size.height.toFloat()
                 val bounds = Rect(Offset.Zero, Size(width, height))
-                canvas.save()
-                canvas.clipRect(bounds)
+                renderCanvas.save()
+                renderCanvas.clipRect(bounds)
             }
             try {
                 val textDecoration = style.textDecoration ?: TextDecoration.None
@@ -503,7 +529,7 @@ internal class TextAnnotatedStringNode(
                 if (brush != null) {
                     val alpha = style.alpha
                     localParagraph.paint(
-                        canvas = canvas,
+                        canvas = renderCanvas,
                         brush = brush,
                         alpha = alpha,
                         shadow = shadow,
@@ -520,12 +546,18 @@ internal class TextAnnotatedStringNode(
                         Color.Black
                     }
                     localParagraph.paint(
-                        canvas = canvas,
+                        canvas = renderCanvas,
                         color = color,
                         shadow = shadow,
                         drawStyle = drawStyle,
                         decoration = textDecoration
                     )
+                }
+                if (EnableTextSkiaLayer) {
+                    val currentParagraphHashCode = paragraphHashCode(this)
+                    lastParagraphHashCode = if(lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
+                    localBitmap?.extensionValue = lastParagraphHashCode
+                    platformTextDelegate?.renderTextImage(localBitmap, textLayoutResult.size.width, textLayoutResult.size.height, canvas)
                 }
             } finally {
                 if (willClip) {
@@ -537,4 +569,32 @@ internal class TextAnnotatedStringNode(
             drawContent()
         }
     }
+
+    private fun paragraphHashCode(density: Density): Int {
+        val layoutCache = getLayoutCache(density)
+        val textLayoutResult = layoutCache.textLayoutResult
+        var result = text.hashCode()
+        result = 31 * result + style.hashCode()
+        result = 31 * result + overflow.hashCode()
+        result = 31 * result + softWrap.hashCode()
+        result = 31 * result + maxLines
+        result = 31 * result + minLines
+        result = 31 * result + (textLayoutResult.size.hashCode() ?: 0)
+        if (style.brush == null) {
+            val overrideColorVal = overrideColor?.invoke() ?: Color.Unspecified
+            val color = if (overrideColorVal.isSpecified) {
+                overrideColorVal
+            } else if (style.color.isSpecified) {
+                style.color
+            } else {
+                Color.Black
+            }
+            result = 31 * result + color.hashCode()
+        }
+        return result
+    }
+    /**
+     * 返回平台的Layer
+     */
+    override fun getTextLayer(): Any? = platformTextDelegate?.getLayer()
 }

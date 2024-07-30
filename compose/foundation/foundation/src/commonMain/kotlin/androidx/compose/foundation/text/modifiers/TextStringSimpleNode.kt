@@ -544,8 +544,18 @@ internal class TextStringSimpleNode(
         result = 31 * result + softWrap.hashCode()
         result = 31 * result + maxLines
         result = 31 * result + minLines
-        result = 31 * result + (overrideColor?.hashCode() ?: 0)
         result = 31 * result + (layoutCache.layoutSize.hashCode() ?: 0)
+        if (style.brush == null) {
+            val overrideColorVal = overrideColor?.invoke() ?: Color.Unspecified
+            val color = if (overrideColorVal.isSpecified) {
+                overrideColorVal
+            } else if (style.color.isSpecified) {
+                style.color
+            } else {
+                Color.Black
+            }
+            result = 31 * result + color.hashCode()
+        }
         return result
     }
 
