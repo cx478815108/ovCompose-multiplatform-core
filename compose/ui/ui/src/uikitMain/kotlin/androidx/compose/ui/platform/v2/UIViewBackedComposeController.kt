@@ -84,6 +84,7 @@ class UIViewBackedComposeController(
         kLog("viewWillLayoutSubviews width:$width height:${height}")
         // 内部应该要调整 mediator.scene.platformRootRenderLayer() 到对应的大小
         mediator.setSize(width, height)
+        invalidate()
     }
 
     override fun viewDidDisappear(animated: Boolean) {

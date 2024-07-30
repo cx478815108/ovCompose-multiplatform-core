@@ -119,6 +119,7 @@ internal class UIViewLayer(
 
     init {
         this.view.userInteractionEnabled = false
+        this.view.layer.masksToBounds = true
 
         this.view.layer.addSublayer(canvas.layer)
 
