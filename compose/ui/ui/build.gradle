@@ -331,7 +331,7 @@ if(AndroidXComposePlugin.isMultiplatformEnabled(project)) {
         }
     }
     dependencies {
-        samples(project(":compose:ui:ui:ui-samples"))
+        // samples(project(":compose:ui:ui:ui-samples"))
 
         // Can't declare this in kotlin { sourceSets { androidTest.dependencies { .. } } } as that
         // leaks into instrumented tests (b/214407011)
