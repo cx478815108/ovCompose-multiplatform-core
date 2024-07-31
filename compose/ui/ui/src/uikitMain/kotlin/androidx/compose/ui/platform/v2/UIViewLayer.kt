@@ -54,21 +54,17 @@ import kotlin.math.max
 private var lastId = 0
 private const val DEBUG = false
 
-interface IOSNativeCanvas: Canvas {
+interface IOSNativeCanvas : Canvas {
 
-    val layer: CALayer
+    val view: UIView
 
     fun onPreDraw()
+
+    fun drawLayer(layer: CALayer)
 
     fun onPostDraw()
 
     fun clipRoundRect(rect: RoundRect)
-
-    fun updateLayerProperty(
-        scope: GraphicsLayerScope,
-        layoutDirection: LayoutDirection,
-        density: Density
-    )
 }
 
 var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null
@@ -85,6 +81,7 @@ internal class UIViewLayer(
     private var position = IntOffset(-1, -1)
     private var outlineCache =
         OutlineCache(density, size, RectangleShape, LayoutDirection.Ltr)
+
     // Internal for testing
     internal val matrix = Matrix()
     private val inverseMatrix: Matrix
@@ -111,17 +108,15 @@ internal class UIViewLayer(
     private var spotShadowColor: Color = DefaultShadowColor
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
-    val view: UIView = UIView()
-
     val canvas = layerBackedCanvasFactory!!.invoke()
+
+    val view: UIView = canvas.view
 
     private var isInvalidated = true
 
     init {
         this.view.userInteractionEnabled = false
-        this.view.layer.masksToBounds = true
-
-        this.view.layer.addSublayer(canvas.layer)
+        this.view.clipsToBounds = true
 
         if (DEBUG) setupDebugView()
     }
@@ -158,8 +153,6 @@ internal class UIViewLayer(
                 // Frame should be ignored when transform is applied.
                 // Likely, we update the position of view by updating its center property.
                 view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
-                // Updating frame of layer is meaningful, since we will always keep it not transformed.
-                canvas.layer.setFrame(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
             }
             updateLayerCenter()
             updateMatrix()
@@ -178,15 +171,13 @@ internal class UIViewLayer(
 
     private fun updateLayerCenter() {
         val centerX = transformOrigin.pivotFractionX * size.width
-        val centerPositionX = ((position.x + centerX)  / density.density).toDouble()
+        val centerPositionX = ((position.x + centerX) / density.density).toDouble()
         val centerY = transformOrigin.pivotFractionY * size.height
-        val centerPositionY = ((position.y + centerY)/ density.density).toDouble()
+        val centerPositionY = ((position.y + centerY) / density.density).toDouble()
 
-        withNoTransactions {
-            // IMPORTANT: updating the position of view with center rather than frame
-            // to respect the transformation applied in [updateMatrix].
-            view.setCenter(CGPointMake(centerPositionX, centerPositionY))
-        }
+        // IMPORTANT: updating the position of view with center rather than frame
+        // to respect the transformation applied in [updateMatrix].
+        view.setCenter(CGPointMake(centerPositionX, centerPositionY))
     }
 
     override fun mapOffset(point: Offset, inverse: Boolean): Offset {
@@ -381,11 +372,12 @@ internal class UIViewLayer(
                 canvas.save()
             }
             if (!EnableIosRenderLayerV2) {
-                canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
-                    alpha
-                } else {
-                    1.0f
-                }
+                canvas.alphaMultiplier =
+                    if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
+                        alpha
+                    } else {
+                        1.0f
+                    }
             }
 
             drawBlock(canvas)
