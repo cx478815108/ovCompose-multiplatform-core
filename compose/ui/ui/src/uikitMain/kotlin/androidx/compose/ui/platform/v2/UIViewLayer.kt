@@ -131,9 +131,7 @@ internal class UIViewLayer(
 
     override fun destroy() {
         isDestroyed = true
-        withNoTransactions {
-            this.view.removeFromSuperview()
-        }
+        this.view.removeFromSuperview()
         onDestroy()
     }
 
@@ -148,12 +146,10 @@ internal class UIViewLayer(
 
             val layerWidth = (size.width / Density.density).toDouble()
             val layerHeight = (size.height / Density.density).toDouble()
-            withNoTransactions {
-                // IMPORTANT: set bounds instead of frame to work with transform3D properly.
-                // Frame should be ignored when transform is applied.
-                // Likely, we update the position of view by updating its center property.
-                view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
-            }
+            // IMPORTANT: set bounds instead of frame to work with transform3D properly.
+            // Frame should be ignored when transform is applied.
+            // Likely, we update the position of view by updating its center property.
+            view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
             updateLayerCenter()
             updateMatrix()
             invalidate()
@@ -477,13 +473,6 @@ private inline fun Float.isZero(): Boolean = abs(this) <= NON_ZERO_EPSILON
 
 // TODO
 internal val Density = Density(3.0f)
-
-private inline fun withNoTransactions(block: () -> Unit) {
-    CATransaction.begin()
-    CATransaction.setDisableActions(true)
-    block()
-    CATransaction.commit()
-}
 
 private fun UIView.toDebugString(): String {
     val center = center.useContents { x to y }
