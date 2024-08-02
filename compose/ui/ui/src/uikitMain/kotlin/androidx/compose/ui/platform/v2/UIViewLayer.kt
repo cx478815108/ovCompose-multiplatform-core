@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.DefaultCameraDistance
 import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.graphics.Fields
-import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -44,7 +43,6 @@ import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.QuartzCore.CALayer
-import platform.QuartzCore.CATransaction
 import platform.QuartzCore.CATransform3DIdentity
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
@@ -330,6 +328,13 @@ internal class UIViewLayer(
             performDrawLayer(this.canvas, bounds)
             this.canvas.onPostDraw()
         }
+
+        if (canvas is IOSNativeCanvas) {
+            canvas.drawLayer(view.layer)
+        } else {
+            // Basically, this only happens to the direct child view of the root view.
+            view.superview?.bringSubviewToFront(view)
+        }
     }
 
     override fun transform(matrix: Matrix) {
@@ -436,10 +441,7 @@ internal class UIViewLayer(
 
     override fun updateParentLayer(layer: OwnedLayer?) {
         val superView = layer?.let { (it as UIViewLayer).view } ?: rootView
-        if (superView == this.view.superview) {
-            // Bring this view to the front to respect the drawing order.
-            superView.bringSubviewToFront(this.view)
-        } else {
+        if (superView != this.view.superview) {
             this.view.removeFromSuperview()
             superView.addSubview(this.view)
         }
