@@ -1,0 +1,98 @@
+package androidx.compose.ui.window
+
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.asComposeCanvas
+import org.jetbrains.skia.Canvas as SkiaCanvas
+import androidx.compose.ui.interop.UIKitInteropTransaction
+import androidx.compose.ui.platform.v2.UIViewRedrawer
+import androidx.compose.ui.uikit.RenderBackend
+import platform.Foundation.NSTimeInterval
+import platform.QuartzCore.CAMetalLayer
+import platform.UIKit.UIView
+
+@Suppress("LeakingThis")
+internal sealed class RenderingComponent {
+
+    interface Delegate {
+        fun retrieveInteropTransaction(): UIKitInteropTransaction
+        fun render(canvas: Canvas, targetTimestamp: NSTimeInterval)
+    }
+
+    var onAttachedToWindow: (() -> Unit)? = null
+
+    private val _isReadyToShowContent: MutableState<Boolean> = mutableStateOf(false)
+    val isReadyToShowContent: State<Boolean> = _isReadyToShowContent
+
+    val view: UIView = createView()
+    abstract val redrawer: Redrawer
+
+    var isForcedToPresentWithTransactionEveryFrame by redrawer::isForcedToPresentWithTransactionEveryFrame
+
+    init {
+        view.userInteractionEnabled = false
+    }
+
+    protected abstract fun createView(): UIView
+
+    fun needRedraw() = redrawer.needRedraw()
+
+    fun didMoveToWindow() {
+        val window = view.window ?: return
+
+        val screen = window.screen
+        view.contentScaleFactor = screen.scale
+        redrawer.maximumFramesPerSecond = screen.maximumFramesPerSecond
+        onAttachedToWindow?.invoke()
+        _isReadyToShowContent.value = true
+    }
+
+    fun dispose() {
+        redrawer.dispose()
+    }
+}
+
+internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingComponent() {
+    override fun createView(): UIView {
+        return RenderingUIView(this)
+    }
+
+    override val redrawer: MetalRedrawer = MetalRedrawer(
+        view.layer as CAMetalLayer,
+        callbacks = object : RedrawerCallbacks {
+            override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
+                renderDelegate.render(canvas, targetTimestamp)
+            }
+
+            override fun retrieveInteropTransaction(): UIKitInteropTransaction =
+                renderDelegate.retrieveInteropTransaction()
+        }
+    )
+}
+
+internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingComponent() {
+    override fun createView(): UIView {
+        return RenderingUIViewForUIViewBackend(this)
+    }
+
+    override val redrawer: Redrawer = UIViewRedrawer(object : RedrawerCallbacks {
+        override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
+            renderDelegate.render(canvas, targetTimestamp)
+        }
+
+        override fun retrieveInteropTransaction(): UIKitInteropTransaction =
+            renderDelegate.retrieveInteropTransaction()
+    })
+}
+
+internal fun RenderingComponent(
+    backend: RenderBackend,
+    renderDelegate: RenderingComponent.Delegate
+): RenderingComponent {
+    return when (backend) {
+        RenderBackend.Skia -> RenderingComponentForSkia(renderDelegate)
+        RenderBackend.UIView -> RenderingComponentForUIView(renderDelegate)
+    }
+}

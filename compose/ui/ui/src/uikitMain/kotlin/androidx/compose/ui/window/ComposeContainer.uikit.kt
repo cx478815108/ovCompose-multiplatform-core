@@ -36,18 +36,16 @@ import androidx.compose.ui.scene.MultiLayerComposeScene
 import androidx.compose.ui.scene.SceneLayout
 import androidx.compose.ui.scene.SingleLayerComposeScene
 import androidx.compose.ui.scene.UIViewComposeSceneLayer
-import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.LocalInterfaceOrientation
 import androidx.compose.ui.uikit.PlistSanityCheck
+import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.CMPViewController
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastForEach
-import kotlin.coroutines.CoroutineContext
-import kotlin.math.roundToInt
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExportObjCClass
 import kotlinx.cinterop.ObjCAction
@@ -75,7 +73,6 @@ import platform.UIKit.UIContentSizeCategoryExtraSmall
 import platform.UIKit.UIContentSizeCategoryLarge
 import platform.UIKit.UIContentSizeCategoryMedium
 import platform.UIKit.UIContentSizeCategorySmall
-import platform.UIKit.UIScreen
 import platform.UIKit.UITraitCollection
 import platform.UIKit.UIUserInterfaceLayoutDirection
 import platform.UIKit.UIUserInterfaceStyle
@@ -84,6 +81,8 @@ import platform.UIKit.UIViewController
 import platform.UIKit.UIViewControllerTransitionCoordinatorProtocol
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.CoroutineContext
+import kotlin.math.roundToInt
 
 private val coroutineDispatcher = Dispatchers.Main
 
@@ -284,9 +283,9 @@ internal class ComposeContainer(
         ComposeSceneContextImpl(platformContext)
 
     @OptIn(ExperimentalComposeApi::class)
-    private fun createSkikoUIView(renderRelegate: RenderingUIView.Delegate): RenderingUIView =
-        RenderingUIView(renderDelegate = renderRelegate).apply {
-            opaque = configuration.opaque
+    private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
+        RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
+            view.opaque = configuration.opaque
         }
 
     @OptIn(ExperimentalComposeApi::class)
@@ -329,7 +328,7 @@ internal class ComposeContainer(
             focusStack = focusStack,
             windowContext = windowContext,
             coroutineContext = coroutineDispatcher,
-            renderingUIViewFactory = ::createSkikoUIView,
+            renderingComponentFactory = ::createRenderingComponent,
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {

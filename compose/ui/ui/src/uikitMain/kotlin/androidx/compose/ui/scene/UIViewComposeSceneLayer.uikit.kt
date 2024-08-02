@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.window.ComposeContainer
 import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.ProvideContainerCompositionLocals
-import androidx.compose.ui.window.RenderingUIView
+import androidx.compose.ui.window.RenderingComponent
 import kotlin.coroutines.CoroutineContext
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.readValue
@@ -54,7 +54,7 @@ internal class UIViewComposeSceneLayer(
     private val composeContainer: ComposeContainer,
     private val initDensity: Density,
     private val initLayoutDirection: LayoutDirection,
-    configuration: ComposeUIViewControllerConfiguration,
+    private val configuration: ComposeUIViewControllerConfiguration,
     focusStack: FocusStack<UIView>?,
     windowContext: PlatformWindowContext,
     compositionContext: CompositionContext,
@@ -114,7 +114,7 @@ internal class UIViewComposeSceneLayer(
             focusStack = focusStack,
             windowContext = windowContext,
             coroutineContext = compositionContext.effectCoroutineContext,
-            renderingUIViewFactory = ::createSkikoUIView,
+            renderingComponentFactory = ::createRenderingComponent,
             composeSceneFactory = ::createComposeScene
         )
     }
@@ -128,9 +128,9 @@ internal class UIViewComposeSceneLayer(
         composeContainer.attachLayer(this)
     }
 
-    private fun createSkikoUIView(renderDelegate: RenderingUIView.Delegate): RenderingUIView =
-        RenderingUIView(renderDelegate = renderDelegate).apply {
-            opaque = false
+    private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
+        RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
+            view.opaque = false
         }
 
     private fun createComposeScene(

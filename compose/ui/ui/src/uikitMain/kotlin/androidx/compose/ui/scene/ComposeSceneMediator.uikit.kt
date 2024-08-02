@@ -23,7 +23,7 @@ import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.asComposeCanvas
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.HistoricalChange
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -42,12 +42,14 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.platform.UIKitTextInputService
+import androidx.compose.ui.platform.v2.UIViewLayerFactory
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.toDpRect
 import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 import androidx.compose.ui.uikit.LocalKeyboardOverlapHeight
+import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
@@ -61,7 +63,7 @@ import androidx.compose.ui.window.InteractionUIView
 import androidx.compose.ui.window.InteropContainer
 import androidx.compose.ui.window.KeyboardEventHandler
 import androidx.compose.ui.window.KeyboardVisibilityListenerImpl
-import androidx.compose.ui.window.RenderingUIView
+import androidx.compose.ui.window.RenderingComponent
 import androidx.compose.ui.window.UITouchesEventPhase
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.floor
@@ -70,7 +72,6 @@ import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ObjCAction
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
-import org.jetbrains.skia.Canvas
 import org.jetbrains.skiko.SkikoKeyboardEvent
 import platform.CoreGraphics.CGAffineTransformIdentity
 import platform.CoreGraphics.CGAffineTransformInvert
@@ -144,16 +145,15 @@ private class RenderingUIViewDelegateImpl(
     private val interopContext: UIKitInteropContext,
     private val getBoundsInPx: () -> IntRect,
     private val scene: ComposeScene
-) : RenderingUIView.Delegate {
+) : RenderingComponent.Delegate {
     override fun retrieveInteropTransaction(): UIKitInteropTransaction =
         interopContext.retrieve()
 
     override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
-        val composeCanvas = canvas.asComposeCanvas()
         val topLeft = getBoundsInPx().topLeft.toOffset()
-        composeCanvas.translate(-topLeft.x, -topLeft.y)
-        scene.render(composeCanvas, targetTimestamp.toNanoSeconds())
-        composeCanvas.translate(topLeft.x, topLeft.y)
+        canvas.translate(-topLeft.x, -topLeft.y)
+        scene.render(canvas, targetTimestamp.toNanoSeconds())
+        canvas.translate(topLeft.x, topLeft.y)
     }
 }
 
@@ -192,7 +192,7 @@ internal class ComposeSceneMediator(
     private val focusStack: FocusStack<UIView>?,
     private val windowContext: PlatformWindowContext,
     val coroutineContext: CoroutineContext,
-    private val renderingUIViewFactory: (RenderingUIView.Delegate) -> RenderingUIView,
+    private val renderingComponentFactory: (RenderingComponent.Delegate) -> RenderingComponent,
     composeSceneFactory: (
         invalidate: () -> Unit,
         platformContext: PlatformContext,
@@ -225,8 +225,13 @@ internal class ComposeSceneMediator(
         }
     private val focusManager get() = scene.focusManager
 
+    private val renderingComponent by lazy {
+        renderingComponentFactory(renderDelegate)
+    }
+
+    @OptIn(ExperimentalComposeApi::class)
     private val renderingView by lazy {
-        renderingUIViewFactory(renderDelegate)
+        renderingComponent.view.also { it.opaque = configuration.opaque }
     }
 
     /**
@@ -245,7 +250,7 @@ internal class ComposeSceneMediator(
             touchesDelegate = touchesDelegate,
             updateTouchesCount = { count ->
                 val needHighFrequencyPolling = count > 0
-                renderingView.redrawer.needsProactiveDisplayLink = needHighFrequencyPolling
+                renderingComponent.redrawer.needsProactiveDisplayLink = needHighFrequencyPolling
             },
             checkBounds = { dpPoint: DpOffset ->
                 val point = dpPoint.toOffset(container.systemDensity)
@@ -371,11 +376,15 @@ internal class ComposeSceneMediator(
         interactionView.hitTest(point, withEvent)
 
     init {
-        renderingView.onAttachedToWindow = {
-            renderingView.onAttachedToWindow = null
+        renderingComponent.onAttachedToWindow = {
+            renderingComponent.onAttachedToWindow = null
             viewWillLayoutSubviews()
             this.onAttachedToWindow?.invoke()
             focusStack?.pushAndFocus(interactionView)
+        }
+
+        if (configuration.renderBackend == RenderBackend.UIView) {
+            scene.setLayerFactory(UIViewLayerFactory(renderingView))
         }
 
         rootView.translatesAutoresizingMaskIntoConstraints = false
@@ -410,7 +419,7 @@ internal class ComposeSceneMediator(
                  *   https://developer.apple.com/documentation/uikit/uiviewcontroller/4195485-viewisappearing
                  *   It is public for iOS 17 and hope back ported for iOS 13 as well (but we need to check)
                  */
-                if (renderingView.isReadyToShowContent.value) {
+                if (renderingComponent.isReadyToShowContent.value) {
                     ProvideComposeSceneMediatorCompositionLocals {
                         content()
                     }
@@ -446,8 +455,8 @@ internal class ComposeSceneMediator(
         )
 
     fun dispose() {
-        focusStack?.popUntilNext(renderingView)
-        renderingView.dispose()
+        focusStack?.popUntilNext(interactionView)
+        renderingComponent.dispose()
         interactionView.dispose()
         rootView.removeFromSuperview()
         scene.close()
@@ -456,7 +465,7 @@ internal class ComposeSceneMediator(
         interopContext.retrieve().actions.forEach { it.invoke() }
     }
 
-    fun onComposeSceneInvalidate() = renderingView.needRedraw()
+    fun onComposeSceneInvalidate() = renderingComponent.needRedraw()
 
     fun setLayout(value: SceneLayout) {
         _layout = value
@@ -567,7 +576,7 @@ internal class ComposeSceneMediator(
             )
         }
 
-        renderingView.isForcedToPresentWithTransactionEveryFrame = true
+        renderingComponent.isForcedToPresentWithTransactionEveryFrame = true
 
         setLayout(SceneLayout.UseConstraintsToCenter(size = targetSize))
         renderingView.transform = coordinator.targetTransform
@@ -581,7 +590,7 @@ internal class ComposeSceneMediator(
             completion = {
                 startSnapshotView.removeFromSuperview()
                 setLayout(SceneLayout.UseConstraintsToFillContainer)
-                renderingView.isForcedToPresentWithTransactionEveryFrame = false
+                renderingComponent.isForcedToPresentWithTransactionEveryFrame = false
             }
         )
     }

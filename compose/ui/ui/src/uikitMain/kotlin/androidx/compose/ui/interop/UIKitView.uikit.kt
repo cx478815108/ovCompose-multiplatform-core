@@ -116,7 +116,7 @@ fun <T : UIView> UIKitView(
                 rectInPixels = newRectInPixels
             }
         }.drawBehind {
-            drawRect(Color.Transparent, blendMode = BlendMode.DstAtop) // draw transparent hole
+            // drawRect(Color.Transparent, blendMode = BlendMode.DstAtop) // draw transparent hole
         }.let {
             if (interactive) {
                 it.then(InteropViewCatchPointerModifier())

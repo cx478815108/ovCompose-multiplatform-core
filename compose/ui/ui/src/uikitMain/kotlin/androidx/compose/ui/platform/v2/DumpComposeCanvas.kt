@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 
 
-internal class NativeEmptyCanvas : Canvas {
+internal class DumpComposeCanvas : Canvas {
     override fun save() {
     }
 
