@@ -43,133 +43,17 @@ private const val tinyConstraintValue = (1 shl 13) - 1
  * IOS平台的文本节点
  */
 class IOSTextNode : PlatformTextNode {
-    private val uiLabel = UILabel()
-    private val layer by lazy { CALayer() }
-    private var textAttribute :IOSTextAttribute? = null
-    private var content: String? = null
-    private var layoutWidth = 0
-    private var layoutHeight = 0
     private val paint = Paint()
-    override fun updateLayoutRelatedArgs(
-        style: TextStyle,
-        minLines: Int,
-        maxLines: Int,
-        softWrap: Boolean,
-        fontFamilyResolver: FontFamily.Resolver,
-        overflow: TextOverflow,
-        color: Color
-    ): Boolean {
-        textAttribute = IOSTextAttribute(
-            style,
-            minLines,
-            maxLines,
-            softWrap,
-            fontFamilyResolver,
-            overflow,
-            color
-        )
-        uiLabel.numberOfLines = maxLines.toLong()
-        applyPropertyToUILabel(content, textAttribute)
-        return true
-    }
 
-    override fun updateText(text: String): Boolean {
-        if (text == uiLabel.text) {
-            return false
-        }
-        content = text
-        applyPropertyToUILabel(content, textAttribute)
-        return true
-    }
-
-    private fun applyPropertyToUILabel(content: String?, textAttribute: IOSTextAttribute?): Unit {
-        content?.let { safeContent ->
-            textAttribute?.let { safeTextAttribute ->
-                val attributeString = IOSTextAttributeUtils.attributeStringFromTextAttributes(safeContent, safeTextAttribute)
-                uiLabel.setAttributedText(attributeString)
-            }
-        }
-    }
-
-    override fun ContentDrawScope.draw() {
-        // DO Nothing
-    }
-
-    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
-        measurable: IntrinsicMeasurable,
-        width: Int
-    ): Int {
-        return layoutHeight;
-    }
-
-    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
-        measurable: IntrinsicMeasurable,
-        height: Int
-    ): Int {
-        return layoutWidth;
-    }
-
-    override fun IntrinsicMeasureScope.minIntrinsicHeight(
-        measurable: IntrinsicMeasurable,
-        width: Int
-    ): Int {
-        return layoutHeight;
-    }
-
-    override fun IntrinsicMeasureScope.minIntrinsicWidth(
-        measurable: IntrinsicMeasurable,
-        height: Int
-    ): Int {
-        return layoutWidth;
-    }
-
-    private fun refreshUILabel(): Unit {
-        uiLabel.setNeedsDisplay()
-        uiLabel.layoutIfNeeded()
-    }
-
-    override fun MeasureScope.measure(
-        measurable: Measurable,
-        constraints: Constraints
-    ): MeasureResult {
-        uiLabel.sizeThatFits(CGSizeMake(constraints.maxWidth.toDouble() / density, constraints.maxHeight.toDouble() / density)).useContents {
-            layoutWidth = (width * density).toInt()
-            layoutHeight = (height * density).toInt()
-        }
-        refreshUILabel()
-        val placeable = measurable.measure(
-            Constraints.fixedCoerceHeightAndWidthForBits(
-                layoutWidth,
-                layoutHeight
-            )
-        )
-        return layout(layoutWidth, layoutHeight) {
-            placeable.placeRelative(0, 0)
-        }
-    }
-
-    private fun Constraints.Companion.fixedCoerceHeightAndWidthForBits(
-        width: Int,
-        height: Int
-    ): Constraints {
-        val safeWidth = minOf(width, bigConstraintValue - 1)
-        val safeHeight = when {
-            safeWidth < tinyConstraintValue -> minOf(height, bigConstraintValue - 1)
-            safeWidth < smallConstraintValue -> minOf(height, mediumConstraintValue - 1)
-            safeWidth < mediumConstraintValue -> minOf(height, smallConstraintValue - 1)
-            else -> minOf(height, tinyConstraintValue - 1)
-        }
-        return fixed(safeWidth, safeHeight)
-    }
-
-    override fun getLayer(): Any = if (EnableTextSkiaLayer) layer else uiLabel.layer
+    // width, height暂时保留
     override fun renderTextImage(
         imageBitmap: ImageBitmap?,
         width: Int,
         height: Int,
         nativeCanvas: androidx.compose.ui.graphics.Canvas
     ) {
-        val bitmap = imageBitmap?: return
-        nativeCanvas.drawImage(imageBitmap, Offset.Zero, paint)
+        imageBitmap?.let {
+            nativeCanvas.drawImage(it, Offset.Zero, paint)
+        }
     }
 }

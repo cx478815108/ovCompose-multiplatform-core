@@ -46,7 +46,6 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
-import androidx.compose.ui.node.TextLayerProvider
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateLayer
 import androidx.compose.ui.node.invalidateMeasurement
@@ -86,27 +85,12 @@ internal class TextStringSimpleNode(
     private var maxLines: Int = Int.MAX_VALUE,
     private var minLines: Int = DefaultMinLines,
     private var overrideColor: ColorProducer? = null
-) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode,
-    TextLayerProvider {
-
+) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode {
     /**
      * 平台文本的代理接口，用于代理原本Paragraph的实现
      */
     private val platformTextDelegate =
-        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()?.apply {
-            if (!EnableTextSkiaLayer) {
-                this.updateText(text)
-                this.updateLayoutRelatedArgs(
-                    style,
-                    minLines,
-                    maxLines,
-                    softWrap,
-                    fontFamilyResolver,
-                    overflow,
-                    overrideColor?.invoke() ?: Color.Black
-                )
-            }
-        }
+        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()
     private var lastParagraphHashCode = 0
     private var localBitmap: ImageBitmap? = null
     private var localCanvas: Canvas? = null
@@ -153,12 +137,6 @@ internal class TextStringSimpleNode(
      * Element has text params to update
      */
     fun updateText(text: String): Boolean {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-                return this.updateText(text)
-            }
-        }
-
         if (this.text == text) return false
         this.text = text
         clearSubstitution()
@@ -176,20 +154,6 @@ internal class TextStringSimpleNode(
         fontFamilyResolver: FontFamily.Resolver,
         overflow: TextOverflow
     ): Boolean {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-               return updateLayoutRelatedArgs(
-                    style,
-                    minLines,
-                    maxLines,
-                    softWrap,
-                    fontFamilyResolver,
-                    overflow,
-                    overrideColor?.invoke() ?: Color.Black
-                )
-            }
-        }
-
         var changed: Boolean
 
         changed = !this.style.hasSameLayoutAffectingAttributes(style)
@@ -369,16 +333,6 @@ internal class TextStringSimpleNode(
         measurable: Measurable,
         constraints: Constraints
     ): MeasureResult {
-
-        if (!EnableTextSkiaLayer) {
-            val result = platformTextDelegate?.run {
-                measure(measurable, constraints)
-            }
-            if (result != null) {
-                return result
-            }
-        }
-
         val layoutCache = getLayoutCache(this)
         val didChangeLayout = layoutCache.layoutWithConstraints(constraints, layoutDirection)
         // ensure measure restarts when hasStaleResolvedFonts by reading in measure
@@ -418,11 +372,6 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         height: Int
     ): Int {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-                return minIntrinsicWidth(measurable, height)
-            }
-        }
         return getLayoutCache(this).minIntrinsicWidth(layoutDirection)
     }
 
@@ -430,11 +379,6 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         width: Int
     ): Int {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-                return minIntrinsicHeight(measurable, width)
-            }
-        }
         return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
     }
 
@@ -442,11 +386,6 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         height: Int
     ): Int {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-                return maxIntrinsicWidth(measurable, height)
-            }
-        }
         return getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
     }
 
@@ -454,11 +393,6 @@ internal class TextStringSimpleNode(
         measurable: IntrinsicMeasurable,
         width: Int
     ): Int {
-        if (!EnableTextSkiaLayer) {
-            platformTextDelegate?.run {
-                return maxIntrinsicHeight(measurable, width)
-            }
-        }
         return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
     }
 
@@ -558,9 +492,4 @@ internal class TextStringSimpleNode(
         }
         return result
     }
-
-    /**
-     * 返回平台的Layer
-     */
-    override fun getTextLayer(): Any? = platformTextDelegate?.getLayer()
 }

@@ -347,9 +347,6 @@ internal abstract class NodeCoordinator(
      * Draws the content of the LayoutNode
      */
     fun draw(canvas: Canvas) {
-        // Handle text..
-        if (updateTextLayer() && !EnableTextSkiaLayer) return
-
         val layer = layer
         if (layer != null) {
             if (EnableIosRenderLayerV2) {
@@ -1171,24 +1168,6 @@ internal abstract class NodeCoordinator(
         } else {
             layer.move(position)
         }
-    }
-
-    private fun updateTextLayer(): Boolean {
-        if (EnableIosRenderLayerV2) {
-            val tail = this.tail
-            if (tail is TextLayerProvider) {
-                val parentLayerNode = parentLayerNode
-                if (parentLayerNode == null) {
-                    // Not likely to happen.
-                } else {
-                    val textPosition = parentLayerNode.localPositionOf(wrappedBy!!, position.toOffset())
-                    val textLayer = tail.getTextLayer()
-                    parentLayerNode.layer?.updateTextLayer(textLayer, textPosition, size)
-                    return true
-                }
-            }
-        }
-        return false
     }
 
     /**

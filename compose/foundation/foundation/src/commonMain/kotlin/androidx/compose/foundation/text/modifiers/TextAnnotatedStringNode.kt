@@ -46,7 +46,6 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.SemanticsModifierNode
-import androidx.compose.ui.node.TextLayerProvider
 import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.invalidateLayer
 import androidx.compose.ui.node.invalidateMeasurement
@@ -88,14 +87,12 @@ internal class TextAnnotatedStringNode(
     private var onPlaceholderLayout: ((List<Rect?>) -> Unit)? = null,
     private var selectionController: SelectionController? = null,
     private var overrideColor: ColorProducer? = null
-) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode,
-    TextLayerProvider {
+) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode {
     /**
      * 平台文本的代理接口，用于代理原本Paragraph的实现
      */
     private val platformTextDelegate =
-        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()?.apply {
-        }
+        PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()
     private var lastParagraphHashCode = 0
     private var localBitmap: ImageBitmap? = null
     private var localCanvas: Canvas? = null
@@ -493,6 +490,7 @@ internal class TextAnnotatedStringNode(
     ) {
         return contentDrawScope.draw()
     }
+
     override fun ContentDrawScope.draw() {
         if (!isAttached) {
             // no-up for !isAttached. The node will invalidate when attaching again.
@@ -555,9 +553,15 @@ internal class TextAnnotatedStringNode(
                 }
                 if (EnableTextSkiaLayer) {
                     val currentParagraphHashCode = paragraphHashCode(this)
-                    lastParagraphHashCode = if(lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
+                    lastParagraphHashCode =
+                        if (lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
                     localBitmap?.extensionValue = lastParagraphHashCode
-                    platformTextDelegate?.renderTextImage(localBitmap, textLayoutResult.size.width, textLayoutResult.size.height, canvas)
+                    platformTextDelegate?.renderTextImage(
+                        localBitmap,
+                        textLayoutResult.size.width,
+                        textLayoutResult.size.height,
+                        canvas
+                    )
                 }
             } finally {
                 if (willClip) {
@@ -593,8 +597,4 @@ internal class TextAnnotatedStringNode(
         }
         return result
     }
-    /**
-     * 返回平台的Layer
-     */
-    override fun getTextLayer(): Any? = platformTextDelegate?.getLayer()
 }
