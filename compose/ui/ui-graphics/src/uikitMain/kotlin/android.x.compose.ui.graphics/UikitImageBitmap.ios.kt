@@ -19,50 +19,41 @@ package android.x.compose.ui.graphics
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageBitmapConfig
 import androidx.compose.ui.graphics.SkiaBackedImageBitmap
-import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
-import kotlinx.cinterop.convert
-import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.toCValues
-import org.jetbrains.skia.Bitmap
-import platform.CoreFoundation.CFDataCreate
-import platform.CoreFoundation.CFRelease
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.useContents
+import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGColorSpaceGetModel
 import platform.CoreGraphics.CGImageGetBitmapInfo
 import platform.CoreGraphics.CGImageGetBitsPerComponent
 import platform.CoreGraphics.CGImageGetBitsPerPixel
 import platform.CoreGraphics.CGImageGetColorSpace
-import platform.CoreGraphics.CGImageGetHeight
-import platform.CoreGraphics.CGImageGetWidth
 import platform.CoreGraphics.CGImageRef
-import platform.CoreGraphics.CGImageRelease
-import platform.CoreGraphics.CGImageRetain
 import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
-import platform.ImageIO.CGImageSourceCreateImageAtIndex
-import platform.ImageIO.CGImageSourceCreateWithData
-import kotlin.native.ref.createCleaner
+import platform.Foundation.NSData
+import platform.Foundation.dataWithBytes
+import platform.UIKit.UIImage
 
-class UikitImageBitmap(internal val bitmap: CGImageRef) : ImageBitmap {
+class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
 
-    // TODO, 如果单纯使用 Kotlin-Native 的Cleaner，可能会在kotlin-native没有引用了，
-    // 但是iOS的控件还在使用这个CGImage，需要进一步看看会不会crash，后续看怎么进一步处理。
-    private val cleaner = createCleaner(bitmap) {
-        CGImageRelease(it)
-    }
     override val width: Int
-        get() = CGImageGetWidth(bitmap).toInt()
+        get() = uiImage.size.useContents {
+            width.toInt()
+        }
     override val height: Int
-        get() = CGImageGetHeight(bitmap).toInt()
+        get() = uiImage.size.useContents {
+            height.toInt()
+        }
     override val config: ImageBitmapConfig
-        get() = imageFormatFromCGImage(bitmap)
+        get() = imageFormatFromCGImage(uiImage.CGImage)
     // TODO, 获取真实的ColorSpace
     override val colorSpace: ColorSpace
         get() = ColorSpaces.Srgb
     override val hasAlpha: Boolean
-        get() = (CGImageGetBitmapInfo(bitmap).toInt() and kCGBitmapAlphaInfoMask.toInt()) != 0
+        get() = (CGImageGetBitmapInfo(uiImage.CGImage).toInt() and kCGBitmapAlphaInfoMask.toInt()) != 0
 
     override var extensionValue: Int = 0
     override fun readPixels(
@@ -74,17 +65,15 @@ class UikitImageBitmap(internal val bitmap: CGImageRef) : ImageBitmap {
         bufferOffset: Int,
         stride: Int
     ) {
-        // TODO
-        memScoped {
-        }
+        // TODO 暂时不需要
     }
 
     override fun prepareToDraw() {
-        // TODO
+        // TODO 暂时不需要
     }
 
 
-    private fun imageFormatFromCGImage(imageRef: CGImageRef): ImageBitmapConfig {
+    private fun imageFormatFromCGImage(imageRef: CGImageRef?): ImageBitmapConfig {
         val colorSpace = CGImageGetColorSpace(imageRef)
         val colorSpaceModel = CGColorSpaceGetModel(colorSpace)
         val bitsPerComponent = CGImageGetBitsPerComponent(imageRef).toInt()
@@ -109,28 +98,18 @@ class UikitImageBitmap(internal val bitmap: CGImageRef) : ImageBitmap {
 
 }
 
-fun ByteArray.toCGImageRef(): ImageBitmap? {
-    // 将 ByteArray 转换为 NSData
-    val imageData = this
-    val nsData = memScoped {
-        CFDataCreate(null, imageData.toUByteArray().toCValues(), imageData.size.convert())
+fun ByteArray.toUIImage(): ImageBitmap? {
+    val uiImage = this.usePinned {
+        val data = NSData.dataWithBytes(it.addressOf(0), size.toULong())
+        UIImage(data)
     }
-    // 创建 CGImageSourceRef 对象
-    val imageSource = CGImageSourceCreateWithData(nsData, null)
 
-    // 从 CGImageSourceRef 创建 CGImageRef 对象
-    val cgImage = CGImageSourceCreateImageAtIndex(imageSource, 0U, null)
-
-    // 释放资源
-    CFRelease(imageSource)
-    return cgImage?.let {
-        UikitImageBitmap(it)
-    }
+    return UikitImageBitmap(uiImage)
 }
 
 fun ImageBitmap.asCGImage(): CGImageRef? =
     when (this) {
-        is UikitImageBitmap -> bitmap
+        is UikitImageBitmap -> uiImage.CGImage()
         is SkiaBackedImageBitmap -> bitmapToCGImage(bitmap)?.CGImage
         else -> throw UnsupportedOperationException("Unable to obtain CGImageRef")
     }
