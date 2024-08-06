@@ -2,7 +2,9 @@ package androidx.compose.ui.window
 
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGPoint
+import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.UIKit.UIEvent
 import platform.UIKit.UIView
@@ -18,6 +20,19 @@ internal class RenderingUIViewForUIViewBackend(
     )
 ) {
 
+    /**
+     * Canvas used in UIViewBackend will not respond to any operation.
+     * Set bounds of this view to match with the translation applies to canvas before drawing.
+     * See [androidx.compose.ui.scene.RenderingUIViewDelegateImpl.render]
+     */
+    override fun setFrame(frame: CValue<CGRect>) {
+        super.setFrame(frame)
+        setBounds(frame.useContents {
+            // This will bring the content at (x, y) to the left-top corner of its frame.
+            CGRectMake(origin.x, origin.y, size.width, size.height)
+        })
+    }
+
     override fun didMoveToWindow() {
         super.didMoveToWindow()
         EnableIosRenderLayerV2 = true
@@ -25,7 +40,7 @@ internal class RenderingUIViewForUIViewBackend(
     }
 
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
-        val view =  super.hitTest(point, withEvent)
+        val view = super.hitTest(point, withEvent)
         return if (view === this) null else view
     }
 
