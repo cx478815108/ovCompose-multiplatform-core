@@ -37,10 +37,14 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.uikit.LocalRenderBackend
+import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.toSize
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.CValue
 import platform.CoreGraphics.CGRect
@@ -72,6 +76,116 @@ private val DefaultViewControllerResize: UIViewController.(CValue<CGRect>) -> Un
  */
 @Composable
 fun <T : UIView> UIKitView(
+    factory: () -> T,
+    modifier: Modifier,
+    update: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
+    interactive: Boolean = true,
+) {
+    val renderBackend = LocalRenderBackend.current
+    when(renderBackend) {
+        RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
+        RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive)
+    }
+}
+
+/**
+ * @param factory The block creating the [UIView] to be composed.
+ * @param modifier The modifier to be applied to the layout. Size should be specified in modifier.
+ * Modifier may contains crop() modifier with different shapes.
+ * @param update A callback to be invoked after the layout is inflated.
+ * @param background A color of [UIView] background wrapping the view created by [factory].
+ * @param onRelease A callback invoked as a signal that this view instance has exited the
+ * composition hierarchy entirely and will not be reused again. Any additional resources used by the
+ * View should be freed at this time.
+ * @param onResize May be used to custom resize logic.
+ * @param interactive If true, then user touches will be passed to this UIView
+ */
+@Composable
+private fun <T : UIView> UIKitViewForUIViewBackend(
+    factory: () -> T,
+    modifier: Modifier,
+    update: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
+    interactive: Boolean = true,
+) {
+    val embeddedInteropComponent = remember {
+        EmbeddedInteropForUIViewBackend(onRelease)
+    }
+    val density = LocalDensity.current.density
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val interopContext = LocalUIKitInteropContext.current
+
+    Place(
+        Modifier.uiViewLayer { view ->
+            embeddedInteropComponent.wrappingView = view
+            view.userInteractionEnabled = interactive
+        }.then(modifier).onGloballyPositioned { coordinates ->
+            if (size != coordinates.size) {
+                val newSize = coordinates.size.toSize() / density
+                interopContext.deferAction {
+                    onResize(
+                        embeddedInteropComponent.component,
+                        CGRectMake(0.0, 0.0, newSize.width.toDouble(), newSize.height.toDouble()),
+                    )
+                }
+                size = coordinates.size
+            }
+        }.let {
+            if (interactive) {
+                it.then(InteropViewCatchPointerModifier())
+            } else {
+                it
+            }
+        }
+    )
+
+    DisposableEffect(Unit) {
+        embeddedInteropComponent.component = factory()
+        embeddedInteropComponent.updater = Updater(embeddedInteropComponent.component, update) {
+            interopContext.deferAction(action = it)
+        }
+
+        interopContext.deferAction(UIKitInteropViewHierarchyChange.VIEW_ADDED) {
+            embeddedInteropComponent.addToHierarchy()
+        }
+
+        onDispose {
+            interopContext.deferAction(UIKitInteropViewHierarchyChange.VIEW_REMOVED) {
+                embeddedInteropComponent.removeFromHierarchy()
+            }
+        }
+    }
+
+    LaunchedEffect(background) {
+        interopContext.deferAction {
+            embeddedInteropComponent.setBackgroundColor(background)
+        }
+    }
+
+    SideEffect {
+        embeddedInteropComponent.updater.update = update
+    }
+}
+
+/**
+ * @param factory The block creating the [UIView] to be composed.
+ * @param modifier The modifier to be applied to the layout. Size should be specified in modifier.
+ * Modifier may contains crop() modifier with different shapes.
+ * @param update A callback to be invoked after the layout is inflated.
+ * @param background A color of [UIView] background wrapping the view created by [factory].
+ * @param onRelease A callback invoked as a signal that this view instance has exited the
+ * composition hierarchy entirely and will not be reused again. Any additional resources used by the
+ * View should be freed at this time.
+ * @param onResize May be used to custom resize logic.
+ * @param interactive If true, then user touches will be passed to this UIView
+ */
+@Composable
+private fun <T : UIView> UIKitViewForSkiaBackend(
     factory: () -> T,
     modifier: Modifier,
     update: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
@@ -116,7 +230,7 @@ fun <T : UIView> UIKitView(
                 rectInPixels = newRectInPixels
             }
         }.drawBehind {
-            // drawRect(Color.Transparent, blendMode = BlendMode.DstAtop) // draw transparent hole
+            drawRect(Color.Transparent, blendMode = BlendMode.DstAtop) // draw transparent hole
         }.let {
             if (interactive) {
                 it.then(InteropViewCatchPointerModifier())
@@ -270,6 +384,28 @@ private fun parseColor(color: Color): UIColor {
         blue = color.blue.toDouble(),
         alpha = color.alpha.toDouble()
     )
+}
+
+private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
+    lateinit var wrappingView: UIView
+    lateinit var component: T
+    lateinit var updater: Updater<T>
+
+    fun setBackgroundColor(color: Color) {
+        if (color != Color.Unspecified) {
+            wrappingView.backgroundColor = parseColor(color)
+        }
+    }
+
+    fun addToHierarchy() {
+        wrappingView.addSubview(component)
+    }
+
+    fun removeFromHierarchy() {
+        component.removeFromSuperview()
+        updater.dispose()
+        onRelease(component)
+    }
 }
 
 private abstract class EmbeddedInteropComponent<T : Any>(

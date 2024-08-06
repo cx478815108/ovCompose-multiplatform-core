@@ -19,11 +19,6 @@ package androidx.compose.ui.uikit
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.ui.platform.AccessibilitySyncOptions
 
-enum class RenderBackend {
-    Skia,
-    UIView
-}
-
 /**
  * Configuration of ComposeUIViewController behavior.
  */

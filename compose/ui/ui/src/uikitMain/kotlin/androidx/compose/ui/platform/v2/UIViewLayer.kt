@@ -113,7 +113,6 @@ internal class UIViewLayer(
     private var isInvalidated = true
 
     init {
-        this.view.userInteractionEnabled = false
         this.view.clipsToBounds = true
 
         if (DEBUG) setupDebugView()

@@ -27,6 +27,7 @@ import org.jetbrains.skiko.SkikoKeyboardEvent
 import org.jetbrains.skiko.SkikoKeyboardEventKind
 import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRectZero
+import platform.Foundation.NSLog
 import platform.UIKit.UIEvent
 import platform.UIKit.UIKeyModifierAlternate
 import platform.UIKit.UIKeyModifierCommand
@@ -79,12 +80,16 @@ internal class InteractionUIView(
         super.pressesEnded(presses, withEvent)
     }
 
-    /**
-     * https://developer.apple.com/documentation/uikit/uiview/1622533-point
-     */
-    override fun pointInside(point: CValue<CGPoint>, withEvent: UIEvent?): Boolean {
-        val pointOffset = point.useContents { this.toDpOffset() }
-        return checkBounds(pointOffset) && touchesDelegate.pointInside(point, withEvent)
+    override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
+        if (!pointInside(point, withEvent)) return null
+        if(touchesDelegate.pointInside(point, withEvent)) return this
+        // Handle event with uikit view. This is basically useful in UIView backend.
+        val view =  super.hitTest(point, withEvent)
+        // Do not handle touch event in this view. This is useful in skia backend.
+        // It makes it possible to pass touch event to uikit views
+        // which lie under interaction view in skia backend.
+        if (view == this) return null
+        return view
     }
 
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {

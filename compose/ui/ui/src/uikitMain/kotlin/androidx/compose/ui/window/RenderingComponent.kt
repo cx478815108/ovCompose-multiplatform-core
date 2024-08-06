@@ -31,10 +31,6 @@ internal sealed class RenderingComponent {
 
     var isForcedToPresentWithTransactionEveryFrame by redrawer::isForcedToPresentWithTransactionEveryFrame
 
-    init {
-        view.userInteractionEnabled = false
-    }
-
     protected abstract fun createView(): UIView
 
     fun needRedraw() = redrawer.needRedraw()

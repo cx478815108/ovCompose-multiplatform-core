@@ -1,7 +1,10 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.EnableIosRenderLayerV2
+import kotlinx.cinterop.CValue
+import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRectMake
+import platform.UIKit.UIEvent
 import platform.UIKit.UIView
 
 internal class RenderingUIViewForUIViewBackend(
@@ -19,6 +22,11 @@ internal class RenderingUIViewForUIViewBackend(
         super.didMoveToWindow()
         EnableIosRenderLayerV2 = true
         component.didMoveToWindow()
+    }
+
+    override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
+        val view =  super.hitTest(point, withEvent)
+        return if (view === this) null else view
     }
 
     override fun canBecomeFirstResponder() = false

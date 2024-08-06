@@ -59,6 +59,7 @@ internal class RenderingUIView(
     }
 
     init {
+        userInteractionEnabled = false
         metalLayer.also {
             // Workaround for KN compiler bug
             // Type mismatch: inferred type is platform.Metal.MTLDeviceProtocol but objcnames.protocols.MTLDeviceProtocol? was expected

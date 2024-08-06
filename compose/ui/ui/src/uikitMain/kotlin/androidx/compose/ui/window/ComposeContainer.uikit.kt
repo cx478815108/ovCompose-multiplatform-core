@@ -39,7 +39,9 @@ import androidx.compose.ui.scene.UIViewComposeSceneLayer
 import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.LocalInterfaceOrientation
+import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.PlistSanityCheck
+import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.CMPViewController
 import androidx.compose.ui.unit.Density
@@ -134,6 +136,9 @@ internal class ComposeContainer(
                 InterfaceOrientation.getByRawValue(UIApplication.sharedApplication.statusBarOrientation)
             }
         }
+
+    val renderBackend: RenderBackend
+        get() = configuration.renderBackend
 
     @Suppress("unused")
     @ObjCAction
@@ -422,6 +427,7 @@ internal fun ProvideContainerCompositionLocals(
         LocalUIViewController provides this,
         LocalInterfaceOrientation provides interfaceOrientationState.value,
         LocalSystemTheme provides systemThemeState.value,
+        LocalRenderBackend provides renderBackend,
         content = content
     )
 }
