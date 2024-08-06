@@ -70,7 +70,6 @@ internal class SkiaBackedPath(
                 return PathFillType.NonZero
             }
         }
-
         set(value) {
             internalPath.fillMode =
                 if (value == PathFillType.EvenOdd) {
