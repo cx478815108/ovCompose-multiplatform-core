@@ -120,9 +120,7 @@ internal interface OwnedLayer {
     fun setPlaced(isPlaced: Boolean) = Unit
 
     fun updateParentLayer(layer: OwnedLayer?) = Unit
-
-    fun updateTextLayer(textLayer: Any?, position: Offset, size: IntSize) = Unit
-
+    
     fun removeFromParent() = Unit
     //endregion
 }

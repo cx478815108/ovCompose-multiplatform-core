@@ -447,23 +447,6 @@ internal class UIViewLayer(
         }
     }
 
-    override fun updateTextLayer(textLayer: Any?, position: Offset, size: IntSize) {
-        if (textLayer !is CALayer) return
-
-        // TODO: Called on draw.
-        //  May be inefficient to update frame on every draw. Need reconsideration.
-        textLayer.frame = CGRectMake(
-            position.x.toDouble() / density.density,
-            position.y.toDouble() / density.density,
-            size.width.toDouble() / density.density,
-            size.height.toDouble() / density.density
-        )
-
-        if (textLayer.superlayer == this.view.layer) return
-        textLayer.removeFromSuperlayer()
-        this.view.layer.addSublayer(textLayer)
-    }
-
     override fun toString(): String {
         return "UIViewLayer(@$id)"
     }

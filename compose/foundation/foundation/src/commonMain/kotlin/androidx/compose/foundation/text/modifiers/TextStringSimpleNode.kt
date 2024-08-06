@@ -18,7 +18,6 @@ package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
 import androidx.compose.runtime.EnableIosRenderLayerV2
-import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -400,7 +399,7 @@ internal class TextStringSimpleNode(
      * Optimized Text draw.
      */
     override fun ContentDrawScope.draw() {
-        if (!isAttached || (!EnableTextSkiaLayer && platformTextDelegate != null)) {
+        if (!isAttached) {
             // no-up for !isAttached. The node will invalidate when attaching again.
             return
         }
@@ -412,7 +411,7 @@ internal class TextStringSimpleNode(
         }
 
         drawIntoCanvas { canvas ->
-            if (!EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
+            if (!EnableIosRenderLayerV2) {
                 localCanvas = canvas
             }
             val renderCanvas = localCanvas!!
@@ -456,7 +455,7 @@ internal class TextStringSimpleNode(
                         textDecoration = textDecoration
                     )
                 }
-                if (EnableTextSkiaLayer) {
+                if (EnableIosRenderLayerV2) {
                     val currentParagraphHashCode = paragraphHashCode()
                     lastParagraphHashCode = if(lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
                     localBitmap?.extensionValue = lastParagraphHashCode

@@ -18,7 +18,6 @@ package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
 import androidx.compose.runtime.EnableIosRenderLayerV2
-import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -501,7 +500,7 @@ internal class TextAnnotatedStringNode(
             val layoutCache = getLayoutCache(this)
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
-            if (!EnableIosRenderLayerV2 || !EnableTextSkiaLayer) {
+            if (!EnableIosRenderLayerV2) {
                 localCanvas = canvas
             } else {
                 ImageBitmap(textLayoutResult.size.width, textLayoutResult.size.height).let {
@@ -551,7 +550,7 @@ internal class TextAnnotatedStringNode(
                         decoration = textDecoration
                     )
                 }
-                if (EnableTextSkiaLayer) {
+                if (EnableIosRenderLayerV2) {
                     val currentParagraphHashCode = paragraphHashCode(this)
                     lastParagraphHashCode =
                         if (lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode

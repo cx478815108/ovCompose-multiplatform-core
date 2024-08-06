@@ -1,6 +1,5 @@
 package androidx.compose.ui.platform
 
-import androidx.compose.runtime.EnableTextSkiaLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
