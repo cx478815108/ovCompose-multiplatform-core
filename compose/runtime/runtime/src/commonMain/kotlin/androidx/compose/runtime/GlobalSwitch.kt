@@ -6,7 +6,7 @@ var EnableIosRenderLayerV2 = false
         GlobalSwitch.notifyObservers()
     }
 
-var EnableSkiaBackedCanvasLog = true
+var EnableSkiaBackedCanvasLog = false
 
 //切换Skia绘制方案或者UILabel映射方案
 var EnableTextSkiaLayer = true

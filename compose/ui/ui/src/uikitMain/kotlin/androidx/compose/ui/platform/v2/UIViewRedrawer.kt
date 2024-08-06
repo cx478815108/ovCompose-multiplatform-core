@@ -15,7 +15,16 @@ internal class UIViewRedrawer(
     private val canvas = DumpComposeCanvas()
 
     override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
-        callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }
-        callbacks.render(canvas, targetTimestamp)
+        if (!PerformanceTrace.enabled) {
+            callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }
+            callbacks.render(canvas, targetTimestamp)
+            return
+        }
+
+        val vsyncId = PerformanceTrace.increaseVsyncId()
+        PerformanceTrace.traceSync(TraceScene.DrawFrame.value, vsyncId) {
+            callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }
+            callbacks.render(canvas, targetTimestamp)
+        }
     }
 }
