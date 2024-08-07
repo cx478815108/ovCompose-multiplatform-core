@@ -411,8 +411,14 @@ internal class TextStringSimpleNode(
         }
 
         drawIntoCanvas { canvas ->
+            var currentParagraphHashCode = 0
             if (!EnableIosRenderLayerV2) {
                 localCanvas = canvas
+            } else {
+                currentParagraphHashCode = paragraphHashCode()
+                if (lastParagraphHashCode == currentParagraphHashCode) return
+                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
+                lastParagraphHashCode = currentParagraphHashCode
             }
             val renderCanvas = localCanvas!!
             val willClip = layoutCache.didOverflow
@@ -456,8 +462,6 @@ internal class TextStringSimpleNode(
                     )
                 }
                 if (EnableIosRenderLayerV2) {
-                    val currentParagraphHashCode = paragraphHashCode()
-                    lastParagraphHashCode = if(lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
                     localBitmap?.extensionValue = lastParagraphHashCode
                     platformTextDelegate?.renderTextImage(localBitmap, layoutCache.layoutSize.width, layoutCache.layoutSize.height, canvas)
                 }

@@ -19,7 +19,13 @@ import androidx.compose.ui.unit.Constraints
  */
 interface PlatformTextNode {
     /**
-     * bitmap渲染成iOS图片
+     * 查询是否需要渲染Text
+     */
+    fun needRedrawText(nativeCanvas: Canvas,
+                       paragraphHashKey: Int): Boolean
+
+    /**
+     * bitmap渲染成Text
      */
     fun renderTextImage(
         imageBitmap: ImageBitmap?,

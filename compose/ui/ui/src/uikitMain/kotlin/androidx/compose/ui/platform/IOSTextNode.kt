@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.platform.v2.IOSNativeCanvas
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +43,16 @@ private const val tinyConstraintValue = (1 shl 13) - 1
  * IOS平台的文本节点
  */
 class IOSTextNode : PlatformTextNode {
-    private val paint = Paint()
+    companion object {
+        private val paint = Paint()
+    }
+    override fun needRedrawText(nativeCanvas: androidx.compose.ui.graphics.Canvas,
+                                paragraphHashKey: Int): Boolean {
+        if (nativeCanvas is IOSNativeCanvas) {
+            return nativeCanvas.needRedrawImageWithHashCode(paragraphHashKey)
+        }
+        return false
+    }
 
     // width, height暂时保留
     override fun renderTextImage(
