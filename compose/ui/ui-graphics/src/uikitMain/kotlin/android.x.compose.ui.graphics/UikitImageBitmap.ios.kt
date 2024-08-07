@@ -24,12 +24,19 @@ import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
+import platform.CoreGraphics.CGBitmapContextCreate
+import platform.CoreGraphics.CGBitmapContextCreateImage
+import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
 import platform.CoreGraphics.CGColorSpaceGetModel
+import platform.CoreGraphics.CGColorSpaceRelease
+import platform.CoreGraphics.CGContextDrawImage
+import platform.CoreGraphics.CGContextRelease
 import platform.CoreGraphics.CGImageGetBitmapInfo
 import platform.CoreGraphics.CGImageGetBitsPerComponent
 import platform.CoreGraphics.CGImageGetBitsPerPixel
 import platform.CoreGraphics.CGImageGetColorSpace
 import platform.CoreGraphics.CGImageRef
+import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
@@ -49,6 +56,7 @@ class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
         }
     override val config: ImageBitmapConfig
         get() = imageFormatFromCGImage(uiImage.CGImage)
+
     // TODO, 获取真实的ColorSpace
     override val colorSpace: ColorSpace
         get() = ColorSpaces.Srgb
@@ -98,12 +106,12 @@ class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
 
 }
 
-fun ByteArray.toUIImage(): ImageBitmap? {
+fun ByteArray.toUIImage(): ImageBitmap {
     val uiImage = this.usePinned {
         val data = NSData.dataWithBytes(it.addressOf(0), size.toULong())
         UIImage(data)
     }
-
+    decodeCGImage(uiImage)
     return UikitImageBitmap(uiImage)
 }
 
@@ -113,3 +121,28 @@ fun ImageBitmap.asCGImage(): CGImageRef? =
         is SkiaBackedImageBitmap -> bitmapToCGImage(bitmap)?.CGImage
         else -> throw UnsupportedOperationException("Unable to obtain CGImageRef")
     }
+
+private fun decodeCGImage(uiImage: UIImage) {
+
+    return uiImage.size.useContents {
+
+        val colorSpace = CGColorSpaceCreateDeviceRGB()
+        val context = CGBitmapContextCreate(
+            null,
+            width.toULong(),
+            height.toULong(),
+            8u,
+            0u, colorSpace,
+            2u
+        )
+        CGContextDrawImage(
+            context,
+            CGRectMake(0.0, 0.0, width, height),
+            uiImage.CGImage
+        )
+        CGBitmapContextCreateImage(context)
+
+        CGContextRelease(context)
+        CGColorSpaceRelease(colorSpace)
+    }
+}
