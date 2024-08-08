@@ -63,6 +63,8 @@ interface IOSNativeCanvas : Canvas {
     fun onPostDraw()
 
     fun clipRoundRect(rect: RoundRect)
+
+    fun needRedrawImageWithHashCode(paragraphHashKey: Int): Boolean
 }
 
 var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null
