@@ -65,6 +65,16 @@ interface IOSNativeCanvas : Canvas {
 
     fun clipRoundRect(rect: RoundRect)
 
+    fun applyTransformMatrix(
+        rotationX: Float,
+        rotationY: Float,
+        rotationZ: Float,
+        scaleX: Float,
+        scaleY: Float,
+        translationX: Float,
+        translationY: Float,
+        m34Transform: Double
+    )
     fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
 
     fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
@@ -263,12 +273,8 @@ internal class UIViewLayer(
             scale(scaleX, scaleY)
         }
 
-        var transform = CATransform3DIdentity.readValue()
-            .rotateZ(rotationZ)
-            .rotateY(rotationY)
-            .rotateX(rotationX)
-            .scale(scaleX, scaleY)
-
+        // 记录iOSMatrix变化需要用到的属性，对齐Compose原生
+        var m34Transform = 0.0
         // Perspective transform should be applied only in case of rotations to avoid
         // multiply application in hierarchies.
         // See Android's frameworks/base/libs/hwui/RenderProperties.cpp for reference
@@ -279,17 +285,11 @@ internal class UIViewLayer(
             matrix *= Matrix().apply {
                 this[2, 3] = value
             }
-
-            transform *= CATransform3DIdentity.readValue().copy { m34 = value.toDouble() }
+            m34Transform = value.toDouble()
         }
         matrix *= Matrix().apply {
             translate(x = pivotX + translationX, y = pivotY + translationY)
         }
-
-        transform = transform.translate(
-            translationX / density.density,
-            translationY / density.density
-        )
 
         // Third column and row are irrelevant for 2D space.
         // Zeroing required to get correct inverse transformation matrix.
@@ -300,21 +300,21 @@ internal class UIViewLayer(
         matrix[1, 2] = 0f
         matrix[3, 2] = 0f
 
-        transform = transform.copy {
-            m31 = 0.0
-            m32 = 0.0
-            m34 = 0.0
-            m13 = 0.0
-            m23 = 0.0
-            m43 = 0.0
-        }
-
         this.view.layer.anchorPoint = CGPointMake(
             transformOrigin.pivotFractionX.toDouble(),
             transformOrigin.pivotFractionY.toDouble()
         )
-
-        this.view.layer.transform = transform
+        // 将Matrix参数传递到OC侧计算矩阵
+        canvas.applyTransformMatrix(
+            rotationX,
+            rotationY,
+            rotationZ,
+            scaleX,
+            scaleY,
+            translationX / density.density,
+            translationY/ density.density,
+            m34Transform
+        )
     }
 
     override fun invalidate() {
