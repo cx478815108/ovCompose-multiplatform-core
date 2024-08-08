@@ -314,7 +314,7 @@ internal class UIViewLayer(
             transformOrigin.pivotFractionY.toDouble()
         )
 
-        this.view.setTransform3D(transform)
+        this.view.layer.transform = transform
     }
 
     override fun invalidate() {
