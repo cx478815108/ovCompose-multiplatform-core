@@ -25,7 +25,6 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import platform.CoreGraphics.CGBitmapContextCreate
-import platform.CoreGraphics.CGBitmapContextCreateImage
 import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
 import platform.CoreGraphics.CGColorSpaceGetModel
 import platform.CoreGraphics.CGColorSpaceRelease
@@ -105,13 +104,20 @@ class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
 
 }
 
-fun ByteArray.toUIImage(): ImageBitmap {
-    val uiImage = this.usePinned {
+/**
+ * 从kotlin直接创建UIImage，由于拷贝，耗时高于直接从OC创建，未来图片库实现时，可以直接从OC创建
+ */
+fun ByteArray.toUIImage(): ImageBitmap? {
+    val uiImage: UIImage? = this.usePinned {
+        // 如果使用 dataWithBytesNoCopy, NSData 释放的时候会回收 ByteArray，可能会导致内存问题。
         val data = NSData.dataWithBytes(it.addressOf(0), size.toULong())
-        UIImage(data)
+        UIImage.imageWithData(data)?.apply {
+            decodeCGImage(this)
+        }
     }
-    decodeCGImage(uiImage)
-    return UikitImageBitmap(uiImage)
+    return uiImage?.let {
+        UikitImageBitmap(it)
+    }
 }
 
 fun ImageBitmap.asCGImage(): CGImageRef? =
@@ -131,15 +137,16 @@ private fun decodeCGImage(uiImage: UIImage) {
             width.toULong(),
             height.toULong(),
             8u,
-            0u, colorSpace,
+            0u,
+            colorSpace,
             2u
         )
+
         CGContextDrawImage(
             context,
             CGRectMake(0.0, 0.0, width, height),
             uiImage.CGImage
         )
-        CGBitmapContextCreateImage(context)
 
         CGContextRelease(context)
         CGColorSpaceRelease(colorSpace)
