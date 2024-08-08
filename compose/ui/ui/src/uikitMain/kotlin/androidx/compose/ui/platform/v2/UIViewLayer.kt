@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.DefaultCameraDistance
 import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.graphics.Fields
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -64,7 +65,9 @@ interface IOSNativeCanvas : Canvas {
 
     fun clipRoundRect(rect: RoundRect)
 
-    fun needRedrawImageWithHashCode(paragraphHashKey: Int): Boolean
+    fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
+
+    fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
 }
 
 var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null

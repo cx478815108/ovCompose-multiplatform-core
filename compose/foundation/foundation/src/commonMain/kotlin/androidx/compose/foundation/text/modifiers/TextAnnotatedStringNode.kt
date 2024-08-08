@@ -497,6 +497,7 @@ internal class TextAnnotatedStringNode(
         }
         selectionController?.draw(this)
         drawIntoCanvas { canvas ->
+            var currentParagraphHashCode = 0
             val layoutCache = getLayoutCache(this)
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
@@ -507,6 +508,8 @@ internal class TextAnnotatedStringNode(
                     localCanvas = Canvas(it)
                     localBitmap = it
                 }
+                currentParagraphHashCode = paragraphHashCode(this)
+                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
             }
             val renderCanvas = localCanvas!!
 
@@ -551,14 +554,11 @@ internal class TextAnnotatedStringNode(
                     )
                 }
                 if (EnableIosRenderLayerV2) {
-                    val currentParagraphHashCode = paragraphHashCode(this)
-                    lastParagraphHashCode =
-                        if (lastParagraphHashCode != currentParagraphHashCode) currentParagraphHashCode else lastParagraphHashCode
-                    localBitmap?.extensionValue = lastParagraphHashCode
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
                         textLayoutResult.size.width,
                         textLayoutResult.size.height,
+                        currentParagraphHashCode,
                         canvas
                     )
                 }

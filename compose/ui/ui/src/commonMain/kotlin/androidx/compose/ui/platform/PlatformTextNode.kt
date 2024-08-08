@@ -31,6 +31,7 @@ interface PlatformTextNode {
         imageBitmap: ImageBitmap?,
         width: Int,
         height: Int,
+        paragraphHashCode: Int,
         nativeCanvas: Canvas
     ): Unit
 }

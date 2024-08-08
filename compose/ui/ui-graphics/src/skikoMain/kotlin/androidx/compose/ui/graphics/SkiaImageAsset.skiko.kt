@@ -77,8 +77,6 @@ internal class SkiaBackedImageBitmap(val bitmap: Bitmap) : ImageBitmap {
     override val hasAlpha = !bitmap.isOpaque
     override val height get() = bitmap.height
     override val width get() = bitmap.width
-
-    override var extensionValue: Int = 0
     override fun prepareToDraw() = Unit
 
     override fun readPixels(

@@ -63,7 +63,6 @@ class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
     override val hasAlpha: Boolean
         get() = (CGImageGetBitmapInfo(uiImage.CGImage).toInt() and kCGBitmapAlphaInfoMask.toInt()) != 0
 
-    override var extensionValue: Int = 0
     override fun readPixels(
         buffer: IntArray,
         startX: Int,
