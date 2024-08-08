@@ -396,7 +396,7 @@ internal class TextStringSimpleNode(
 
     private fun ensureTextBitmap() {
         val layoutSize = layoutCache.layoutSize
-        if (localBitmap == null || localBitmap?.width != layoutSize.width || localBitmap?.width != layoutSize.height) {
+        if (localBitmap == null || localBitmap?.width != layoutSize.width || localBitmap?.height != layoutSize.height) {
             val newBitmap = ImageBitmap(layoutSize.width, layoutSize.height)
             localCanvas = Canvas(newBitmap)
             localBitmap = newBitmap
