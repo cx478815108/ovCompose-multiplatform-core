@@ -156,8 +156,8 @@ internal class UIViewLayer(
             this.size = size
             outlineCache.size = size
 
-            val layerWidth = (size.width / Density.density).toDouble()
-            val layerHeight = (size.height / Density.density).toDouble()
+            val layerWidth = (size.width / density.density).toDouble()
+            val layerHeight = (size.height / density.density).toDouble()
             // IMPORTANT: set bounds instead of frame to work with transform3D properly.
             // Frame should be ignored when transform is applied.
             // Likely, we update the position of view by updating its center property.
@@ -459,9 +459,6 @@ internal class UIViewLayer(
 // Copy from Android's frameworks/base/libs/hwui/utils/MathUtils.h
 private const val NON_ZERO_EPSILON = 0.001f
 private inline fun Float.isZero(): Boolean = abs(this) <= NON_ZERO_EPSILON
-
-// TODO
-internal val Density = Density(3.0f)
 
 private fun UIView.toDebugString(): String {
     val center = center.useContents { x to y }
