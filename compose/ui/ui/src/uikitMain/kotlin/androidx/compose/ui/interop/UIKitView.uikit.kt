@@ -33,7 +33,9 @@ import androidx.compose.ui.input.pointer.InteropViewCatchPointerModifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -47,8 +49,10 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSThread
 import platform.UIKit.UIColor
 import platform.UIKit.UIView
@@ -57,10 +61,13 @@ import platform.UIKit.addChildViewController
 import platform.UIKit.didMoveToParentViewController
 import platform.UIKit.removeFromParentViewController
 import platform.UIKit.willMoveToParentViewController
+import kotlin.math.ceil
 
 private val STUB_CALLBACK_WITH_RECEIVER: Any.() -> Unit = {}
 private val DefaultViewResize: UIView.(CValue<CGRect>) -> Unit = { rect -> this.setFrame(rect) }
 private val DefaultViewControllerResize: UIViewController.(CValue<CGRect>) -> Unit = { rect -> this.view.setFrame(rect) }
+private val DefaultPlacementScope : Placeable.PlacementScope.() -> Unit = {}
+private val DefaultEmptyComposeContent: @Composable @UiComposable () -> Unit = {}
 
 /**
  * @param factory The block creating the [UIView] to be composed.
@@ -121,7 +128,10 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     val interopContext = LocalUIKitInteropContext.current
 
     Place(
-        Modifier.uiViewLayer { view ->
+        measurePolicy = {_, constraints ->
+            embeddedInteropComponent.component.measure(density, this, constraints)
+        },
+        modifier = Modifier.uiViewLayer { view ->
             embeddedInteropComponent.wrappingView = view
             view.userInteractionEnabled = interactive
         }.then(modifier).onGloballyPositioned { coordinates ->
@@ -368,13 +378,38 @@ fun <T : UIViewController> UIKitViewController(
 }
 
 @Composable
-private fun Place(modifier: Modifier) {
-    Layout({}, measurePolicy = PlaceMeasurePolicy, modifier = modifier)
+private fun Place(modifier: Modifier, measurePolicy: MeasurePolicy = PlaceMeasurePolicy) {
+    Layout(DefaultEmptyComposeContent, modifier, measurePolicy)
 }
 
 private object PlaceMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints) =
         layout(constraints.maxWidth, constraints.maxHeight) {}
+}
+
+private inline fun UIView.measure(density: Float, measureScope: MeasureScope, constraints: Constraints) : MeasureResult {
+    val hasFixedWidth = constraints.hasFixedWidth
+    val hasFixedHeight = constraints.hasFixedHeight
+    return if (hasFixedWidth && hasFixedHeight) {
+        measureScope.layout(constraints.maxWidth, constraints.maxHeight, emptyMap(), DefaultPlacementScope)
+    } else {
+        val scaledWidth = (constraints.maxWidth / density).toDouble()
+        val scaledHeight = (constraints.maxHeight / density).toDouble()
+        val measuredSize = sizeThatFits(CGSizeMake(scaledWidth, scaledHeight))
+        measuredSize.useContents {
+            val layoutWidth = if (hasFixedWidth) {
+                constraints.maxWidth
+            } else {
+                ceil(width * density).toInt().coerceIn(constraints.minWidth, constraints.maxWidth)
+            }
+            val layoutHeight = if (hasFixedHeight) {
+                constraints.maxHeight
+            } else {
+                ceil(height * density).toInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+            }
+            measureScope.layout(layoutWidth, layoutHeight, emptyMap(), DefaultPlacementScope)
+        }
+    }
 }
 
 private fun parseColor(color: Color): UIColor {
