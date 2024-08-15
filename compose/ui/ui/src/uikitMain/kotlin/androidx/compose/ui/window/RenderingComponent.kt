@@ -29,7 +29,14 @@ internal sealed class RenderingComponent {
     val view: UIView = createView()
     abstract val redrawer: Redrawer
 
-    var isForcedToPresentWithTransactionEveryFrame by redrawer::isForcedToPresentWithTransactionEveryFrame
+    var isForcedToPresentWithTransactionEveryFrame : Boolean
+        get() {
+            return redrawer.isForcedToPresentWithTransactionEveryFrame
+        }
+
+        set(value) {
+            redrawer.isForcedToPresentWithTransactionEveryFrame = value
+        }
 
     protected abstract fun createView(): UIView
 
