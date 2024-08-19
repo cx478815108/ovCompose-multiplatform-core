@@ -32,8 +32,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
-import kotlinx.cinterop.copy
-import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
 import platform.CoreFoundation.CFRelease
 import platform.CoreGraphics.CGColorCreateSRGB
@@ -44,7 +42,6 @@ import platform.CoreGraphics.CGPointMake
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSizeMake
 import platform.QuartzCore.CALayer
-import platform.QuartzCore.CATransform3DIdentity
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
 import kotlin.math.abs
@@ -78,6 +75,8 @@ interface IOSNativeCanvas : Canvas {
     fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
 
     fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
+
+    fun applyRenderEffect(renderEffect: RenderEffect)
 }
 
 var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null
@@ -444,11 +443,18 @@ internal class UIViewLayer(
     }
 
     override fun updateParentLayer(layer: OwnedLayer?) {
-        val superView = layer?.let { (it as UIViewLayer).view } ?: rootView
+        val superLayer = layer as? UIViewLayer
+        val superView = superLayer?.view ?: rootView
         if (superView != this.view.superview) {
             this.view.removeFromSuperview()
             superView.addSubview(this.view)
+            superLayer?.let { didUpdateParentLayer(it) }
         }
+    }
+
+    private fun didUpdateParentLayer(superLayer: UIViewLayer) {
+        val renderEffect = superLayer.renderEffect ?: return
+        canvas.applyRenderEffect(renderEffect)
     }
 
     override fun toString(): String {
