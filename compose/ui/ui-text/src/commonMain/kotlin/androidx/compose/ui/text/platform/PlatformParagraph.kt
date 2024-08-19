@@ -72,5 +72,6 @@ internal expect fun ActualParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>>,
     placeholders: List<AnnotatedString.Range<Placeholder>>,
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver
+    fontFamilyResolver: FontFamily.Resolver,
+    constraints: Constraints
 ): ParagraphIntrinsics

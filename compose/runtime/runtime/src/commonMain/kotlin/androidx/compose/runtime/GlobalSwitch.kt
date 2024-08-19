@@ -6,6 +6,11 @@ var EnableIosRenderLayerV2 = false
         GlobalSwitch.notifyObservers()
     }
 
+/**
+ * IOSParagraph开关
+ */
+var EnableIOSParagraph = false
+
 var EnableSkiaBackedCanvasLog = false
 
 object GlobalSwitch {

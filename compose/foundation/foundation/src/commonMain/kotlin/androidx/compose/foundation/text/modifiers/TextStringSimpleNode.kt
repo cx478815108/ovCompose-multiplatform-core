@@ -17,6 +17,7 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
+import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -416,14 +417,14 @@ internal class TextStringSimpleNode(
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
-            if (!EnableIosRenderLayerV2) {
+            if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
                 currentParagraphHashCode = paragraphHashCode()
                 if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
             }
 
-            if (EnableIosRenderLayerV2) {
+            if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                 ensureTextBitmap()
             }
             val renderCanvas = localCanvas!!
@@ -467,7 +468,7 @@ internal class TextStringSimpleNode(
                         textDecoration = textDecoration
                     )
                 }
-                if (EnableIosRenderLayerV2) {
+                if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
                         layoutCache.layoutSize.width,

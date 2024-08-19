@@ -39,6 +39,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.platform.extensions.applySpanStyle
 import androidx.compose.ui.text.platform.extensions.setTextMotion
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.core.text.TextUtilsCompat
 import androidx.core.view.ViewCompat
@@ -180,7 +181,8 @@ internal actual fun ActualParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>>,
     placeholders: List<AnnotatedString.Range<Placeholder>>,
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver
+    fontFamilyResolver: FontFamily.Resolver,
+    constraints: Constraints
 ): ParagraphIntrinsics = AndroidParagraphIntrinsics(
     text = text,
     style = style,

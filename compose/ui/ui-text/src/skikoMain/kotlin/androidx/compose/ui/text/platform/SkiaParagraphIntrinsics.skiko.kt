@@ -15,14 +15,20 @@
  */
 package androidx.compose.ui.text.platform
 
-import androidx.compose.ui.text.*
 import androidx.compose.ui.text.AnnotatedString.Range
+import androidx.compose.ui.text.ParagraphIntrinsics
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.StrongDirectionType
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.firstStrongDirectionType
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.intl.isRtl
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import kotlin.math.ceil
 
@@ -32,16 +38,24 @@ internal actual fun ActualParagraphIntrinsics(
     spanStyles: List<Range<SpanStyle>>,
     placeholders: List<Range<Placeholder>>,
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver
-): ParagraphIntrinsics =
-    SkiaParagraphIntrinsics(
-        text,
-        style,
-        spanStyles,
-        placeholders,
-        density,
-        fontFamilyResolver
-    )
+    fontFamilyResolver: FontFamily.Resolver,
+    constraints: Constraints
+): ParagraphIntrinsics = platformParagraphFactory?.createParagraphIntrinsics(
+    text,
+    style,
+    spanStyles,
+    placeholders,
+    density,
+    fontFamilyResolver,
+    constraints
+) ?: SkiaParagraphIntrinsics(
+    text,
+    style,
+    spanStyles,
+    placeholders,
+    density,
+    fontFamilyResolver
+)
 
 internal class SkiaParagraphIntrinsics(
     val text: String,
@@ -92,6 +106,7 @@ internal fun resolveTextDirection(
         TextDirection.Ltr -> ResolvedTextDirection.Ltr
         TextDirection.Rtl -> ResolvedTextDirection.Rtl
         TextDirection.Content, TextDirection.Unspecified -> contentBasedTextDirection(text) { localeBasedTextDirection(localeList?.firstOrNull()) }
+
         TextDirection.ContentOrLtr -> contentBasedTextDirection(text) { ResolvedTextDirection.Ltr }
         TextDirection.ContentOrRtl -> contentBasedTextDirection(text) { ResolvedTextDirection.Rtl }
         else -> error("Invalid TextDirection.")

@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.platform.ActualParagraphIntrinsics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 
 /**
@@ -78,14 +79,16 @@ fun ParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>> = listOf(),
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
-    resourceLoader: Font.ResourceLoader
+    resourceLoader: Font.ResourceLoader,
+    constraints: Constraints = Constraints.fixed(Int.MAX_VALUE, Int.MAX_VALUE)
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
     spanStyles = spanStyles,
     placeholders = placeholders,
     density = density,
-    fontFamilyResolver = createFontFamilyResolver(resourceLoader)
+    fontFamilyResolver = createFontFamilyResolver(resourceLoader),
+    constraints
 )
 
 fun ParagraphIntrinsics(
@@ -94,12 +97,14 @@ fun ParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>> = listOf(),
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver
+    fontFamilyResolver: FontFamily.Resolver,
+    constraints: Constraints = Constraints.fixed(Int.MAX_VALUE, Int.MAX_VALUE)
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
     spanStyles = spanStyles,
     placeholders = placeholders,
     density = density,
-    fontFamilyResolver = fontFamilyResolver
+    fontFamilyResolver = fontFamilyResolver,
+    constraints
 )
