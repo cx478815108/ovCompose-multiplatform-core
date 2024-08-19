@@ -86,11 +86,58 @@ import platform.darwin.dispatch_get_main_queue
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.roundToInt
 
+internal interface ComposeContainer {
+    val view: UIView
+
+    val viewController: UIViewController
+
+    val renderBackend: RenderBackend
+
+    @OptIn(InternalComposeApi::class)
+    val interfaceOrientationState: MutableState<InterfaceOrientation>
+
+    val systemThemeState: MutableState<SystemTheme>
+
+    fun attachLayer(layer: UIViewComposeSceneLayer)
+
+    fun detachLayer(layer: UIViewComposeSceneLayer)
+
+    fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext
+}
+
+internal class ComposeUIViewControllerContainer(
+    private val composeUIViewController: ComposeUIViewController
+): ComposeContainer {
+    override val view: UIView
+        get() = composeUIViewController.view
+    override val viewController: UIViewController
+        get() = composeUIViewController
+    override val renderBackend: RenderBackend
+        get() = composeUIViewController.renderBackend
+    @InternalComposeApi
+    override val interfaceOrientationState: MutableState<InterfaceOrientation>
+        get() = composeUIViewController.interfaceOrientationState
+    override val systemThemeState: MutableState<SystemTheme>
+        get() = composeUIViewController.systemThemeState
+
+    override fun attachLayer(layer: UIViewComposeSceneLayer) {
+        composeUIViewController.attachLayer(layer)
+    }
+
+    override fun detachLayer(layer: UIViewComposeSceneLayer) {
+        composeUIViewController.detachLayer(layer)
+    }
+
+    override fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext {
+        return composeUIViewController.createComposeSceneContext(platformContext)
+    }
+}
+
 private val coroutineDispatcher = Dispatchers.Main
 
 @OptIn(InternalComposeApi::class)
 @ExportObjCClass
-internal class ComposeContainer(
+internal class ComposeUIViewController(
     private val configuration: ComposeUIViewControllerConfiguration,
     private val content: @Composable () -> Unit,
 ) : CMPViewController(nibName = null, bundle = null) {
@@ -104,6 +151,11 @@ internal class ComposeContainer(
         get() = if (configuration.platformLayers) {
             view.window ?: view
         } else view
+
+    val viewController: UIViewController
+        get() = this
+
+    val container: ComposeContainer = ComposeUIViewControllerContainer(this)
 
     /*
      * Initial value is arbitrarily chosen to avoid propagating invalid value logic
@@ -337,7 +389,7 @@ internal class ComposeContainer(
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {
-            ProvideContainerCompositionLocals(this, content)
+            ProvideContainerCompositionLocals(container, content)
         }
         mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
         return mediator
@@ -370,7 +422,7 @@ internal class ComposeContainer(
             compositionContext: CompositionContext
         ): ComposeSceneLayer =
             UIViewComposeSceneLayer(
-                composeContainer = this@ComposeContainer,
+                composeContainer = container,
                 initDensity = density,
                 initLayoutDirection = layoutDirection,
                 configuration = configuration,
@@ -424,7 +476,8 @@ internal fun ProvideContainerCompositionLocals(
     content: @Composable () -> Unit,
 ) = with(composeContainer) {
     CompositionLocalProvider(
-        LocalUIViewController provides this,
+        // Crucial to make this lazy, for ViewController is not present util UIView attached.
+        LocalUIViewController providesLazy lazy { viewController },
         LocalInterfaceOrientation provides interfaceOrientationState.value,
         LocalSystemTheme provides systemThemeState.value,
         LocalRenderBackend provides renderBackend,

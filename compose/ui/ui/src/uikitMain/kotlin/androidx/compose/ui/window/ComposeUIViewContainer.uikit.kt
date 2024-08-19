@@ -1,0 +1,379 @@
+/*
+ * Copyright 2023 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package androidx.compose.ui.window
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionContext
+import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.runtime.InternalComposeApi
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.SystemTheme
+import androidx.compose.ui.platform.PlatformContext
+import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.scene.ComposeScene
+import androidx.compose.ui.scene.ComposeSceneContext
+import androidx.compose.ui.scene.ComposeSceneLayer
+import androidx.compose.ui.scene.ComposeSceneMediator
+import androidx.compose.ui.scene.MultiLayerComposeScene
+import androidx.compose.ui.scene.SceneLayout
+import androidx.compose.ui.scene.SingleLayerComposeScene
+import androidx.compose.ui.scene.UIViewComposeSceneLayer
+import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.InterfaceOrientation
+import androidx.compose.ui.uikit.RenderBackend
+import androidx.compose.ui.uikit.systemDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.util.fastForEach
+import kotlinx.cinterop.CValue
+import kotlinx.cinterop.ExportObjCClass
+import kotlinx.cinterop.useContents
+import kotlinx.coroutines.Dispatchers
+import org.jetbrains.skiko.OS
+import org.jetbrains.skiko.OSVersion
+import org.jetbrains.skiko.available
+import platform.CoreGraphics.CGRect
+import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGSize
+import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIApplication
+import platform.UIKit.UIColor
+import platform.UIKit.UIResponder
+import platform.UIKit.UITraitCollection
+import platform.UIKit.UIUserInterfaceLayoutDirection
+import platform.UIKit.UIUserInterfaceStyle
+import platform.UIKit.UIView
+import platform.UIKit.UIViewController
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.CoroutineContext
+import kotlin.math.roundToInt
+
+private val coroutineDispatcher = Dispatchers.Main
+
+internal class ComposeUIViewContainer(private val composeUIView: ComposeUIView): ComposeContainer {
+    override val view: UIView
+        get() = composeUIView
+    override val viewController: UIViewController
+        get() = composeUIView.viewController
+    override val renderBackend: RenderBackend
+        get() = composeUIView.renderBackend
+    @OptIn(InternalComposeApi::class)
+    override val interfaceOrientationState: MutableState<InterfaceOrientation>
+        get() = composeUIView.interfaceOrientationState
+    override val systemThemeState: MutableState<SystemTheme>
+        get() = composeUIView.systemThemeState
+
+    override fun attachLayer(layer: UIViewComposeSceneLayer) {
+        composeUIView.attachLayer(layer)
+    }
+
+    override fun detachLayer(layer: UIViewComposeSceneLayer) {
+        composeUIView.detachLayer(layer)
+    }
+
+    override fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext {
+        return composeUIView.createComposeSceneContext(platformContext)
+    }
+}
+
+@OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
+@ExportObjCClass
+class ComposeUIView(
+    private val configuration: ComposeUIViewControllerConfiguration,
+    private val content: @Composable () -> Unit,
+) : UIView(frame = CGRectMake(0.0, 0.0, 1.0, 1.0)) {
+    private var mediator: ComposeSceneMediator? = null
+    private val layers: MutableList<UIViewComposeSceneLayer> = mutableListOf()
+    private val layoutDirection get() = getLayoutDirection()
+
+    @OptIn(ExperimentalComposeApi::class)
+    private val windowContainer: UIView
+        get() = if (configuration.platformLayers) { window ?: this } else this
+
+    internal val container: ComposeContainer = ComposeUIViewContainer(this)
+
+    /*
+     * Initial value is arbitrarily chosen to avoid propagating invalid value logic
+     * It's never the case in real usage scenario to reflect that in type system
+     */
+    val interfaceOrientationState: MutableState<InterfaceOrientation> = mutableStateOf(
+        InterfaceOrientation.Portrait
+    )
+    val systemThemeState: MutableState<SystemTheme> = mutableStateOf(SystemTheme.Unknown)
+    private val focusStack: FocusStack<UIView> = FocusStackImpl()
+    private val windowContext = PlatformWindowContext().apply {
+        setWindowFocused(true)
+    }
+
+    /*
+     * On iOS >= 13.0 interfaceOrientation will be deduced from [UIWindowScene] of [UIWindow]
+     * to which our [RootUIViewController] is attached.
+     * It's never UIInterfaceOrientationUnknown, if accessed after owning [UIWindow] was made key and visible:
+     * https://developer.apple.com/documentation/uikit/uiwindow/1621601-makekeyandvisible?language=objc
+     */
+    private val currentInterfaceOrientation: InterfaceOrientation?
+        get() {
+            // Modern: https://developer.apple.com/documentation/uikit/uiwindowscene/3198088-interfaceorientation?language=objc
+            // Deprecated: https://developer.apple.com/documentation/uikit/uiapplication/1623026-statusbarorientation?language=objc
+            return if (available(OS.Ios to OSVersion(13))) {
+                window?.windowScene?.interfaceOrientation?.let {
+                    InterfaceOrientation.getByRawValue(it)
+                }
+            } else {
+                InterfaceOrientation.getByRawValue(UIApplication.sharedApplication.statusBarOrientation)
+            }
+        }
+
+    val renderBackend: RenderBackend
+        get() = configuration.renderBackend
+
+    val view: UIView
+        get() = this
+
+    val viewController: UIViewController
+        get() {
+            var responder: UIResponder? = this.nextResponder
+            while (responder != null) {
+                if (responder is UIViewController) return responder
+                responder = responder.nextResponder
+            }
+            throw IllegalStateException("$this is not attached to any UIViewController.")
+        }
+
+    init {
+        setClipsToBounds(true)
+        opaque = configuration.opaque
+        backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
+    }
+
+    override fun safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange() // TODO: call super after Kotlin 1.8.20
+        mediator?.viewSafeAreaInsetsDidChange()
+        layers.fastForEach {
+            it.viewSafeAreaInsetsDidChange()
+        }
+    }
+
+    override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        systemThemeState.value = traitCollection.userInterfaceStyle.asComposeSystemTheme()
+    }
+
+    override fun layoutSubviews() {
+        // UIKit possesses all required info for layout at this point
+        currentInterfaceOrientation?.let {
+            interfaceOrientationState.value = it
+        }
+
+        updateWindowContainer()
+        super.layoutSubviews()
+    }
+
+    private fun updateWindowContainer() {
+        val scale = windowContainer.systemDensity.density
+        val size = windowContainer.frame.useContents<CGRect, IntSize> {
+            IntSize(
+                width = (size.width * scale).roundToInt(),
+                height = (size.height * scale).roundToInt()
+            )
+        }
+        // Optimized for changes only.
+        if (windowContext.setContainerSize(size) || windowContext.setWindowContainer(windowContainer)) {
+            mediator?.viewWillLayoutSubviews()
+            layers.fastForEach {
+                it.viewWillLayoutSubviews()
+            }
+        }
+    }
+
+    private fun viewWillAppear(animated: Boolean) {
+        createMediatorIfNeeded()
+        configuration.delegate.viewWillAppear(animated)
+    }
+
+    private fun viewDidAppear(animated: Boolean) {
+        mediator?.viewDidAppear(animated)
+        layers.fastForEach {
+            it.viewDidAppear(animated)
+        }
+
+        updateWindowContainer()
+
+        configuration.delegate.viewDidAppear(animated)
+    }
+
+    private fun viewWillDisappear(animated: Boolean) {
+        mediator?.viewWillDisappear(animated)
+        layers.fastForEach {
+            it.viewWillDisappear(animated)
+        }
+        configuration.delegate.viewWillDisappear(animated)
+    }
+
+    private fun viewDidDisappear(animated: Boolean) {
+        configuration.delegate.viewDidDisappear(animated)
+    }
+
+    override fun willMoveToSuperview(newSuperview: UIView?) {
+        super.willMoveToSuperview(newSuperview)
+
+        if (newSuperview == null) {
+            viewWillDisappear(false)
+        } else {
+            viewWillAppear(false)
+        }
+    }
+
+    override fun didMoveToSuperview() {
+        super.didMoveToSuperview()
+
+        if (superview == null) {
+            viewDidDisappear(false)
+        } else {
+            viewDidAppear(false)
+        }
+    }
+
+    fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext =
+        ComposeSceneContextImpl(platformContext)
+
+    @OptIn(ExperimentalComposeApi::class)
+    private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
+        RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
+            view.opaque = configuration.opaque
+        }
+
+    @OptIn(ExperimentalComposeApi::class)
+    private fun createComposeScene(
+        invalidate: () -> Unit,
+        platformContext: PlatformContext,
+        coroutineContext: CoroutineContext,
+    ): ComposeScene = if (configuration.platformLayers) {
+        SingleLayerComposeScene(
+            coroutineContext = coroutineContext,
+            density = systemDensity,
+            invalidate = invalidate,
+            layoutDirection = layoutDirection,
+            composeSceneContext = ComposeSceneContextImpl(
+                platformContext = platformContext
+            ),
+        )
+    } else {
+        MultiLayerComposeScene(
+            coroutineContext = coroutineContext,
+            composeSceneContext = ComposeSceneContextImpl(
+                platformContext = platformContext
+            ),
+            density = systemDensity,
+            invalidate = invalidate,
+            layoutDirection = layoutDirection,
+        )
+    }
+
+    private fun createMediatorIfNeeded() {
+        if (mediator == null) {
+            mediator = createMediator()
+        }
+    }
+
+    private fun createMediator(): ComposeSceneMediator {
+        val mediator = ComposeSceneMediator(
+            container = view,
+            configuration = configuration,
+            focusStack = focusStack,
+            windowContext = windowContext,
+            coroutineContext = coroutineDispatcher,
+            renderingComponentFactory = ::createRenderingComponent,
+            composeSceneFactory = ::createComposeScene,
+        )
+        mediator.setContent {
+            ProvideContainerCompositionLocals(container, content)
+        }
+        mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
+        return mediator
+    }
+
+    fun dispose() {
+        mediator?.dispose()
+        mediator = null
+        layers.fastForEach {
+            it.close()
+        }
+
+        dispatch_async(dispatch_get_main_queue()) {
+            kotlin.native.internal.GC.collect()
+        }
+    }
+
+    internal fun attachLayer(layer: UIViewComposeSceneLayer) {
+        layers.add(layer)
+    }
+
+    internal fun detachLayer(layer: UIViewComposeSceneLayer) {
+        layers.remove(layer)
+    }
+
+    private inner class ComposeSceneContextImpl(
+        override val platformContext: PlatformContext,
+    ) : ComposeSceneContext {
+        override fun createPlatformLayer(
+            density: Density,
+            layoutDirection: LayoutDirection,
+            focusable: Boolean,
+            compositionContext: CompositionContext
+        ): ComposeSceneLayer =
+            UIViewComposeSceneLayer(
+                composeContainer = container,
+                initDensity = density,
+                initLayoutDirection = layoutDirection,
+                configuration = configuration,
+                focusStack = if (focusable) focusStack else null,
+                windowContext = windowContext,
+                compositionContext = compositionContext,
+            )
+    }
+
+    override fun sizeThatFits(size: CValue<CGSize>): CValue<CGSize> {
+        // mediator is null for the first time.
+        // TODO: Make it work by reworking on UIViewLayer.
+        return mediator?.calculateContentSize()?.let { contentSize ->
+            size.useContents {
+                CGSizeMake(
+                    minOf(contentSize.width.toDouble(), width),
+                    minOf(contentSize.height.toDouble(), height)
+                )
+            }
+        } ?: super.sizeThatFits(size)
+    }
+}
+
+private fun UIUserInterfaceStyle.asComposeSystemTheme(): SystemTheme {
+    return when (this) {
+        UIUserInterfaceStyle.UIUserInterfaceStyleLight -> SystemTheme.Light
+        UIUserInterfaceStyle.UIUserInterfaceStyleDark -> SystemTheme.Dark
+        else -> SystemTheme.Unknown
+    }
+}
+
+private fun getLayoutDirection() =
+    when (UIApplication.sharedApplication().userInterfaceLayoutDirection) {
+        UIUserInterfaceLayoutDirection.UIUserInterfaceLayoutDirectionRightToLeft -> LayoutDirection.Rtl
+        else -> LayoutDirection.Ltr
+    }

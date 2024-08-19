@@ -632,6 +632,13 @@ internal class ComposeSceneMediator(
         size.height
     }
 
+    /**
+     * Keep this for later use of measuring size from outside.
+     */
+    fun calculateContentSize(): IntSize {
+        return scene.calculateContentSize()
+    }
+
     var density by scene::density
     var layoutDirection by scene::layoutDirection
 
