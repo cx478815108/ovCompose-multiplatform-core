@@ -29,16 +29,10 @@ actual fun Paint(): Paint = SkiaBackedPaint()
  */
 fun org.jetbrains.skia.Paint.asComposePaint(): Paint = SkiaBackedPaint(this)
 
-fun Paint.getNativePaint(): Any? {
-    return (this as? SkiaBackedPaint)?.nativePaint
-}
-
 internal class SkiaBackedPaint(
     val skia: org.jetbrains.skia.Paint = org.jetbrains.skia.Paint()
 ) : Paint {
     override fun asFrameworkPaint(): NativePaint = skia
-
-    val nativePaint: Any? = PlatfromNativePaint(this)
 
     private var mAlphaMultiplier = 1.0f
 
