@@ -422,21 +422,35 @@ private fun parseColor(color: Color): UIColor {
 }
 
 private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    lateinit var wrappingView: UIView
+    var wrappingView: UIView? = null
+        set(value) {
+            if (value != null) {
+                if (backgroundColor != null) value.backgroundColor = backgroundColor
+                if (isInLayout) value.addSubview(component)
+            }
+            field = value
+        }
     lateinit var component: T
     lateinit var updater: Updater<T>
 
+    var isInLayout = false
+    var backgroundColor: UIColor? = null
+
     fun setBackgroundColor(color: Color) {
         if (color != Color.Unspecified) {
-            wrappingView.backgroundColor = parseColor(color)
+            val uiColor = parseColor(color)
+            backgroundColor = uiColor
+            wrappingView?.backgroundColor = uiColor
         }
     }
 
     fun addToHierarchy() {
-        wrappingView.addSubview(component)
+        isInLayout = true
+        wrappingView?.addSubview(component)
     }
 
     fun removeFromHierarchy() {
+        isInLayout = false
         component.removeFromSuperview()
         updater.dispose()
         onRelease(component)
