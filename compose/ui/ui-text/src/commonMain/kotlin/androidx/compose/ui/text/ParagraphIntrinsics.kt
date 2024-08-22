@@ -80,7 +80,12 @@ fun ParagraphIntrinsics(
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
     resourceLoader: Font.ResourceLoader,
-    constraints: Constraints = Constraints.fixed(Int.MAX_VALUE, Int.MAX_VALUE)
+    constraints: Constraints = Constraints(
+        minWidth = 0,
+        minHeight = 0,
+        maxWidth = Int.MAX_VALUE,
+        maxHeight = Int.MAX_VALUE
+    )
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
@@ -98,7 +103,12 @@ fun ParagraphIntrinsics(
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
     fontFamilyResolver: FontFamily.Resolver,
-    constraints: Constraints = Constraints.fixed(Int.MAX_VALUE, Int.MAX_VALUE)
+    constraints: Constraints = Constraints(
+        minWidth = 0,
+        minHeight = 0,
+        maxWidth = Int.MAX_VALUE,
+        maxHeight = Int.MAX_VALUE
+    )
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
