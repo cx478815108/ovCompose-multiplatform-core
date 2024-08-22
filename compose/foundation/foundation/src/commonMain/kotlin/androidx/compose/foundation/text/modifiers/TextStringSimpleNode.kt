@@ -396,13 +396,9 @@ internal class TextStringSimpleNode(
     }
 
     private fun ensureTextBitmap() {
-        val layoutSize = layoutCache.layoutSize
-        if (localBitmap == null || localBitmap?.width != layoutSize.width || localBitmap?.height != layoutSize.height) {
-            val newBitmap = ImageBitmap(layoutSize.width, layoutSize.height)
-            localCanvas = Canvas(newBitmap)
-            localBitmap = newBitmap
-        }
-        // 猜测这里可能要 Canvas.clear()，但是实际上断点后没有调用到后面的代码，不需要 clear
+        val newBitmap = ImageBitmap(layoutCache.layoutSize.width, layoutCache.layoutSize.height)
+        localCanvas = Canvas(newBitmap)
+        localBitmap = newBitmap
     }
 
     /**
@@ -422,11 +418,9 @@ internal class TextStringSimpleNode(
             } else {
                 currentParagraphHashCode = paragraphHashCode()
                 if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
-            }
-
-            if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                 ensureTextBitmap()
             }
+
             val renderCanvas = localCanvas!!
             val willClip = layoutCache.didOverflow
             if (willClip) {
@@ -476,12 +470,13 @@ internal class TextStringSimpleNode(
                         currentParagraphHashCode,
                         canvas
                     )
+                    localBitmap = null
+                    localCanvas = null
                 }
             } finally {
                 if (willClip) {
                     renderCanvas.restore()
                 }
-
             }
         }
     }
