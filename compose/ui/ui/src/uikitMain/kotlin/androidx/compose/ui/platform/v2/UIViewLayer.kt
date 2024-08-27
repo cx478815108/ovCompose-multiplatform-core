@@ -26,6 +26,8 @@ import androidx.compose.ui.node.OwnedLayer
 import androidx.compose.ui.platform.OutlineCache
 import androidx.compose.ui.platform.invertTo
 import androidx.compose.ui.platform.isInOutline
+import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
+import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 import androidx.compose.ui.toCGRect
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -49,37 +51,6 @@ import kotlin.math.max
 
 private var lastId = 0
 private const val DEBUG = false
-
-interface IOSNativeCanvas : Canvas {
-
-    val view: UIView
-
-    fun onPreDraw()
-
-    fun drawLayer(layer: CALayer)
-
-    fun onPostDraw()
-
-    fun clipRoundRect(rect: RoundRect)
-
-    fun applyTransformMatrix(
-        rotationX: Float,
-        rotationY: Float,
-        rotationZ: Float,
-        scaleX: Float,
-        scaleY: Float,
-        translationX: Float,
-        translationY: Float,
-        m34Transform: Double
-    )
-    fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
-
-    fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
-
-    fun applyRenderEffect(renderEffect: RenderEffect)
-}
-
-var layerBackedCanvasFactory: (() -> IOSNativeCanvas)? = null
 
 internal class UIViewLayer(
     private var density: Density,
@@ -120,7 +91,7 @@ internal class UIViewLayer(
     private var spotShadowColor: Color = DefaultShadowColor
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
-    val canvas = layerBackedCanvasFactory!!.invoke()
+    val canvas = AdaptiveCanvas()
 
     val view: UIView = canvas.view
 

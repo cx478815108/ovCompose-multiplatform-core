@@ -104,6 +104,9 @@ def configureCInterop(target, isDevice, architecture) {
 
         cinterops {
             utils {
+                headersPath.eachDirRecurse {
+                    includeDirs(it)
+                }
                 headersPath.eachFileRecurse {
                     if (it.name.endsWith('.h')) {
                         headers(it)

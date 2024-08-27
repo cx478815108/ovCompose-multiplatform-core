@@ -1,0 +1,52 @@
+//
+//  TMMNativeSweepGradientShader.m
+//  NativeComposeCore
+//
+//  Created by krauschen on 2024/7/17.
+//
+
+#import "TMMNativeSweepGradientShader.h"
+
+@interface TMMNativeSweepGradientShader()
+@property (nonatomic, strong, readwrite) NSMutableArray <id> *colors;
+@property (nonatomic, strong) NSMutableArray <NSNumber *> *privateColorStops;
+@end
+
+@implementation TMMNativeSweepGradientShader
+
+- (void)setCenter:(float)centerX centerY:(float)centerY {
+    _center = CGPointMake(centerX, centerY);
+}
+
+- (void)addColor:(float)colorRed colorGreen:(float)colorGreen colorBlue:(float)colorBlue colorAlpha:(float)colorAlpha {
+    UIColor *color = [UIColor colorWithRed:colorRed green:colorGreen blue:colorBlue alpha:colorAlpha];
+    [self.colors addObject:(id)color.CGColor];
+}
+
+- (void)addColorStops:(float)colorStop {
+    [self.privateColorStops addObject:@(colorStop)];
+}
+
+#pragma mark - getters
+- (NSMutableArray<id> *)colors {
+    if (_colors) {
+        return _colors;
+    }
+    _colors = @[].mutableCopy;
+    return _colors;
+}
+
+- (NSMutableArray<NSNumber *> *)privateColorStops {
+    if (_privateColorStops) {
+        return _privateColorStops;
+    }
+    _privateColorStops = @[].mutableCopy;
+    return _privateColorStops;
+}
+
+- (NSArray<NSNumber *> *)colorStops {
+    return _privateColorStops;
+}
+
+
+@end

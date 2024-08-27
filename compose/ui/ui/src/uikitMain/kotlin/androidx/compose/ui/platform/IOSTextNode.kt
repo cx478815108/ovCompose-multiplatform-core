@@ -2,7 +2,7 @@ package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.platform.v2.IOSNativeCanvas
+import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 
 /**
  * IOS平台的文本节点

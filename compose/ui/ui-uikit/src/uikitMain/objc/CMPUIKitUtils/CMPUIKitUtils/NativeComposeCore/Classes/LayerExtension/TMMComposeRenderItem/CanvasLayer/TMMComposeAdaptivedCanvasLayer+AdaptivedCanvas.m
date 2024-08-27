@@ -1,0 +1,565 @@
+//
+//  TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m
+//  NativeComposeCore
+//
+//  Created by krauschen on 2024/7/19.
+//
+
+#import "TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.h"
+#import "TMMNativeComposeMatrix.h"
+#import "TMMDrawUtils.h"
+#import "TMMComposeNativePaint.h"
+#import "TMMComposeNativePath.h"
+#import "TMMNativePictureRecorder.h"
+#import "TMMNativeBezierPathUtil.h"
+#import "TMMNativeBasicShader.h"
+#import "TMMNativeComposeGradientLayer.h"
+#import "TMMNativeRoundRectLayer.h"
+#import "TMMComposeMemoryCache.h"
+#import "TMMNativeDrawLayer.h"
+#import "TMMGaussianBlurFilter.h"
+#import "TMMComposeAdaptivedCanvasView.h"
+#import "TMMNativeLineLayer.h"
+#import "TMMNativeCircleLayer.h"
+#import "TMMParamsHashUtil.h"
+
+#define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
+
+@implementation TMMComposeAdaptivedCanvasLayer (AdaptivedCanvas)
+
+#pragma mark - TMMNativeComposeAdaptivedCanvas
+- (void)translate:(float)dx dy:(float)dy {
+    self.translateX += dx;
+    self.translateY += dy;
+}
+
+- (void)scale:(float)sx sy:(float)sy {
+    self.transform = CATransform3DScale(self.transform, sx, sy, 1);
+}
+
+- (void)rotate:(float)degrees {
+    // 注意这里是旋转Z轴
+    self.transform = CATransform3DRotate(self.transform, degrees * (M_PI / 180), 0, 0, 1);
+}
+
+- (void)skew:(float)sx sy:(float)sy {
+    
+}
+
+- (void)concat:(TMMNativeComposeMatrix *)matrix {
+    self.transform = CATransform3DConcat(self.transform, [matrix transform3D]);
+}
+
+/// 这个方法单独对应 skia.clipRRect，Kotlin 侧会单独通过 updateLayerProperties 记录下需要 clip 的形状，
+/// 等到 draw 的时候，直接将 pictureRecoder 的 canvas 给 clip 掉
+/// 也就是说，我们应该直接对当前的 Layer 进行 clip
+- (void)clipRoundRect:(float)left
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+ topLeftCornerRadiusX:(float)topLeftCornerRadiusX
+ topLeftCornerRadiusY:(float)topLeftCornerRadiusY
+topRightCornerRadiusX:(float)topRightCornerRadiusX
+topRightCornerRadiusY:(float)topRightCornerRadiusY
+bottomLeftCornerRadiusX:(float)bottomLeftCornerRadiusX
+bottomLeftCornerRadiusY:(float)bottomLeftCornerRadiusY
+bottomRightCornerRadiusX:(float)bottomRightCornerRadiusX
+bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
+    // case1: 4 个圆角一致，直接利用 CALayer 的能力，不需要使用 mask
+    if (FLOAT_EQUAL(topLeftCornerRadiusX, topRightCornerRadiusX) &&
+        FLOAT_EQUAL(topRightCornerRadiusX, bottomLeftCornerRadiusX) &&
+        FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
+        const float density = TMMComposeCoreDeviceDensity();
+        const float radius = topLeftCornerRadiusX / density;
+        self.cornerRadius = radius;
+        self.masksToBounds = YES;
+    } else {
+        // case2: 4个圆角不一致
+        CAShapeLayer *shapeLayer = self.mask;
+        if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
+            shapeLayer = [CAShapeLayer layer];
+        }
+        UIBezierPath *path = TMMCreatRoundedRectPathWithRoundRectParams(left,
+                                                                        top,
+                                                                        right,
+                                                                        bottom,
+                                                                        topLeftCornerRadiusX,
+                                                                        topLeftCornerRadiusY,
+                                                                        topRightCornerRadiusX,
+                                                                        topRightCornerRadiusY,
+                                                                        bottomLeftCornerRadiusX,
+                                                                        bottomLeftCornerRadiusY,
+                                                                        bottomRightCornerRadiusX,
+                                                                        bottomRightCornerRadiusY);
+        shapeLayer.path = [path CGPath];
+        self.mask = shapeLayer;
+    }
+}
+
+- (void)clipRect:(float)left
+             top:(float)top
+           right:(float)right
+          bottom:(float)bottom
+          clipOp:(TMMNativeDrawClipOp)clipOp {
+    CAShapeLayer *shapeLayer = self.mask;
+    if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
+        shapeLayer = [CAShapeLayer layer];
+    }
+    CGRect rect = CGRectMake(left, top, right - left, bottom - top);
+    UIBezierPath *path = [UIBezierPath bezierPathWithRect:rect];
+    path.usesEvenOddFillRule = YES;
+    shapeLayer.path = [path CGPath];
+    if (clipOp == TMMNativeDrawClipOpDifference) {
+        shapeLayer.fillRule = kCAFillRuleNonZero;
+    } else {
+        shapeLayer.fillRule = kCAFillRuleEvenOdd;
+    }
+    self.mask = shapeLayer;
+}
+
+- (void)clipPath:(TMMComposeNativePath *)path
+          clipOp:(TMMNativeDrawClipOp)clipOp {
+
+    CAShapeLayer *shapeLayer = self.mask;
+    if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
+        shapeLayer = [CAShapeLayer layer];
+    }
+
+    shapeLayer.path = [path.bezierPath CGPath];
+    self.mask = shapeLayer;
+}
+
+- (void)drawLine:(float)pointX1
+         pointY1:(float)pointY1
+         pointX2:(float)pointX2
+         pointY2:(float)pointY2
+         paint:(TMMComposeNativePaint *)paint {
+    const CGFloat originX = self.translateX;
+    const CGFloat originY = self.translateY;
+    const uint64_t finalHash = TMMHashDrawLine(paint, pointX1, pointX2, pointY1, pointY2, originX, originY);
+    const CGFloat strokeWidth = [paint strokeWidth];
+    const TMMNativeDrawStrokeCap strokeCap = [paint strokeCap];
+    UIColor *lineColor = [paint colorFromColorValue];
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeLine, finalHash, ^(TMMComposeAdaptivedCanvasLayer *_Nonnull hostingLayer,
+                                                                                              TMMNativeLineLayer *_Nonnull layerForDrawing) {
+
+        const CGFloat density = TMMComposeCoreDeviceDensity();
+        const CGRect layerFrame = CGRectMake((originX + pointX1) / density,
+                                             (originY + pointY1) / density,
+                                             (pointX2 - pointX1) / density,
+                                             (pointY2 - pointY1) / density);
+        
+        [layerForDrawing drawWithPointX1:pointX1
+                                 pointY1:pointY1
+                                 pointX2:pointX2
+                                 pointY2:pointY2
+                               lineWidth:strokeWidth
+                               lineColor:lineColor
+                               strokeCap:strokeCap];
+        layerForDrawing.frame = layerFrame;
+    });
+}
+
+
+- (void)drawLayer:(CALayer *)layer {
+    TMMPictureRecorderAddDrawLayerCommand(self.pictureRecorder, layer, nil);
+}
+
+- (void)drawRect:(float)left
+             top:(float)top
+           right:(float)right
+          bottom:(float)bottom
+           paint:(TMMComposeNativePaint *)paint {
+    TMMNativeBasicShader *shader = [paint shader];
+    TMMNativeDrawingType drawingType = shader
+                                        ? TMMNativeDrawingTypeShaderRect
+                                        : TMMNativeDrawingTypeRect;
+    const CGFloat translateX = self.translateX;
+    const CGFloat translateY = self.translateY;
+    // 由于Paint对象会被复用，所以需要在添加到绘制队列前把颜色取出来
+    UIColor *color = [paint colorFromColorValue];
+    const TMMNativeDrawPaintingStyle paintStyle = paint.style;
+    const CGFloat strokeWidth = paint.strokeWidth;
+    const uint64_t finalHash = TMMHashDrawRect(paint, translateX, translateY, left, top, right, bottom);
+    TMMPictureRecorderAddCommand(self.pictureRecorder, drawingType, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                CALayer * _Nonnull layerForDrawing) {
+        const CGFloat denstity = TMMComposeCoreDeviceDensity();
+        const CGRect layerFrame = CGRectMake((translateX + left) / denstity,
+                                             (translateY + top)/ denstity,
+                                             (right - left) / denstity,
+                                             (bottom - top)  / denstity);
+        
+        layerForDrawing.frame = layerFrame;
+        if (!shader) {
+            // 如果是 Stroke 类型
+            if (paintStyle == TMMNativeDrawPaintingStyleStroke) {
+                layerForDrawing.borderWidth = strokeWidth / denstity;
+                layerForDrawing.borderColor = color.CGColor;
+                layerForDrawing.backgroundColor = [UIColor clearColor].CGColor;
+            } else {
+                // 如果是 FILL 类型，则填充 Layer
+                layerForDrawing.borderWidth = 0;
+                layerForDrawing.backgroundColor = color.CGColor;
+            }
+        } else {
+            [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
+        }
+    });
+}
+
+- (void)drawRoundRect:(float)left
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+              radiusX:(float)radiusX
+              radiusY:(float)radiusY
+                paint:(TMMComposeNativePaint *)paint {
+    /**
+     Compose 内部绘制 4 个大小一致圆角的圆角的时候，采用的 x，因此这里也用 x  去计算的圆角
+     val radius = rrect.bottomLeftCornerRadius.x
+     drawRoundRect(... cornerRadius = CornerRadius(radius), ...)
+     */
+    TMMNativeBasicShader *shader = [paint shader];
+    TMMNativeDrawingType drawingType = shader
+                                        ? TMMNativeDrawingTypeShaderRect
+                                        : TMMNativeDrawingTypeRect;
+    const CGFloat translateX = self.translateX;
+    const CGFloat translateY = self.translateY;
+    const TMMNativeDrawPaintingStyle paintStyle = paint.style;
+    UIColor *paintColor = [paint colorFromColorValue];
+    const CGFloat strokeWidth =  paint.strokeWidth;
+    const uint64_t finalHash = TMMHashDrawRoundRect(paint, translateX, translateY, left, top, right, bottom, radiusX, radiusY);
+    TMMPictureRecorderAddCommand(self.pictureRecorder, drawingType, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                CALayer * _Nonnull layerForDrawing) {
+        const CGFloat denstity = TMMComposeCoreDeviceDensity();
+        const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / denstity,
+                                             (translateY + top - strokeWidth / 2) / denstity,
+                                             (right - left + strokeWidth) / denstity,
+                                             (bottom - top + strokeWidth) / denstity);
+        
+        layerForDrawing.frame = layerFrame;
+        // 对比宽高，找到允许的最大半径
+        float maxRadius = MIN(((bottom - top) / 2 / denstity),(right - left) / 2 / denstity);
+        // 对比Radius和maxRadius，找到最小的Radius，避免Radius比宽高一半还大，导致样式与Skia不同的问题
+        float radius = MIN((radiusX / denstity), maxRadius);
+        layerForDrawing.cornerRadius = radius;
+
+        if (!shader) {
+            // 如果是 Stroke 类型
+            if (paintStyle == TMMNativeDrawPaintingStyleStroke) {
+                const float borderWidth = strokeWidth / denstity;
+                layerForDrawing.borderWidth = borderWidth;
+                layerForDrawing.borderColor = paintColor.CGColor;
+                // layer 可能有复用，这里需要清除一下 color，否则会导致仅仅绘制 border 的时候，带了背景色
+                layerForDrawing.backgroundColor = [UIColor clearColor].CGColor;
+            } else {
+                // 如果是 FILL 类型，则填充Layer
+                layerForDrawing.borderWidth = 0;
+                layerForDrawing.backgroundColor = paintColor.CGColor;
+            }
+        } else {
+            [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
+
+            if (paintStyle == TMMNativeDrawPaintingStyleStroke) {
+
+                UIBezierPath *fullPath = [UIBezierPath bezierPathWithOvalInRect:layerForDrawing.bounds];
+
+                CGRect innerRect = CGRectMake(
+                        (left + strokeWidth / 2) / denstity,
+                        (top + strokeWidth / 2) / denstity,
+                        (right - left - strokeWidth) / denstity,
+                        (bottom - top - strokeWidth) / denstity
+                );
+                UIBezierPath * innerCirclePath = [UIBezierPath bezierPathWithRoundedRect:innerRect cornerRadius:radius];
+
+                [fullPath appendPath:innerCirclePath];
+                fullPath.usesEvenOddFillRule = YES;
+
+                CAShapeLayer *maskLayer = layerForDrawing.mask;
+                if (![maskLayer isKindOfClass:[CAShapeLayer class]]) {
+                    maskLayer = [CAShapeLayer layer];
+                }
+                maskLayer.path = fullPath.CGPath;
+                maskLayer.fillColor = [UIColor blackColor].CGColor;
+                maskLayer.fillRule = kCAFillRuleEvenOdd;
+
+                layerForDrawing.mask = maskLayer;
+            }
+        }
+    });
+}
+
+- (void)drawOval:(float)left
+             top:(float)top
+           right:(float)right
+          bottom:(float)bottom
+           paint:(TMMComposeNativePaint *)paint {
+}
+
+- (void)drawCircle:(float)centerX
+           centerY:(float)centerY
+            radius:(float)radius
+             paint:(TMMComposeNativePaint *)paint {
+    const CGFloat originX = self.translateX;
+    const CGFloat originY = self.translateY;
+    const CGFloat originWidth = CGRectGetWidth(self.frame);
+    const CGFloat originHeight = CGRectGetHeight(self.frame);
+    const uint64_t finalHash = TMMHashDrawCircle(
+            paint, centerX, centerY, radius, originX, originY, originWidth, originHeight
+    );
+
+    const TMMNativeDrawPaintingStyle paintStyle = [paint style];
+    const CGFloat strokeWidth = [paint strokeWidth];
+    UIColor *paintColor = [paint colorFromColorValue];
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeCircle, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                                TMMNativeCircleLayer * _Nonnull layerForDrawing) {
+
+        const CGFloat density = TMMComposeCoreDeviceDensity();
+        const CGFloat x = originX / density;
+        const CGFloat y = originY / density;
+        const CGRect layerFrame = CGRectMake(x,
+                                             y,
+                                             originWidth - x,
+                                             originHeight - y);
+
+        layerForDrawing.frame = layerFrame;
+        [layerForDrawing drawWithCenterX:centerX
+                                 centerY:centerY
+                                  radius:radius
+                              paintColor:paintColor
+                              paintStyle:paintStyle
+                             strokeWidth:strokeWidth];
+    });
+}
+
+- (void)drawArc:(float)left
+            top:(float)top
+          right:(float)right
+         bottom:(float)bottom
+     startAngle:(float)startAngle
+     sweepAngle:(float)sweepAngle
+      useCenter:(BOOL)useCenter
+          paint:(TMMComposeNativePaint *)paint {
+}
+
+- (void)drawPath:(TMMComposeNativePath *)path
+           paint:(TMMComposeNativePaint *)paint {
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    uint64_t finalHash = TMMComposeCoreHash4Floats((float)[path dataHash], (float)paintHash, 0, 0);
+    TMMComposeAdaptivedCanvasLayer *hostingLayer = self;
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGFloat strokeWidth = [paint strokeWidth] / density;
+    const CGFloat originX = hostingLayer.translateX / density;
+    const CGFloat originY = hostingLayer.translateY / density;
+    const CGFloat width = CGRectGetWidth(hostingLayer.frame) - originX;
+    const CGFloat height = CGRectGetHeight(hostingLayer.frame) - originY;
+    const CGRect layerFrame = CGRectMake(originX, originY, width, height);
+    const TMMNativeDrawStrokeCap strokeCap = [paint strokeCap];
+    UIColor *paintColor = [paint colorFromColorValue];
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypePath, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                              CALayer * _Nonnull layerForDrawing) {
+        [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:[path bezierPath] strokeWidth:strokeWidth color:paintColor strokeCap:strokeCap];
+        layerForDrawing.frame = layerFrame;
+    });
+}
+
+- (void)drawImage:(void *)imagePointer
+   topLeftOffsetX:(float)topLeftOffsetX
+   topLeftOffsetY:(float)topLeftOffsetY
+            paint:(TMMComposeNativePaint *)paint {
+    
+}
+
+- (void)drawImageWithData:(void *)data
+               dataLength:(NSUInteger)dataLength
+                    width:(size_t)width
+                   height:(size_t)height
+                 byteSize:(size_t)byteSize
+            bytesPerPixel:(size_t)bytesPerPixel
+         bitsPerComponent:(size_t)bitsPerComponent
+                 rowBytes:(size_t)rowBytes
+               bitmapInfo:(CGBitmapInfo)bitmapInfo
+               colorSpace:(CGColorSpaceRef)colorSpace
+         paragraphHashKey:(int32_t)paragraphHashKey {
+    const float layerWidth = CGRectGetWidth(self.frame);
+    const float layerHeight = CGRectGetWidth(self.frame);
+    const uint64_t finalHash = TMMComposeCoreHash4Floats(layerWidth, layerHeight, paragraphHashKey, 0);
+    // Kt 侧会提前进行判断是否有缓存，因此无需放到 recorder 内去处理了
+    UIImage *image = UIImageFromBitmapParams(data, dataLength, width, height, byteSize, bytesPerPixel, bitsPerComponent, rowBytes, bitmapInfo);
+    if (image && width > 0 && height > 0) {
+        [TMMComposeMemoryCache.sharedInstance setObject:image forKey:@(paragraphHashKey) withCost:byteSize];
+    }
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                                   CALayer * _Nonnull layerForDrawing) {
+        layerForDrawing.frame = hostingLayer.bounds;
+        layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+        layerForDrawing.contents = (__bridge id)image.CGImage;
+    });
+}
+
+- (void)updateContentsWithImage:(UIImage *)image
+               paragraphHashKey:(int32_t )paragraphHashKey {
+    const float layerWidth = CGRectGetWidth(self.frame);
+    const float layerHeight = CGRectGetWidth(self.frame);
+    const uint64_t finalHash = TMMComposeCoreHash4Floats(layerWidth, layerHeight, paragraphHashKey, 0);
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                                   CALayer * _Nonnull layerForDrawing) {
+        layerForDrawing.frame = hostingLayer.bounds;
+        if (image) {
+            layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+            layerForDrawing.contents = (__bridge id)image.CGImage;
+        }
+    });
+}
+
+- (void)drawImageRect:(void *)imagePointer
+           srcOffsetX:(float)srcOffsetX
+           srcOffsetY:(float)srcOffsetY
+         srcSizeWidth:(int)srcSizeWidth
+        srcSizeHeight:(int)srcSizeHeight
+           dstOffsetX:(float)dstOffsetX
+           dstOffsetY:(float)dstOffsetY
+         dstSizeWidth:(int)dstSizeWidth
+        dstSizeHeight:(int)dstSizeHeight
+                paint:(TMMComposeNativePaint *)paint {
+    intptr_t address = (intptr_t)(imagePointer);
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    const float floats[13] = {
+        srcOffsetX,
+        srcOffsetY,
+        dstOffsetX,
+        dstOffsetY,
+        (float)address,
+        (float)srcSizeWidth,
+        (float)srcSizeHeight,
+        (float)dstSizeWidth,
+        (float)dstSizeHeight,
+        (float)paintHash,
+        self.translateX,
+        self.translateY,
+        self.blurRadius
+    };
+    uint64_t finalHash = TMMFNVHash(floats, sizeof(floats));
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGRect layerFrame = CGRectMake(self.translateX / density,
+                                         self.translateY / density,
+                                         dstSizeWidth / density,
+                                         dstSizeHeight / density);
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageRect, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                                   CALayer * _Nonnull layerForDrawing) {
+        CGImageRef renderImageRef = (CGImageRef)imagePointer;
+        TMMGaussianBlurFilter *filter = hostingLayer.blurFilter;
+        if (filter && renderImageRef) {
+            UIImage *bluredImage = [filter filterImageWithImageRef:renderImageRef];
+            renderImageRef = bluredImage.CGImage;
+        }
+        
+        layerForDrawing.frame = layerFrame;
+        layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+        layerForDrawing.contents = (__bridge id)renderImageRef;
+    });
+}
+
+- (void)drawRawPoints:(NSArray <NSNumber *> *)points
+                paint:(TMMComposeNativePaint *)paint {
+    // 获取hash，辅助PictureRecord功能
+    uint64_t pointHash = TMMFNVHashFloatArray(points);
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    uint64_t finalHash = TMMComposeCoreHash3UInt64(pointHash, paintHash, 0);
+
+    // paint 会进行复用，不能保存使用，直接存储内部的值。
+    float strokeSize = paint.strokeWidth;
+    UIColor *color = [paint colorFromColorValue];
+    TMMNativeDrawStrokeCap strokeCap = paint.strokeCap;
+
+    const CGRect layerFrame = getLayerFrameFromArray(
+            points,
+            self.translateX,
+            self.translateY,
+            paint.strokeWidth);
+    
+    TMMPictureRecorderAddCommand(
+            self.pictureRecorder,
+            TMMNativeDrawingTypePoints,
+            finalHash,
+            ^(TMMComposeAdaptivedCanvasLayer *_Nonnull hostingLayer, CALayer *_Nonnull layerForDrawing) {
+
+                [(TMMNativeDrawLayer *) layerForDrawing updatePoints:points strokeSize:strokeSize color:color strokeCap:strokeCap];
+
+                layerForDrawing.frame = layerFrame;
+                layerForDrawing.drawsAsynchronously = NO;
+                [layerForDrawing setNeedsDisplay];
+            });
+}
+
+CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat translateX, CGFloat translateY, CGFloat strokeWidth) {
+    
+    if (points.count < 2) {
+        return CGRectMake(0, 0, 0, 0);
+    }
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    CGFloat minX, minY, maxX, maxY;
+    minX = maxX = [points[0] floatValue];
+    minY = maxY = [points[1] floatValue];
+    for (NSUInteger i = 0; i < points.count && i + 1 < points.count; i += 2) {
+        CGFloat x = points[i].floatValue;
+        CGFloat y = points[i + 1].floatValue;
+        
+        if (x < minX) {
+            minX = x;
+        } else if (x > maxX) {
+            maxX = x;
+        }
+        
+        if (y < minY) {
+            minY = y;
+        } else if (y > maxY) {
+            maxY = y;
+        }
+    }
+
+    return CGRectMake(
+            (translateX - strokeWidth / 2) / density,
+            (translateY - strokeWidth / 2) / density,
+            (maxX - minX + strokeWidth) / density,
+            (maxY - minY + strokeWidth) / density
+    );
+}
+
+- (void)drawVertices:(id)vertices
+           blendMode:(TMMNativeDrawBlendMode)blendMode
+               paint:(TMMComposeNativePaint *)paint {
+    
+}
+
+- (void)blur:(float)radiusX radiusY:(float)radiusY {
+    // 暂时只能支持一个方向
+    self.blurRadius = radiusX;
+}
+
+- (void)enableZ {
+    
+}
+
+- (void)disableZ {
+    
+}
+
+- (void)beginDraw {
+    TMMPictureRecorderStartRecording(self.pictureRecorder);
+}
+
+- (void)finishDraw {
+    TMMPictureRecorderFinishRecording(self.pictureRecorder, self);
+}
+
+- (void)restore {
+    TMMPictureRecorderRestore(self.pictureRecorder, self);
+}
+
+- (void)save {
+    TMMPictureRecorderSave(self.pictureRecorder, self);
+}
+
+@end
+

@@ -1,0 +1,37 @@
+package androidx.compose.ui.platform.v2.nativefoundation
+
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.RenderEffect
+import platform.QuartzCore.CALayer
+import platform.UIKit.UIView
+
+interface IOSNativeCanvas : Canvas {
+
+    val view: UIView
+
+    fun onPreDraw()
+
+    fun drawLayer(layer: CALayer)
+
+    fun onPostDraw()
+
+    fun clipRoundRect(rect: RoundRect)
+
+    fun applyTransformMatrix(
+        rotationX: Float,
+        rotationY: Float,
+        rotationZ: Float,
+        scaleX: Float,
+        scaleY: Float,
+        translationX: Float,
+        translationY: Float,
+        m34Transform: Double
+    )
+    fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
+
+    fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
+
+    fun applyRenderEffect(renderEffect: RenderEffect)
+}

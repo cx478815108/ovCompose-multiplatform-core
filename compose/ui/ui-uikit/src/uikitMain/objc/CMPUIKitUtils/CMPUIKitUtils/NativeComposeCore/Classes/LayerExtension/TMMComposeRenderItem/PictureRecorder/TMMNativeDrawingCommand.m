@@ -1,0 +1,123 @@
+//
+//  TMMNativeDrawingCommand.m
+//  NativeComposeCore
+//
+//  Created by krauschen on 2024/7/26.
+//
+
+#import "TMMNativeDrawingCommand.h"
+#import "TMMDrawUtils.h"
+#import "CALayer+TMMLookInSupport.h"
+#import "TMMComposeAdaptivedCanvasLayer.h"
+#import "TMMNativeDrawingLayerClass.h"
+
+@interface TMMNativeDrawingCommand()
+@property (nonatomic, strong) Class layerClass;
+@property (nonatomic, strong) CALayer *layerFromCreated;
+@property (nonatomic, strong) CALayer *layerFromOutside;
+@property (nonatomic, strong) NSNumber *diffIdentifierNumber;
+@end
+
+@implementation TMMNativeDrawingCommand
+
++ (instancetype)commandWithSequenceId:(NSInteger)sequenceId
+                          drawingType:(TMMNativeDrawingType)drawingType
+                           layerClass:(Class)layerClass
+                           updateHash:(uint64_t)updateHash
+                          updateBlock:(TMMDrawCommandUpdateBlock)updateBlock {
+    TMMNativeDrawingCommand *command = [[TMMNativeDrawingCommand alloc] init];
+    command->_drawingType = drawingType;
+    command->_layerClass = layerClass;
+    command->_sequenceId = sequenceId;
+    command->_updateHash = updateHash;
+    command->_updateBlock = updateBlock;
+    return command;
+}
+
++ (instancetype)commandWithSequenceId:(NSInteger)sequenceId
+                          drawingType:(TMMNativeDrawingType)drawingType
+                                layer:(CALayer *)layer
+                           updateHash:(uint64_t)updateHash
+                          updateBlock:(nullable TMMDrawCommandUpdateBlock)updateBlock {
+    TMMNativeDrawingCommand *command = [[TMMNativeDrawingCommand alloc] init];
+    command->_layerClass = [layer class];
+    command->_drawingType = drawingType;
+    command->_layerFromOutside = layer;
+    command->_sequenceId = sequenceId;
+    command->_updateHash = updateHash;
+    command->_updateBlock = updateBlock;
+    return command;
+}
+
+#pragma mark - public
+- (void)updateWithCommand:(TMMNativeDrawingCommand *)newCommand {
+    if (_updateHash != newCommand.updateHash) {
+        _drawingType = newCommand.drawingType;
+        _updateHash = newCommand.updateHash;
+        _updateBlock = newCommand.updateBlock;
+        _layerClass = newCommand.layerClass;
+        _layerFromOutside = newCommand.layerFromOutside;
+        _diffIdentifierNumber = nil;
+    }
+}
+
+- (CALayer *)layerForRendering {
+    CALayer *layer = _layerFromCreated ?: _layerFromOutside;
+    if (!layer) {
+        layer = [[_layerClass alloc] init];
+        _layerFromCreated = layer;
+    }
+    return layer;
+}
+
+- (void)triggerUpdate:(TMMComposeAdaptivedCanvasLayer *)hostingLayer {
+    CALayer *layerForDrawing = [self layerForRendering];
+    layerForDrawing.hidden = NO;
+    if (_updateBlock) {
+        _updateBlock(hostingLayer, layerForDrawing);
+    }
+#ifdef DEBUG
+    NSString *debugTitle = NSStringFromTMMNativeDrawingType(_drawingType);
+    [layerForDrawing tmmcompose_setDebugTitle:debugTitle];
+#endif
+}
+
+- (void)dispose {
+    [self removeDrawingLayer];
+}
+
+- (Class)layerClass {
+    return _layerClass ?: [_layerFromOutside class];
+}
+
+#pragma mark - TMMAnyItemDiffable
+- (NSUInteger)diffIdentifier {
+    if (_diffIdentifierNumber) {
+        return [_diffIdentifierNumber unsignedIntegerValue];
+    }
+    NSUInteger diffIdentifier = 0;
+    if (_drawingType != TMMNativeDrawingTypeDrawLayer) {
+        NSInteger data[2] = { _drawingType, _sequenceId };
+        diffIdentifier = TMMFNVHash(data, sizeof(data));
+    } else {
+        diffIdentifier = [_layerFromOutside hash];
+    }
+    _diffIdentifierNumber = @(diffIdentifier);
+    return diffIdentifier;
+}
+
+- (BOOL)isEqualToDiffableObject:(TMMNativeDrawingCommand *)object {
+    return _drawingType == object.drawingType
+        && _sequenceId == object.sequenceId
+        && _updateHash == object.updateHash;
+}
+
+#pragma mark - private
+- (void)removeDrawingLayer {
+    // TODO 进入全局缓存池
+    CALayer *layerForDrawing = _layerFromCreated ?: _layerFromOutside;
+    // hidden 的速度要快于 removeFromSuperlayer
+    layerForDrawing.hidden = YES;
+}
+
+@end

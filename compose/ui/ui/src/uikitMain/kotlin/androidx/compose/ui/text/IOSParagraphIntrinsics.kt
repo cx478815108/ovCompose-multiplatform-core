@@ -1,5 +1,6 @@
 package androidx.compose.ui.text
 
+import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveParagraph
 import androidx.compose.ui.text.AnnotatedString.Range
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Constraints
@@ -19,7 +20,7 @@ class IOSParagraphIntrinsics(
     constraints: Constraints
 ) : ParagraphIntrinsics {
 
-    internal val nativeParagraph = iOSNativeParagraphFactory!!.invoke()
+    internal val nativeParagraph = AdaptiveParagraph()
 
     /**
      * 在[IOSParagraph]将外部约束提供给文本进行测量，将文本测量结果保存
