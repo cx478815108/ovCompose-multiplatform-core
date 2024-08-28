@@ -33,6 +33,8 @@ actual fun Path(): Path {
     }
 }
 
+actual fun LocalPath(): Path = SkiaBackedPath()
+
 private var pathFactory : (()->Path)? = null
 
 fun setNativePathFactory(factory : ()->Path) {

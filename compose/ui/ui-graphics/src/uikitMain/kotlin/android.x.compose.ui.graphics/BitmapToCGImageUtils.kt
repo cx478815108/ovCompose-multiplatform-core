@@ -7,12 +7,14 @@ import org.jetbrains.skia.ColorType
 import platform.CoreGraphics.CGBitmapInfo
 import platform.CoreGraphics.CGBlendMode
 import platform.CoreGraphics.CGColorRenderingIntent
+import platform.CoreGraphics.CGColorSpaceCreateDeviceGray
 import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
 import platform.CoreGraphics.CGContextDrawImage
 import platform.CoreGraphics.CGContextScaleCTM
 import platform.CoreGraphics.CGContextSetBlendMode
 import platform.CoreGraphics.CGContextTranslateCTM
 import platform.CoreGraphics.CGDataProviderCreateWithData
+import platform.CoreGraphics.CGDataProviderRef
 import platform.CoreGraphics.CGDataProviderRelease
 import platform.CoreGraphics.CGImageAlphaInfo
 import platform.CoreGraphics.CGImageCreate
@@ -62,7 +64,7 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
     if (bitmap.width == 0 || bitmap.height == 0 || bitmap.drawsNothing()) {
         return null
     }
-    val bitsPerComponent:size_t = if (bitmap.colorType == ColorType.ARGB_4444) 4u else 8u
+    val bitsPerComponent: size_t = if (bitmap.colorType == ColorType.ARGB_4444) 4u else 8u
     val bitmapInfo = bitmap.toCGBitmapInfo() ?: return null
     val bitmapResult = if (bitmap.colorType == ColorType.RGB_565) {
         val copyBitmap = Bitmap()
@@ -72,26 +74,23 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
     } else {
         bitmap
     }
-
-    val byteSize = bitmapResult.computeByteSize()
-    val pixels = bitmapResult.readPixels(bitmapResult.imageInfo, bitmapResult.rowBytes, 0, 0)
-    val bytesPerPixel = (bitmapResult.imageInfo.bytesPerPixel * CHAR_BIT).toULong()
-    //TODO: ginsengguan releaseData
-    val dataRef = CGDataProviderCreateWithData(
-        null,
-        pixels?.toCValues(),
-        byteSize.toULong(),
-        null
-    )
+    val dataRef = createCGDataProvider(bitmapResult)
     val width = bitmapResult.width
     val height = bitmapResult.height
+    val colorSpace = if (bitmap.colorType == ColorType.ALPHA_8) {
+        // 如果是Alpha8类型，则创建只有灰度的ColorSpace
+        CGColorSpaceCreateDeviceGray()
+    } else {
+        CGColorSpaceCreateDeviceRGB()
+    }
+    val bytesPerPixel = (bitmapResult.imageInfo.bytesPerPixel * CHAR_BIT).toULong()
     val imageRef = CGImageCreate(
         width.toULong(),
         height.toULong(),
         bitsPerComponent,
         bytesPerPixel,
         bitmapResult.rowBytes.toULong(),
-        CGColorSpaceCreateDeviceRGB(),
+        colorSpace,
         bitmapInfo,
         dataRef,
         null,
@@ -117,12 +116,42 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
     return image
 }
 
+private fun createCGDataProvider(bitmap: Bitmap): CGDataProviderRef? {
+    val byteSize = bitmap.computeByteSize()
+    val pixels = bitmap.readPixels(bitmap.imageInfo, bitmap.rowBytes, 0, 0)
+    if (pixels != null && bitmap.colorType == ColorType.ALPHA_8) {
+        val uByteMaxValue = UByte.MAX_VALUE.toInt()
+        // 1. iOS上需要的是UByteArray，pixels是ByteArray，需要转换
+        val grayPixels = pixels.toUByteArray().map {
+            // 2. 在灰度空间中，iOS的0代表黑色，255代表白色，Skia的0代表白色，255代表黑色，需要转换
+            item -> (uByteMaxValue - item.toInt()).toUByte()
+        }.toUByteArray()
+        //TODO: ginsengguan releaseData
+        return CGDataProviderCreateWithData(
+            null,
+            grayPixels.toCValues(),
+            byteSize.toULong(),
+            null
+        )
+    } else {
+        //TODO: ginsengguan releaseData
+        return CGDataProviderCreateWithData(
+            null,
+            pixels?.toCValues(),
+            byteSize.toULong(),
+            null
+        )
+    }
+}
+
 fun Bitmap.toCGBitmapInfo(): CGBitmapInfo? {
     return when (this.colorType) {
         ColorType.RGB_565 -> computeCgAlphaInfoRgba(this.alphaType)
         ColorType.RGBA_8888 -> computeCgAlphaInfoRgba(this.alphaType)
         ColorType.BGRA_8888 -> computeCgAlphaInfoBgra(this.alphaType)
         ColorType.ARGB_4444 -> computeCgAlphaInfo4444(this.alphaType)
+        // 如果是Alpha_8类型，则不需要处理Alpha
+        ColorType.ALPHA_8 -> CGImageAlphaInfo.kCGImageAlphaNone.value
         else -> null
     }
 }
