@@ -11,7 +11,6 @@
 #import "TMMNativeSweepGradientShader.h"
 #import "CALayer+TMMLookInSupport.h"
 #import "TMMDrawUtils.h"
-#import "TMMSharedLayerDelegate.h"
 
 @interface TMMNativeComposeGradientLayer()
 @property (nonatomic, strong) TMMNativeBasicShader *shader;
@@ -19,21 +18,6 @@
 @end
 
 @implementation TMMNativeComposeGradientLayer
-
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        // 必须这么搞... 才能完全断绝所有的隐式动画，暂时不知道什么原因
-        [super setDelegate:TMMNoAnimationSharedLayerDelegate()];
-    }
-    return self;
-}
-
-- (void)setDelegate:(id<CALayerDelegate>)delegate {}
-
-- (id<CALayerDelegate>)delegate {
-    return TMMNoAnimationSharedLayerDelegate();
-}
 
 - (void)applyShader:(TMMNativeBasicShader *)shader {
     if (self.shader != shader) {

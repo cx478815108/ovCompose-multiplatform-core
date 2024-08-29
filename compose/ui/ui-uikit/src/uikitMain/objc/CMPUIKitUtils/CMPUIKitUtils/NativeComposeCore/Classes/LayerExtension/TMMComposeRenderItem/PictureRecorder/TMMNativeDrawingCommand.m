@@ -7,6 +7,7 @@
 
 #import "TMMNativeDrawingCommand.h"
 #import "TMMDrawUtils.h"
+#import "CALayer+TMMUtils.h"
 #import "CALayer+TMMLookInSupport.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMNativeDrawingLayerClass.h"
@@ -64,7 +65,7 @@
 - (CALayer *)layerForRendering {
     CALayer *layer = _layerFromCreated ?: _layerFromOutside;
     if (!layer) {
-        layer = [[_layerClass alloc] init];
+        layer = [CALayer tmm_Layer:_layerClass withAnimations:NO];
         _layerFromCreated = layer;
     }
     return layer;

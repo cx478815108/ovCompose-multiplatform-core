@@ -382,32 +382,50 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                colorSpace:(CGColorSpaceRef)colorSpace
          paragraphHashKey:(int32_t)paragraphHashKey {
     const float layerWidth = CGRectGetWidth(self.frame);
-    const float layerHeight = CGRectGetWidth(self.frame);
-    const uint64_t finalHash = TMMComposeCoreHash4Floats(layerWidth, layerHeight, paragraphHashKey, 0);
+    const float layerHeight = CGRectGetHeight(self.frame);
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGFloat translateX = self.translateX / density;
+    const CGFloat translateY = self.translateY / density;
+    const uint64_t finalHash = TMMFNVHashFloatArray(@[@(layerWidth), @(layerHeight), @(translateX), @(translateY), @(paragraphHashKey), @0]);
     // Kt 侧会提前进行判断是否有缓存，因此无需放到 recorder 内去处理了
     UIImage *image = UIImageFromBitmapParams(data, dataLength, width, height, byteSize, bytesPerPixel, bitsPerComponent, rowBytes, bitmapInfo);
     if (image && width > 0 && height > 0) {
         [TMMComposeMemoryCache.sharedInstance setObject:image forKey:@(paragraphHashKey) withCost:byteSize];
     }
+
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
-        layerForDrawing.frame = hostingLayer.bounds;
-        layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+        layerForDrawing.contents = nil;
+        layerForDrawing.frame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
+                                           translateY + hostingLayer.bounds.origin.y,
+                                           image.size.width / density,
+                                           image.size.height / density);
+        layerForDrawing.contentsGravity = kCAGravityTop;
         layerForDrawing.contents = (__bridge id)image.CGImage;
+        layerForDrawing.contentsScale = density;
     });
 }
 
 - (void)updateContentsWithImage:(UIImage *)image
                paragraphHashKey:(int32_t )paragraphHashKey {
     const float layerWidth = CGRectGetWidth(self.frame);
-    const float layerHeight = CGRectGetWidth(self.frame);
-    const uint64_t finalHash = TMMComposeCoreHash4Floats(layerWidth, layerHeight, paragraphHashKey, 0);
+    const float layerHeight = CGRectGetHeight(self.frame);
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGFloat translateX = self.translateX / density;
+    const CGFloat translateY = self.translateY / density;
+
+    const uint64_t finalHash = TMMFNVHashFloatArray(@[@(layerWidth), @(layerHeight), @(translateX), @(translateY), @(paragraphHashKey), @0]);
+
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
-        layerForDrawing.frame = hostingLayer.bounds;
+        layerForDrawing.frame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
+                                           translateY + hostingLayer.bounds.origin.y,
+                                           image.size.width / density,
+                                           image.size.height / density);
         if (image) {
-            layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+            layerForDrawing.contentsGravity = kCAGravityTop;
             layerForDrawing.contents = (__bridge id)image.CGImage;
+            layerForDrawing.contentsScale = density;
         }
     });
 }

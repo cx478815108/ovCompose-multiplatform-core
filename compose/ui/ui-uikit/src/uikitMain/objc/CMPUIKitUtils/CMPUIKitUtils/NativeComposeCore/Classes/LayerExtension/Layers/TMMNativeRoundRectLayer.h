@@ -6,7 +6,7 @@
 //
 
 #import <UIKit/UIKit.h>
-#import "TMMNativeNoAnimatonLayer.h"
+#import "TMMNativeBaseLayer.h"
 #import "TMMNativeEnums.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class TMMComposeNativePath;
 @class TMMComposeNativePaint;
 
-@interface TMMNativeRoundRectLayer : TMMNativeNoAnimatonLayer
+@interface TMMNativeRoundRectLayer : TMMNativeBaseLayer
 
 - (void)updatePath:(TMMComposeNativePath *)path paint:(TMMComposeNativePaint *)paint;
 

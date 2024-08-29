@@ -1,5 +1,5 @@
 //
-//  TMMNativeNoAnimatonLayer.h
+//  TMMNativeBaseLayer.h
 //  NativeComposeCore
 //
 //  Created by krauschen on 2024/7/31.
@@ -9,8 +9,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// 关掉了所有的隐式动画的子 layer
-@interface TMMNativeNoAnimatonLayer : CALayer
+@interface TMMNativeBaseLayer : CALayer
 
 @end
 

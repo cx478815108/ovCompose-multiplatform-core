@@ -8,13 +8,13 @@
 #import <UIKit/UIKit.h>
 #import "TMMComposeNativePaint.h"
 #import "TMMNativeEnums.h"
-#import "TMMNativeNoAnimatonLayer.h"
+#import "TMMNativeBaseLayer.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class TMMComposeNativePath;
 
-@interface TMMNativeDrawLayer : TMMNativeNoAnimatonLayer
+@interface TMMNativeDrawLayer : TMMNativeBaseLayer
 
 - (void)updatePoints:(NSArray <NSNumber *> *)points
           strokeSize:(float) strokeSize

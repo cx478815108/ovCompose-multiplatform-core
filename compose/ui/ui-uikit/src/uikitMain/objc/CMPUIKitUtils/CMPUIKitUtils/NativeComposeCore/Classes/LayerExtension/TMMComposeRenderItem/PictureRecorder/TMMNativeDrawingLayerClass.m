@@ -9,7 +9,7 @@
 #import "TMMNativeComposeGradientLayer.h"
 #import "TMMNativeRoundRectLayer.h"
 #import "TMMNativeDrawLayer.h"
-#import "TMMNativeNoAnimatonLayer.h"
+#import "TMMNativeBaseLayer.h"
 #import "TMMNativeLineLayer.h"
 #import "TMMNativeCircleLayer.h"
 
@@ -26,7 +26,7 @@ Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
         case TMMNativeDrawingTypePoints:
             return [TMMNativeDrawLayer class];
         default:
-            return [TMMNativeNoAnimatonLayer class];
+            return [TMMNativeBaseLayer class];
     }
 }
 
