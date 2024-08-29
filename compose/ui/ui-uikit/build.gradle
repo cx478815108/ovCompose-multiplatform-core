@@ -100,7 +100,10 @@ def configureCInterop(target, isDevice, architecture) {
             )
         }
 
-        tasks[compileTaskProvider.name].dependsOn(taskName)
+        tasks[compileTaskProvider.name].with {
+            dependsOn(taskName)
+            inputs.file(frameworkPath).withPropertyName("${frameworkName}-${sdkName}-static-lib")
+        }
 
         cinterops {
             utils {
