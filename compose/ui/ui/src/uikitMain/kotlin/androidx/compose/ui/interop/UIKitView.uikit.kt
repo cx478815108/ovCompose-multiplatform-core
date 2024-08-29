@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.InteropViewCatchPointerModifier
+import androidx.compose.ui.window.pointerInteropFilter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -41,6 +42,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
+import androidx.compose.ui.uikit.utils.TMMInteropWrapView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -49,12 +51,19 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
+import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
+import platform.CoreGraphics.CGRectZero
 import platform.CoreGraphics.CGSizeMake
+import platform.CoreGraphics.CGSizeZero
+import platform.Foundation.NSCoder
 import platform.Foundation.NSThread
 import platform.UIKit.UIColor
+import platform.UIKit.UIEvent
+import platform.UIKit.UIScrollView
 import platform.UIKit.UIView
 import platform.UIKit.UIViewController
 import platform.UIKit.addChildViewController
@@ -132,7 +141,8 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
         modifier = Modifier.uiViewLayer { view ->
-            embeddedInteropComponent.wrappingView = view
+            embeddedInteropComponent.wrappingView.setFrame(view.frame)
+            view.addSubview(embeddedInteropComponent.wrappingView )
             view.userInteractionEnabled = interactive
         }.then(modifier).onGloballyPositioned { coordinates ->
             if (size != coordinates.size) {
@@ -147,7 +157,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             }
         }.let {
             if (interactive) {
-                it.then(InteropViewCatchPointerModifier())
+                it.pointerInteropFilter()
             } else {
                 it
             }
@@ -422,12 +432,10 @@ private fun parseColor(color: Color): UIColor {
 }
 
 private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    var wrappingView: UIView? = null
+    var wrappingView: UIView = TMMInteropWrapView()
         set(value) {
-            if (value != null) {
-                if (backgroundColor != null) value.backgroundColor = backgroundColor
-                if (isInLayout) value.addSubview(component)
-            }
+            if (backgroundColor != null) value.backgroundColor = backgroundColor
+            if (isInLayout) value.addSubview(component)
             field = value
         }
     lateinit var component: T
@@ -440,13 +448,13 @@ private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> U
         if (color != Color.Unspecified) {
             val uiColor = parseColor(color)
             backgroundColor = uiColor
-            wrappingView?.backgroundColor = uiColor
+            wrappingView.backgroundColor = uiColor
         }
     }
 
     fun addToHierarchy() {
         isInLayout = true
-        wrappingView?.addSubview(component)
+        wrappingView.addSubview(component)
     }
 
     fun removeFromHierarchy() {

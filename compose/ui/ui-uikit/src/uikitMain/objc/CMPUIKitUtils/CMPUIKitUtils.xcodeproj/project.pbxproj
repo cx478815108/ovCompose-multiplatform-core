@@ -14,6 +14,7 @@
 		997DFCF32B18DE59000B56B5 /* MockAppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997DFCF22B18DE59000B56B5 /* MockAppDelegate.swift */; };
 		997DFCF52B18E276000B56B5 /* XCTestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997DFCF42B18E276000B56B5 /* XCTestCase.swift */; };
 		997DFCFD2B18E5D3000B56B5 /* CMPUIKitUtilsTestApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997DFCFC2B18E5D3000B56B5 /* CMPUIKitUtilsTestApp.swift */; };
+		B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */ = {isa = PBXBuildFile; fileRef = B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */; };
 		EA70A7EB2B27106100300068 /* CMPAccessibilityElement.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */; };
 		EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
@@ -92,6 +93,8 @@
 		997DFCF42B18E276000B56B5 /* XCTestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XCTestCase.swift; sourceTree = "<group>"; };
 		997DFCFA2B18E5D3000B56B5 /* CMPUIKitUtilsTestApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CMPUIKitUtilsTestApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		997DFCFC2B18E5D3000B56B5 /* CMPUIKitUtilsTestApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CMPUIKitUtilsTestApp.swift; sourceTree = "<group>"; };
+		B2F0F0A12C7F4011004B7684 /* TMMInteropWrapView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMInteropWrapView.h; sourceTree = "<group>"; };
+		B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMInteropWrapView.m; sourceTree = "<group>"; };
 		EA70A7E62B27106100300068 /* CMPAccessibilityElement.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CMPAccessibilityElement.h; sourceTree = "<group>"; };
 		EA70A7E72B27106100300068 /* CMPMacros.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CMPMacros.h; sourceTree = "<group>"; };
 		EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CMPAccessibilityElement.m; sourceTree = "<group>"; };
@@ -259,6 +262,15 @@
 			path = CMPUIKitUtilsTestApp;
 			sourceTree = "<group>";
 		};
+		B2F0F0932C7F3E60004B7684 /* Interop */ = {
+			isa = PBXGroup;
+			children = (
+				B2F0F0A12C7F4011004B7684 /* TMMInteropWrapView.h */,
+				B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */,
+			);
+			path = Interop;
+			sourceTree = "<group>";
+		};
 		F86815A92C7C9BBF00310F5E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
@@ -278,6 +290,7 @@
 		F86816AA2C7CB50500310F5E /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				B2F0F0932C7F3E60004B7684 /* Interop */,
 				F86816AB2C7CB50500310F5E /* Cache */,
 				F86816AE2C7CB50500310F5E /* LayerExtension */,
 			);
@@ -564,6 +577,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */,
 				F868170C2C7CB50500310F5E /* TMMNativeImageShader.m in Sources */,
 				F868170E2C7CB50500310F5E /* TMMComposeNativePath.m in Sources */,
 				F86817192C7CB50500310F5E /* TMMParamsHashUtil.m in Sources */,

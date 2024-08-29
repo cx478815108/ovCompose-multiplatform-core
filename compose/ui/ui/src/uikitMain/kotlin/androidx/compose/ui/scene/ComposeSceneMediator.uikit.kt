@@ -328,7 +328,7 @@ internal class ComposeSceneMediator(
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {
                 scene.sendPointerEvent(
                     eventType = phase.toPointerEventType(),
-                    pointers = event.touchesForView(view)?.map {
+                    pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
                         val touch = it as UITouch
                         val id = touch.hashCode().toLong()
                         val position = touch.offsetInView(view, density.density)
