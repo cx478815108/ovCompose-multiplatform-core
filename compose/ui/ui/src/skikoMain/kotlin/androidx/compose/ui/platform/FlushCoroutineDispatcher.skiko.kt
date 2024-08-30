@@ -45,6 +45,9 @@ internal class FlushCoroutineDispatcher(
     private val tasks = mutableSetOf<Runnable>()
     private val delayedTasks = mutableSetOf<Runnable>()
     // region Tencent Code Modify
+    /*
+    private val tasksLock = createSynchronizedObject()
+    */
     private val tasksLock =  platformSynchronizedObject()
     // end region
     private val tasksCopy = mutableSetOf<Runnable>()
@@ -52,6 +55,9 @@ internal class FlushCoroutineDispatcher(
     private var isPerformingRun = false
 
     // region Tencent Code Modify
+    /*
+    private val runLock = createSynchronizedObject()
+    */
     private val runLock = platformSynchronizedObject()
     // end region
 

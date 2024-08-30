@@ -29,13 +29,11 @@ interface LocksFactory {
 var locksFactory: LocksFactory? = null
 
 fun platformSynchronizedObject(): Lock {
-    val factory = locksFactory
-    return factory?.reentrantLockObject() ?: SlowSynchronizedObject()
+    return locksFactory?.reentrantLockObject() ?: SlowSynchronizedObject()
 }
 
 fun reentrantLockObject(): Lock {
-    val factory = locksFactory
-    return factory?.reentrantLockObject() ?: SlowSynchronizedObject()
+    return locksFactory?.reentrantLockObject() ?: SlowSynchronizedObject()
 }
 
 inline fun <R> synchronized(lock: Lock, block: () -> R): R {
