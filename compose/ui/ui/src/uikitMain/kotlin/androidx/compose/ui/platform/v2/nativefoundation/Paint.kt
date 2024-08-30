@@ -1,12 +1,18 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.BlendModeColorFilter
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrixColorFilter
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.LightingColorFilter
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.uikit.utils.TMMComposeNativeColorFilter
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
+import androidx.compose.ui.uikit.utils.TMMNativeColorFilterType
 import androidx.compose.ui.uikit.utils.TMMNativeDrawBlendMode
 import androidx.compose.ui.uikit.utils.TMMNativeDrawFilterQuality
 import androidx.compose.ui.uikit.utils.TMMNativeDrawPaintingStyle
@@ -51,18 +57,35 @@ private inline fun FilterQuality.asNativeFilterQuality(): TMMNativeDrawFilterQua
 
 internal fun BlendMode.asNativeBlendMode(): TMMNativeDrawBlendMode {
     return when (this) {
-        BlendMode.Xor -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeXor
+        BlendMode.Clear -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeClear
         BlendMode.Src -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrc
+        BlendMode.Dst -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDst
         BlendMode.SrcOver -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcOver
         BlendMode.DstOver -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstOver
-        BlendMode.Clear -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeClear
-        BlendMode.Color -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeColor
-        BlendMode.Plus -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModePlus
-        BlendMode.Dst -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDst
+        BlendMode.SrcIn -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcIn
         BlendMode.DstIn -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstIn
+        BlendMode.SrcOut -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcOut
+        BlendMode.DstOut -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstOut
         BlendMode.DstAtop -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstAtop
+        BlendMode.Xor -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeXor
+        BlendMode.Plus -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModePlus
+        BlendMode.Modulate -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeModulate
         BlendMode.Screen -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeScreen
-        else -> throw RuntimeException("")
+        BlendMode.Overlay -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeOverlay
+        BlendMode.Darken -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDarken
+        BlendMode.Lighten -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeLighten
+        BlendMode.ColorDodge -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeColorDodge
+        BlendMode.ColorBurn -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeColorBurn
+        BlendMode.Hardlight -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeHardlight
+        BlendMode.Softlight -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSoftlight
+        BlendMode.Difference -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDifference
+        BlendMode.Exclusion -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeExclusion
+        BlendMode.Multiply -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeMultiply
+        BlendMode.Hue -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeHue
+        BlendMode.Saturation -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSaturation
+        BlendMode.Color -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeColor
+        BlendMode.Luminosity -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeLuminosity
+        else -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeUnknown
     }
 }
 
@@ -77,5 +100,31 @@ internal inline fun TMMComposeNativePaint.sync(paint: Paint) {
     filterQuality = paint.filterQuality.asNativeFilterQuality()
     strokeMiterLimit = paint.strokeMiterLimit
     shader = paint.shader?.nativeShader
-//    pathEffect = paint.pathEffect
+    paint.colorFilter?.let {
+        ensureColorFilter().fillWithSkiaFilter(it)
+    } ?: { colorFilter = null }
+}
+
+internal inline fun TMMComposeNativePaint.ensureColorFilter(): TMMComposeNativeColorFilter {
+    val filter = colorFilter as? TMMComposeNativeColorFilter ?: TMMComposeNativeColorFilter()
+    colorFilter = filter
+    return filter
+}
+
+internal inline fun TMMComposeNativeColorFilter.fillWithSkiaFilter(skiaFilter: ColorFilter?) {
+    when (skiaFilter) {
+        is BlendModeColorFilter -> {
+            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+            blendMode = skiaFilter.blendMode.asNativeBlendMode()
+            colorValue = skiaFilter.color.value
+        }
+
+        is ColorMatrixColorFilter -> {
+            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+        }
+
+        is LightingColorFilter -> {
+            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+        }
+    }
 }

@@ -63,6 +63,7 @@ typedef NS_ENUM(NSInteger, TMMNativeDrawBlendMode) {
     TMMNativeDrawBlendModeSaturation,
     TMMNativeDrawBlendModeColor,
     TMMNativeDrawBlendModeLuminosity,
+    TMMNativeDrawBlendModeUnknown,
 };
 
 typedef NS_ENUM(NSInteger, TMMNativeDrawPaintingStyle) {
@@ -127,6 +128,13 @@ typedef NS_ENUM(NSInteger, TMMNativeDrawingType) {
     TMMNativeDrawingTypeRowVertices,
     TMMNativeDrawingTypeShaderRowVertices,
     TMMNativeDrawingTypeDrawLayer,
+};
+
+typedef NS_ENUM(NSInteger, TMMNativeColorFilterType) {
+    TMMNativeColorFilterTypeBlend,
+    TMMNativeColorFilterTypeMatrix,
+    TMMNativeColorFilterTypeLighting,
+    TMMNativeColorFilterTypeUnknown
 };
 
 NS_ASSUME_NONNULL_END

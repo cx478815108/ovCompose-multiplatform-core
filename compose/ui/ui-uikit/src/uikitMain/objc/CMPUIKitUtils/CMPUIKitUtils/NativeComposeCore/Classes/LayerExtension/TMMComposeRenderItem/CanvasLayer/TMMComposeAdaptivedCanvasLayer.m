@@ -9,6 +9,7 @@
 #import "TMMNativePictureRecorder.h"
 #import "TMMNativeComposeAdaptivedCanvas.h"
 #import "TMMGaussianBlurFilter.h"
+#import "TMMComposeNativeColorFilter.h"
 
 /// 高斯模糊有效的最小半径
 static float const gBlurMinimumRadius = 0.001;
@@ -45,6 +46,27 @@ static float const gBlurMinimumRadius = 0.001;
         _blurFilter.blurRadius = blurRadius;
     } else {
         _blurFilter = nil;
+    }
+}
+
+- (void)setColorFilter:(TMMComposeNativeColorFilter *)colorFilter {
+    if (colorFilter == nil) {
+        _colorFilter = nil;
+        return;
+    }
+    
+    switch (colorFilter.type) {
+        case TMMNativeColorFilterTypeBlend:
+        case TMMNativeColorFilterTypeMatrix:
+        case TMMNativeColorFilterTypeLighting:
+            if (!_colorFilter) {
+                _colorFilter = [[TMMComposeNativeColorFilter alloc] init];
+            }
+            [_colorFilter setColorFilterInfo:colorFilter];
+            break;
+        default:
+            _colorFilter = nil;
+            break;
     }
 }
 

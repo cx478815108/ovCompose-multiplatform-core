@@ -22,6 +22,7 @@
 #import "TMMNativeLineLayer.h"
 #import "TMMNativeCircleLayer.h"
 #import "TMMParamsHashUtil.h"
+#import "TMMComposeNativeColorFilter.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -442,6 +443,10 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                 paint:(TMMComposeNativePaint *)paint {
     intptr_t address = (intptr_t)(imagePointer);
     uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    CGFloat translateX = self.translateX;
+    CGFloat translateY = self.translateY;
+    self.colorFilter = paint.colorFilter;
+
     const float floats[13] = {
         srcOffsetX,
         srcOffsetY,
@@ -453,25 +458,34 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
         (float)dstSizeWidth,
         (float)dstSizeHeight,
         (float)paintHash,
-        self.translateX,
-        self.translateY,
+        translateX,
+        translateY,
         self.blurRadius
     };
     uint64_t finalHash = TMMFNVHash(floats, sizeof(floats));
-    const CGFloat density = TMMComposeCoreDeviceDensity();
-    const CGRect layerFrame = CGRectMake(self.translateX / density,
-                                         self.translateY / density,
-                                         dstSizeWidth / density,
-                                         dstSizeHeight / density);
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageRect, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
+
+        const CGFloat density = TMMComposeCoreDeviceDensity();
+        const CGRect layerFrame = CGRectMake(translateX / density,
+                                             translateY / density,
+                                             dstSizeWidth / density,
+                                             dstSizeHeight / density);
+
         CGImageRef renderImageRef = (CGImageRef)imagePointer;
+
+        TMMComposeNativeColorFilter *colorFilter = hostingLayer.colorFilter;
+        if (colorFilter && renderImageRef) {
+            UIImage *colorImage = [colorFilter filterImageWithImageRef:renderImageRef size:layerFrame.size];
+            renderImageRef = colorImage.CGImage;
+        }
+
         TMMGaussianBlurFilter *filter = hostingLayer.blurFilter;
         if (filter && renderImageRef) {
             UIImage *bluredImage = [filter filterImageWithImageRef:renderImageRef];
             renderImageRef = bluredImage.CGImage;
         }
-        
+
         layerForDrawing.frame = layerFrame;
         layerForDrawing.contentsGravity = kCAGravityResizeAspect;
         layerForDrawing.contents = (__bridge id)renderImageRef;

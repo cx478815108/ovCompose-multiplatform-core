@@ -25,6 +25,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) BOOL isAntiAlias;
 @property (nonatomic, strong, nullable) id shader;
 @property (nonatomic, strong, nullable) id pathEffect;
+@property (nonatomic, strong, nullable) id colorFilter;
 
 - (UIColor *)colorFromColorValue;
 

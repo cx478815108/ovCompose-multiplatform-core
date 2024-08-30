@@ -15,6 +15,7 @@ NS_ASSUME_NONNULL_BEGIN
 @class TMMNativePictureRecorder;
 @class TMMGaussianBlurFilter;
 @class TMMComposeNativePaint;
+@class TMMComposeNativeColorFilter;
 
 @interface TMMComposeAdaptivedCanvasLayer : CALayer
 
@@ -28,11 +29,16 @@ NS_ASSUME_NONNULL_BEGIN
 /// 默认值为空，如果当前 layer 开启了高斯模糊，则非空
 @property (nonatomic, strong, readonly, nullable) TMMGaussianBlurFilter *blurFilter;
 
+/// 用来存储ColorFilter的信息，三种类型的ColorFilter都存储在这里了，目前看还没必要用三个类来表示。
+@property (nonatomic, strong, nullable) TMMComposeNativeColorFilter *colorFilter;
+
 /// 内部的 C++ 的 PictureRecorder，会对绘制命令进行 Diff 优化。获取即初始化
 @property (nonatomic, assign, readonly) TMMPictureRecorderRef pictureRecorder;
 
 /// 辅助 debug 的标题
 @property (nonatomic, copy, nullable) NSString *lookInDebugTitle;
+
+//- (void)setColorFilterInfo:(TMMComposeNativeColorFilter *)colorFilter;
 
 @end
 
