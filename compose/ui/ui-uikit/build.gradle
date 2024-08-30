@@ -60,7 +60,7 @@ def configureCInterop(target, isDevice, architecture) {
         sdkName = "iphonesimulator"
         destination = "generic/platform=iOS Simulator"
     }
-    def buildDir = new File(project.buildDir, "objc/${sdkName}.xcarchive")
+    def buildDir = new File(project.buildDir, "objc/${target.name}/${sdkName}.xcarchive")
     def frameworkPath = new File(buildDir, "/Products/usr/local/lib/lib${frameworkName}.a")
     def headersPath = new File(frameworkSourcesDir, frameworkName)
 
