@@ -225,7 +225,6 @@ internal class UIViewLayer(
             updateMatrix()
         }
         mutatedFields = scope.mutatedFields
-
         this.view.alpha = scope.alpha.toDouble()
         updateShadow()
     }
@@ -282,7 +281,7 @@ internal class UIViewLayer(
             scaleX,
             scaleY,
             translationX / density.density,
-            translationY/ density.density,
+            translationY / density.density,
             m34Transform
         )
     }
@@ -320,46 +319,45 @@ internal class UIViewLayer(
     }
 
     private fun performDrawLayer(canvas: IOSNativeCanvas, bounds: Rect) {
-        if (alpha > 0) {
-            if (clip) {
-                canvas.save()
-                when (val outline = outlineCache.outline) {
-                    is Outline.Rectangle -> canvas.clipRect(outline.rect)
-                    is Outline.Rounded -> canvas.clipRoundRect(outline.roundRect)
-                    is Outline.Generic -> canvas.clipPath(outline.path)
+      // 这里去掉 alpha > 0 的绘制条件判断（无论是否为0绘制应该触发），否则会丢掉 alpha 初始值为 0， 且后不调用 invalidate（） 的节点绘制
+        if (clip) {
+            canvas.save()
+            when (val outline = outlineCache.outline) {
+                is Outline.Rectangle -> canvas.clipRect(outline.rect)
+                is Outline.Rounded -> canvas.clipRoundRect(outline.roundRect)
+                is Outline.Generic -> canvas.clipPath(outline.path)
+            }
+        }
+
+        val currentRenderEffect = renderEffect
+        val requiresLayer =
+            (alpha < 1 && compositingStrategy != CompositingStrategy.ModulateAlpha) ||
+                    currentRenderEffect != null ||
+                    compositingStrategy == CompositingStrategy.Offscreen
+        if (requiresLayer) {
+            canvas.saveLayer(
+                bounds,
+                Paint().apply {
+                    alpha = this@UIViewLayer.alpha
+                    asFrameworkPaint().imageFilter = currentRenderEffect?.asSkiaImageFilter()
                 }
-            }
+            )
+        } else {
+            canvas.save()
+        }
+        if (!EnableIosRenderLayerV2) {
+            canvas.alphaMultiplier =
+                if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
+                    alpha
+                } else {
+                    1.0f
+                }
+        }
 
-            val currentRenderEffect = renderEffect
-            val requiresLayer =
-                (alpha < 1 && compositingStrategy != CompositingStrategy.ModulateAlpha) ||
-                        currentRenderEffect != null ||
-                        compositingStrategy == CompositingStrategy.Offscreen
-            if (requiresLayer) {
-                canvas.saveLayer(
-                    bounds,
-                    Paint().apply {
-                        alpha = this@UIViewLayer.alpha
-                        asFrameworkPaint().imageFilter = currentRenderEffect?.asSkiaImageFilter()
-                    }
-                )
-            } else {
-                canvas.save()
-            }
-            if (!EnableIosRenderLayerV2) {
-                canvas.alphaMultiplier =
-                    if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
-                        alpha
-                    } else {
-                        1.0f
-                    }
-            }
-
-            drawBlock(canvas)
+        drawBlock(canvas)
+        canvas.restore()
+        if (clip) {
             canvas.restore()
-            if (clip) {
-                canvas.restore()
-            }
         }
     }
 
