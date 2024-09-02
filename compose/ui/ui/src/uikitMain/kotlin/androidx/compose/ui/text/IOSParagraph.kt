@@ -9,9 +9,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.platform.toNSTextAlignment
+import androidx.compose.ui.platform.toSp
+import androidx.compose.ui.platform.toUIFontWeight
+import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
+import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
+import androidx.compose.ui.uikit.utils.TMMComposeTextStyle
 import androidx.compose.ui.unit.Constraints
+import kotlinx.cinterop.useContents
+import org.jetbrains.skia.Point
+import platform.QuartzCore.CALayer
+import platform.UIKit.UIFontWeightRegular
 
 /**
  * IOS平台的Paragraph接口，实现文本的测量与绘制
@@ -23,6 +34,39 @@ open class IOSParagraph(
     private val constraints: Constraints
 ) : PublicParagraph {
 
+    private val nativeParagraph: ITMMComposeTextProtocol = TMMComposeTextCreate()
+
+    /**
+     * 在[IOSParagraph]将外部约束提供给文本进行测量，将文本测量结果保存
+     */
+    private val localSize: Point = run {
+        nativeParagraph.measureAndLayoutText(
+            intrinsics.text,
+            constraints.maxWidth.toFloat(),
+            constraints.maxHeight.toFloat(),
+            intrinsics.style.toTMMComposeTextStyle()
+        ).useContents {
+            Point(
+                x.toFloat() * intrinsics.density.density,
+                y.toFloat() * intrinsics.density.density
+            )
+        }
+    }
+
+    /**
+     * 将[TextStyle]转换成IOS上的[TMMComposeTextStyle]
+     */
+    private fun TextStyle.toTMMComposeTextStyle(): TMMComposeTextStyle {
+        val textStyle = TMMComposeTextStyle()
+        textStyle.fontSize = fontSize.value.toInt()
+        textStyle.fontWeight = fontWeight?.toUIFontWeight() ?: UIFontWeightRegular
+        textStyle.align = textAlign.toNSTextAlignment()
+        textStyle.lineHeight = lineHeight.value
+        textStyle.letterSpace = letterSpacing.toSp(textStyle.fontSize)
+        textStyle.maxLines = this@IOSParagraph.maxLines
+        return textStyle
+    }
+
     /**
      * 与Skia相同
      */
@@ -33,7 +77,7 @@ open class IOSParagraph(
      * 测量后的文本高度
      */
     override val height: Float
-        get() = intrinsics.localSize.y
+        get() = localSize.y
     override val minIntrinsicWidth: Float
         get() = 0f
 
@@ -41,17 +85,11 @@ open class IOSParagraph(
      * 测量后的文本最大宽度
      */
     override val maxIntrinsicWidth: Float
-        get() = intrinsics.localSize.x
+        get() = localSize.x
     override val firstBaseline: Float
-        get() {
-            // TODO：临时给个值，后续优先实现该接口
-            return 10000f
-        }
+        get() = nativeParagraph.getFirstBaseline().toFloat()
     override val lastBaseline: Float
-        get() {
-            // TODO：临时给个值，后续优先实现该接口
-            return 5000f
-        }
+        get() = nativeParagraph.getLastBaseline().toFloat()
     override val didExceedMaxLines: Boolean
         get() = TODO("Not yet implemented")
     override val lineCount: Int
@@ -156,7 +194,9 @@ open class IOSParagraph(
         drawStyle: DrawStyle?,
         blendMode: BlendMode
     ) {
-        intrinsics.nativeParagraph.paint(canvas, color.value)
+        val adaptiveCanvas = canvas as AdaptiveCanvas
+        nativeParagraph.paint(adaptiveCanvas.view, color.value)
+        adaptiveCanvas.drawLayer(nativeParagraph as CALayer)
     }
 
     override fun paint(
@@ -168,6 +208,9 @@ open class IOSParagraph(
         drawStyle: DrawStyle?,
         blendMode: BlendMode
     ) {
-        TODO("Not yet implemented")
+        val adaptiveCanvas = canvas as AdaptiveCanvas
+        // TODO: Brush是类似LinearGradient的渐变色，待支持
+        nativeParagraph.paint(adaptiveCanvas.view, Color.Red.value)
+        adaptiveCanvas.drawLayer(nativeParagraph as CALayer)
     }
 }
