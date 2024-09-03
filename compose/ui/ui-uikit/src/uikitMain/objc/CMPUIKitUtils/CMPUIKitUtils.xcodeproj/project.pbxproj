@@ -8,7 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0D59BEDE2C7F391E002528A4 /* TMMComposeNativeColorFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */; };
-		20163FBA2C81CDDF00FA4FCE /* TMMComposeTextStyle.m in Sources */ = {isa = PBXBuildFile; fileRef = 20163FB82C81CDDF00FA4FCE /* TMMComposeTextStyle.m */; };
+		20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */ = {isa = PBXBuildFile; fileRef = 20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */; };
 		997DFCDE2B18D135000B56B5 /* CMPViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 997DFCDD2B18D135000B56B5 /* CMPViewController.m */; };
 		997DFCE62B18D99E000B56B5 /* CMPViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 997DFCE52B18D99E000B56B5 /* CMPViewControllerTests.swift */; };
 		997DFCE72B18D99E000B56B5 /* libCMPUIKitUtils.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 996EFEEA2B02CE5D0000FE0F /* libCMPUIKitUtils.a */; };
@@ -20,6 +20,8 @@
 		EA70A7EB2B27106100300068 /* CMPAccessibilityElement.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */; };
 		EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */; };
 		F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */; };
+		F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */; };
+		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
 		F86815AB2C7C9BBF00310F5E /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F86815AA2C7C9BBF00310F5E /* UIKit.framework */; };
 		F86816FB2C7CB50500310F5E /* TMMComposeMemoryCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816AD2C7CB50500310F5E /* TMMComposeMemoryCache.m */; };
@@ -86,8 +88,8 @@
 /* Begin PBXFileReference section */
 		0D3439742C7F212B0000ED34 /* TMMComposeNativeColorFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeNativeColorFilter.h; sourceTree = "<group>"; };
 		0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMComposeNativeColorFilter.m; sourceTree = "<group>"; };
-		20163FB82C81CDDF00FA4FCE /* TMMComposeTextStyle.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeTextStyle.m; sourceTree = "<group>"; };
-		20163FB92C81CDDF00FA4FCE /* TMMComposeTextStyle.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeTextStyle.h; sourceTree = "<group>"; };
+		20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeTextAttributes.m; sourceTree = "<group>"; };
+		20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeTextAttributes.h; sourceTree = "<group>"; };
 		996EFEEA2B02CE5D0000FE0F /* libCMPUIKitUtils.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libCMPUIKitUtils.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		996EFEF52B02CE8A0000FE0F /* CMPUIKitUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CMPUIKitUtils.h; sourceTree = "<group>"; };
 		997DFCDC2B18D135000B56B5 /* CMPViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CMPViewController.h; sourceTree = "<group>"; };
@@ -108,6 +110,10 @@
 		EA70A7EA2B27106100300068 /* CMPAccessibilityContainer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CMPAccessibilityContainer.h; sourceTree = "<group>"; };
 		F1AD4E5C2C801C63000C57E9 /* CALayer+TMMUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CALayer+TMMUtils.h"; sourceTree = "<group>"; };
 		F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "CALayer+TMMUtils.m"; sourceTree = "<group>"; };
+		F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitRender.h; sourceTree = "<group>"; };
+		F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitRender.m; sourceTree = "<group>"; };
+		F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitContext.h; sourceTree = "<group>"; };
+		F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitContext.m; sourceTree = "<group>"; };
 		F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeSignPost.h; sourceTree = "<group>"; };
 		F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeSignPost.m; sourceTree = "<group>"; };
 		F86815AA2C7C9BBF00310F5E /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.0.sdk/System/iOSSupport/System/Library/Frameworks/UIKit.framework; sourceTree = DEVELOPER_DIR; };
@@ -350,8 +356,12 @@
 		F86816B22C7CB50500310F5E /* Layers */ = {
 			isa = PBXGroup;
 			children = (
-				20163FB92C81CDDF00FA4FCE /* TMMComposeTextStyle.h */,
-				20163FB82C81CDDF00FA4FCE /* TMMComposeTextStyle.m */,
+				F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */,
+				F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */,
+				F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */,
+				F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */,
+				20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */,
+				20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */,
 				F86816C12C7CB50500310F5E /* CALayer+TMMLookInSupport.h */,
 				F86816BA2C7CB50500310F5E /* CALayer+TMMLookInSupport.m */,
 				F1AD4E5C2C801C63000C57E9 /* CALayer+TMMUtils.h */,
@@ -603,6 +613,7 @@
 				F86817022C7CB50500310F5E /* TMMNativeDrawLayer.m in Sources */,
 				F86817162C7CB50500310F5E /* TMMNativePictureRecorder.mm in Sources */,
 				0D59BEDE2C7F391E002528A4 /* TMMComposeNativeColorFilter.m in Sources */,
+				F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */,
 				F86817062C7CB50500310F5E /* TMMNativeBezierPathUtil.m in Sources */,
 				F868170B2C7CB50500310F5E /* TMMNativeBasicShader.m in Sources */,
 				F86817012C7CB50500310F5E /* CALayer+TMMLookInSupport.m in Sources */,
@@ -614,7 +625,7 @@
 				F868170D2C7CB50500310F5E /* TMMNativeRadialGradientShader.m in Sources */,
 				F86816FE2C7CB50500310F5E /* TMMNativeRoundRectLayer.m in Sources */,
 				F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */,
-				20163FBA2C81CDDF00FA4FCE /* TMMComposeTextStyle.m in Sources */,
+				20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */,
 				EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */,
 				F86817002C7CB50500310F5E /* TMMNativeLineLayer.m in Sources */,
 				F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */,
@@ -623,6 +634,7 @@
 				F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */,
 				F86817132C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m in Sources */,
 				EA70A7EB2B27106100300068 /* CMPAccessibilityElement.m in Sources */,
+				F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */,
 				F868170A2C7CB50500310F5E /* TMMNativeSweepGradientShader.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

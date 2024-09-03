@@ -1,6 +1,6 @@
 
 #import <UIKit/UIKit.h>
-#import "TMMComposeTextStyle.h"
+#import "TMMComposeTextAttributes.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -9,10 +9,9 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol ITMMComposeText <NSObject>
 
 /// 测量文本宽高，并且为TMMComposeText设置Frame
-- (CGPoint)measureAndLayoutText:(NSString *)string
-                       maxWidth:(float)maxWidth
-                      maxHeight:(float)maxHeight
-                          style:(TMMComposeTextStyle *)style;
+- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes
+                   maxWidth:(float)maxWidth
+                  maxHeight:(float)maxHeight;
 
 /// 将文本绘制到TMMComposeText上
 - (void)paint:(TMMComposeAdaptivedCanvasView *)view
@@ -28,11 +27,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 
 @interface TMMComposeTextLayer : CALayer <ITMMComposeText>
-
-@property (nonatomic, strong) NSTextStorage *storage;
-@property (nonatomic, strong) NSLayoutManager *layoutManager;
-@property (nonatomic, strong) NSTextContainer *textContainer;
-@property (nonatomic, assign) NSRange range;
 
 @end
 

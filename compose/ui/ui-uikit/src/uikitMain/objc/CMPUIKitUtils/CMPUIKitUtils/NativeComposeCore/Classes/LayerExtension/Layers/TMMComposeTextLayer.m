@@ -4,67 +4,96 @@
 #import "TMMNativeComposeAdaptivedCanvas.h"
 #import "TMMDrawUtils.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
-#import "TMMComposeTextStyle.h"
+#import "TMMComposeTextAttributes.h"
+#import "TMMTextKitRender.h"
+#import "TMMComposeMemoryCache.h"
 #import <UIKit/UIKit.h>
 
-@class TMMComposeAdaptivedCanvasView;
-@class TMMNativeComposeAdaptivedCanvas;
-@class TMMComposeAdaptivedCanvasLayer;
+TMMComposeMemoryCache *sharedTMMTextKitRendererCache(void)
+{
+    static TMMComposeMemoryCache *memeoryCache;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        memeoryCache = [[TMMComposeMemoryCache alloc] init];
+        memeoryCache.name = @"__TMMTextKitRendererCache";
+        memeoryCache.countLimit = 500;
+        memeoryCache.costLimit = 6 * 1024 * 1025;
+    });
+    
+    return memeoryCache;
+}
+
+static NSNumber *tmmCreateTextCacheKey(TMMComposeTextAttributes *attributes, CGSize constraintSize) {
+    NSArray *hashArray = @[@(attributes.fontSize),
+                           @(attributes.align),
+                           @(attributes.fontWeight),
+                           @(attributes.lineHeight),
+                           @(attributes.letterSpace),
+                           @(attributes.maxLines),
+                           @(attributes.backgroundColor),
+                           @(attributes.lineBreakMode),
+                           @(attributes.fontFamily.hash),
+                           @(attributes.content.hash),
+                           @(constraintSize.width),
+                           @(constraintSize.height),
+    ];
+    return @(TMMFNVHashFloatArray(hashArray));
+}
+
+TMMTextKitRender *rendererForAttributes(TMMComposeTextAttributes *attributes, const CGSize constrainedSize)
+{
+    CGSize cacheSize = CGSizeMake(roundf(constrainedSize.width), roundf(constrainedSize.height));
+    
+    TMMComposeMemoryCache *cache = sharedTMMTextKitRendererCache();
+
+    NSNumber *hashCode = tmmCreateTextCacheKey(attributes, cacheSize);
+    
+    TMMTextKitRender *renderer = [cache objectForKey:hashCode];
+    
+    if (!renderer) {
+        renderer = [[TMMTextKitRender alloc] initWithTextKitAttributes:attributes 
+                                                       constrainedSize:constrainedSize
+                                                          textHashCode:hashCode];
+        [cache setObject:renderer forKey:hashCode];
+    }
+    return renderer;
+}
+
+static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttributes *attributes, const CGSize constrainedSize) {
+    CGSize cacheSize = CGSizeMake(roundf(constrainedSize.width), roundf(constrainedSize.height));
+    TMMComposeMemoryCache *cache = sharedTMMTextKitRendererCache();
+    NSNumber *hashCode = tmmCreateTextCacheKey(attributes, cacheSize);
+    [cache setObject:render forKey:hashCode];
+}
+
+@interface TMMComposeTextLayer()
+@property (nonatomic, strong) UIColor *bgColor;
+@property (nonatomic, strong) TMMTextKitRender *textRender;
+@end
 
 @implementation TMMComposeTextLayer : CALayer
 
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        // 添加LayoutManager
-        _layoutManager = [[NSLayoutManager alloc] init];
-        _textContainer = [[NSTextContainer alloc] init];
-        // IOS默认前面会空5px的间距，去掉对齐Compose
-        _textContainer.lineFragmentPadding = 0.0;
-        [_layoutManager addTextContainer:_textContainer];
-    }
-    return self;
-}
-
-- (CGPoint)measureAndLayoutText:(NSString *)string
-                       maxWidth:(float)maxWidth
-                      maxHeight:(float)maxHeight
-                          style:(TMMComposeTextStyle *)style {
+- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes
+                   maxWidth:(float)maxWidth
+                  maxHeight:(float)maxHeight {
     CGFloat density = TMMComposeCoreDeviceDensity();
     self.contentsScale = density;
-    // 保存文本
-    NSDictionary *attributes = @{
-        NSFontAttributeName: [style createUIFont],
-        NSParagraphStyleAttributeName: [style createParagraphStyle],
-        NSKernAttributeName: @([style letterSpace])
-    };
-    _storage = [[NSTextStorage alloc] initWithString:string attributes:attributes];
-    [_storage addLayoutManager:_layoutManager];
-    [self wrapTextContainer:maxWidth/density maxHeight:maxHeight/density textStyle:style];
-    // 测量文本高度
-    _range = [_layoutManager glyphRangeForTextContainer:_textContainer];
-    CGRect boundingRect = [_layoutManager boundingRectForGlyphRange:_range inTextContainer:_textContainer];
-    CGFloat width = CGRectGetWidth(boundingRect);
-    CGFloat height = CGRectGetHeight(boundingRect);
+    
+    if (attributes.backgroundColor != 0) {
+        _bgColor = TMMComposeCoreMakeUIColorFromULong(attributes.backgroundColor);
+    }
+    
+    _textRender = rendererForAttributes(attributes, CGSizeMake(maxWidth / density, maxHeight / density));
+    CGSize size = [_textRender size];
     // 设置Layer的宽高
-    self.frame = boundingRect;
-    return CGPointMake(width, height);
-}
-
-- (void)wrapTextContainer:(float) maxWidth
-                maxHeight:(float) maxHeight
-                 textStyle:(TMMComposeTextStyle*) style{
-    // 添加Text的约束
-    CGSize containerSize = CGSizeMake(maxWidth, maxHeight);
-    _textContainer.size = containerSize;
-    _textContainer.maximumNumberOfLines = style.maxLines;
+    self.frame = CGRectMake(0, 0, size.width, size.height);
+    return CGPointMake(size.width, size.height);
 }
 
 - (void)paint:(TMMComposeAdaptivedCanvasView *)view
         color:(uint64_t)color {
-    // 更新颜色
-    UIColor *uiColor = TMMComposeCoreMakeUIColorFromULong(color);
-    [_storage addAttribute:NSForegroundColorAttributeName value:uiColor range:NSMakeRange(0, _storage.length)];
+    UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(color);
+    [_textRender updateTextAttribute:NSForegroundColorAttributeName value:foregroundColor];
     [self setNeedsDisplay];
 }
 
@@ -75,28 +104,21 @@
 
 /// 获取最后一行文本的baseline
 - (CGFloat)getLastBaseline {
-    NSUInteger numberOfGlyphs = [self.layoutManager numberOfGlyphs];
+    NSUInteger numberOfGlyphs = [_textRender numberOfGlyphs];
     return [self getBaselineByIndex:numberOfGlyphs - 1] * TMMComposeCoreDeviceDensity();
 }
 
 /// 获取index对应行的baseline
 - (CGFloat)getBaselineByIndex:(NSInteger)index {
-    NSUInteger numberOfGlyphs = [self.layoutManager numberOfGlyphs];
-    if (numberOfGlyphs <= 0 || index < 0) {
-        return 0.0;
-    }
-    // 获取当前字形的行片段
-    NSRange lineGlyphRange;
-    CGRect lineFragmentRect = [self.layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&lineGlyphRange];
-    // 获取当前字形的基线偏移
-    CGFloat baselineOffset = [self.layoutManager locationForGlyphAtIndex:index].y;
-    // 计算基线位置
-    return lineFragmentRect.origin.y + baselineOffset;
+    return [_textRender getBaselineByIndex:index];
 }
 
 - (void)drawInContext:(CGContextRef)ctx {
-    UIGraphicsPushContext(ctx);
-    [self.layoutManager drawGlyphsForGlyphRange:_range atPoint:CGPointZero];
-    UIGraphicsPopContext();
+    CGRect boundsRect = CGContextGetClipBoundingBox(ctx);
+    if(_bgColor) {
+        CGContextSetFillColorWithColor(ctx, _bgColor.CGColor);
+        CGContextFillRect(ctx, boundsRect);
+    }
+    [_textRender drawInContext:ctx bounds:boundsRect];
 }
 @end

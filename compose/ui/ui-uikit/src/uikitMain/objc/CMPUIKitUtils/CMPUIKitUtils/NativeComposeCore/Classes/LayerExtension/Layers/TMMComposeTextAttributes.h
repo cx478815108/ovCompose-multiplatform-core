@@ -4,7 +4,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// 保存Compose的TextStyle以及其他属性
-@interface TMMComposeTextStyle : NSObject
+@interface TMMComposeTextAttributes : NSObject
 
 @property (nonatomic, assign) int fontSize;
 @property (nonatomic, assign) NSTextAlignment align;
@@ -13,12 +13,17 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) float letterSpace;
 @property (nonatomic, assign) int maxLines;
 @property (nonatomic, nullable, strong) NSString *fontFamily;
-
-/// 根据TMMComposeTextStyle的属性创建UIFont对象
+@property (nonatomic, assign) uint64_t foregroundColor;
+@property (nonatomic, assign) uint64_t backgroundColor;
+@property (nonatomic, assign) NSLineBreakMode lineBreakMode;
+@property (nonatomic, copy) NSString *content;
+/// 根据TMMComposeTextAttributes的属性创建UIFont对象
 - (UIFont *)createUIFont;
 
-/// 根据TMMComposeTextStyle的属性创建ParagraphStyle对象
+/// 根据TMMComposeTextAttributes的属性创建ParagraphStyle对象
 - (NSMutableParagraphStyle *)createParagraphStyle;
+
+- (NSAttributedString *)attributeString;
 
 @end
 

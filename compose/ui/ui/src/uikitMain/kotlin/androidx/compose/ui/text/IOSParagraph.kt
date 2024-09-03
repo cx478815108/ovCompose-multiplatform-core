@@ -6,9 +6,11 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawStyle
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.toNSTextAlignment
 import androidx.compose.ui.platform.toSp
 import androidx.compose.ui.platform.toUIFontWeight
@@ -17,7 +19,7 @@ import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
 import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
-import androidx.compose.ui.uikit.utils.TMMComposeTextStyle
+import androidx.compose.ui.uikit.utils.TMMComposeTextAttributes
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
 import org.jetbrains.skia.Point
@@ -39,12 +41,11 @@ open class IOSParagraph(
     /**
      * 在[IOSParagraph]将外部约束提供给文本进行测量，将文本测量结果保存
      */
-    private val localSize: Point = run {
-        nativeParagraph.measureAndLayoutText(
-            intrinsics.text,
+    private val localSize: Point by lazy {
+        nativeParagraph.measureAndLayout(
+            intrinsics.style.toTMMComposeTextAttributes(intrinsics.text),
             constraints.maxWidth.toFloat(),
-            constraints.maxHeight.toFloat(),
-            intrinsics.style.toTMMComposeTextStyle()
+            constraints.maxHeight.toFloat()
         ).useContents {
             Point(
                 x.toFloat() * intrinsics.density.density,
@@ -56,17 +57,20 @@ open class IOSParagraph(
     /**
      * 将[TextStyle]转换成IOS上的[TMMComposeTextStyle]
      */
-    private fun TextStyle.toTMMComposeTextStyle(): TMMComposeTextStyle {
-        val textStyle = TMMComposeTextStyle()
-        textStyle.fontSize = fontSize.value.toInt()
-        textStyle.fontWeight = fontWeight?.toUIFontWeight() ?: UIFontWeightRegular
-        textStyle.align = textAlign.toNSTextAlignment()
-        textStyle.lineHeight = lineHeight.value
-        textStyle.letterSpace = letterSpacing.toSp(textStyle.fontSize)
-        textStyle.maxLines = this@IOSParagraph.maxLines
-        return textStyle
+    private fun TextStyle.toTMMComposeTextAttributes(content :String): TMMComposeTextAttributes {
+        val textAttributes = TMMComposeTextAttributes()
+        textAttributes.content = content
+        textAttributes.fontSize = fontSize.value.toInt()
+        textAttributes.fontWeight = fontWeight?.toUIFontWeight() ?: UIFontWeightRegular
+        textAttributes.align = textAlign.toNSTextAlignment()
+        textAttributes.lineHeight = lineHeight.value
+        textAttributes.letterSpace = letterSpacing.toSp(textAttributes.fontSize)
+        textAttributes.maxLines = this@IOSParagraph.maxLines
+        textAttributes.backgroundColor = background.value
+        return textAttributes
     }
 
+    override var overrideColor: ColorProducer? = null
     /**
      * 与Skia相同
      */

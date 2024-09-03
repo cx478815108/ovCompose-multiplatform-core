@@ -1,13 +1,13 @@
 #import <UIKit/UIKit.h>
-#import <Foundation/Foundation.h>
-#import "TMMComposeTextStyle.h"
+#import "TMMComposeTextAttributes.h"
+#import "TMMDrawUtils.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 /// 保存Compose的TextStyle以及其他属性
-@implementation TMMComposeTextStyle : NSObject
+@implementation TMMComposeTextAttributes : NSObject
 
-/// 根据TMMComposeTextStyle的属性创建UIFont对象
+/// 根据TMMComposeTextAttributes的属性创建UIFont对象
 - (UIFont *)createUIFont {
     if (_fontFamily == nil || _fontFamily.length == 0) {
         return [UIFont systemFontOfSize:(_fontSize) weight:_fontWeight];
@@ -41,7 +41,7 @@ NS_ASSUME_NONNULL_BEGIN
     return font;
 }
 
-/// 根据TMMComposeTextStyle的属性创建ParagraphStyle对象
+/// 根据TMMComposeTextAttributes的属性创建ParagraphStyle对象
 - (NSMutableParagraphStyle *)createParagraphStyle {
     NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
     style.alignment = _align;
@@ -50,6 +50,21 @@ NS_ASSUME_NONNULL_BEGIN
         style.minimumLineHeight = _lineHeight;
     }
     return style;
+}
+
+- (NSAttributedString *)attributeString {
+    NSMutableDictionary *attributes = @{
+        NSFontAttributeName: [self createUIFont],
+        NSParagraphStyleAttributeName: [self createParagraphStyle],
+        NSKernAttributeName: @([self letterSpace]),
+    }.mutableCopy;
+    
+    if (_foregroundColor != 0) {
+        UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(_foregroundColor);
+        attributes[NSForegroundColorAttributeName] = foregroundColor;
+    }
+    
+    return [[NSAttributedString alloc] initWithString:_content attributes:attributes];
 }
 
 @end
