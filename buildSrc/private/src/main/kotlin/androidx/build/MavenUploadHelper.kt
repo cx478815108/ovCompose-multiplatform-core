@@ -149,9 +149,14 @@ private fun Project.configureComponentPublishing(
                     setUrl(findProperty("maven.tencent.url").toString())
                     credentials {
                         it.username = findProperty("maven.tencent.username")?.toString()
-                            ?: error("Username is not configured, go to ${findProperty("maven.tencent.manager.url")} get it.")
                         it.password = findProperty("maven.tencent.password")?.toString()
-                            ?: error("Password is not configured, go to ${findProperty("maven.tencent.manager.url")} get it.")
+
+                        if (it.username.isNullOrBlank() || it.password.isNullOrBlank()) {
+                            logger.warn("""
+                                |Maven credentials are not properly configured.
+                                |Get them here: ${findProperty("maven.tencent.manager.url")}.
+                            """.trimMargin())
+                        }
                     }
                 }
             }
