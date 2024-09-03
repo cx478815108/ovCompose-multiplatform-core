@@ -34,10 +34,12 @@ import org.dom4j.DocumentFactory
 import org.dom4j.Element
 import org.dom4j.io.SAXReader
 import org.dom4j.io.XMLWriter
+import org.gradle.api.Action
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.XmlProvider
 import org.gradle.api.artifacts.Configuration
+import org.gradle.api.artifacts.repositories.PasswordCredentials
 import org.gradle.api.component.ComponentWithVariants
 import org.gradle.api.component.SoftwareComponent
 import org.gradle.api.component.SoftwareComponentFactory
@@ -143,7 +145,15 @@ private fun Project.configureComponentPublishing(
     configure<PublishingExtension> {
         repositories {
             it.maven { repo ->
-                repo.setUrl(getRepositoryDirectory())
+                repo.apply {
+                    setUrl(findProperty("maven.tencent.url").toString())
+                    credentials {
+                        it.username = findProperty("maven.tencent.username")?.toString()
+                            ?: error("Username is not configured, go to ${findProperty("maven.tencent.manager.url")} get it.")
+                        it.password = findProperty("maven.tencent.password")?.toString()
+                            ?: error("Password is not configured, go to ${findProperty("maven.tencent.manager.url")} get it.")
+                    }
+                }
             }
         }
         publications {
