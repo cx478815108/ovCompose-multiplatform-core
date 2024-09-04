@@ -27,20 +27,22 @@
                 translationX:(float)translationX
                 translationY:(float)translationY
                 transformM34:(double)transformM34 {
-    // 进行rotation、scale的变换
     CATransform3D transform = CATransform3DIdentity;
+    // 处理translation
+    transform = CATransform3DTranslate(transform, translationX, translationY, 0);
+    // 进行rotation的变换
     transform = CATransform3DRotate(transform, rotationZ * M_PI / 180, 0, 0, 1);
     transform = CATransform3DRotate(transform, rotationY * M_PI / 180, 0, 1, 0);
     transform = CATransform3DRotate(transform, rotationX * M_PI / 180, 1, 0, 0);
-    transform = CATransform3DScale(transform, scaleX, scaleY, 1);
+    
     // 处理m34矩阵乘积
     if (transformM34 != 0) {
         CATransform3D concatMatrix = CATransform3DIdentity;
         concatMatrix.m34 = transformM34;
         transform = CATransform3DConcat(transform, concatMatrix);
     }
-    // 处理translation
-    transform = CATransform3DTranslate(transform, translationX, translationY, 0);
+    //进行scale的变换
+    transform = CATransform3DScale(transform, scaleX, scaleY, 1);
     // 修改矩阵内部的值
     transform.m31 = 0;
     transform.m32 = 0;
