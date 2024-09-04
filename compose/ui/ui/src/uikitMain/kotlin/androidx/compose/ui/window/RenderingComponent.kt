@@ -4,8 +4,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.asComposeCanvas
-import org.jetbrains.skia.Canvas as SkiaCanvas
 import androidx.compose.ui.interop.UIKitInteropTransaction
 import androidx.compose.ui.platform.v2.UIViewRedrawer
 import androidx.compose.ui.uikit.RenderBackend
@@ -80,7 +78,7 @@ internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingC
         return RenderingUIViewForUIViewBackend(this)
     }
 
-    override val redrawer: Redrawer = UIViewRedrawer(object : RedrawerCallbacks {
+    override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
         override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
             renderDelegate.render(canvas, targetTimestamp)
         }

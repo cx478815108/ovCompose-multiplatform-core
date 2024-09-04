@@ -74,6 +74,5 @@ internal fun injectForCompose() {
                 fontFamilyResolver,
                 constraints
             ) else null
-
     }
 }

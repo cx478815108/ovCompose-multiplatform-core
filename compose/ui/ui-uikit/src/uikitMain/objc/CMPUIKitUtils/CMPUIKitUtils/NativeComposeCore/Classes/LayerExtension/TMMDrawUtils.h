@@ -54,7 +54,7 @@ FOUNDATION_EXTERN TMMLayerDrawOperation *TMMComposeCoreNativeCreateDrawOperation
 
 FOUNDATION_EXTERN TMMNativeRoundRect *TMMComposeCoreNativeCreateDefaultRoundRect(void);
 
-FOUNDATION_EXTERN inline UIImage * _Nullable UIImageFromBitmapParams(void *data,
+FOUNDATION_EXTERN inline UIImage *_Nullable UIImageFromBitmapParams(void *data,
                                                                      NSUInteger dataLength,
                                                                      size_t width,
                                                                      size_t height,
@@ -63,6 +63,8 @@ FOUNDATION_EXTERN inline UIImage * _Nullable UIImageFromBitmapParams(void *data,
                                                                      size_t bitsPerComponent,
                                                                      size_t rowBytes,
                                                                      CGBitmapInfo bitmapInfo);
+
+FOUNDATION_EXTERN UIImage *_Nullable TMMDecodedImageFromPath(NSString *imagePath);
 
 FOUNDATION_EXTERN void TMMNativeLogToKotlin(NSString *format, ...);
 

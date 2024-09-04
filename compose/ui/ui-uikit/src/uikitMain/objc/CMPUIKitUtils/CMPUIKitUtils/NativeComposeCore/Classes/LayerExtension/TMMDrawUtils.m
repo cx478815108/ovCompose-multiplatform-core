@@ -160,6 +160,37 @@ UIImage *UIImageFromBitmapParams(void *data,
     return image;
 }
 
+UIImage *TMMDecodedImageFromPath(NSString *imagePath) {
+
+    NSURL *resourcesURL = [NSURL fileURLWithPath:[NSBundle.mainBundle.resourcePath stringByAppendingPathComponent:@"compose-resources"]];
+    NSString *absoluteImagePath = [resourcesURL URLByAppendingPathComponent:imagePath].path;
+    UIImage *originalImage = [UIImage imageWithContentsOfFile:absoluteImagePath];
+    if (!originalImage) {
+        // 如果图像加载失败，返回 nil
+        NSLog(@"originalImage null, path=%@", absoluteImagePath);
+        return nil;
+    }
+
+    CGImageRef cgImage = originalImage.CGImage;
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(NULL,
+                                                 originalImage.size.width,
+                                                 originalImage.size.height,
+                                                 CGImageGetBitsPerComponent(cgImage),
+                                                 CGImageGetBytesPerRow(cgImage),
+                                                 CGImageGetColorSpace(cgImage),
+                                                 CGImageGetBitmapInfo(cgImage));
+
+    CGContextDrawImage(context,
+                       CGRectMake(0.0, 0.0, originalImage.size.width, originalImage.size.height),
+                       cgImage);
+    CGImageRef decodedImage = CGBitmapContextCreateImage(context);
+
+    CGContextRelease(context);
+    CGColorSpaceRelease(colorSpace);
+
+    return [UIImage imageWithCGImage:decodedImage];
+}
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-performSelector-leaks"

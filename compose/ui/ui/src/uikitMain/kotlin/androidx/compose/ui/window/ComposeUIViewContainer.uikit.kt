@@ -23,6 +23,7 @@ import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.SystemTheme
+import androidx.compose.ui.graphics.traceAction
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.scene.ComposeScene
@@ -178,12 +179,14 @@ class ComposeUIView(
 
     override fun layoutSubviews() {
         // UIKit possesses all required info for layout at this point
-        currentInterfaceOrientation?.let {
-            interfaceOrientationState.value = it
-        }
+        traceAction("ComposeUIView layoutSubviews") {
+            currentInterfaceOrientation?.let {
+                interfaceOrientationState.value = it
+            }
 
-        updateWindowContainer()
-        super.layoutSubviews()
+            updateWindowContainer()
+            super.layoutSubviews()
+        }
     }
 
     private fun updateWindowContainer() {

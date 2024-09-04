@@ -1,6 +1,7 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.EnableIosRenderLayerV2
+import androidx.compose.ui.graphics.traceAction
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGPoint
@@ -19,6 +20,7 @@ internal class RenderingUIViewForUIViewBackend(
         height = 1.0
     )
 ) {
+    private var firstLayout = true
 
     /**
      * Canvas used in UIViewBackend will not respond to any operation.
@@ -37,6 +39,18 @@ internal class RenderingUIViewForUIViewBackend(
         super.didMoveToWindow()
         EnableIosRenderLayerV2 = true
         component.didMoveToWindow()
+    }
+
+    override fun layoutSubviews() {
+        traceAction("RenderingUIViewForUIViewBackend layoutSubviews") {
+            super.layoutSubviews()
+
+            // 第一次主动触发compose生命周期，解决第一帧不显示内容的问题
+            if (firstLayout) {
+                component.redrawer.drawSynchronously()
+                firstLayout = false
+            }
+        }
     }
 
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {

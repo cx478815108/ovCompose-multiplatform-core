@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.window
 
+import androidx.compose.ui.graphics.traceAction
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
@@ -87,8 +88,12 @@ internal class RenderingUIView(
     }
 
     override fun layoutSubviews() {
-        super.layoutSubviews()
-        updateMetalLayerSize()
+        // region Tencent Code
+        traceAction("RenderingUIView layoutSubviews") {
+        // endregion
+            super.layoutSubviews()
+            updateMetalLayerSize()
+        }
     }
 
     private fun updateMetalLayerSize() {
