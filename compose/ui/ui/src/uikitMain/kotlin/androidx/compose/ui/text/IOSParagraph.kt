@@ -70,7 +70,6 @@ open class IOSParagraph(
         return textAttributes
     }
 
-    override var overrideColor: ColorProducer? = null
     /**
      * 与Skia相同
      */
