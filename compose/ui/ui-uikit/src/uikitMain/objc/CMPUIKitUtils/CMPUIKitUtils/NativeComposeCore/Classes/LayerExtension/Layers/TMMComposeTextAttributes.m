@@ -1,14 +1,26 @@
 #import <UIKit/UIKit.h>
 #import "TMMComposeTextAttributes.h"
 #import "TMMDrawUtils.h"
+#import "TMMNativeEnums.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 /// 保存Compose的TextStyle以及其他属性
 @implementation TMMComposeTextAttributes : NSObject
+/// 根据TMMComposeTextStyle的属性创建UIFont对象
+- (UIFont *_Nonnull)createUIFont {
+    UIFont *result = [self createUIFontWithFamily];
+    // 处理斜体
+    if (_italicType == TMMNativeItalicSpecific) {
+        CGAffineTransform matrix = TEXT_MATRIX_ITALIC;
+        UIFontDescriptor *desc = [result.fontDescriptor fontDescriptorWithMatrix:matrix];
+        return [UIFont fontWithDescriptor:desc size:_fontSize];
+    }
+    return result;
+}
 
-/// 根据TMMComposeTextAttributes的属性创建UIFont对象
-- (UIFont *)createUIFont {
+/// 根据FontFamily创建UIFont对象
+- (UIFont *_Nonnull)createUIFontWithFamily {
     if (_fontFamily == nil || _fontFamily.length == 0) {
         return [UIFont systemFontOfSize:(_fontSize) weight:_fontWeight];
     }
@@ -53,18 +65,23 @@ NS_ASSUME_NONNULL_BEGIN
 }
 
 - (NSAttributedString *)attributeString {
+    UIFont *uiFont = [self createUIFont];
     NSMutableDictionary *attributes = @{
-        NSFontAttributeName: [self createUIFont],
+        NSFontAttributeName: uiFont,
         NSParagraphStyleAttributeName: [self createParagraphStyle],
         NSKernAttributeName: @([self letterSpace]),
+        NSUnderlineStyleAttributeName: (_textDecorator == TMMNativeTextDecoratorUnderLine) ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone),
+        NSStrikethroughStyleAttributeName: (_textDecorator == TMMNativeTextDecoratorLineThrough) ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone),
     }.mutableCopy;
     
-    if (_foregroundColor != 0) {
-        UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(_foregroundColor);
-        attributes[NSForegroundColorAttributeName] = foregroundColor;
+    NSMutableAttributedString *attributedString =  [[NSMutableAttributedString alloc] initWithString:_content attributes:attributes];
+    // 使用spanStyles中的属性覆盖掉部分属性，实现富文本
+    for (TMMComposeTextSpanAttributes *spanStyle in _spanStyles) {
+        if (spanStyle != nil) {
+            [spanStyle processSpanTextAttributes:attributedString uiFont:uiFont italic:_italicType];
+        }
     }
-    
-    return [[NSAttributedString alloc] initWithString:_content attributes:attributes];
+    return attributedString;
 }
 
 @end

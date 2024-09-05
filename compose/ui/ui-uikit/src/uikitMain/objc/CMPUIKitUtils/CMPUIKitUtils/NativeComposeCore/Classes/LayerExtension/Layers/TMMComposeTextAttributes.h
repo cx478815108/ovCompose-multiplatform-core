@@ -1,5 +1,7 @@
 #import <UIKit/UIKit.h>
 #import <Foundation/Foundation.h>
+#import "TMMComposeTextSpanAttributes.h"
+#import "TMMNativeEnums.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -12,14 +14,17 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) float lineHeight;
 @property (nonatomic, assign) float letterSpace;
 @property (nonatomic, assign) int maxLines;
-@property (nonatomic, nullable, strong) NSString *fontFamily;
 @property (nonatomic, assign) uint64_t foregroundColor;
 @property (nonatomic, assign) uint64_t backgroundColor;
 @property (nonatomic, assign) NSLineBreakMode lineBreakMode;
 @property (nonatomic, copy) NSString *content;
+@property (nonatomic, assign) TMMNativeItalicType italicType;
+@property (nonatomic, assign) TMMNativeTextDecorator textDecorator;
+@property (nonatomic, nullable, copy) NSString *fontFamily;
+@property (nonatomic, nullable, strong) NSArray<TMMComposeTextSpanAttributes*> *spanStyles;
+
 /// 根据TMMComposeTextAttributes的属性创建UIFont对象
 - (UIFont *)createUIFont;
-
 /// 根据TMMComposeTextAttributes的属性创建ParagraphStyle对象
 - (NSMutableParagraphStyle *)createParagraphStyle;
 

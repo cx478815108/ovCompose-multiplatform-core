@@ -31,6 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, strong, readonly) NSNumber *textHashCode;
 
+@property (nonatomic, nonnull, readonly) TMMComposeTextAttributes* textAttributes;
+
 #pragma mark - Drawing
 /*
  Draw the renderer's text content into the bounds provided.

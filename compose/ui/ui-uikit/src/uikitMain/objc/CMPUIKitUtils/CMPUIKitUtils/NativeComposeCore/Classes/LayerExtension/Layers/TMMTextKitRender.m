@@ -41,8 +41,7 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
                                                          lineBreakMode:textAttributes.lineBreakMode
                                                   maximumNumberOfLines:textAttributes.maxLines
                                                        constrainedSize:constrainedSize];
-        
-        
+        _textAttributes = textAttributes;
         [self _calculateSize];
     }
     return self;
@@ -98,8 +97,15 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
 }
 
 - (void)updateTextAttribute:(NSString *)key value:(id)value {
+    NSArray<TMMComposeTextSpanAttributes*> *spanStyles = self->_textAttributes.spanStyles;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
         [textStorage addAttribute:key value:value range:NSMakeRange(0, textStorage.length)];
+        // 更新富文本颜色，必须要在整体颜色之后覆盖，否则不生效
+        for (TMMComposeTextSpanAttributes *spanStyle in spanStyles) {
+            if (spanStyle != nil) {
+                [spanStyle processSpanTextColor:textStorage];
+            }
+        }
     }];
 }
 

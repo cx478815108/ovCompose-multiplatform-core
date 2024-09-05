@@ -9,6 +9,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+// 文本斜体和正常体的宏定义
+#define TEXT_MATRIX_NORMAL CGAffineTransformMake(1, 0, 0, 1, 0, 0)
+#define TEXT_MATRIX_ITALIC CGAffineTransformMake(1, 0, tanf(15 * (CGFloat)M_PI / 180), 1, 0, 0)
+
 typedef NS_ENUM(NSInteger, TMMNativeDrawPathFillType) {
     TMMNativeDrawPathFillTypeNonZero,
     TMMNativeDrawPathFillTypeEvenOdd,
@@ -135,6 +139,18 @@ typedef NS_ENUM(NSInteger, TMMNativeColorFilterType) {
     TMMNativeColorFilterTypeMatrix,
     TMMNativeColorFilterTypeLighting,
     TMMNativeColorFilterTypeUnknown
+};
+
+typedef NS_ENUM(NSInteger, TMMNativeItalicType) {
+    TMMNativeItalicNone,
+    TMMNativeItalicNormal,
+    TMMNativeItalicSpecific
+};
+
+typedef NS_ENUM(NSInteger, TMMNativeTextDecorator) {
+    TMMNativeTextDecoratorNone,
+    TMMNativeTextDecoratorUnderLine,
+    TMMNativeTextDecoratorLineThrough
 };
 
 NS_ASSUME_NONNULL_END

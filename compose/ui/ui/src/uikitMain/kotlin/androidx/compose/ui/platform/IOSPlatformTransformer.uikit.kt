@@ -1,8 +1,12 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.uikit.utils.TMMNativeItalicType
+import androidx.compose.ui.uikit.utils.TMMNativeTextDecorator
 import androidx.compose.ui.unit.TextUnit
 import platform.UIKit.NSTextAlignment
 import platform.UIKit.NSTextAlignmentCenter
@@ -24,7 +28,7 @@ import platform.UIKit.UIFontWeightUltraLight
 /**
  * 将[Color]转换成iOS平台的[UIColor]
  */
-internal fun Color.toUIColor(): UIColor {
+internal inline fun Color.toUIColor(): UIColor {
     return UIColor(
         red = red.toDouble(),
         green = green.toDouble(),
@@ -36,7 +40,7 @@ internal fun Color.toUIColor(): UIColor {
 /**
  * 将[FontWeight]转换成iOS平台的[UIFontWeight]
  */
-internal fun FontWeight.toUIFontWeight(): UIFontWeight = when (this) {
+internal inline fun FontWeight.toUIFontWeight(): UIFontWeight = when (this) {
     FontWeight.Thin -> UIFontWeightUltraLight
     FontWeight.ExtraLight -> UIFontWeightThin
     FontWeight.Light -> UIFontWeightLight
@@ -49,12 +53,25 @@ internal fun FontWeight.toUIFontWeight(): UIFontWeight = when (this) {
     else -> UIFontWeightRegular
 }
 
-internal fun TextAlign.toNSTextAlignment(): NSTextAlignment = when (this) {
+internal inline fun TextAlign.toNSTextAlignment(): NSTextAlignment = when (this) {
     TextAlign.Left -> NSTextAlignmentLeft
     TextAlign.Right -> NSTextAlignmentRight
     TextAlign.Center -> NSTextAlignmentCenter
     TextAlign.Unspecified -> NSTextAlignmentNatural
     else -> NSTextAlignmentNatural
+}
+
+internal inline fun TextDecoration.toTMMNativeDecorator(): TMMNativeTextDecorator = when (this) {
+    TextDecoration.None -> TMMNativeTextDecorator.TMMNativeTextDecoratorNone
+    TextDecoration.Underline -> TMMNativeTextDecorator.TMMNativeTextDecoratorUnderLine
+    TextDecoration.LineThrough -> TMMNativeTextDecorator.TMMNativeTextDecoratorLineThrough
+    else -> TMMNativeTextDecorator.TMMNativeTextDecoratorNone
+}
+
+internal inline fun FontStyle.toTMMNativeItalicType(): TMMNativeItalicType = when (this) {
+    FontStyle.Italic -> TMMNativeItalicType.TMMNativeItalicSpecific
+    FontStyle.Normal -> TMMNativeItalicType.TMMNativeItalicNormal
+    else -> TMMNativeItalicType.TMMNativeItalicNone
 }
 
 /**

@@ -1,5 +1,6 @@
 
 #import <UIKit/UIKit.h>
+#import "TMMComposeTextSpanAttributes.h"
 #import "TMMComposeTextAttributes.h"
 
 NS_ASSUME_NONNULL_BEGIN
@@ -8,7 +9,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol ITMMComposeText <NSObject>
 
-/// 测量文本宽高，并且为TMMComposeText设置Frame
 - (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes
                    maxWidth:(float)maxWidth
                   maxHeight:(float)maxHeight;
@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 获取最后一行文本的baseline
 - (CGFloat)getLastBaseline;
+
+/// 获取文本的总行数
+- (NSInteger)lineCount;
 
 @end
 

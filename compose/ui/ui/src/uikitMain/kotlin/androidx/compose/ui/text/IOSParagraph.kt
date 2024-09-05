@@ -6,24 +6,28 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorProducer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawStyle
-import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.platform.toNSTextAlignment
 import androidx.compose.ui.platform.toSp
+import androidx.compose.ui.platform.toTMMNativeDecorator
+import androidx.compose.ui.platform.toTMMNativeItalicType
 import androidx.compose.ui.platform.toUIFontWeight
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
-import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
 import androidx.compose.ui.uikit.utils.TMMComposeTextAttributes
+import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
+import androidx.compose.ui.uikit.utils.TMMNativeItalicType
+import androidx.compose.ui.uikit.utils.TMMNativeTextDecorator
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
 import org.jetbrains.skia.Point
 import platform.QuartzCore.CALayer
+import platform.UIKit.NSLineBreakByTruncatingTail
+import platform.UIKit.NSLineBreakByWordWrapping
 import platform.UIKit.UIFontWeightRegular
 
 /**
@@ -57,7 +61,7 @@ open class IOSParagraph(
     /**
      * 将[TextStyle]转换成IOS上的[TMMComposeTextStyle]
      */
-    private fun TextStyle.toTMMComposeTextAttributes(content :String): TMMComposeTextAttributes {
+    private fun TextStyle.toTMMComposeTextAttributes(content: String): TMMComposeTextAttributes {
         val textAttributes = TMMComposeTextAttributes()
         textAttributes.content = content
         textAttributes.fontSize = fontSize.value.toInt()
@@ -67,6 +71,11 @@ open class IOSParagraph(
         textAttributes.letterSpace = letterSpacing.toSp(textAttributes.fontSize)
         textAttributes.maxLines = this@IOSParagraph.maxLines
         textAttributes.backgroundColor = background.value
+        textAttributes.italicType = fontStyle?.toTMMNativeItalicType() ?: TMMNativeItalicType.TMMNativeItalicNone
+        textAttributes.spanStyles = intrinsics.createSpanStyleList()
+        textAttributes.lineBreakMode = if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
+        textAttributes.textDecorator = textDecoration?.toTMMNativeDecorator()
+            ?: TMMNativeTextDecorator.TMMNativeTextDecoratorNone
         return textAttributes
     }
 
@@ -81,6 +90,10 @@ open class IOSParagraph(
      */
     override val height: Float
         get() = localSize.y
+
+    /**
+     * 测量后文本最小宽度
+     */
     override val minIntrinsicWidth: Float
         get() = 0f
 
@@ -89,16 +102,32 @@ open class IOSParagraph(
      */
     override val maxIntrinsicWidth: Float
         get() = localSize.x
+
+    /**
+     * 第一行文本的BaseLine
+     */
     override val firstBaseline: Float
         get() = nativeParagraph.getFirstBaseline().toFloat()
+
+    /**
+     * 最后一行文本的BaseLine
+     */
     override val lastBaseline: Float
         get() = nativeParagraph.getLastBaseline().toFloat()
+
+    /**
+     * [lineCount]是否会超过[maxLines]
+     */
     override val didExceedMaxLines: Boolean
-        get() = TODO("Not yet implemented")
+        get() = false
+
+    /**
+     * 文本的行数
+     */
     override val lineCount: Int
-        get() = TODO("Not yet implemented")
+        get() = nativeParagraph.lineCount().toInt()
     override val placeholderRects: List<Rect?>
-        get() = TODO("Not yet implemented")
+        get() = emptyList()
 
     override fun getPathForRange(start: Int, end: Int): Path {
         TODO("Not yet implemented")

@@ -4,6 +4,7 @@
 #import "TMMNativeComposeAdaptivedCanvas.h"
 #import "TMMDrawUtils.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
+#import "TMMComposeTextSpanAttributes.h"
 #import "TMMComposeTextAttributes.h"
 #import "TMMTextKitRender.h"
 #import "TMMComposeMemoryCache.h"
@@ -23,6 +24,20 @@ TMMComposeMemoryCache *sharedTMMTextKitRendererCache(void)
     return memeoryCache;
 }
 
+static NSNumber *tmmCreateSpanCacheKey(NSArray<TMMComposeTextSpanAttributes*> *attributes){
+    if (attributes == nil || attributes.count <= 0) {
+        return @(0);
+    }
+    // 根据 attributes 的大小创建一个相同大小的 NSNumber 数组
+    NSMutableArray<NSNumber *> *floatArray = [NSMutableArray arrayWithCapacity:attributes.count];
+    // 遍历 attributes 数组，为 floatArray 赋值
+    for (TMMComposeTextSpanAttributes* spanAttribute in attributes) {
+        NSUInteger hash = (spanAttribute != nil) ? spanAttribute.hash : 0;
+        [floatArray addObject:@(hash)];
+    }
+    return @(TMMFNVHashFloatArray([floatArray copy])); // 返回不可变的 NSArray
+}
+
 static NSNumber *tmmCreateTextCacheKey(TMMComposeTextAttributes *attributes, CGSize constraintSize) {
     NSArray *hashArray = @[@(attributes.fontSize),
                            @(attributes.align),
@@ -36,6 +51,7 @@ static NSNumber *tmmCreateTextCacheKey(TMMComposeTextAttributes *attributes, CGS
                            @(attributes.content.hash),
                            @(constraintSize.width),
                            @(constraintSize.height),
+                           tmmCreateSpanCacheKey(attributes.spanStyles)
     ];
     return @(TMMFNVHashFloatArray(hashArray));
 }
@@ -78,11 +94,9 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
                   maxHeight:(float)maxHeight {
     CGFloat density = TMMComposeCoreDeviceDensity();
     self.contentsScale = density;
-    
     if (attributes.backgroundColor != 0) {
         _bgColor = TMMComposeCoreMakeUIColorFromULong(attributes.backgroundColor);
     }
-    
     _textRender = rendererForAttributes(attributes, CGSizeMake(maxWidth / density, maxHeight / density));
     CGSize size = [_textRender size];
     // 设置Layer的宽高
@@ -94,6 +108,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
         color:(uint64_t)color {
     UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(color);
     [_textRender updateTextAttribute:NSForegroundColorAttributeName value:foregroundColor];
+
     [self setNeedsDisplay];
 }
 
@@ -111,6 +126,11 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 /// 获取index对应行的baseline
 - (CGFloat)getBaselineByIndex:(NSInteger)index {
     return [_textRender getBaselineByIndex:index];
+}
+
+- (NSInteger)lineCount {
+    // 获取文本的总行数
+    return [_textRender numberOfGlyphs];
 }
 
 - (void)drawInContext:(CGContextRef)ctx {
