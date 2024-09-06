@@ -54,7 +54,7 @@ class ComposeUIViewControllerConfiguration {
     @ExperimentalComposeApi
     var opaque: Boolean = true
 
-    var renderBackend: RenderBackend = RenderBackend.Skia
+    var renderBackend: RenderBackend = RenderBackend.UIView
 }
 
 /**
