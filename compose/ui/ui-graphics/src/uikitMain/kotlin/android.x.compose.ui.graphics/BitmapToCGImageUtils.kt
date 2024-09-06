@@ -9,6 +9,7 @@ import platform.CoreGraphics.CGBlendMode
 import platform.CoreGraphics.CGColorRenderingIntent
 import platform.CoreGraphics.CGColorSpaceCreateDeviceGray
 import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
+import platform.CoreGraphics.CGColorSpaceRelease
 import platform.CoreGraphics.CGContextDrawImage
 import platform.CoreGraphics.CGContextScaleCTM
 import platform.CoreGraphics.CGContextSetBlendMode
@@ -77,20 +78,17 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
     val dataRef = createCGDataProvider(bitmapResult)
     val width = bitmapResult.width
     val height = bitmapResult.height
-    val colorSpace = if (bitmap.colorType == ColorType.ALPHA_8) {
-        // 如果是Alpha8类型，则创建只有灰度的ColorSpace
-        CGColorSpaceCreateDeviceGray()
-    } else {
-        CGColorSpaceCreateDeviceRGB()
-    }
-    val bytesPerPixel = (bitmapResult.imageInfo.bytesPerPixel * CHAR_BIT).toULong()
+    // 由于iOS不支持Alpha8类型的图，所以会将Alpha8的图转成RGBA8888，每个像素占的字节也要从1byte转换成4byte
+    val alpha8Ratio = if (bitmap.colorType == ColorType.ALPHA_8) 4u else 1u
+    val bytesPerPixel = (bitmapResult.imageInfo.bytesPerPixel * CHAR_BIT).toULong() * alpha8Ratio
+    val colorSpaceRef = CGColorSpaceCreateDeviceRGB()
     val imageRef = CGImageCreate(
         width.toULong(),
         height.toULong(),
         bitsPerComponent,
         bytesPerPixel,
-        bitmapResult.rowBytes.toULong(),
-        colorSpace,
+        bitmapResult.rowBytes.toULong() * alpha8Ratio,
+        colorSpaceRef,
         bitmapInfo,
         dataRef,
         null,
@@ -110,7 +108,7 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
 
     val image = UIGraphicsGetImageFromCurrentImageContext()
     UIGraphicsEndImageContext()
-
+    CGColorSpaceRelease(colorSpaceRef)
     CGDataProviderRelease(dataRef)
     CGImageRelease(imageRef)
     return image
@@ -120,17 +118,19 @@ private fun createCGDataProvider(bitmap: Bitmap): CGDataProviderRef? {
     val byteSize = bitmap.computeByteSize()
     val pixels = bitmap.readPixels(bitmap.imageInfo, bitmap.rowBytes, 0, 0)
     if (pixels != null && bitmap.colorType == ColorType.ALPHA_8) {
-        val uByteMaxValue = UByte.MAX_VALUE.toInt()
-        // 1. iOS上需要的是UByteArray，pixels是ByteArray，需要转换
-        val grayPixels = pixels.toUByteArray().map {
-            // 2. 在灰度空间中，iOS的0代表黑色，255代表白色，Skia的0代表白色，255代表黑色，需要转换
-            item -> (uByteMaxValue - item.toInt()).toUByte()
-        }.toUByteArray()
+        // 转换字节数组，将Alpha8转换成ARGB8888的数组
+        val finalPixels = ByteArray(pixels.size * 4)
+        for (i in pixels.indices) {
+            finalPixels[i * 4] = 0 // R
+            finalPixels[i * 4 + 1] = 0 // G
+            finalPixels[i * 4 + 2] = 0 // B
+            finalPixels[i * 4 + 3] = pixels[i] // A
+        }
         //TODO: ginsengguan releaseData
         return CGDataProviderCreateWithData(
             null,
-            grayPixels.toCValues(),
-            byteSize.toULong(),
+            finalPixels.toCValues(),
+            finalPixels.size.toULong(),
             null
         )
     } else {
@@ -151,7 +151,7 @@ fun Bitmap.toCGBitmapInfo(): CGBitmapInfo? {
         ColorType.BGRA_8888 -> computeCgAlphaInfoBgra(this.alphaType)
         ColorType.ARGB_4444 -> computeCgAlphaInfo4444(this.alphaType)
         // 如果是Alpha_8类型，则不需要处理Alpha
-        ColorType.ALPHA_8 -> CGImageAlphaInfo.kCGImageAlphaNone.value
+        ColorType.ALPHA_8 -> computeCgAlphaInfoRgba(this.alphaType)
         else -> null
     }
 }
