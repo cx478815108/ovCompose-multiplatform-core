@@ -16,12 +16,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMNativeRoundRectLayer : TMMNativeBaseLayer
 
-- (void)updatePath:(TMMComposeNativePath *)path paint:(TMMComposeNativePaint *)paint;
-
 - (void)updateUIBezierPath:(UIBezierPath *)path 
                strokeWidth:(CGFloat)strokeWidth
                      color:(UIColor *)color
-                 strokeCap:(TMMNativeDrawStrokeCap)strokeCap;
+                 strokeCap:(TMMNativeDrawStrokeCap)strokeCap
+             pathOperation:(TMMNativeDrawPathOperation)pathOperation;
 
 @end
 

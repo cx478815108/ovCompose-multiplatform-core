@@ -19,21 +19,19 @@
 
 @implementation TMMNativeRoundRectLayer
 
-- (void)updatePath:(TMMComposeNativePath *)path paint:(TMMComposeNativePaint *)paint {
-    self.backgroundColor = [paint colorFromColorValue].CGColor;
-    self.maskLayer.path = [path bezierPath].CGPath;
-    if (path.pathOperation == TMMNativeDrawPathOperationDifference) {
-        // 如果pathOperation为Diffrence，则设置fillRule，对重叠区域进行裁剪
-        self.maskLayer.fillRule = kCAFillRuleEvenOdd;
-    }
-}
-
 - (void)updateUIBezierPath:(UIBezierPath *)path
                strokeWidth:(CGFloat)strokeWidth
                      color:(UIColor *)color
-                 strokeCap:(TMMNativeDrawStrokeCap)strokeCap {
+                 strokeCap:(TMMNativeDrawStrokeCap)strokeCap
+             pathOperation:(TMMNativeDrawPathOperation)pathOperation{
     self.backgroundColor = color.CGColor;
     self.maskLayer.path = path.CGPath;
+    if (pathOperation == TMMNativeDrawPathOperationDifference) {
+        // 如果pathOperation为Diffrence，则设置fillRule，对重叠区域进行裁剪
+        self.maskLayer.fillRule = kCAFillRuleEvenOdd;
+    } else {
+        self.maskLayer.fillRule = kCAFillRuleNonZero;
+    }
     if (strokeWidth > 0) {
         self.maskLayer.fillColor = [UIColor clearColor].CGColor;
         self.maskLayer.lineWidth = strokeWidth;

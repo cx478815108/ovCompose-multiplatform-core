@@ -185,10 +185,10 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     TMMPictureRecorderAddCommand(self.pictureRecorder, drawingType, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                 CALayer * _Nonnull layerForDrawing) {
         const CGFloat denstity = TMMComposeCoreDeviceDensity();
-        const CGRect layerFrame = CGRectMake((translateX + left) / denstity,
-                                             (translateY + top)/ denstity,
-                                             (right - left) / denstity,
-                                             (bottom - top)  / denstity);
+        const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / denstity,
+                                             (translateY + top - strokeWidth / 2)/ denstity,
+                                             (right - left + strokeWidth) / denstity,
+                                             (bottom - top + strokeWidth)  / denstity);
         
         layerForDrawing.frame = layerFrame;
         if (!shader) {
@@ -239,10 +239,13 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                                              (bottom - top + strokeWidth) / denstity);
         
         layerForDrawing.frame = layerFrame;
-        // 对比宽高，找到允许的最大半径
-        float maxRadius = MIN(((bottom - top) / 2 / denstity),(right - left) / 2 / denstity);
+        // 对比宽高，找到允许的最大半径  圆角计算最大半径应该加上strokeWidth
+        float maxRadius = MIN(((bottom - top + strokeWidth) / 2 / denstity),(right - left + strokeWidth) / 2 / denstity);
         // 对比Radius和maxRadius，找到最小的Radius，避免Radius比宽高一半还大，导致样式与Skia不同的问题
-        float radius = MIN((radiusX / denstity), maxRadius);
+        // radiusX在 Compose 侧已经收缩了边框的一半，CALayer在切圆角时是需要加上边框的，所以使用的应该是 radiusX + strokeWidth / 2
+        // 注：会收缩一半的前提是 原 corner.x >= strokeWidth / 2,否则是Fill绘制
+
+        float radius = MIN(((radiusX + strokeWidth / 2) / denstity), maxRadius);
         layerForDrawing.cornerRadius = radius;
 
         if (!shader) {
@@ -356,10 +359,11 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     const CGFloat height = CGRectGetHeight(hostingLayer.frame) - originY;
     const CGRect layerFrame = CGRectMake(originX, originY, width, height);
     const TMMNativeDrawStrokeCap strokeCap = [paint strokeCap];
+    const TMMNativeDrawPathOperation pathOperation = path.pathOperation;
     UIColor *paintColor = [paint colorFromColorValue];
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypePath, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                               CALayer * _Nonnull layerForDrawing) {
-        [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:[path bezierPath] strokeWidth:strokeWidth color:paintColor strokeCap:strokeCap];
+        [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:[path bezierPath] strokeWidth:strokeWidth color:paintColor strokeCap:strokeCap pathOperation:pathOperation];
         layerForDrawing.frame = layerFrame;
     });
 }
