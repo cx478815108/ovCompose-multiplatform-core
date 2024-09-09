@@ -37,7 +37,9 @@ internal actual fun ActualLinearGradientShader(
                 from,
                 to,
                 colors,
-                colorStops,
+                colorStops = colorStops?.map {
+                    it.coerceIn(0f, 1f)
+                },
                 tileMode
             )
         } else null,
