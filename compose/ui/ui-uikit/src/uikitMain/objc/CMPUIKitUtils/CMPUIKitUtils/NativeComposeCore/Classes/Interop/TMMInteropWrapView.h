@@ -9,7 +9,7 @@
 #import <UIKit/UIKit.h>
 
 /// InteractionViewTag
-NSInteger const gTMMInteractionViewTag;
+FOUNDATION_EXTERN NSInteger const gTMMInteractionViewTag;
 
 NS_ASSUME_NONNULL_BEGIN
 
