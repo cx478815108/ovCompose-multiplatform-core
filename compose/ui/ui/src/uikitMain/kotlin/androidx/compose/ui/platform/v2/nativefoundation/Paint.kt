@@ -3,6 +3,7 @@ package androidx.compose.ui.platform.v2.nativefoundation
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlendModeColorFilter
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ColorMatrixColorFilter
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.LightingColorFilter
@@ -18,6 +19,7 @@ import androidx.compose.ui.uikit.utils.TMMNativeDrawFilterQuality
 import androidx.compose.ui.uikit.utils.TMMNativeDrawPaintingStyle
 import androidx.compose.ui.uikit.utils.TMMNativeDrawStrokeCap
 import androidx.compose.ui.uikit.utils.TMMNativeDrawStrokeJoin
+import kotlinx.cinterop.set
 
 private inline fun PaintingStyle.asNativePaintStyle(): TMMNativeDrawPaintingStyle {
     return when (this) {
@@ -120,11 +122,25 @@ internal inline fun TMMComposeNativeColorFilter.fillWithSkiaFilter(skiaFilter: C
         }
 
         is ColorMatrixColorFilter -> {
-            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeMatrix
+            // 这里总共三次拷贝，目前看耗时不高，先这样吧。
+            // 如果未来PictureRecorder机制还在，最多可以优化到一次拷贝。
+            // 如果采用同步绘制，未来可以不拷贝。
+            ColorMatrix().apply {
+                // 第一次拷贝，将skia的matrix复制出来。
+                skiaFilter.copyColorMatrix(this)
+                // 第二次拷贝，将复制出来的matrix设置给通用Paint中的TMMComposeNativeColorFilter
+                // 第三次拷贝，将通用Paint中的TMMComposeNativeColorFilter的内容赋值给图片的
+                // TMMComposeNativeColorFilter，代码在TMMComposeNativeColorFilter.setColorFilterInfo
+                for (i in values.indices) {
+                    // TODO 做一个20大小的保护，并且减少拷贝次数
+                    matrix?.set(i, values[i].toDouble())
+                }
+            }
         }
 
         is LightingColorFilter -> {
-            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeLighting
         }
     }
 }

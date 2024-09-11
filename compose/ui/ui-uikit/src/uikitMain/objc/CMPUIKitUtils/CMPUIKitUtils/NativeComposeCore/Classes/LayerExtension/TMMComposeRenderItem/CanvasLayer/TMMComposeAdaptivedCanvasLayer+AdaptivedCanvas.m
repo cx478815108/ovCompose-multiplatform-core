@@ -480,7 +480,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 
         TMMComposeNativeColorFilter *colorFilter = hostingLayer.colorFilter;
         if (colorFilter && renderImageRef) {
-            UIImage *colorImage = [colorFilter filterImageWithImageRef:renderImageRef size:layerFrame.size];
+            UIImage *colorImage = [colorFilter filterImageWithImageRef:renderImageRef];
             renderImageRef = colorImage.CGImage;
         }
 

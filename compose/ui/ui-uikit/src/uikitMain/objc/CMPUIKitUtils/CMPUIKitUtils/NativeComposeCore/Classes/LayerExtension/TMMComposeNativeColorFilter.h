@@ -11,6 +11,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 /// 该类将会在 Kotlin 侧进行初始化，并携带 Kotlin 侧的 Paint 信息，最终传递给 Native 侧使用
+/// 后续拆分为三个子类来做
 @interface TMMComposeNativeColorFilter : NSObject
 
 @property (nonatomic, assign) TMMNativeColorFilterType type;
@@ -20,7 +21,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) TMMNativeDrawBlendMode blendMode;
 
 // TMMNativeColorFilterTypeMatrix
-@property (nonatomic, assign) float *matrix;
+@property (nonatomic, assign) CGFloat *matrix;
+@property (nonatomic) NSUInteger matrixSize;
 
 // TMMNativeColorFilterTypeLighting
 @property (nonatomic, assign) uint64_t multiply;
@@ -28,15 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (void)setColorFilterInfo:(TMMComposeNativeColorFilter * _Nonnull)colorFilter;
 
-- (nullable UIImage *)filterImageWithImageRef:(CGImageRef)imageRef
-                                         size:(CGSize)size;
-
-- (NSString *)filterNameForOpenGLBlendMode:(TMMNativeDrawBlendMode)blendMode;
-
-- (CIImage *)getColorImage:(CGSize)size;
-
-- (CIImage *)blendImage:(CIImage *)srcImage
-               dstImage:(CIImage *)dstImage;
+- (nullable UIImage *)filterImageWithImageRef:(CGImageRef)imageRef;
 
 @end
 

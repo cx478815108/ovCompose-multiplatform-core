@@ -49,20 +49,19 @@ static float const gBlurMinimumRadius = 0.001;
     }
 }
 
-- (void)setColorFilter:(TMMComposeNativeColorFilter *)colorFilter {
-    if (colorFilter == nil) {
+- (void)setColorFilter:(TMMComposeNativeColorFilter *)paintColorFilter {
+    if (paintColorFilter == nil) {
         _colorFilter = nil;
         return;
     }
-    
-    switch (colorFilter.type) {
+    switch (paintColorFilter.type) {
         case TMMNativeColorFilterTypeBlend:
         case TMMNativeColorFilterTypeMatrix:
         case TMMNativeColorFilterTypeLighting:
             if (!_colorFilter) {
                 _colorFilter = [[TMMComposeNativeColorFilter alloc] init];
             }
-            [_colorFilter setColorFilterInfo:colorFilter];
+            [_colorFilter setColorFilterInfo:paintColorFilter];
             break;
         default:
             _colorFilter = nil;
