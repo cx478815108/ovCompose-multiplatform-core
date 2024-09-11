@@ -141,7 +141,9 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
         modifier = Modifier.uiViewLayer { view ->
-            embeddedInteropComponent.wrappingView.setFrame(view.frame)
+            embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
+                CGRectMake(0.0, 0.0, this.size.width, this.size.height)
+            })
             view.addSubview(embeddedInteropComponent.wrappingView)
             view.userInteractionEnabled = interactive
         }.then(modifier).onGloballyPositioned { coordinates ->
