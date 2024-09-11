@@ -8,7 +8,9 @@
 #import <UIKit/UIKit.h>
 @class TMMComposeTextAttributes;
 @class TMMTextKitContext;
+@class TMMTextKitShadower;
 @class TMMComposeMemoryCache;
+@protocol TMMTextKitTruncating;
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -23,9 +25,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @property (nonatomic, strong, readonly) TMMTextKitContext *context;
 
-//@property (nonatomic, strong, readonly) id<CKTextKitTruncating> truncater;
+@property (nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
 //
-//@property (nonatomic, strong, readonly) CKTextKitShadower *shadower;
+@property (nonatomic, strong, readonly) TMMTextKitShadower *shadower;
 
 @property (nonatomic, assign, readonly) CGSize constrainedSize;
 

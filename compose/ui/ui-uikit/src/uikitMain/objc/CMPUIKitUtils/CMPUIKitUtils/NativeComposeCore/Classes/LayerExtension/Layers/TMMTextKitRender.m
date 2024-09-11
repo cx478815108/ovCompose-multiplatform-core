@@ -10,6 +10,8 @@
 #import "TMMComposeTextAttributes.h"
 #import "TMMComposeMemoryCache.h"
 #import "TMMDrawUtils.h"
+#import "TMMTextKitShadower.h"
+#import "TMMTextKitTailTruncater.h"
 
 static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
 {
@@ -37,10 +39,25 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
     if (self = [super init]) {
         _constrainedSize = constrainedSize;
         _textHashCode = textHashCode;
+        
+        _shadower = [[TMMTextKitShadower alloc] initWithShadowOffset:textAttributes.shadowOffset
+                                                         shadowColor:textAttributes.finalShadowColor
+                                                       shadowOpacity:textAttributes.shadowOpacity
+                                                        shadowRadius:textAttributes.shadowRadius];
+        
+        // We must inset the constrained size by the size of the shadower.
+        CGSize shadowConstrainedSize = [_shadower insetSizeWithConstrainedSize:_constrainedSize];
+        
         _context = [[TMMTextKitContext alloc] initWithAttributedString:textAttributes.attributeString
                                                          lineBreakMode:textAttributes.lineBreakMode
                                                   maximumNumberOfLines:textAttributes.maxLines
                                                        constrainedSize:constrainedSize];
+        
+        _truncater = [[TMMTextKitTailTruncater alloc] initWithContext:_context
+                                           truncationAttributedString:textAttributes.truncationAttributedString
+                                               avoidTailTruncationSet:_defaultAvoidTruncationCharacterSet()
+                                                      constrainedSize:shadowConstrainedSize];
+        
         _textAttributes = textAttributes;
         [self _calculateSize];
     }
@@ -80,7 +97,7 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
     // We add an assertion so we can track the rare conditions where a graphics context is not present
     NSAssert(context, @"This is no good without a context.");
     
-    //  CGRect shadowInsetBounds = [_shadower insetRectWithConstrainedRect:bounds];
+    CGRect shadowInsetBounds = [_shadower insetRectWithConstrainedRect:bounds];
     
     CGContextSaveGState(context);
     //  [_shadower setShadowInContext:context];
@@ -88,8 +105,8 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
     
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
         NSRange glyphRange = [layoutManager glyphRangeForBoundingRect:bounds inTextContainer:textContainer];
-        [layoutManager drawBackgroundForGlyphRange:glyphRange atPoint:bounds.origin];
-        [layoutManager drawGlyphsForGlyphRange:glyphRange atPoint:bounds.origin];
+        [layoutManager drawBackgroundForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
+        [layoutManager drawGlyphsForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
     }];
     
     UIGraphicsPopContext();

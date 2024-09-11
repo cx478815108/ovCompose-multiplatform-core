@@ -17,6 +17,12 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) uint64_t foregroundColor;
 @property (nonatomic, assign) uint64_t backgroundColor;
 @property (nonatomic, assign) NSLineBreakMode lineBreakMode;
+
+@property (nonatomic, assign) CGSize shadowOffset;
+@property (nonatomic, assign) uint64_t shadowColor;
+@property (nonatomic, assign) CGFloat shadowOpacity;
+@property (nonatomic, assign) CGFloat shadowRadius;
+
 @property (nonatomic, copy) NSString *content;
 @property (nonatomic, assign) TMMNativeItalicType italicType;
 @property (nonatomic, assign) TMMNativeTextDecorator textDecorator;
@@ -30,6 +36,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSAttributedString *)attributeString;
 
+- (UIColor *)finalShadowColor;
+- (NSAttributedString *)truncationAttributedString;
 @end
 
 NS_ASSUME_NONNULL_END

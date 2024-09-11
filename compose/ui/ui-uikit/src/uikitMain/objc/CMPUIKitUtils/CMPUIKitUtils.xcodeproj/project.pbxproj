@@ -20,6 +20,9 @@
 		B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */ = {isa = PBXBuildFile; fileRef = B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */; };
 		EA70A7EB2B27106100300068 /* CMPAccessibilityElement.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */; };
 		EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */; };
+		F10EC0382C88046200E86940 /* TMMTextKitRender+Positioning.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */; };
+		F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */; };
+		F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */; };
 		F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */; };
 		F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */; };
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
@@ -111,6 +114,13 @@
 		EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CMPAccessibilityElement.m; sourceTree = "<group>"; };
 		EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CMPAccessibilityContainer.m; sourceTree = "<group>"; };
 		EA70A7EA2B27106100300068 /* CMPAccessibilityContainer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CMPAccessibilityContainer.h; sourceTree = "<group>"; };
+		F10EC0362C88046200E86940 /* TMMTextKitRender+Positioning.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TMMTextKitRender+Positioning.h"; sourceTree = "<group>"; };
+		F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TMMTextKitRender+Positioning.m"; sourceTree = "<group>"; };
+		F10EC0392C88048700E86940 /* TMMTextKitShadower.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitShadower.h; sourceTree = "<group>"; };
+		F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitShadower.m; sourceTree = "<group>"; };
+		F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitTailTruncater.h; sourceTree = "<group>"; };
+		F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitTailTruncater.m; sourceTree = "<group>"; };
+		F10EC03F2C8805FA00E86940 /* TMMTextKitTruncating.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitTruncating.h; sourceTree = "<group>"; };
 		F1AD4E5C2C801C63000C57E9 /* CALayer+TMMUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CALayer+TMMUtils.h"; sourceTree = "<group>"; };
 		F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "CALayer+TMMUtils.m"; sourceTree = "<group>"; };
 		F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitRender.h; sourceTree = "<group>"; };
@@ -359,12 +369,23 @@
 		F86816B22C7CB50500310F5E /* Layers */ = {
 			isa = PBXGroup;
 			children = (
+				F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */,
+				F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */,
+				F10EC0362C88046200E86940 /* TMMTextKitRender+Positioning.h */,
+				F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */,
+				F10EC0392C88048700E86940 /* TMMTextKitShadower.h */,
+				F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */,
+				F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */,
+				F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */,
+				F10EC03F2C8805FA00E86940 /* TMMTextKitTruncating.h */,
+				F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */,
+				F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */,
+				20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */,
+				20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */,
 				F86816C12C7CB50500310F5E /* CALayer+TMMLookInSupport.h */,
 				F86816BA2C7CB50500310F5E /* CALayer+TMMLookInSupport.m */,
 				F1AD4E5C2C801C63000C57E9 /* CALayer+TMMUtils.h */,
 				F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */,
-				20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */,
-				20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */,
 				F86816EE2C7CB50500310F5E /* TMMComposeTextLayer.h */,
 				F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */,
 				201640322C85BE6700FA4FCE /* TMMComposeTextSpanAttributes.h */,
@@ -381,10 +402,6 @@
 				F86816B92C7CB50500310F5E /* TMMNativeLineLayer.m */,
 				F86816BB2C7CB50500310F5E /* TMMNativeRoundRectLayer.h */,
 				F86816B52C7CB50500310F5E /* TMMNativeRoundRectLayer.m */,
-				F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */,
-				F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */,
-				F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */,
-				F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */,
 			);
 			path = Layers;
 			sourceTree = "<group>";
@@ -605,8 +622,10 @@
 				201640342C85BE8200FA4FCE /* TMMComposeTextSpanAttributes.m in Sources */,
 				B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */,
 				F868170C2C7CB50500310F5E /* TMMNativeImageShader.m in Sources */,
+				F10EC0382C88046200E86940 /* TMMTextKitRender+Positioning.m in Sources */,
 				F868170E2C7CB50500310F5E /* TMMComposeNativePath.m in Sources */,
 				F86817192C7CB50500310F5E /* TMMParamsHashUtil.m in Sources */,
+				F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */,
 				997DFCDE2B18D135000B56B5 /* CMPViewController.m in Sources */,
 				F86816FF2C7CB50500310F5E /* TMMNativeComposeGradientLayer.m in Sources */,
 				F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */,
@@ -632,6 +651,7 @@
 				F86816FE2C7CB50500310F5E /* TMMNativeRoundRectLayer.m in Sources */,
 				F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */,
 				20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */,
+				F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */,
 				EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */,
 				F86817002C7CB50500310F5E /* TMMNativeLineLayer.m in Sources */,
 				F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */,

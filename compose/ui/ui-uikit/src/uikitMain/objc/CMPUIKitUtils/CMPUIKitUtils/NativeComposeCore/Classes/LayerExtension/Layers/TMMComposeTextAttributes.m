@@ -84,6 +84,14 @@ NS_ASSUME_NONNULL_BEGIN
     return attributedString;
 }
 
+- (UIColor *)finalShadowColor {
+    return TMMComposeCoreMakeUIColorFromULong(_shadowColor);
+}
+
+- (NSAttributedString *)truncationAttributedString {
+    return [[NSAttributedString alloc] initWithString:@"..."];
+}
+
 @end
 
 NS_ASSUME_NONNULL_END
