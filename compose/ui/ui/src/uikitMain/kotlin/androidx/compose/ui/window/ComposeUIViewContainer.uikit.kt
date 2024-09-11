@@ -26,6 +26,7 @@ import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.graphics.traceAction
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.v2.nativefoundation.injectForCompose
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneContext
 import androidx.compose.ui.scene.ComposeSceneLayer
@@ -100,6 +101,11 @@ class ComposeUIView(
     private val configuration: ComposeUIViewControllerConfiguration,
     private val content: @Composable () -> Unit,
 ) : UIView(frame = CGRectMake(0.0, 0.0, 1.0, 1.0)) {
+
+    init {
+        injectForCompose()
+    }
+
     private var mediator: ComposeSceneMediator? = null
     private val layers: MutableList<UIViewComposeSceneLayer> = mutableListOf()
     private val layoutDirection get() = getLayoutDirection()
