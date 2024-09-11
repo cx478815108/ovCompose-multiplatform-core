@@ -142,7 +142,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
         },
         modifier = Modifier.uiViewLayer { view ->
             embeddedInteropComponent.wrappingView.setFrame(view.frame)
-            view.addSubview(embeddedInteropComponent.wrappingView )
+            view.addSubview(embeddedInteropComponent.wrappingView)
             view.userInteractionEnabled = interactive
         }.then(modifier).onGloballyPositioned { coordinates ->
             if (size != coordinates.size) {
@@ -183,7 +183,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
 
     LaunchedEffect(background) {
         interopContext.deferAction {
-            embeddedInteropComponent.setBackgroundColor(background)
+            embeddedInteropComponent.wrappingView.backgroundColor = parseColor(background)
         }
     }
 
@@ -432,33 +432,15 @@ private fun parseColor(color: Color): UIColor {
 }
 
 private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    var wrappingView: UIView = TMMInteropWrapView()
-        set(value) {
-            if (backgroundColor != null) value.backgroundColor = backgroundColor
-            if (isInLayout) value.addSubview(component)
-            field = value
-        }
+    val wrappingView: UIView = TMMInteropWrapView()
     lateinit var component: T
     lateinit var updater: Updater<T>
 
-    var isInLayout = false
-    var backgroundColor: UIColor? = null
-
-    fun setBackgroundColor(color: Color) {
-        if (color != Color.Unspecified) {
-            val uiColor = parseColor(color)
-            backgroundColor = uiColor
-            wrappingView.backgroundColor = uiColor
-        }
-    }
-
     fun addToHierarchy() {
-        isInLayout = true
         wrappingView.addSubview(component)
     }
 
     fun removeFromHierarchy() {
-        isInLayout = false
         component.removeFromSuperview()
         updater.dispose()
         onRelease(component)
