@@ -2,10 +2,12 @@ package androidx.compose.ui.text
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.LocalPath
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawStyle
@@ -25,7 +27,9 @@ import androidx.compose.ui.uikit.utils.TMMNativeTextDecorator
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
 import org.jetbrains.skia.Point
+import platform.Foundation.NSValue
 import platform.QuartzCore.CALayer
+import platform.UIKit.CGRectValue
 import platform.UIKit.NSLineBreakByTruncatingTail
 import platform.UIKit.NSLineBreakByWordWrapping
 import platform.UIKit.UIFontWeightRegular
@@ -59,7 +63,7 @@ open class IOSParagraph(
     }
 
     /**
-     * 将[TextStyle]转换成IOS上的[TMMComposeTextStyle]
+     * 将[TextStyle]转换成IOS上的[TMMComposeTextAttributes]
      */
     private fun TextStyle.toTMMComposeTextAttributes(content: String): TMMComposeTextAttributes {
         val textAttributes = TMMComposeTextAttributes()
@@ -71,9 +75,11 @@ open class IOSParagraph(
         textAttributes.letterSpace = letterSpacing.toSp(textAttributes.fontSize)
         textAttributes.maxLines = this@IOSParagraph.maxLines
         textAttributes.backgroundColor = background.value
-        textAttributes.italicType = fontStyle?.toTMMNativeItalicType() ?: TMMNativeItalicType.TMMNativeItalicNone
+        textAttributes.italicType =
+            fontStyle?.toTMMNativeItalicType() ?: TMMNativeItalicType.TMMNativeItalicNone
         textAttributes.spanStyles = intrinsics.createSpanStyleList()
-        textAttributes.lineBreakMode = if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
+        textAttributes.lineBreakMode =
+            if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
         textAttributes.textDecorator = textDecoration?.toTMMNativeDecorator()
             ?: TMMNativeTextDecorator.TMMNativeTextDecoratorNone
         return textAttributes
@@ -126,87 +132,226 @@ open class IOSParagraph(
      */
     override val lineCount: Int
         get() = nativeParagraph.lineCount().toInt()
+
     override val placeholderRects: List<Rect?>
         get() = emptyList()
 
+    /**
+     * 获取文本范围内的矩形区域,通过[Path.addRect]组成Path,用于选中的单词矩形框，以Skia数据为例：
+     *
+     * Start:0  End:71
+     * Rect(_left=0.0, _top=-0.12, _right=395.82, _bottom=50.0)
+     * Rect(_left=0.0, _top=49.88, _right=359.01, _bottom=100.0)
+     * Rect(_left=0.0, _top=99.88, _right=284.65, _bottom=150.0)
+     * Rect(_left=0.0, _top=149.88, _right=271.46, _bottom=200.0)
+     */
     override fun getPathForRange(start: Int, end: Int): Path {
-        TODO("Not yet implemented")
+        val rectList = nativeParagraph.getRectsForRange(start, end)
+        return LocalPath().apply {
+            val density = intrinsics.density.density
+            rectList.forEach {
+                addRect((it as NSValue).CGRectValue.useContents {
+                    Rect(
+                        Offset(origin.x.toFloat() * density, origin.y.toFloat() * density),
+                        Size(size.width.toFloat() * density, size.height.toFloat() * density)
+                    )
+                })
+            }
+        }
     }
 
+    /**
+     * 根据字符所在位置[offset]返回输入框光标所在的矩形范围
+     *
+     * 类比Skia的数据(以Don't)为例：
+     * Offset:0  Rect:Rect.fromLTRB(0.0, -0.1, 0.0, 50.0)
+     * Offset:1  Rect:Rect.fromLTRB(30.5, -0.1, 30.5, 50.0)
+     * Offset:2  Rect:Rect.fromLTRB(55.3, -0.1, 55.3, 50.0)
+     * Offset:3  Rect:Rect.fromLTRB(79.8, -0.1, 79.8, 50.0)
+     * Offset:4  Rect:Rect.fromLTRB(92.3, -0.1, 92.3, 50.0)
+     *
+     * 返回的[Rect]值，后面再验证一下光标位置
+     * IOSParagraph getCursorRect:0 Rect:Rect.fromLTRB(0.0, 0.0, 0.0, 50.1)
+     * IOSParagraph getCursorRect:1 Rect:Rect.fromLTRB(30.1, 0.0, 30.1, 50.1)
+     */
     override fun getCursorRect(offset: Int): Rect {
-        TODO("Not yet implemented")
+        nativeParagraph.getCursorRect(offset).useContents {
+            return with(intrinsics.density.density) {
+                Rect(
+                    Offset(origin.x.toFloat() * this, origin.y.toFloat() * this),
+                    // Skia的数据，Left和Right是相同的值，所以width是0
+                    Size(0f, size.height.toFloat() * this)
+                )
+            }
+        }
     }
 
+    /**
+     * 返回第[lineIndex]所在行的Left
+     */
     override fun getLineLeft(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineLeft(lineIndex)
     }
 
+    /**
+     * 返回第[lineIndex]所在行的Right
+     */
     override fun getLineRight(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineRight(lineIndex)
     }
 
+    /**
+     * 返回第[lineIndex]所在行的Top
+     */
     override fun getLineTop(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineTop(lineIndex)
     }
 
+    /**
+     * 返回第[lineIndex]所在行的Bottom
+     */
     override fun getLineBottom(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineBottom(lineIndex)
     }
 
+    /**
+     * 获取第[lineIndex]行的高度
+     */
     override fun getLineHeight(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineHeight(lineIndex) * intrinsics.density.density
     }
 
+    /**
+     * 获取第[lineIndex]行的宽度
+     */
     override fun getLineWidth(lineIndex: Int): Float {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineWidth(lineIndex) * intrinsics.density.density
     }
 
+    /**
+     * 返回第[lineIndex]行的第一个光标所在的Index，例如：
+     *
+     * aaa ： LineIndex: 0 , 返回值0
+     * bbb ： LineIndex: 1 , 返回值4
+     * ccc ： LineIndex: 2 , 返回值8
+     * ddd ： LineIndex: 3 , 返回值12
+     *
+     */
     override fun getLineStart(lineIndex: Int): Int {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineStart(lineIndex).toInt()
     }
 
+    /**
+     * 返回第[lineIndex]行的最后一个光标所在的Index，例如：
+     *
+     * aaa ： LineIndex: 0 , 返回值3
+     * bbb ： LineIndex: 1 , 返回值7
+     * ccc ： LineIndex: 2 , 返回值11
+     * ddd ： LineIndex: 3 , 返回值15
+     *
+     */
     override fun getLineEnd(lineIndex: Int, visibleEnd: Boolean): Int {
-        TODO("Not yet implemented")
+        return nativeParagraph.getLineEnd(lineIndex, visibleEnd).toInt()
     }
 
+    /**
+     * 判断第[lineIndex]行是否被截断
+     */
     override fun isLineEllipsized(lineIndex: Int): Boolean {
-        TODO("Not yet implemented")
+        return nativeParagraph.isLineEllipsized(lineIndex)
     }
 
+    /**
+     * 返回字符偏移量(即第[offset]个字符)所在的行
+     */
     override fun getLineForOffset(offset: Int): Int {
-        TODO("Not yet implemented")
+        if (offset <= 0) {
+            return 0
+        }
+        return nativeParagraph.getLineForOffset(offset)
     }
 
+    /**
+     * 获取第[offset]空格所在的横向坐标位置，例如：
+     * 0 --> 文本最左边的位置
+     * 1 --> 第一个字符和第二个字符之间的坐标
+     * 2 --> 第二个字符和第三个字符之间的坐标
+     */
     override fun getHorizontalPosition(offset: Int, usePrimaryDirection: Boolean): Float {
-        TODO("Not yet implemented")
+        if (offset <= 0) {
+            return 0f
+        }
+        with(intrinsics.density.density) {
+            val prevCharRight = nativeParagraph.getCursorRect(offset - 1).useContents {
+                (origin.x.toFloat() + size.width) * this@with
+            }
+            val nextCharLeft = nativeParagraph.getCursorRect(offset).useContents {
+                origin.x.toFloat() * this@with
+            }
+            return ((nextCharLeft + prevCharRight) / 2).toFloat()
+        }
     }
 
+    /**
+     * 整个文本段的展示方向
+     */
     override fun getParagraphDirection(offset: Int): ResolvedTextDirection {
-        TODO("Not yet implemented")
+        // TODO:后续处理阿拉伯文字和中英混排的方向
+        return ResolvedTextDirection.Ltr
     }
 
+    /**
+     * 在双向文本中处理第[offset]个字符的展示方向
+     */
     override fun getBidiRunDirection(offset: Int): ResolvedTextDirection {
-        TODO("Not yet implemented")
+        // TODO:后续处理阿拉伯文字和中英混排的方向
+        return ResolvedTextDirection.Ltr
     }
 
     override fun getLineForVerticalPosition(vertical: Float): Int {
         TODO("Not yet implemented")
     }
 
+    /**
+     * 根据点击所反馈的[position]找到字符所在的Index，即点击到的字符的位置
+     */
     override fun getOffsetForPosition(position: Offset): Int {
-        TODO("Not yet implemented")
+        val density = intrinsics.density.density
+        return nativeParagraph.getOffsetForPositionX(position.x / density, position.y / density)
+            .toInt()
     }
 
+    /**
+     * 根据字符所在的[offset]位置返回它所在的矩形
+     */
     override fun getBoundingBox(offset: Int): Rect {
-        TODO("Not yet implemented")
+        nativeParagraph.getCursorRect(offset).useContents {
+            return with(intrinsics.density.density) {
+                Rect(
+                    Offset(origin.x.toFloat() * this, origin.y.toFloat() * this),
+                    Size(size.width.toFloat() * this, size.height.toFloat() * this)
+                )
+            }
+        }
     }
 
     override fun fillBoundingBoxes(range: TextRange, array: FloatArray, arrayStart: Int) {
         TODO("Not yet implemented")
     }
 
+    /**
+     * 根据字符所在的[offset]偏移找到该字符单词的范围，例如：
+     *
+     * aaa ： offset: 1, 返回值 TextRange(0, 3)
+     * bbb ： offset: 5 , 返回值 TextRange(4, 7)
+     * ccc ： offset: 10 , 返回值 TextRange(8, 11)
+     * ddd ： offset: 14 , 返回值 TextRange(12, 15)
+     *
+     */
     override fun getWordBoundary(offset: Int): TextRange {
-        TODO("Not yet implemented")
+        return nativeParagraph.getWordBoundary(offset).useContents {
+            TextRange(location.toInt(), location.toInt() + length.toInt())
+        }
     }
 
     override fun paint(

@@ -38,6 +38,7 @@ import androidx.compose.foundation.text.selection.textFieldMagnifier
 import androidx.compose.foundation.text.selection.updateSelectionTouchMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -413,16 +414,15 @@ internal fun CoreTextField(
         state.layoutResult?.let { layoutResult ->
             drawIntoCanvas { canvas ->
                 var currentParagraphHashCode = 0
-                if (EnableIosRenderLayerV2) {
+                if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
+                    localCanvas = canvas
+                } else {
                     currentParagraphHashCode = paragraphHashCode(offsetMapping, value, layoutResult.value)
                     if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return@drawBehind
                     val newBitmap = ImageBitmap(layoutResult.value.size.width, layoutResult.value.size.height)
                     localCanvas = Canvas(newBitmap)
                     localBitmap = newBitmap
-                } else {
-                    localCanvas = canvas
                 }
-
                 TextFieldDelegate.draw(
                     localCanvas!!,
                     value,
@@ -430,7 +430,7 @@ internal fun CoreTextField(
                     layoutResult.value,
                     state.selectionPaint
                 )
-                if (EnableIosRenderLayerV2) {
+                if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
                         layoutResult.value.size.width,

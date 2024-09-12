@@ -130,7 +130,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 
 - (NSInteger)lineCount {
     // 获取文本的总行数
-    return [_textRender numberOfGlyphs];
+    return [_textRender lineCount];
 }
 
 - (void)drawInContext:(CGContextRef)ctx {
@@ -141,4 +141,78 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
     }
     [_textRender drawInContext:ctx bounds:boundsRect];
 }
+
+/// 获取坐标对应的字符所在索引位置
+- (NSInteger)getOffsetForPositionX:(float)x
+                                 Y:(float)y {
+    return [_textRender getOffsetForPositionX:x Y:y];
+}
+
+/// 判断第lineIndex行是否被截断
+- (BOOL)isLineEllipsized:(int)lineIndex {
+    return [_textRender isLineEllipsized:lineIndex];
+}
+
+/// 根据字符所在的offset偏移，返回字符所在的矩形
+- (CGRect)getCursorRect:(int)offset {
+    return [_textRender getCursorRect:offset];
+}
+
+/// 根据字符所在的offset偏移（即第offset个字符），返回字符所在的行
+- (int)getLineForOffset:(int)offset {
+    return [_textRender getLineForOffset:offset];
+}
+
+/// 返回lineIndex所在行的高度
+- (float)getLineHeight:(int)lineIndex {
+    return [_textRender getLineHeight:lineIndex];
+}
+
+/// 返回lineIndex所在行的宽度
+- (float)getLineWidth:(int)lineIndex {
+    return [_textRender getLineWidth:lineIndex];
+}
+
+/// 返回lineIndex所在行的Bottom坐标
+- (float)getLineBottom:(int)lineIndex {
+    return [_textRender getLineBottom:lineIndex];
+}
+
+/// 返回lineIndex所在行的Left坐标
+- (float)getLineLeft:(int)lineIndex {
+    return [_textRender getLineLeft:lineIndex];
+}
+
+/// 返回lineIndex所在行的Right坐标
+- (float)getLineRight:(int)lineIndex {
+    return [_textRender getLineRight:lineIndex];
+}
+
+/// 返回lineIndex所在行的Top坐标
+- (float)getLineTop:(int)lineIndex {
+    return [_textRender getLineTop:lineIndex];
+}
+
+/// 返回lineIndex所在行的第一个光标所在的Index
+- (NSUInteger)getLineStart:(int)lineIndex {
+    return [_textRender getLineStart:lineIndex];
+}
+
+/// 返回lineIndex所在行的最后一个光标所在的Index
+- (NSUInteger)getLineEnd:(int)lineIndex
+              visibleEnd:(BOOL)visibleEnd {
+    return [_textRender getLineEnd:lineIndex visibleEnd:visibleEnd];
+}
+
+/// 根据字符所在的offset偏移找到该字符单词的范围
+- (NSRange)getWordBoundary:(int)offset {
+    return [_textRender getWordBoundary:offset];
+}
+
+///  根据字符所在的start和end，返回所占行的Rect数组
+- (NSArray<NSValue*>*)getRectsForRange:(int)start
+                                   end:(int)end {
+    return [_textRender getRectsForRange:start end:end];
+}
+
 @end

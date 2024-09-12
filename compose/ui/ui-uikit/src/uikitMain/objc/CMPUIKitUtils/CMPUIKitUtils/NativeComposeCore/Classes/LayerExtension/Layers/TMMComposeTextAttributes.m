@@ -77,9 +77,7 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableAttributedString *attributedString =  [[NSMutableAttributedString alloc] initWithString:_content attributes:attributes];
     // 使用spanStyles中的属性覆盖掉部分属性，实现富文本
     for (TMMComposeTextSpanAttributes *spanStyle in _spanStyles) {
-        if (spanStyle != nil) {
-            [spanStyle processSpanTextAttributes:attributedString uiFont:uiFont italic:_italicType];
-        }
+         [spanStyle processSpanTextAttributes:attributedString uiFont:uiFont italic:_italicType];
     }
     return attributedString;
 }
