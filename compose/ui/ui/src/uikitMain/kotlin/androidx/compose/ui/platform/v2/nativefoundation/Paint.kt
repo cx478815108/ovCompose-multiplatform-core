@@ -102,9 +102,13 @@ internal inline fun TMMComposeNativePaint.sync(paint: Paint) {
     filterQuality = paint.filterQuality.asNativeFilterQuality()
     strokeMiterLimit = paint.strokeMiterLimit
     shader = paint.shader?.nativeShader
-    paint.colorFilter?.let {
-        ensureColorFilter().fillWithSkiaFilter(it)
-    } ?: { colorFilter = null }
+
+    val colorFilter = paint.colorFilter
+    if (colorFilter == null) {
+        this.colorFilter = null
+    } else {
+        ensureColorFilter().fillWithSkiaFilter(colorFilter)
+    }
 }
 
 internal inline fun TMMComposeNativePaint.ensureColorFilter(): TMMComposeNativeColorFilter {
