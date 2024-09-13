@@ -130,9 +130,9 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun clipRoundRect(rect: RoundRect) {
         if (DEBUG) kLog("AdaptiveCanvas:${viewLayer} clipRoundRect:${rect}")
-        if (rect.topLeftCornerRadius.greaterThen(CornerRadius.Zero) &&
-            rect.topRightCornerRadius.greaterThen(CornerRadius.Zero) &&
-            rect.bottomLeftCornerRadius.greaterThen(CornerRadius.Zero) &&
+        if (rect.topLeftCornerRadius.greaterThen(CornerRadius.Zero) ||
+            rect.topRightCornerRadius.greaterThen(CornerRadius.Zero) ||
+            rect.bottomLeftCornerRadius.greaterThen(CornerRadius.Zero) ||
             rect.bottomRightCornerRadius.greaterThen(CornerRadius.Zero)
         ) {
             viewLayer.clipRoundRect(
