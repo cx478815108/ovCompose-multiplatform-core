@@ -26,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.interop.LocalUIViewController
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.platform.v2.nativefoundation.injectForCompose
@@ -49,6 +50,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastForEach
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExportObjCClass
 import kotlinx.cinterop.ObjCAction
@@ -141,7 +145,7 @@ private val coroutineDispatcher = Dispatchers.Main
 internal class ComposeUIViewController(
     private val configuration: ComposeUIViewControllerConfiguration,
     private val content: @Composable () -> Unit,
-) : CMPViewController(nibName = null, bundle = null) {
+) : CMPViewController(nibName = null, bundle = null), LifecycleOwner{
 
     init {
         injectForCompose()
@@ -197,6 +201,10 @@ internal class ComposeUIViewController(
 
     val renderBackend: RenderBackend
         get() = configuration.renderBackend
+
+    private val lifecycleRegistry = LifecycleRegistry(this)
+
+    override val lifecycle: Lifecycle = lifecycleRegistry
 
     @Suppress("unused")
     @ObjCAction
@@ -395,7 +403,9 @@ internal class ComposeUIViewController(
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {
-            ProvideContainerCompositionLocals(container, content)
+            CompositionLocalProvider(LocalLifecycleOwner provides this) {
+                ProvideContainerCompositionLocals(container, content)
+            }
         }
         mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
         return mediator
