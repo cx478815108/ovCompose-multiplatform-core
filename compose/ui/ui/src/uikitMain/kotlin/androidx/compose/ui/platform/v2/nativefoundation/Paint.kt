@@ -2,6 +2,7 @@ package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlendModeColorFilter
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ColorMatrixColorFilter
@@ -11,6 +12,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.PaintingStyle
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.uikit.utils.TMMComposeNativeColorFilter
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
 import androidx.compose.ui.uikit.utils.TMMNativeColorFilterType
@@ -144,7 +146,56 @@ internal inline fun TMMComposeNativeColorFilter.fillWithSkiaFilter(skiaFilter: C
         }
 
         is LightingColorFilter -> {
-            type = TMMNativeColorFilterType.TMMNativeColorFilterTypeLighting
+            val sMultiply = skiaFilter.multiply
+            val sAdd = skiaFilter.add
+            ColorMatrix().apply {
+                if (isRGBZero(sAdd)) {
+                    type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
+                    blendMode = TMMNativeDrawBlendMode.TMMNativeDrawBlendModeModulate
+                    colorValue = Color(sMultiply.toArgb() or Color.Black.toArgb()).value
+                } else {
+                    type = TMMNativeColorFilterType.TMMNativeColorFilterTypeLighting
+                    skiaScale(sMultiply.red, sMultiply.green, sMultiply.blue, 1f)
+                    skiaTranslate(sAdd.red.to255(), sAdd.green.to255(), sAdd.blue.to255(), 0f)
+                    for (i in values.indices) {
+                        // TODO 做一个20大小的保护，并且减少拷贝次数
+                        matrix?.set(i, values[i].toDouble())
+                    }
+                }
+            }
         }
     }
+}
+
+private fun Float.to255(): Float {
+    return this * 255
+}
+
+private fun isRGBZero(color: Color): Boolean {
+    return color.toArgb() and Color.Black.toArgb().inv() == 0
+}
+
+fun ColorMatrix.skiaScale(
+    redScale: Float,
+    greenScale: Float,
+    blueScale: Float,
+    alphaScale: Float
+) {
+    values.fill(0f)
+    this[0, 0] = redScale
+    this[1, 1] = greenScale
+    this[2, 2] = blueScale
+    this[3, 3] = alphaScale
+}
+
+fun ColorMatrix.skiaTranslate(
+    dr: Float,
+    dg: Float,
+    db: Float,
+    da: Float
+) {
+    this[0, 4] += dr
+    this[1, 4] += dg
+    this[2, 4] += db
+    this[3, 4] += da
 }

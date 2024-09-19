@@ -11,8 +11,6 @@
 
 - (nullable UIImage *)filterMatrixModeFor12AndBelow:(CGImageRef)imageRef;
 
-- (nullable UIImage *)filterLightingMode:(CGImageRef)imageRef;
-
 - (NSString *)filterNameForOpenGLBlendMode:(TMMNativeDrawBlendMode)blendMode;
 
 - (CIImage *)getColorImage:(CGSize)size;
@@ -28,6 +26,8 @@
                size:(int)size;
 
 + (void)changeRGBA:(int *)red green:(int *)green blue:(int *)blue alpha:(int *)alpha withFloatArray:(const CGFloat *)f;
+
++ (CGSize)sizeInPoints:(CGSize)size;
 
 @end
 
@@ -73,9 +73,8 @@
         case TMMNativeColorFilterTypeBlend:
             return [self filterBlendMode:imageRef];
         case TMMNativeColorFilterTypeMatrix:
-            return [self filterMatrixMode:imageRef];
         case TMMNativeColorFilterTypeLighting:
-            return [self filterLightingMode:imageRef];
+            return [self filterMatrixMode:imageRef];
         default:
             return nil;
     }
@@ -94,12 +93,14 @@
     UIImage *origin = [UIImage imageWithCGImage:imageRef];
     CIImage *inImage = [CIImage imageWithCGImage:imageRef];
 
+    CIVector *biasVector = [CIVector vectorWithX:_matrix[4] Y:_matrix[9] Z:_matrix[14] W:_matrix[19]];
     CIFilter *filter = [CIFilter filterWithName:@"CIColorMatrix" withInputParameters:@{
             kCIInputImageKey: inImage,
-            @"inputRVector": [CIVector vectorWithValues:_matrix count:5],
-            @"inputGVector": [CIVector vectorWithValues:_matrix + 5 count:5],
-            @"inputBVector": [CIVector vectorWithValues:_matrix + 10 count:5],
-            @"inputAVector": [CIVector vectorWithValues:_matrix + 15 count:5]
+            @"inputRVector": [CIVector vectorWithValues:_matrix count:4],
+            @"inputGVector": [CIVector vectorWithValues:_matrix + 5 count:4],
+            @"inputBVector": [CIVector vectorWithValues:_matrix + 10 count:4],
+            @"inputAVector": [CIVector vectorWithValues:_matrix + 15 count:4],
+            @"inputBiasVector": biasVector
     }];
 
     CIImage *output = [filter outputImage];
@@ -121,19 +122,16 @@
 
     UIImage *inImage = [UIImage imageWithCGImage:imageRef];
     unsigned char *imgPixel = [TMMComposeNativeColorFilter requestImagePixelData:inImage];
-    if (imgPixel == nil) {
+    if (imgPixel == NULL) {
         NSLog(@"filterMatrixModeFor12AndBelow imgPixel nil, return origin");
         return inImage;
     }
 
-    CGImageRef inImageRef = [inImage CGImage];
-    GLuint w = (GLuint)CGImageGetWidth(inImageRef);
-    GLuint h = (GLuint)CGImageGetHeight(inImageRef);
-
+    GLuint w = (GLuint)CGImageGetWidth(imageRef);
+    GLuint h = (GLuint)CGImageGetHeight(imageRef);
     int wOff = 0;
     int pixOff = 0;
-
-    //双层循环按照长宽的像素个数迭代每个像素点
+    // 双层循环按照长宽的像素个数迭代每个像素点
     for(GLuint y = 0; y < h; y++) {
         pixOff = wOff;
 
@@ -149,7 +147,8 @@
             imgPixel[pixOff + 1] = green;
             imgPixel[pixOff + 2] = blue;
             imgPixel[pixOff + 3] = alpha;
-            pixOff += 4; //将数组的索引指向下四个元素
+            // 将数组的索引指向下四个元素
+            pixOff += 4;
         }
 
         wOff += w * 4;
@@ -157,59 +156,62 @@
 
     NSInteger dataLength = w * h * 4;
 
-    //下面的代码创建要输出的图像的相关参数
-    CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, imgPixel, dataLength, NULL);
+    // 下面的代码创建要输出的图像的相关参数
+    CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, imgPixel, dataLength, releaseData);
+    if (provider == nil) {
+        NSLog(@"filterMatrixModeFor12AndBelow provider nil");
+        free(imgPixel);
+        return inImage;
+    }
 
     int bitsPerComponent = 8;
     int bitsPerPixel = 32;
     int bytesPerRow = 4 * w;
     CGColorSpaceRef colorSpaceRef = CGColorSpaceCreateDeviceRGB();
-    CGBitmapInfo bitmapInfo = kCGImageAlphaNoneSkipLast | kCGBitmapByteOrder32Big;
-    CGColorRenderingIntent renderingIntent = kCGRenderingIntentDefault;
+    CGBitmapInfo bitmapInfo = kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big;
 
-    //创建要输出的图像
+    // 创建要输出的图像
     CGImageRef imageRefOut = CGImageCreate(w, h, bitsPerComponent, bitsPerPixel, bytesPerRow,
                                            colorSpaceRef, bitmapInfo, provider, NULL, NO,
-                                           renderingIntent);
+                                           kCGRenderingIntentDefault);
 
     UIImage *outImage = nil;
     if (imageRefOut) {
         outImage = [UIImage imageWithCGImage:imageRefOut];
         CFRelease(imageRefOut);
     } else {
-        NSLog(@"filterMatrixModeFor12AndBelow NULL");
+        NSLog(@"filterMatrixModeFor12AndBelow imageRefOut nil");
         outImage = inImage;
     }
     CGColorSpaceRelease(colorSpaceRef);
     CGDataProviderRelease(provider);
+    free(imgPixel);
     return outImage;
 }
 
-
-- (nullable UIImage *)filterLightingMode:(CGImageRef)imageRef {
-    return nil;
-}
-
 - (nullable UIImage *)filterBlendMode:(CGImageRef)imageRef {
-    if (_blendMode == TMMNativeDrawBlendModeDst) {
-        return [UIImage imageWithCGImage:imageRef];
+    UIImage *origin = [UIImage imageWithCGImage:imageRef];
+    if (_blendMode == TMMNativeDrawBlendModeDst ||
+        // TODO 补全Clear模式
+        _blendMode == TMMNativeDrawBlendModeClear) {
+        NSLog(@"filterBlendMode origin");
+        return origin;
     }
 
-    // 混合模式中的SRC
-    CGSize size = CGSizeMake(
-            CGImageGetWidth(imageRef),
-            CGImageGetHeight(imageRef)
-    );
-    CIImage *srcImage =  [self getColorImage:size];
+    CIImage *srcImage =  [self getColorImage:origin.size];
     if (_blendMode == TMMNativeDrawBlendModeSrc) {
         return [UIImage imageWithCGImage:srcImage.CGImage];
     }
 
     // 混合模式中的DEST
     CIImage *dstImage = [CIImage imageWithCGImage:imageRef];
-    
+
     // 获取输出图像
     CIImage *outputImage = [self blendImage:srcImage dstImage:dstImage];
+    if (outputImage == nil) {
+        NSLog(@"filterBlendMode outputImage nil, src=%p, dst=%p", srcImage, dstImage);
+        return origin;
+    }
     
     // 将输出CIImage转换回CGImage
     CIContext *ciContext = [CIContext contextWithOptions:nil];
@@ -219,8 +221,9 @@
         CFRelease(processedImageRef);
         return image;
     } else {
+        NSLog(@"filterBlendMode last nil");
         // 采用原图兜底
-        return [UIImage imageWithCGImage:imageRef];
+        return origin;
     }
 }
 
@@ -228,6 +231,10 @@
                dstImage:(CIImage *)dstImage {
     // 创建一个滤镜
     CIFilter *blendFilter = [CIFilter filterWithName:[self filterNameForOpenGLBlendMode:_blendMode]];
+    if (blendFilter == nil) {
+        NSLog(@"blendImage filter nil");
+        return nil;
+    }
     [blendFilter setValue:dstImage forKey:kCIInputBackgroundImageKey];
     [blendFilter setValue:srcImage forKey:kCIInputImageKey];
     // 获取输出图像
@@ -235,17 +242,18 @@
 }
 
 - (CIImage *)getColorImage:(CGSize)size {
+    CGSize pointSize = [TMMComposeNativeColorFilter sizeInPoints:size];
     // 创建一个CIColorMatrix滤镜，以应用绿色滤镜
     // 创建一个 CGBitmapContext
-    UIGraphicsBeginImageContextWithOptions(size, YES, 0);
+    UIGraphicsBeginImageContextWithOptions(pointSize, YES, 0);
     CGContextRef context = UIGraphicsGetCurrentContext();
     // 设置填充颜色
     CGContextSetFillColorWithColor(context, TMMComposeCoreMakeUIColorFromULong(_colorValue).CGColor);
     // 填充矩形
     CGContextFillRect(context, CGRectMake(0,
                                           0,
-                                          size.width,
-                                          size.height));
+                                          pointSize.width,
+                                          pointSize.height));
     // 从位图上下文创建一个 CGImageRef
     CGImageRef colorImageRef = CGBitmapContextCreateImage(context);
     
@@ -264,85 +272,115 @@
 }
 
 - (NSString *)filterNameForOpenGLBlendMode:(TMMNativeDrawBlendMode)blendMode {
+    NSString *name = nil;
     switch (blendMode) {
         case TMMNativeDrawBlendModeClear:
-            return @"CIClearBlendMode";
         case TMMNativeDrawBlendModeSrc:
         case TMMNativeDrawBlendModeDst:
-            return nil;
+            name = nil;
+            break;
         case TMMNativeDrawBlendModeSrcOver:
-            return @"CISourceOverCompositing";
+            name = @"CISourceOverCompositing";
+            break;
         case TMMNativeDrawBlendModeDstOver:
-            return @"CIDestinationOverCompositing";
+            name = @"CIDestinationOverCompositing";
+            break;
         case TMMNativeDrawBlendModeSrcIn:
-            return @"CISourceInCompositing";
+            name = @"CISourceInCompositing";
+            break;
         case TMMNativeDrawBlendModeDstIn:
-            return @"CIDestinationInCompositing";
+            name = @"CIDestinationInCompositing";
+            break;
         case TMMNativeDrawBlendModeSrcOut:
-            return @"CISourceOutCompositing";
+            name = @"CISourceOutCompositing";
+            break;
         case TMMNativeDrawBlendModeDstOut:
-            return @"CIDestinationOutCompositing";
+            name = @"CIDestinationOutCompositing";
+            break;
         case TMMNativeDrawBlendModeDstAtop:
-            return @"CIDestinationAtopCompositing";
+            name = @"CIDestinationAtopCompositing";
+            break;
         case TMMNativeDrawBlendModeSrcAtop:
-            return @"CISourceAtopCompositing";
+            name = @"CISourceAtopCompositing";
+            break;
         case TMMNativeDrawBlendModeXor:
-            return @"CIXorCompositing";
+            name = @"CIXorCompositing";
+            break;
         case TMMNativeDrawBlendModePlus:
-            return @"CIAdditionCompositing";
+            name = @"CIAdditionCompositing";
+            break;
         case TMMNativeDrawBlendModeModulate:
-            return @"CIMultiplyCompositing";
+            // TODO 发现结果颜色有一定差异，需要后续继续研究一下。
+            name = @"CIMultiplyCompositing";
+            break;
         case TMMNativeDrawBlendModeScreen:
-            return @"CIScreenBlendMode";
+            name = @"CIScreenBlendMode";
+            break;
         case TMMNativeDrawBlendModeOverlay:
-            return @"CIOverlayBlendMode";
+            name = @"CIOverlayBlendMode";
+            break;
         case TMMNativeDrawBlendModeDarken:
-            return @"CIDarkenBlendMode";
+            name = @"CIDarkenBlendMode";
+            break;
         case TMMNativeDrawBlendModeLighten:
-            return @"CILightenBlendMode";
+            name = @"CILightenBlendMode";
+            break;
         case TMMNativeDrawBlendModeColorDodge:
-            return @"CIColorDodgeBlendMode";
+            name = @"CIColorDodgeBlendMode";
+            break;
         case TMMNativeDrawBlendModeColorBurn:
-            return @"CIColorBurnBlendMode";
+            name = @"CIColorBurnBlendMode";
+            break;
         case TMMNativeDrawBlendModeHardlight:
-            return @"CIHardLightBlendMode";
+            name = @"CIHardLightBlendMode";
+            break;
         case TMMNativeDrawBlendModeSoftlight:
-            return @"CISoftLightBlendMode";
+            name = @"CISoftLightBlendMode";
+            break;
         case TMMNativeDrawBlendModeDifference:
-            return @"CIDifferenceBlendMode";
+            name = @"CIDifferenceBlendMode";
+            break;
         case TMMNativeDrawBlendModeExclusion:
-            return @"CIExclusionBlendMode";
+            name = @"CIExclusionBlendMode";
+            break;
         case TMMNativeDrawBlendModeMultiply:
-            return @"CIMultiplyBlendMode";
+            name = @"CIMultiplyBlendMode";
+            break;
         case TMMNativeDrawBlendModeHue:
-            return @"CIHueBlendMode";
+            name = @"CIHueBlendMode";
+            break;
         case TMMNativeDrawBlendModeSaturation:
-            return @"CISaturationBlendMode";
+            name = @"CISaturationBlendMode";
+            break;
         case TMMNativeDrawBlendModeColor:
-            return @"CIColorBlendMode";
+            name = @"CIColorBlendMode";
+            break;
         case TMMNativeDrawBlendModeLuminosity:
-            return @"CILuminosityBlendMode";
+            name = @"CILuminosityBlendMode";
+            break;
         case TMMNativeDrawBlendModeUnknown:
         default:
-            return nil;
+            name = nil;
+            break;
     }
+    return name;
 }
 
 // 返回一个指针，该指针指向一个数组，数组中的每四个元素都是图像上的一个像素点的RGBA的数值(0-255)，用无符号的char是因为它正好的取值范围就是0-255
 + (unsigned char *)requestImagePixelData:(UIImage *)inImage {
     
-    CGImageRef img = [inImage CGImage];
+    CGImageRef imageRef = [inImage CGImage];
     CGSize size = [inImage size];
 
-    CGContextRef cgctx = [self createRGBABitmapContext:img]; //使用上面的函数创建上下文
+    CGContextRef context = [self createRGBABitmapContext:imageRef]; //使用上面的函数创建上下文
 
     CGRect rect = CGRectMake(0, 0, size.width, size.height);
 
     //将目标图像绘制到指定的上下文，实际为上下文内的bitmapData。
-    CGContextDrawImage(cgctx, rect, img);
-    unsigned char *data = CGBitmapContextGetData(cgctx);
+    CGContextDrawImage(context, rect, imageRef);
+    unsigned char *data = CGBitmapContextGetData(context);
 
-    CGContextRelease(cgctx);//释放上面的函数创建的上下文
+    CGContextRelease(context);
     return data;
 }
 
@@ -350,35 +388,36 @@
 + (CGContextRef)createRGBABitmapContext:(CGImageRef)inImage {
     CGContextRef context = NULL;
     CGColorSpaceRef colorSpace;
-    //内存空间的指针，该内存空间的大小等于图像使用RGB通道所占用的字节数。
+    // 内存空间的指针，该内存空间的大小等于图像使用RGB通道所占用的字节数。
     void *bitmapData;
     unsigned long bitmapByteCount;
     unsigned long bitmapBytesPerRow;
 
-    //获取横向的像素点的个数
+    // 获取横向的像素点的个数
     size_t pixelsWide = CGImageGetWidth(inImage);
     //纵向
     size_t pixelsHigh = CGImageGetHeight(inImage);
 
-    //每一行的像素点占用的字节数，每个像素点的ARGB四个通道各占8个bit(0-255)的空间
+    // 每一行的像素点占用的字节数，每个像素点的ARGB四个通道各占8个bit(0-255)的空间
     bitmapBytesPerRow = (pixelsWide * 4);
     //计算整张图占用的字节数
     bitmapByteCount = (bitmapBytesPerRow * pixelsHigh);
 
-    //创建依赖于设备的RGB通道
+    // 创建依赖于设备的RGB通道
     colorSpace = CGColorSpaceCreateDeviceRGB();
 
-    //分配足够容纳图片字节数的内存空间
+    // 分配足够容纳图片字节数的内存空间
     bitmapData = malloc(bitmapByteCount);
 
-    //创建CoreGraphic的图形上下文，该上下文描述了bitmaData指向的内存空间需要绘制的图像的一些绘制参数
-    if (bitmapData == NULL) {
-        NSLog(@"createRGBABitmapContext malloc null");
+    // 创建CoreGraphic的图形上下文，该上下文描述了bitmaData指向的内存空间需要绘制的图像的一些绘制参数
+    if (bitmapData != NULL) {
         context = CGBitmapContextCreate(bitmapData, pixelsWide, pixelsHigh, 8, bitmapBytesPerRow,
                                         colorSpace, kCGImageAlphaPremultipliedLast);
+    } else {
+        NSLog(@"createRGBABitmapContext malloc null");
     }
 
-    //Core Foundation中通过含有Create、Alloc的方法名字创建的指针，需要使用CFRelease()函数释放
+    // Core Foundation中通过含有Create、Alloc的方法名字创建的指针，需要使用CFRelease()函数释放
     CGColorSpaceRelease(colorSpace);
 
     return context;
@@ -403,7 +442,7 @@
     NSLog(@"matrix, size = %d, content=%@", size, outputString);
 }
 
-//修改RGB的值
+// 修改RGB的值
 + (void)changeRGBA:(int *)red 
              green:(int *)green
               blue:(int *)blue
@@ -426,4 +465,13 @@
     *blue = result[2];
     *alpha = result[3];
 }
+
++ (CGSize)sizeInPoints:(CGSize)size {
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    return CGSizeMake(
+            size.width / density,
+            size.height / density
+    );
+}
+
 @end
