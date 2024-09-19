@@ -157,7 +157,7 @@
     NSInteger dataLength = w * h * 4;
 
     // 下面的代码创建要输出的图像的相关参数
-    CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, imgPixel, dataLength, releaseData);
+    CGDataProviderRef provider = CGDataProviderCreateWithData(NULL, imgPixel, dataLength, NULL);
     if (provider == nil) {
         NSLog(@"filterMatrixModeFor12AndBelow provider nil");
         free(imgPixel);
