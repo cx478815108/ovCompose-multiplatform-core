@@ -145,7 +145,7 @@ private val coroutineDispatcher = Dispatchers.Main
 internal class ComposeUIViewController(
     private val configuration: ComposeUIViewControllerConfiguration,
     private val content: @Composable () -> Unit,
-) : CMPViewController(nibName = null, bundle = null), LifecycleOwner{
+) : CMPViewController(nibName = null, bundle = null) {
 
     init {
         injectForCompose()
@@ -202,9 +202,12 @@ internal class ComposeUIViewController(
     val renderBackend: RenderBackend
         get() = configuration.renderBackend
 
-    private val lifecycleRegistry = LifecycleRegistry(this)
+    private val lifecycleOwner = object : LifecycleOwner {
 
-    override val lifecycle: Lifecycle = lifecycleRegistry
+        val lifecycleRegistry = LifecycleRegistry(this)
+
+        override val lifecycle: Lifecycle = lifecycleRegistry
+    }
 
     @Suppress("unused")
     @ObjCAction
@@ -403,7 +406,7 @@ internal class ComposeUIViewController(
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides this) {
+            CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
                 ProvideContainerCompositionLocals(container, content)
             }
         }
