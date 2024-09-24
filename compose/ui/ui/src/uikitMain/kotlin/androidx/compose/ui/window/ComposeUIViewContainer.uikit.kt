@@ -18,14 +18,17 @@ package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.graphics.traceAction
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.v2.UIKitLifecycle
 import androidx.compose.ui.platform.v2.nativefoundation.injectForCompose
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneContext
@@ -156,6 +159,8 @@ class ComposeUIView(
     val view: UIView
         get() = this
 
+    private val viewLifecycle = UIKitLifecycle()
+
     val viewController: UIViewController
         get() {
             var responder: UIResponder? = this.nextResponder
@@ -170,6 +175,7 @@ class ComposeUIView(
         setClipsToBounds(true)
         opaque = configuration.opaque
         backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
+        viewLifecycle.didLoadView()
     }
 
     override fun safeAreaInsetsDidChange() {
@@ -219,7 +225,7 @@ class ComposeUIView(
         configuration.delegate.viewWillAppear(animated)
     }
 
-    private fun viewDidAppear(animated: Boolean) {
+    fun viewDidAppear(animated: Boolean) {
         mediator?.viewDidAppear(animated)
         layers.fastForEach {
             it.viewDidAppear(animated)
@@ -228,6 +234,7 @@ class ComposeUIView(
         updateWindowContainer()
 
         configuration.delegate.viewDidAppear(animated)
+        viewLifecycle.viewDidAppear()
     }
 
     private fun viewWillDisappear(animated: Boolean) {
@@ -238,8 +245,9 @@ class ComposeUIView(
         configuration.delegate.viewWillDisappear(animated)
     }
 
-    private fun viewDidDisappear(animated: Boolean) {
+    fun viewDidDisappear(animated: Boolean) {
         configuration.delegate.viewDidDisappear(animated)
+        viewLifecycle.viewDidDisappear()
     }
 
     override fun willMoveToSuperview(newSuperview: UIView?) {
@@ -315,13 +323,16 @@ class ComposeUIView(
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {
-            ProvideContainerCompositionLocals(container, content)
+            CompositionLocalProvider(LocalLifecycleOwner provides viewLifecycle) {
+                ProvideContainerCompositionLocals(container, content)
+            }
         }
         mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
         return mediator
     }
 
     fun dispose() {
+        viewLifecycle.dispose()
         mediator?.dispose()
         mediator = null
         layers.fastForEach {

@@ -29,6 +29,7 @@ import androidx.compose.ui.interop.LocalUIViewController
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.v2.UIKitLifecycle
 import androidx.compose.ui.platform.v2.nativefoundation.injectForCompose
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneContext
@@ -51,9 +52,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.util.fastForEach
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExportObjCClass
 import kotlinx.cinterop.ObjCAction
@@ -203,12 +201,7 @@ internal class ComposeUIViewController(
     val renderBackend: RenderBackend
         get() = configuration.renderBackend
 
-    private val lifecycleOwner = object : LifecycleOwner {
-
-        val lifecycleRegistry = LifecycleRegistry(this)
-
-        override val lifecycle: Lifecycle = lifecycleRegistry
-    }
+    private val controllerLifecycle = UIKitLifecycle()
 
     @Suppress("unused")
     @ObjCAction
@@ -235,6 +228,7 @@ internal class ComposeUIViewController(
         PlistSanityCheck.performIfNeeded()
         configuration.delegate.viewDidLoad()
         systemThemeState.value = traitCollection.userInterfaceStyle.asComposeSystemTheme()
+        controllerLifecycle.didLoadView()
     }
 
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
@@ -323,6 +317,7 @@ internal class ComposeUIViewController(
         updateWindowContainer()
 
         configuration.delegate.viewDidAppear(animated)
+        controllerLifecycle.viewDidAppear()
     }
 
     override fun viewWillDisappear(animated: Boolean) {
@@ -342,6 +337,7 @@ internal class ComposeUIViewController(
         }
 
         configuration.delegate.viewDidDisappear(animated)
+        controllerLifecycle.viewDidDisappear()
     }
 
     override fun viewControllerDidLeaveWindowHierarchy() {
@@ -408,7 +404,7 @@ internal class ComposeUIViewController(
             composeSceneFactory = ::createComposeScene,
         )
         mediator.setContent {
-            CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
+            CompositionLocalProvider(LocalLifecycleOwner provides controllerLifecycle) {
                 ProvideContainerCompositionLocals(container, content)
             }
         }
@@ -417,6 +413,7 @@ internal class ComposeUIViewController(
     }
 
     private fun dispose() {
+        controllerLifecycle.dispose()
         mediator?.dispose()
         mediator = null
         layers.fastForEach {

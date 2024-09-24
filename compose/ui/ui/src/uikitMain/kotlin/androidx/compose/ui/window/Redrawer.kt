@@ -164,7 +164,7 @@ class DisplayLinkConditions(
     }
 }
 
-private class ApplicationStateListener(
+internal class ApplicationStateListener(
     /**
      * Callback which will be called with `true` when the app becomes active, and `false` when the app goes background
      */
