@@ -4,8 +4,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.interop.ArkUIView
-import androidx.compose.ui.isLogEnabled
-import androidx.compose.ui.kLog
+import androidx.compose.ui.graphics.isDebugLogEnabled
+import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.napi.JsEnv
 import androidx.compose.ui.napi.JsFunction
 import androidx.compose.ui.napi.JsObject
@@ -93,7 +93,7 @@ class ArkUIView internal constructor(
         jsArkUIViewRef["onMeasured"] = jsOnMeasured.jsValue
         this.jsOnMeasured = jsOnMeasured
 
-        if (isLogEnabled) {
+        if (isDebugLogEnabled) {
             kLog("ArkUIView bindJs value=${jsOnMeasured.jsValue?.rawValue}, id=${id}, hash=${hashCode()}")
         }
 
@@ -183,7 +183,7 @@ class ArkUIView internal constructor(
     }
 
     fun dispose() {
-        if (isLogEnabled) {
+        if (isDebugLogEnabled) {
             kLog("ArkUIView dispose value=${jsOnMeasured?.jsValue?.rawValue}, id=${id}, hash=${hashCode()}")
         }
         jsArkUIViewRef["onMeasured"] = null

@@ -41,8 +41,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.isLogEnabled
-import androidx.compose.ui.kLog
+import androidx.compose.ui.graphics.isDebugLogEnabled
+import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.materializerOf
@@ -154,7 +154,7 @@ internal fun InternalArkUIView(
             if (componentSize != newSize) {
                 interopContext.deferAction {
                     val measureHeight = adaptiveParams?.maxHeight?.value ?: newSize.height / density
-                    if (isLogEnabled) {
+                    if (isDebugLogEnabled) {
                         kLog(
                             "ArkUIView setSize tag=${tag}, id=${embeddedInteropComponent.component.id}" +
                                     "newSize=${newSize}, adaptiveParams=$adaptiveParams, measureHeight=$measureHeight"
@@ -219,7 +219,7 @@ internal fun InternalArkUIView(
                     minHeight = constraints.minHeight,
                     maxHeight = adaptiveParams?.maxHeight?.toPx(density) ?: constraints.maxHeight
                 )
-                if (isLogEnabled) {
+                if (isDebugLogEnabled) {
                     kLog(
                         "ArkUIView measure, tag=$tag, id=${embeddedInteropComponent.component.id}"
                                 + ", constraints=$constraints, localConstraints=$localConstraints"
@@ -252,7 +252,7 @@ internal fun InternalArkUIView(
                 height.limitSizeWhenExceeds(this.maxHeight.toPx(density), this.translateHeight?.toPx(density))
             } ?: height.coerceAtMost(boundedMaxHeight)
 
-            if (isLogEnabled) {
+            if (isDebugLogEnabled) {
                 kLog(
                     "ArkUIView measurePolicy, tag=$tag, id=${embeddedInteropComponent.component.id}"
                             + ", width=$width, height=$height"
@@ -274,7 +274,7 @@ internal fun InternalArkUIView(
         embeddedInteropComponent.component = ArkUIView(
             name, parameter,
             onMeasured = { width, height ->
-                if (isLogEnabled) {
+                if (isDebugLogEnabled) {
                     kLog(
                         "ArkUIView onMeasured tag=$tag, id=${embeddedInteropComponent.component.id}"
                                 + ", width=$width, height=$height, "

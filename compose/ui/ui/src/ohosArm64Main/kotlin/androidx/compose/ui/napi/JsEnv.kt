@@ -1,7 +1,7 @@
 package androidx.compose.ui.napi
 
-import androidx.compose.ui.isLogEnabled
-import androidx.compose.ui.kLog
+import androidx.compose.ui.graphics.kLog
+import androidx.compose.ui.graphics.isDebugLogEnabled
 import kotlinx.cinterop.BooleanVar
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.COpaquePointer
@@ -12,7 +12,6 @@ import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.cValuesOf
 import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.nativeHeap
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKStringFromUtf8
 import kotlinx.cinterop.value
@@ -80,7 +79,7 @@ object JsEnv {
 
     private fun checkStatus(status: napi_status): Boolean {
         if (status != napi_status.napi_ok) {
-            if (isLogEnabled) {
+            if (isDebugLogEnabled) {
                 kLog("napi failed: $status")
             }
             return false
