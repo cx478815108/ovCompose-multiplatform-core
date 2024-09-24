@@ -39,6 +39,7 @@ import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
+import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -103,6 +104,7 @@ class ComposeUIView(
 ) : UIView(frame = CGRectMake(0.0, 0.0, 1.0, 1.0)) {
 
     init {
+        TMMComposeMarkViewForVideoReport(this)
         injectForCompose()
     }
 

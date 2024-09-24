@@ -46,6 +46,7 @@ import androidx.compose.ui.uikit.PlistSanityCheck
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.CMPViewController
+import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -226,6 +227,7 @@ internal class ComposeUIViewController(
             opaque = configuration.opaque
             backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
         } // rootView needs to interop with UIKit
+        TMMComposeMarkViewForVideoReport(view)
     }
 
     override fun viewDidLoad() {

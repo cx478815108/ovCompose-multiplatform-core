@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
+import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.uikit.utils.TMMInteropWrapView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -141,6 +142,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
         modifier = Modifier.uiViewLayer { view ->
+            TMMComposeMarkViewForVideoReport(view)
             embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
                 CGRectMake(0.0, 0.0, this.size.width, this.size.height)
             })
