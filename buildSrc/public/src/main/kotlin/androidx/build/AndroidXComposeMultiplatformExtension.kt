@@ -66,6 +66,8 @@ abstract class AndroidXComposeMultiplatformExtension {
      */
     abstract fun linuxArm64(): Unit
 
+    abstract fun ohos():Unit
+
     /**
      * Configures native compilation tasks with flags to link required frameworks
      */

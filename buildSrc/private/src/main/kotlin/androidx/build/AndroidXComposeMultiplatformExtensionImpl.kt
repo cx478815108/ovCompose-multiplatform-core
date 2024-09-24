@@ -155,12 +155,12 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
     }
 
     override fun darwin(): Unit = multiplatformExtension.run {
-        macosX64() {
-            substituteForOelPublishedDependencies()
-        }
-        macosArm64() {
-            substituteForOelPublishedDependencies()
-        }
+//        macosX64() {
+//            substituteForOelPublishedDependencies()
+//        }
+//        macosArm64() {
+//            substituteForOelPublishedDependencies()
+//        }
         iosX64("uikitX64") {
             substituteForOelPublishedDependencies()
         }
@@ -174,18 +174,18 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val commonMain = sourceSets.getByName("commonMain")
         val nativeMain = sourceSets.create("nativeMain")
         val darwinMain = sourceSets.create("darwinMain")
-        val macosMain = sourceSets.create("macosMain")
-        val macosX64Main = sourceSets.getByName("macosX64Main")
-        val macosArm64Main = sourceSets.getByName("macosArm64Main")
+//        val macosMain = sourceSets.create("macosMain")
+//        val macosX64Main = sourceSets.getByName("macosX64Main")
+//        val macosArm64Main = sourceSets.getByName("macosArm64Main")
         val uikitMain = sourceSets.create("uikitMain")
         val uikitX64Main = sourceSets.getByName("uikitX64Main")
         val uikitArm64Main = sourceSets.getByName("uikitArm64Main")
         val uikitSimArm64Main = sourceSets.getByName("uikitSimArm64Main")
         nativeMain.dependsOn(commonMain)
         darwinMain.dependsOn(nativeMain)
-        macosMain.dependsOn(darwinMain)
-        macosX64Main.dependsOn(macosMain)
-        macosArm64Main.dependsOn(macosMain)
+//        macosMain.dependsOn(darwinMain)
+//        macosX64Main.dependsOn(macosMain)
+//        macosArm64Main.dependsOn(macosMain)
         uikitMain.dependsOn(darwinMain)
         uikitX64Main.dependsOn(uikitMain)
         uikitArm64Main.dependsOn(uikitMain)
@@ -194,18 +194,18 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val commonTest = sourceSets.getByName("commonTest")
         val nativeTest = sourceSets.create("nativeTest")
         val darwinTest = sourceSets.create("darwinTest")
-        val macosTest = sourceSets.create("macosTest")
-        val macosX64Test = sourceSets.getByName("macosX64Test")
-        val macosArm64Test = sourceSets.getByName("macosArm64Test")
+//        val macosTest = sourceSets.create("macosTest")
+//        val macosX64Test = sourceSets.getByName("macosX64Test")
+//        val macosArm64Test = sourceSets.getByName("macosArm64Test")
         val uikitTest = sourceSets.create("uikitTest")
         val uikitX64Test = sourceSets.getByName("uikitX64Test")
         val uikitArm64Test = sourceSets.getByName("uikitArm64Test")
         val uikitSimArm64Test = sourceSets.getByName("uikitSimArm64Test")
         nativeTest.dependsOn(commonTest)
         darwinTest.dependsOn(nativeTest)
-        macosTest.dependsOn(darwinTest)
-        macosX64Test.dependsOn(macosTest)
-        macosArm64Test.dependsOn(macosTest)
+//        macosTest.dependsOn(darwinTest)
+//        macosX64Test.dependsOn(macosTest)
+//        macosArm64Test.dependsOn(macosTest)
         uikitTest.dependsOn(darwinTest)
         uikitX64Test.dependsOn(uikitTest)
         uikitArm64Test.dependsOn(uikitTest)
@@ -220,6 +220,10 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
 
     override fun linuxArm64(): Unit = multiplatformExtension.run {
         linuxArm64()
+    }
+
+    override fun ohos() :Unit = multiplatformExtension.run {
+        ohosArm64 {  }
     }
 
     private fun getOrCreateJvmMain(): KotlinSourceSet =
@@ -317,6 +321,7 @@ fun enableArtifactRedirectingPublishing(project: Project) {
         .split(",").toSet()
 
     ext.targets.all { target ->
+        println("GavinTag: 实现 Publish 依赖 Task: project=${project.name} target=${target.name} oelTargetNames=$oelTargetNames isAndroidTarget=${target is KotlinAndroidTarget} newRootComponent=$newRootComponent")
         // TODO (o.k): support projects where oel publication is required for both android and native
         if (target.name in oelTargetNames) {
             project.publishAndroidxReference(target as KotlinOnlyTarget<*>, newRootComponent!!)

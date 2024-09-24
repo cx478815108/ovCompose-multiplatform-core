@@ -32,6 +32,11 @@ internal class SnapshotThreadLocal<T> {
     @Suppress("UNCHECKED_CAST")
     fun get(): T? = map.get().get(currentThreadId()) as T?
 
+    // region Tencent Code
+    @Suppress("UNCHECKED_CAST")
+    fun get(threadId: Long): T? = map.get().get(threadId) as T?
+    // endregion
+
     fun set(value: T?) {
         val key = currentThreadId()
         synchronized(writeMutex) {

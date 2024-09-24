@@ -34,7 +34,7 @@ val mainComponents =
         ComposeComponent(":compose:foundation:foundation"),
         ComposeComponent(":compose:foundation:foundation-layout"),
         ComposeComponent(":compose:material:material"),
-        ComposeComponent(":compose:material3:material3"),
+//        ComposeComponent(":compose:material3:material3"),
         ComposeComponent(":compose:material:material-icons-core"),
         ComposeComponent(":compose:material:material-ripple"),
         ComposeComponent(":compose:runtime:runtime", supportedPlatforms = ComposePlatforms.ALL),
@@ -42,21 +42,21 @@ val mainComponents =
         ComposeComponent(":compose:ui:ui"),
         ComposeComponent(":compose:ui:ui-geometry"),
         ComposeComponent(":compose:ui:ui-graphics"),
-        ComposeComponent(":compose:ui:ui-test"),
-        ComposeComponent(
-            ":compose:ui:ui-test-junit4",
-            supportedPlatforms = ComposePlatforms.JVM_BASED
-        ),
+//        ComposeComponent(":compose:ui:ui-test"),
+//        ComposeComponent(
+//            ":compose:ui:ui-test-junit4",
+//            supportedPlatforms = ComposePlatforms.JVM_BASED
+//        ),
         ComposeComponent(":compose:ui:ui-text"),
-        ComposeComponent(":compose:ui:ui-tooling", supportedPlatforms = ComposePlatforms.JVM_BASED),
-        ComposeComponent(
-            ":compose:ui:ui-tooling-data",
-            supportedPlatforms = ComposePlatforms.JVM_BASED
-        ),
-        ComposeComponent(
-            ":compose:ui:ui-tooling-preview",
-            supportedPlatforms = ComposePlatforms.JVM_BASED
-        ),
+//        ComposeComponent(":compose:ui:ui-tooling", supportedPlatforms = ComposePlatforms.JVM_BASED),
+//        ComposeComponent(
+//            ":compose:ui:ui-tooling-data",
+//            supportedPlatforms = ComposePlatforms.JVM_BASED
+//        ),
+//        ComposeComponent(
+//            ":compose:ui:ui-tooling-preview",
+//            supportedPlatforms = ComposePlatforms.JVM_BASED
+//        ),
         ComposeComponent(
             ":compose:ui:ui-uikit",
             supportedPlatforms = ComposePlatforms.IOS
@@ -71,19 +71,19 @@ val iconsComponents =
     )
 
 fun ComposePublishingTask.mainPublications() {
-    publish(
-        ":compose:desktop:desktop",
-        onlyWithPlatforms = setOf(ComposePlatforms.Desktop),
-        publications = listOf(
-            "KotlinMultiplatform",
-            "Jvm",
-            "Jvmlinux-x64",
-            "Jvmlinux-arm64",
-            "Jvmmacos-x64",
-            "Jvmmacos-arm64",
-            "Jvmwindows-x64"
-        )
-    )
+//    publish(
+//        ":compose:desktop:desktop",
+//        onlyWithPlatforms = setOf(ComposePlatforms.Desktop),
+//        publications = listOf(
+//            "KotlinMultiplatform",
+//            "Jvm",
+//            "Jvmlinux-x64",
+//            "Jvmlinux-arm64",
+//            "Jvmmacos-x64",
+//            "Jvmmacos-arm64",
+//            "Jvmwindows-x64"
+//        )
+//    )
 
     mainComponents.forEach { publishMultiplatform(it) }
 }

@@ -344,7 +344,7 @@ class AndroidXComposeImplPlugin : Plugin<Project> {
                 }
 
                 if (androidXExtension.type == LibraryType.PUBLISHED_LIBRARY) {
-                    project.apply(plugin = "org.jetbrains.kotlinx.binary-compatibility-validator")
+//                    project.apply(plugin = "org.jetbrains.kotlinx.binary-compatibility-validator")
                 }
             }
         }

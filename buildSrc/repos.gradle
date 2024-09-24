@@ -80,6 +80,12 @@ def addMavenRepositories(RepositoryHandler handler) {
                 includeModule("com.android.tools", "r8")
             }
         }
+        handler.maven {
+            url = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
+        }
+        handler.maven {
+            url = "https://mirrors.tencent.com/repository/maven/thirdparty-snapshots"
+        }
     }
     // Ordering appears to be important: b/229733266
     def androidPluginRepoOverride = System.getenv("GRADLE_PLUGIN_REPO")

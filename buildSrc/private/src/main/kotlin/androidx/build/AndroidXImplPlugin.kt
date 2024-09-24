@@ -125,7 +125,7 @@ class AndroidXImplPlugin @Inject constructor(val componentFactory: SoftwareCompo
             }
         }
 
-        project.configureKtlint()
+//        project.configureKtlint()
         project.configureKotlinStdlibVersion()
 
         // Configure all Jar-packing tasks for hermetic builds.

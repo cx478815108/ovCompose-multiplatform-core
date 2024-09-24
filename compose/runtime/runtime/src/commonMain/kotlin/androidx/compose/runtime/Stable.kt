@@ -47,3 +47,9 @@ package androidx.compose.runtime
 @Retention(AnnotationRetention.BINARY)
 @StableMarker
 annotation class Stable
+
+var ComposeEnableCachedThrowable = true
+
+fun enableCachedThrowable(enable: Boolean) {
+    ComposeEnableCachedThrowable = enable
+}
