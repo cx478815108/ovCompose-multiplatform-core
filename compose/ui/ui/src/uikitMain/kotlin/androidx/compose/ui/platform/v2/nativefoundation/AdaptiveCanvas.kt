@@ -1,7 +1,7 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
-import android.x.compose.ui.graphics.asCGImage
-import android.x.compose.ui.graphics.toCGBitmapInfo
+import androidx.compose.ui.graphics.asCGImage
+import androidx.compose.ui.graphics.toCGBitmapInfo
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect

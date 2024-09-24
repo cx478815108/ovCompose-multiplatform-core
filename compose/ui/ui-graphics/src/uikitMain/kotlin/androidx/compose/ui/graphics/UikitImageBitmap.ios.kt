@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 
-package android.x.compose.ui.graphics
+package androidx.compose.ui.graphics
 
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.ImageBitmapConfig
-import androidx.compose.ui.graphics.SkiaBackedImageBitmap
 import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
 import kotlinx.cinterop.addressOf

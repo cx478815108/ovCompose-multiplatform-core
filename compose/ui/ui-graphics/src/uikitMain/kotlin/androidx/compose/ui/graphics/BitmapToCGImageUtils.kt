@@ -1,4 +1,4 @@
-package android.x.compose.ui.graphics
+package androidx.compose.ui.graphics
 
 import kotlinx.cinterop.toCValues
 import org.jetbrains.skia.Bitmap
