@@ -2,7 +2,7 @@ package androidx.compose.ui.graphics
 
 import kotlin.time.measureTime
 
-const val isDebugLogEnabled = false
+var isDebugLogEnabled = false
 var isTraceActionEnabled = false
 
 fun Any?.kLog(vararg values: Any?) {
