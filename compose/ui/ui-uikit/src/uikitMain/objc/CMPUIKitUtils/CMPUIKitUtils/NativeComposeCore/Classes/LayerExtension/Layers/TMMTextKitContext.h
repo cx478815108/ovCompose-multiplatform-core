@@ -16,8 +16,6 @@ NS_ASSUME_NONNULL_BEGIN
  Initialization of TextKit components is a globally locking operation so be careful of bottlenecks with this class.
  */
 - (instancetype)initWithAttributedString:(nullable NSAttributedString *)attributedString
-                           lineBreakMode:(NSLineBreakMode)lineBreakMode
-                    maximumNumberOfLines:(NSUInteger)maximumNumberOfLines
                          constrainedSize:(CGSize)constrainedSize;
 /**
  All operations on TextKit values MUST occur within this locked context.  Simultaneous access (even non-mutative) to

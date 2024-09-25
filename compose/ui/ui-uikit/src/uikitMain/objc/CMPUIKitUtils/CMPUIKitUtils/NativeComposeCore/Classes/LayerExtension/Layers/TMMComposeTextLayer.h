@@ -13,6 +13,12 @@ NS_ASSUME_NONNULL_BEGIN
                    maxWidth:(float)maxWidth
                   maxHeight:(float)maxHeight;
 
+/// 根据重新计算后的约束更新Text的布局
+- (void)relayoutWithMaxWidth:(float)maxWidth
+                   maxHeight:(float)maxHeight
+                     maxLine:(int)maxLines
+               lineBreakMode:(NSLineBreakMode)lineBreakMode;
+
 /// 将文本绘制到TMMComposeText上
 - (void)paint:(TMMComposeAdaptivedCanvasView *)view
         color:(uint64_t)color;

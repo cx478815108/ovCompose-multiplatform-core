@@ -44,9 +44,7 @@ static NSNumber *tmmCreateTextCacheKey(TMMComposeTextAttributes *attributes, CGS
                            @(attributes.fontWeight),
                            @(attributes.lineHeight),
                            @(attributes.letterSpace),
-                           @(attributes.maxLines),
                            @(attributes.backgroundColor),
-                           @(attributes.lineBreakMode),
                            @(attributes.fontFamily.hash),
                            @(attributes.content.hash),
                            @(constraintSize.width),
@@ -102,6 +100,21 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
     // 设置Layer的宽高
     self.frame = CGRectMake(0, 0, size.width, size.height);
     return CGPointMake(size.width, size.height);
+}
+
+/// 根据重新计算后的约束更新Text的布局
+- (void)relayoutWithMaxWidth:(float)maxWidth
+                   maxHeight:(float)maxHeight
+                     maxLine:(int)maxLines
+               lineBreakMode:(NSLineBreakMode)lineBreakMode {
+    CGFloat density = TMMComposeCoreDeviceDensity();
+    [_textRender relayoutWithMaxWidth:(maxWidth / density)
+                            maxHeight:(maxHeight / density)
+                              maxLine:maxLines
+                        lineBreakMode:lineBreakMode];
+    // 设置Layer的宽高
+    CGSize size = [_textRender size];
+    self.frame = CGRectMake(0, 0, size.width, size.height);
 }
 
 - (void)paint:(TMMComposeAdaptivedCanvasView *)view

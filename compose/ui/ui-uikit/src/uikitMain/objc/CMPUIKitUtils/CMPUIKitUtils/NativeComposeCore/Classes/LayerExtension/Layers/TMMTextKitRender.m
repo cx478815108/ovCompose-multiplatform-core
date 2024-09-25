@@ -49,8 +49,6 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
         CGSize shadowConstrainedSize = [_shadower insetSizeWithConstrainedSize:_constrainedSize];
         
         _context = [[TMMTextKitContext alloc] initWithAttributedString:textAttributes.attributeString
-                                                         lineBreakMode:textAttributes.lineBreakMode
-                                                  maximumNumberOfLines:textAttributes.maxLines
                                                        constrainedSize:constrainedSize];
         
         _truncater = [[TMMTextKitTailTruncater alloc] initWithContext:_context
@@ -88,6 +86,28 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
 - (CGSize)size
 {
     return _calculatedSize;
+}
+
+- (void)relayoutWithMaxWidth:(float)maxWidth
+                   maxHeight:(float)maxHeight
+                     maxLine:(int)maxLines
+               lineBreakMode:(NSLineBreakMode)lineBreakMode
+{
+    __block CGRect boundingRect;
+    [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
+        CGSize constraints = CGSizeMake(maxWidth, maxHeight);
+        // 更新文本约束以及LineBreakMode、MaxLines
+        textContainer.size = constraints;
+        textContainer.lineBreakMode = lineBreakMode;
+        textContainer.maximumNumberOfLines = maxLines;
+        [layoutManager ensureLayoutForTextContainer:textContainer];
+        // 获取文本宽高
+        NSRange range = [layoutManager glyphRangeForTextContainer:textContainer];
+        boundingRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
+        CGRect constrainedRect = {CGPointZero, constraints};
+        boundingRect = CGRectIntersection(boundingRect, constrainedRect);
+    }];
+    _calculatedSize = boundingRect.size;
 }
 
 #pragma mark - Drawing
@@ -212,12 +232,15 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void)
         [layoutManager glyphRangeForCharacterRange:NSMakeRange(offset, 1) actualCharacterRange:&glyphRange];
         // 计算行号
         NSUInteger index = 0;
-        while (index < glyphRange.location) {
+        while (index <= glyphRange.location) {
             // 获取每一行的 range
             NSRange range;
             [layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&range];
             index = NSMaxRange(range);
-            line++;
+            // 如果当前的Range超过Long最大值，代表已经到最后一个符号，行号不用再加
+            if (index < LONG_MAX) {
+                line++;
+            }
         }
     }];
     return line >= 0 ? line : 0;

@@ -11,78 +11,31 @@ import androidx.compose.ui.graphics.LocalPath
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawStyle
-import androidx.compose.ui.platform.toNSTextAlignment
-import androidx.compose.ui.platform.toSp
-import androidx.compose.ui.platform.toTMMNativeDecorator
-import androidx.compose.ui.platform.toTMMNativeItalicType
-import androidx.compose.ui.platform.toUIFontWeight
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
-import androidx.compose.ui.uikit.utils.TMMComposeTextAttributes
-import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
-import androidx.compose.ui.uikit.utils.TMMNativeItalicType
-import androidx.compose.ui.uikit.utils.TMMNativeTextDecorator
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
-import org.jetbrains.skia.Point
 import platform.Foundation.NSValue
 import platform.QuartzCore.CALayer
 import platform.UIKit.CGRectValue
-import platform.UIKit.NSLineBreakByTruncatingTail
-import platform.UIKit.NSLineBreakByWordWrapping
-import platform.UIKit.UIFontWeightRegular
 
 /**
  * IOS平台的Paragraph接口，实现文本的测量与绘制
  */
 open class IOSParagraph(
     private val intrinsics: IOSParagraphIntrinsics,
-    private val maxLines: Int,
-    private val ellipsis: Boolean,
+    maxLines: Int,
+    ellipsis: Boolean,
     private val constraints: Constraints
 ) : PublicParagraph {
 
-    private val nativeParagraph: ITMMComposeTextProtocol = TMMComposeTextCreate()
+    private val nativeParagraph: ITMMComposeTextProtocol = intrinsics.nativeParagraph
 
-    /**
-     * 在[IOSParagraph]将外部约束提供给文本进行测量，将文本测量结果保存
-     */
-    private val localSize: Point by lazy {
-        nativeParagraph.measureAndLayout(
-            intrinsics.style.toTMMComposeTextAttributes(intrinsics.text),
-            constraints.maxWidth.toFloat(),
-            constraints.maxHeight.toFloat()
-        ).useContents {
-            Point(
-                x.toFloat() * intrinsics.density.density,
-                y.toFloat() * intrinsics.density.density
-            )
-        }
-    }
-
-    /**
-     * 将[TextStyle]转换成IOS上的[TMMComposeTextAttributes]
-     */
-    private fun TextStyle.toTMMComposeTextAttributes(content: String): TMMComposeTextAttributes {
-        val textAttributes = TMMComposeTextAttributes()
-        textAttributes.content = content
-        textAttributes.fontSize = fontSize.value.toInt()
-        textAttributes.fontWeight = fontWeight?.toUIFontWeight() ?: UIFontWeightRegular
-        textAttributes.align = textAlign.toNSTextAlignment()
-        textAttributes.lineHeight = lineHeight.value
-        textAttributes.letterSpace = letterSpacing.toSp(textAttributes.fontSize)
-        textAttributes.maxLines = this@IOSParagraph.maxLines
-        textAttributes.backgroundColor = background.value
-        textAttributes.italicType =
-            fontStyle?.toTMMNativeItalicType() ?: TMMNativeItalicType.TMMNativeItalicNone
-        textAttributes.spanStyles = intrinsics.createSpanStyleList()
-        textAttributes.lineBreakMode =
-            if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
-        textAttributes.textDecorator = textDecoration?.toTMMNativeDecorator()
-            ?: TMMNativeTextDecorator.TMMNativeTextDecoratorNone
-        return textAttributes
+    init {
+        // 由于ParagraphLayoutCache中会重新计算约束大小，需要根据新的约束重新布局
+        intrinsics.relayout(constraints, maxLines, ellipsis)
     }
 
     /**
@@ -95,7 +48,7 @@ open class IOSParagraph(
      * 测量后的文本高度
      */
     override val height: Float
-        get() = localSize.y
+        get() = intrinsics.localSize.y
 
     /**
      * 测量后文本最小宽度
@@ -107,7 +60,7 @@ open class IOSParagraph(
      * 测量后的文本最大宽度
      */
     override val maxIntrinsicWidth: Float
-        get() = localSize.x
+        get() = intrinsics.localSize.x
 
     /**
      * 第一行文本的BaseLine
@@ -204,14 +157,14 @@ open class IOSParagraph(
      * 返回第[lineIndex]所在行的Top
      */
     override fun getLineTop(lineIndex: Int): Float {
-        return nativeParagraph.getLineTop(lineIndex)
+        return nativeParagraph.getLineTop(lineIndex) * intrinsics.density.density
     }
 
     /**
      * 返回第[lineIndex]所在行的Bottom
      */
     override fun getLineBottom(lineIndex: Int): Float {
-        return nativeParagraph.getLineBottom(lineIndex)
+        return nativeParagraph.getLineBottom(lineIndex) * intrinsics.density.density
     }
 
     /**
@@ -288,7 +241,12 @@ open class IOSParagraph(
             val nextCharLeft = nativeParagraph.getCursorRect(offset).useContents {
                 origin.x.toFloat() * this@with
             }
-            return ((nextCharLeft + prevCharRight) / 2).toFloat()
+            return if (prevCharRight > nextCharLeft) {
+                // 如果出现错行的情况，则使用nextCharLeft即可
+                nextCharLeft
+            } else {
+                ((nextCharLeft + prevCharRight) / 2).toFloat()
+            }
         }
     }
 

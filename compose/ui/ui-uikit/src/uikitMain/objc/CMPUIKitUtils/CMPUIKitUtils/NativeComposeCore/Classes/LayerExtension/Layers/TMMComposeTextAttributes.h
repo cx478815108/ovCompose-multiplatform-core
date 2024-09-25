@@ -13,10 +13,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign) UIFontWeight fontWeight;
 @property (nonatomic, assign) float lineHeight;
 @property (nonatomic, assign) float letterSpace;
-@property (nonatomic, assign) int maxLines;
 @property (nonatomic, assign) uint64_t foregroundColor;
 @property (nonatomic, assign) uint64_t backgroundColor;
-@property (nonatomic, assign) NSLineBreakMode lineBreakMode;
 
 @property (nonatomic, assign) CGSize shadowOffset;
 @property (nonatomic, assign) uint64_t shadowColor;

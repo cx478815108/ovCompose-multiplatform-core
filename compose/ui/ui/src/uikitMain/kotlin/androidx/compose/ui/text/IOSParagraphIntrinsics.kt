@@ -1,15 +1,25 @@
 package androidx.compose.ui.text
 
+import androidx.compose.ui.platform.toNSTextAlignment
+import androidx.compose.ui.platform.toSp
 import androidx.compose.ui.platform.toTMMNativeDecorator
 import androidx.compose.ui.platform.toTMMNativeItalicType
 import androidx.compose.ui.platform.toUIFontWeight
 import androidx.compose.ui.text.AnnotatedString.Range
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
+import androidx.compose.ui.uikit.utils.TMMComposeTextAttributes
+import androidx.compose.ui.uikit.utils.TMMComposeTextCreate
 import androidx.compose.ui.uikit.utils.TMMComposeTextSpanAttributes
 import androidx.compose.ui.uikit.utils.TMMNativeItalicType
 import androidx.compose.ui.uikit.utils.TMMNativeTextDecorator
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import kotlinx.cinterop.useContents
+import org.jetbrains.skia.Point
+import platform.UIKit.NSLineBreakByTruncatingTail
+import platform.UIKit.NSLineBreakByWordWrapping
+import platform.UIKit.UIFontWeightRegular
 
 /**
  * 对齐SkiaParagraphIntrinsics的实现，完成文本测量，返回测量结果给到[maxIntrinsicWidth]以及[minIntrinsicWidth]提供文本最大宽度与最小宽度
@@ -24,6 +34,33 @@ class IOSParagraphIntrinsics(
     constraints: Constraints
 ) : ParagraphIntrinsics {
 
+    internal val nativeParagraph: ITMMComposeTextProtocol = TMMComposeTextCreate()
+
+    /**
+     * 在[IOSParagraph]将外部约束提供给文本进行测量，将文本测量结果保存
+     */
+    internal val localSize: Point by lazy {
+        nativeParagraph.measureAndLayout(
+            style.toTMMComposeTextAttributes(text),
+            constraints.maxWidth.toFloat(),
+            constraints.maxHeight.toFloat()
+        ).useContents {
+            Point(
+                x.toFloat() * density.density,
+                y.toFloat() * density.density
+            )
+        }
+    }
+
+    internal fun relayout(constraints: Constraints, maxLines: Int, ellipsis: Boolean) {
+        nativeParagraph.relayoutWithMaxWidth(
+            constraints.maxWidth.toFloat(),
+            constraints.maxHeight.toFloat(),
+            maxLines,
+            if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
+        )
+    }
+
     override val minIntrinsicWidth: Float
         get() = 0f
 
@@ -31,12 +68,33 @@ class IOSParagraphIntrinsics(
      * 返回文本最大宽度
      */
     override val maxIntrinsicWidth: Float
-        get() = Float.MAX_VALUE
+        get() = localSize.x
+
+    /**
+     * 将[TextStyle]转换成IOS上的[TMMComposeTextAttributes]
+     */
+    private fun TextStyle.toTMMComposeTextAttributes(content: String): TMMComposeTextAttributes {
+        val textAttributes = TMMComposeTextAttributes()
+        textAttributes.content = content
+        textAttributes.fontSize = fontSize.value.toInt()
+        textAttributes.fontWeight = fontWeight?.toUIFontWeight() ?: UIFontWeightRegular
+        textAttributes.align = textAlign.toNSTextAlignment()
+        textAttributes.lineHeight = lineHeight.value
+        textAttributes.letterSpace = letterSpacing.toSp(textAttributes.fontSize)
+        textAttributes.backgroundColor = background.value
+        textAttributes.italicType =
+            fontStyle?.toTMMNativeItalicType() ?: TMMNativeItalicType.TMMNativeItalicNone
+        textAttributes.spanStyles = createSpanStyleList()
+        textAttributes.textDecorator = textDecoration?.toTMMNativeDecorator()
+            ?: TMMNativeTextDecorator.TMMNativeTextDecoratorNone
+        return textAttributes
+    }
+
 
     /**
      * 将富文本信息转换成[TMMComposeTextSpanAttributes]数组
      */
-    internal fun createSpanStyleList(): List<TMMComposeTextSpanAttributes> {
+    private fun createSpanStyleList(): List<TMMComposeTextSpanAttributes> {
         if (spanStyles.isEmpty()) {
             return emptyList()
         }

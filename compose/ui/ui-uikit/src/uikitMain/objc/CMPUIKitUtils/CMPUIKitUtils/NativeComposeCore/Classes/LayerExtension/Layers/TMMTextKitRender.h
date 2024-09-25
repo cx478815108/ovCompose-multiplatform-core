@@ -52,6 +52,14 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (CGSize)size;
 
+/*
+ relayout textcontainer with new constraints and maxline、linebreakMode
+ */
+- (void)relayoutWithMaxWidth:(float)maxWidth
+                   maxHeight:(float)maxHeight
+                     maxLine:(int)maxLines
+               lineBreakMode:(NSLineBreakMode)lineBreakMode;
+
 #pragma mark - Text Ranges
 
 /*

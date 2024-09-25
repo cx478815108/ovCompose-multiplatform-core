@@ -65,8 +65,6 @@
     
     // Calculate the bounding rectangle for the truncation message
     TMMTextKitContext *truncationContext = [[TMMTextKitContext alloc] initWithAttributedString:_truncationAttributedString
-                                                                                 lineBreakMode:NSLineBreakByWordWrapping
-                                                                          maximumNumberOfLines:1
                                                                                constrainedSize:constrainedRect.size];
     
     __block CGRect truncationUsedRect;
