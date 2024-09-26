@@ -55,7 +55,25 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
     }
 
     override fun android(): Unit = multiplatformExtension.run {
-        androidTarget()
+        androidTarget {
+            // Included into a composite build.
+            if (project.gradle.parent != null) {
+                if (project.group.toString().startsWith("org.jetbrains.compose")) {
+                    // Ignore source files for Android target.
+                    // We will add Jetpack Compose for Android projects.
+                    this.compilations.all {
+                        arrayOf(
+                            it.compileJavaTaskProvider,
+                            it.compileTaskProvider
+                        ).forEach {
+                            it.configure {
+                                it.actions = emptyList()
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         val androidMain = sourceSets.getByName("androidMain")
         val jvmMain = getOrCreateJvmMain()
