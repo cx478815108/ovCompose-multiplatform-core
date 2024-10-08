@@ -25,7 +25,7 @@ import org.jetbrains.skiko.currentNanoTime
 import platform.ohos.napi_value
 
 
-class TouchEvent(val nativeEvent: napi_value?) : JsObject(nativeEvent) {
+class TouchEvent(nativeEvent: napi_value?) : JsObject(nativeEvent) {
     var type: Int
         set(value) {
             this["type"] = value.nApiValue()
@@ -37,6 +37,8 @@ class TouchEvent(val nativeEvent: napi_value?) : JsObject(nativeEvent) {
             this["timestamp"] = value.nApiValue()
         }
         get() = requireNotNull(get("timestamp").asLong()) { "The timestamp of TouchEvent(ohos) was null!" }
+
+    val nativeEvent: napi_value? get() = jsValue
 
     companion object {
         const val ACTION_DOWN = 0
