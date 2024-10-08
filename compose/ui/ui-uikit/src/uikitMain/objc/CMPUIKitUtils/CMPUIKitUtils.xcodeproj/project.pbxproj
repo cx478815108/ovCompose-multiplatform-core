@@ -463,8 +463,8 @@
 		F86816E12C7CB50500310F5E /* CanvasView */ = {
 			isa = PBXGroup;
 			children = (
-				F86816E22C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m */,
 				F86816E32C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.h */,
+				F86816E22C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m */,
 			);
 			path = CanvasView;
 			sourceTree = "<group>";

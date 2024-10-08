@@ -8,6 +8,10 @@
 #import "TMMComposeAdaptivedCanvasView.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
 
+@interface TMMComposeAdaptivedCanvasView()
+@property (nonatomic, strong, nullable) NSMutableArray <UIView *> *frontViews;
+@end
+
 @implementation TMMComposeAdaptivedCanvasView
 
 + (Class)layerClass {
@@ -54,9 +58,29 @@
     self.layer.transform = transform;
 }
 
+- (void)addViewToFront:(UIView *)view {
+    [self.frontViews addObject:view];
+}
+
+- (void)layerDidFinishDraw {
+    for (UIView *view in _frontViews) {
+        [view removeFromSuperview];
+        // 注意：不要使用 bringSubviewToFront, view 可能都没有添加到视图树上
+        [self addSubview:view];
+    }
+}
+
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
     UIView *view = [super hitTest:point withEvent:event];
     return view == self ? nil : view;
+}
+
+- (NSMutableArray<UIView *> *)frontViews {
+    if (_frontViews) {
+        return _frontViews;
+    }
+    _frontViews = @[].mutableCopy;
+    return _frontViews;
 }
 
 - (NSDictionary *)lookin_customDebugInfos {

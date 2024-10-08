@@ -44,6 +44,7 @@ import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.uikit.utils.TMMInteropWrapView
+import androidx.compose.ui.uikit.utils.TMMViewAddViewToFront
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -146,7 +147,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
                 CGRectMake(0.0, 0.0, this.size.width, this.size.height)
             })
-            view.addSubview(embeddedInteropComponent.wrappingView)
+            TMMViewAddViewToFront(view, embeddedInteropComponent.wrappingView)
             view.userInteractionEnabled = interactive
         }.then(modifier).onGloballyPositioned { coordinates ->
             if (size != coordinates.size) {

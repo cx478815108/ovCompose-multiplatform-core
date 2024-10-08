@@ -36,6 +36,9 @@ FOUNDATION_EXTERN inline uint64_t TMMNativeDataHashFromPaint(TMMComposeNativePai
 /// 从 NSArray 上根据所有成员，计算出一个hash
 FOUNDATION_EXTERN inline uint64_t TMMFNVHashFloatArray(NSArray<NSNumber *> *array);
 
+/// 混排视图添加子视图，用于解决没有通过 PictureRecorder 添加子视图，导致的问题
+FOUNDATION_EXTERN inline void TMMViewAddViewToFront(UIView *view, UIView *childView);
+
 #pragma mark - Hash 计算
 /// 计算 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMFNVHash(const void *data, size_t len);
