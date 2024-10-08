@@ -53,19 +53,12 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toSize
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.CValue
-import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
-import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGRectZero
 import platform.CoreGraphics.CGSizeMake
-import platform.CoreGraphics.CGSizeZero
-import platform.Foundation.NSCoder
 import platform.Foundation.NSThread
 import platform.UIKit.UIColor
-import platform.UIKit.UIEvent
-import platform.UIKit.UIScrollView
 import platform.UIKit.UIView
 import platform.UIKit.UIViewController
 import platform.UIKit.addChildViewController
@@ -447,6 +440,7 @@ private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> U
 
     fun removeFromHierarchy() {
         component.removeFromSuperview()
+        wrappingView.removeFromSuperview()
         updater.dispose()
         onRelease(component)
     }

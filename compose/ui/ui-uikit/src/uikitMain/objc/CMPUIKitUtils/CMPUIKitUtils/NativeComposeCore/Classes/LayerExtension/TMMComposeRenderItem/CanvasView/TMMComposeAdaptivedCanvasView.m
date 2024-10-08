@@ -59,6 +59,8 @@
 }
 
 - (void)addViewToFront:(UIView *)view {
+    [view removeFromSuperview];
+    [self addSubview:view];
     [self.frontViews addObject:view];
 }
 
@@ -68,6 +70,7 @@
         // 注意：不要使用 bringSubviewToFront, view 可能都没有添加到视图树上
         [self addSubview:view];
     }
+    [_frontViews removeAllObjects];
 }
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {

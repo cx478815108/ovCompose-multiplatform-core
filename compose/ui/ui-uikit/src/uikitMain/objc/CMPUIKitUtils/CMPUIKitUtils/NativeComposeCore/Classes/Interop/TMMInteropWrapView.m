@@ -82,6 +82,8 @@ NSInteger const gTMMInteractionViewTag = 1008611;
 {
     self = [super init];
     if (self) {
+        self.showsVerticalScrollIndicator = NO;
+        self.showsHorizontalScrollIndicator = NO;
         [self addGestureRecognizer:[[InteropWarpPanGestureRecognizer alloc] initWithResponder:self]];
     }
     return self;
