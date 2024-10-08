@@ -58,7 +58,7 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
     style.alignment = _align;
     if (_lineHeight != NAN) {
-        style.maximumLineHeight = _lineHeight;
+//        style.maximumLineHeight = _lineHeight;
         style.minimumLineHeight = _lineHeight;
     }
     return style;
