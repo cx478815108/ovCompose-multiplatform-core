@@ -17,15 +17,15 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.ComposeUIViewConfiguration
 
 fun ComposeUIView(content: @Composable () -> Unit): ComposeUIView =
     ComposeUIView(configure = {}, content = content)
 
 fun ComposeUIView(
-    configure: ComposeUIViewControllerConfiguration.() -> Unit = {},
+    configure: ComposeUIViewConfiguration.() -> Unit = {},
     content: @Composable () -> Unit
 ): ComposeUIView = ComposeUIView(
-    configuration = ComposeUIViewControllerConfiguration().apply(configure),
+    configuration = ComposeUIViewConfiguration().apply(configure),
     content = content,
 )

@@ -428,6 +428,14 @@ internal class ComposeSceneMediator(
         }
     }
 
+    fun setContentImmediately(content: @Composable () -> Unit) {
+        scene.setContent {
+            ProvideComposeSceneMediatorCompositionLocals {
+                content()
+            }
+        }
+    }
+
     private val safeAreaState: MutableState<PlatformInsets> by lazy {
         //TODO It calc 0,0,0,0 on initialization
         mutableStateOf(calcSafeArea())

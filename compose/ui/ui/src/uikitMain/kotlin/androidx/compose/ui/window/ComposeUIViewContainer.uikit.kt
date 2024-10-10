@@ -19,12 +19,15 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.EPSILON
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.graphics.traceAction
+import androidx.compose.ui.node.LargeDimension
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
@@ -38,7 +41,7 @@ import androidx.compose.ui.scene.MultiLayerComposeScene
 import androidx.compose.ui.scene.SceneLayout
 import androidx.compose.ui.scene.SingleLayerComposeScene
 import androidx.compose.ui.scene.UIViewComposeSceneLayer
-import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.ComposeUIViewConfiguration
 import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
@@ -102,9 +105,9 @@ internal class ComposeUIViewContainer(private val composeUIView: ComposeUIView):
 @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
 @ExportObjCClass
 class ComposeUIView(
-    private val configuration: ComposeUIViewControllerConfiguration,
+    private val configuration: ComposeUIViewConfiguration,
     private val content: @Composable () -> Unit,
-) : UIView(frame = CGRectMake(0.0, 0.0, 1.0, 1.0)) {
+) : UIView(frame = configuration.effectFrame()) {
 
     init {
         TMMComposeMarkViewForVideoReport(this)
@@ -159,6 +162,11 @@ class ComposeUIView(
     val view: UIView
         get() = this
 
+    private var isWidthUnspecified = true
+    private var isHeightUnspecified = true
+
+    private var isContentInitialized = false
+
     private val viewLifecycle = UIKitLifecycle()
 
     val viewController: UIViewController
@@ -172,10 +180,25 @@ class ComposeUIView(
         }
 
     init {
+        // In case that frame is configured on initialization.
+        updateFrameSizeSpec()
+
         setClipsToBounds(true)
         opaque = configuration.opaque
         backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
         viewLifecycle.didLoadView()
+    }
+
+    override fun setFrame(frame: CValue<CGRect>) {
+        super.setFrame(frame)
+        updateFrameSizeSpec()
+    }
+
+    private fun updateFrameSizeSpec() {
+        frame.useContents {
+            isWidthUnspecified = size.width < EPSILON
+            isHeightUnspecified = size.height < EPSILON
+        }
     }
 
     override fun safeAreaInsetsDidChange() {
@@ -184,6 +207,10 @@ class ComposeUIView(
         layers.fastForEach {
             it.viewSafeAreaInsetsDidChange()
         }
+
+        // Initialize Compose content here to take safe area into account
+        // when calculate the content size.
+        initContentIfNot()
     }
 
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
@@ -200,6 +227,12 @@ class ComposeUIView(
 
             updateWindowContainer()
             super.layoutSubviews()
+
+            // Size of subviews(InteractionView and RenderingUIView) will be determined
+            // in super.layoutSubviews call. Invoke initContentIfNot after super.layoutSubviews
+            // will also trigger the resize of subviews.
+            // In most cases, Compose content will be initialized in safeAreaInsetsDidChange.
+            initContentIfNot()
         }
     }
 
@@ -306,10 +339,13 @@ class ComposeUIView(
         )
     }
 
-    private fun createMediatorIfNeeded() {
+    private fun createMediatorIfNeeded(): ComposeSceneMediator {
+        var mediator = this.mediator
         if (mediator == null) {
             mediator = createMediator()
+            this.mediator = mediator
         }
+        return mediator
     }
 
     private fun createMediator(): ComposeSceneMediator {
@@ -322,13 +358,66 @@ class ComposeUIView(
             renderingComponentFactory = ::createRenderingComponent,
             composeSceneFactory = ::createComposeScene,
         )
-        mediator.setContent {
+        return mediator
+    }
+
+    private fun initContentIfNot() {
+        if (isContentInitialized) return
+        isContentInitialized = true
+
+        val mediator = createMediatorIfNeeded()
+        EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
+        mediator.setContentImmediately {
             CompositionLocalProvider(LocalLifecycleOwner provides viewLifecycle) {
                 ProvideContainerCompositionLocals(container, content)
             }
         }
         mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
-        return mediator
+        adjustViewSizeWithContent()
+    }
+
+    private fun adjustViewSizeWithContent() {
+        val mediator = this.mediator ?: return
+        if (this.isWidthUnspecified || this.isHeightUnspecified) {
+            val size = mediator.calculateContentSize()
+            val density = windowContainer.systemDensity.density
+
+            var newWidth: Double? = null
+            var newHeight: Double? = null
+
+            if (isWidthUnspecified) {
+                newWidth = if (size.width == LargeDimension) {
+                    // width match parent
+                    superview?.frame?.useContents { this.size.width }
+                } else {
+                    size.width.toDouble() / density
+                }
+            }
+            if (isHeightUnspecified) {
+                newHeight = if (size.height == LargeDimension) {
+                    // height match parent
+                    superview?.frame?.useContents { this.size.height }
+                } else {
+                    size.height.toDouble() / density
+                }
+            }
+
+            if (newWidth != null || newHeight != null) {
+                frame.useContents {
+                    // Do not call this.setFrame to keep isWidthUnspecified and isHeightUnspecified
+                    // determined by outside.
+                    super.setFrame(
+                        CGRectMake(
+                            origin.x,
+                            origin.y,
+                            newWidth ?: this.size.width,
+                            newHeight ?: this.size.height
+                        )
+                    )
+                }
+                layoutIfNeeded()
+            }
+        }
     }
 
     fun dispose() {
@@ -373,16 +462,17 @@ class ComposeUIView(
     }
 
     override fun sizeThatFits(size: CValue<CGSize>): CValue<CGSize> {
-        // mediator is null for the first time.
-        // TODO: Make it work by reworking on UIViewLayer.
-        return mediator?.calculateContentSize()?.let { contentSize ->
+        val mediator = createMediatorIfNeeded()
+        initContentIfNot()
+        val density = windowContainer.systemDensity.density
+        return mediator.calculateContentSize().let { contentSize ->
             size.useContents {
                 CGSizeMake(
-                    minOf(contentSize.width.toDouble(), width),
-                    minOf(contentSize.height.toDouble(), height)
+                    minOf(contentSize.width.toDouble() / density, width),
+                    minOf(contentSize.height.toDouble() / density, height)
                 )
             }
-        } ?: super.sizeThatFits(size)
+        }
     }
 }
 

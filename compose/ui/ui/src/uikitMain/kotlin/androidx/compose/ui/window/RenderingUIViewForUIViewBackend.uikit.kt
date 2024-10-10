@@ -37,7 +37,6 @@ internal class RenderingUIViewForUIViewBackend(
 
     override fun didMoveToWindow() {
         super.didMoveToWindow()
-        EnableIosRenderLayerV2 = true
         component.didMoveToWindow()
     }
 

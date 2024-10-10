@@ -19,6 +19,7 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
@@ -403,6 +404,7 @@ internal class ComposeUIViewController(
             renderingComponentFactory = ::createRenderingComponent,
             composeSceneFactory = ::createComposeScene,
         )
+        EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
         mediator.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides controllerLifecycle) {
                 ProvideContainerCompositionLocals(container, content)

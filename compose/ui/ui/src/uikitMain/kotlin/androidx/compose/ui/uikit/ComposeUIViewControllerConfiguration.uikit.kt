@@ -18,10 +18,19 @@ package androidx.compose.ui.uikit
 
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.ui.platform.AccessibilitySyncOptions
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
+import kotlinx.cinterop.CValue
+import platform.CoreGraphics.CGRect
+import platform.CoreGraphics.CGRectMake
+import platform.UIKit.UIScreen
 
 /**
  * Configuration of ComposeUIViewController behavior.
  */
+// region Tencent Code
+open
+// endregion
 class ComposeUIViewControllerConfiguration {
     /**
      * Control Compose behaviour on focus changed inside Compose.
@@ -32,6 +41,9 @@ class ComposeUIViewControllerConfiguration {
      * Reassign this property with an object implementing [ComposeUIViewControllerDelegate] to receive
      * UIViewController lifetime events.
      */
+    // region Tencent Code
+    open
+    // endregion
     var delegate: ComposeUIViewControllerDelegate = object : ComposeUIViewControllerDelegate {}
 
     @ExperimentalComposeApi
@@ -56,6 +68,45 @@ class ComposeUIViewControllerConfiguration {
 
     var renderBackend: RenderBackend = RenderBackend.UIView
 }
+
+// region Tencent Code
+/**
+ * Configuration of ComposeUIView behavior.
+ */
+class ComposeUIViewConfiguration : ComposeUIViewControllerConfiguration() {
+    /**
+     * The frame of ComposeUIView.
+     * It takes precedence over [position] and [size].
+     */
+    var frame: CValue<CGRect>? = null
+
+    /**
+     * The position of ComposeUIView in its superview's coordinate system.
+     * This value takes effect only when [frame] is null.
+     */
+    var position: DpOffset = DpOffset.Zero
+
+    /**
+     * The size of ComposeUIView in its superview's coordinate system.
+     * This value takes effect only when [frame] is null.
+     */
+    var size: DpSize = DpSize.Zero
+
+    internal fun effectFrame(): CValue<CGRect> {
+        return when(val frame = this.frame) {
+            null -> {
+                CGRectMake(
+                    position.x.value.toDouble(),
+                    position.y.value.toDouble(),
+                    size.width.value.toDouble(),
+                    size.height.value.toDouble()
+                )
+            }
+            else -> frame
+        }
+    }
+}
+// endregion
 
 /**
  * Interface for UIViewController specific lifetime callbacks to allow injecting logic without overriding internal ComposeWindow.
