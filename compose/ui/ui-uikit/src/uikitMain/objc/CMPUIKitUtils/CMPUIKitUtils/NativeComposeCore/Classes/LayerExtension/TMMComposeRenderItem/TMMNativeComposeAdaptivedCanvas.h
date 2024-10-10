@@ -56,6 +56,9 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY;
 
 - (void)disableZ;
 
+/// ⚠️⚠️⚠️ 重要： Kt 侧 restore 后可以直接从 clipRect 变为 clipRoundRect，不同类型是互斥的
+- (void)clearClip;
+
 @end
 
 NS_ASSUME_NONNULL_END

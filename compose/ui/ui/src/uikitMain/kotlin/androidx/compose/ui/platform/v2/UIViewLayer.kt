@@ -327,6 +327,8 @@ internal class UIViewLayer(
                 is Outline.Rounded -> canvas.clipRoundRect(outline.roundRect)
                 is Outline.Generic -> canvas.clipPath(outline.path)
             }
+        } else {
+            canvas.clearClip()
         }
 
         val currentRenderEffect = renderEffect

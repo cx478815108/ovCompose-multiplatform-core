@@ -51,6 +51,11 @@
     self.transform = CATransform3DConcat(self.transform, [matrix transform3D]);
 }
 
+- (void)clearClip {
+    self.cornerRadius = 0;
+    self.mask = nil;
+}
+
 /// 这个方法单独对应 skia.clipRRect，Kotlin 侧会单独通过 updateLayerProperties 记录下需要 clip 的形状，
 /// 等到 draw 的时候，直接将 pictureRecoder 的 canvas 给 clip 掉
 /// 也就是说，我们应该直接对当前的 Layer 进行 clip
@@ -74,8 +79,11 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
         const float radius = topLeftCornerRadiusX / density;
         self.cornerRadius = radius;
         self.masksToBounds = YES;
+        // 这一行非常重要 Kt 侧 restore 后可以直接从 clipRect 变为 clipRoundRect，不同类型的 clip 为互斥类型
+        self.mask = nil;
     } else {
         // case2: 4个圆角不一致
+        self.cornerRadius = 0;
         CAShapeLayer *shapeLayer = self.mask;
         if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
             shapeLayer = [CAShapeLayer layer];
@@ -102,6 +110,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
            right:(float)right
           bottom:(float)bottom
           clipOp:(TMMNativeDrawClipOp)clipOp {
+    self.cornerRadius = 0;
     CAShapeLayer *shapeLayer = self.mask;
     if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
         shapeLayer = [CAShapeLayer layer];
@@ -120,7 +129,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 
 - (void)clipPath:(TMMComposeNativePath *)path
           clipOp:(TMMNativeDrawClipOp)clipOp {
-
+    self.cornerRadius = 0;
     CAShapeLayer *shapeLayer = self.mask;
     if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
         shapeLayer = [CAShapeLayer layer];

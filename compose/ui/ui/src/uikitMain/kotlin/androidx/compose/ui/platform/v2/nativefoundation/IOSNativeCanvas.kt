@@ -34,4 +34,6 @@ interface IOSNativeCanvas : Canvas {
     fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
 
     fun applyRenderEffect(renderEffect: RenderEffect)
+
+    fun clearClip()
 }

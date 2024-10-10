@@ -71,6 +71,10 @@ class AdaptiveCanvas : IOSNativeCanvas {
         viewLayer.restore()
     }
 
+    override fun clearClip() {
+        viewLayer.clearClip()
+    }
+
     override fun saveLayer(bounds: Rect, paint: Paint) = Unit
 
     override fun translate(dx: Float, dy: Float) {
