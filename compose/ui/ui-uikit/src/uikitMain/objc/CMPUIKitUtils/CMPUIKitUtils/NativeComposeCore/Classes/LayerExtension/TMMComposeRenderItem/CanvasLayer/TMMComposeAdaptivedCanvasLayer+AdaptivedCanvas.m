@@ -115,7 +115,8 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     if (![shapeLayer isKindOfClass:[CAShapeLayer class]]) {
         shapeLayer = [CAShapeLayer layer];
     }
-    CGRect rect = CGRectMake(left, top, right - left, bottom - top);
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    CGRect rect = CGRectMake(left / density, top / density, (right - left) / density, (bottom - top) / density);
     UIBezierPath *path = [UIBezierPath bezierPathWithRect:rect];
     path.usesEvenOddFillRule = YES;
     shapeLayer.path = [path CGPath];
