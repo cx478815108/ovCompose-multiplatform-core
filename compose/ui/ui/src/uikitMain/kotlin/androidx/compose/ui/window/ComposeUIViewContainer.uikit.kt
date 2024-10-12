@@ -26,6 +26,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.EPSILON
 import androidx.compose.ui.SystemTheme
+import androidx.compose.ui.equalsRelaxed
 import androidx.compose.ui.graphics.traceAction
 import androidx.compose.ui.node.LargeDimension
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -164,6 +165,8 @@ class ComposeUIView(
 
     private var isWidthUnspecified = true
     private var isHeightUnspecified = true
+    private var isWidthMatchParent = false
+    private var isHeightMatchParent = false
 
     private var isContentInitialized = false
 
@@ -303,6 +306,13 @@ class ComposeUIView(
         }
     }
 
+    override fun didMoveToWindow() {
+        super.didMoveToWindow()
+
+        val sizeSpec = adjustViewSizeToMatchParent()
+        resizeRootView(sizeSpec)
+    }
+
     fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext =
         ComposeSceneContextImpl(platformContext)
 
@@ -373,49 +383,65 @@ class ComposeUIView(
             }
         }
         mediator.setLayout(SceneLayout.UseConstraintsToFillContainer)
-        adjustViewSizeWithContent()
+        val sizeSpec = adjustViewSizeWithContent()
+        sizeSpec?.updateFrom(adjustViewSizeToMatchParent())
+        resizeRootView(sizeSpec)
     }
 
-    private fun adjustViewSizeWithContent() {
-        val mediator = this.mediator ?: return
-        if (this.isWidthUnspecified || this.isHeightUnspecified) {
-            val size = mediator.calculateContentSize()
-            val density = windowContainer.systemDensity.density
+    private fun adjustViewSizeWithContent(): SizeSpec? {
+        val mediator = this.mediator ?: return null
+        if (!this.isWidthUnspecified && !this.isHeightUnspecified) return null
 
-            var newWidth: Double? = null
-            var newHeight: Double? = null
+        val size = mediator.calculateContentSize()
+        val density = windowContainer.systemDensity.density
 
-            if (isWidthUnspecified) {
-                newWidth = if (size.width == LargeDimension) {
-                    // width match parent
-                    superview?.frame?.useContents { this.size.width }
-                } else {
-                    size.width.toDouble() / density
-                }
+        val sizeSpec = SizeSpec()
+
+        if (isWidthUnspecified) {
+            if (size.width == LargeDimension) {
+                isWidthMatchParent = true
+            } else {
+                sizeSpec.width = size.width.toDouble() / density
             }
-            if (isHeightUnspecified) {
-                newHeight = if (size.height == LargeDimension) {
-                    // height match parent
-                    superview?.frame?.useContents { this.size.height }
-                } else {
-                    size.height.toDouble() / density
-                }
+        }
+        if (isHeightUnspecified) {
+            if (size.height == LargeDimension) {
+                isHeightMatchParent = true
+            } else {
+                sizeSpec.height = size.height.toDouble() / density
             }
+        }
+        return sizeSpec
+    }
 
-            if (newWidth != null || newHeight != null) {
-                frame.useContents {
-                    // Do not call this.setFrame to keep isWidthUnspecified and isHeightUnspecified
-                    // determined by outside.
-                    super.setFrame(
-                        CGRectMake(
-                            origin.x,
-                            origin.y,
-                            newWidth ?: this.size.width,
-                            newHeight ?: this.size.height
-                        )
+    private fun adjustViewSizeToMatchParent(): SizeSpec? {
+        if (!isWidthMatchParent && !isHeightMatchParent) return null
+        val sizeSpec = SizeSpec()
+        if (isWidthMatchParent) {
+            sizeSpec.width = superview?.frame?.useContents { this.size.width }
+        }
+        if (isHeightMatchParent) {
+            sizeSpec.height = superview?.frame?.useContents { this.size.height }
+        }
+        return sizeSpec
+    }
+
+    private fun resizeRootView(sizeSpec: SizeSpec?) {
+        if (sizeSpec?.width == null && sizeSpec?.height == null) return
+
+        frame.useContents {
+            // Do not call this.setFrame to keep isWidthUnspecified and isHeightUnspecified
+            // determined by outside.
+            if (!sizeSpec.isSameWith(this.size.width, this.size.height)) {
+                super.setFrame(
+                    CGRectMake(
+                        origin.x,
+                        origin.y,
+                        sizeSpec.width ?: this.size.width,
+                        sizeSpec.height ?: this.size.height
                     )
-                }
-                layoutIfNeeded()
+                )
+                setNeedsLayout()
             }
         }
     }
@@ -489,3 +515,19 @@ private fun getLayoutDirection() =
         UIUserInterfaceLayoutDirection.UIUserInterfaceLayoutDirectionRightToLeft -> LayoutDirection.Rtl
         else -> LayoutDirection.Ltr
     }
+
+private class SizeSpec(var width: Double? = null, var height: Double? = null) {
+    fun isSameWith(width: Double, height: Double): Boolean {
+        return this.width?.equalsRelaxed(width) != false || this.height?.equalsRelaxed(height) != false
+    }
+
+    fun updateFrom(other: SizeSpec?) {
+        other ?: return
+        width = other.width ?: width
+        height = other.height ?: height
+    }
+
+    override fun toString(): String {
+        return "SizeSpec($width ,$height)"
+    }
+}

@@ -15,17 +15,6 @@ internal class UIViewRedrawer(
 
     private val canvas = DumpComposeCanvas()
 
-    /**
-     * Immediately dispatch draw and block the thread until it's finished and presented on the screen.
-     */
-    fun drawSynchronously() {
-        if (caDisplayLink == null) {
-            return
-        }
-
-        draw(waitUntilCompletion = true, CACurrentMediaTime())
-    }
-
     override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
         if (!PerformanceTrace.enabled) {
             callbacks.render(canvas, targetTimestamp)

@@ -51,3 +51,7 @@ const val EPSILON = 0.00001F
 fun Float.equalsRelaxed(other: Float): Boolean {
     return abs(this - other) < EPSILON
 }
+
+fun Double.equalsRelaxed(other: Double): Boolean {
+    return abs(this - other) < EPSILON
+}

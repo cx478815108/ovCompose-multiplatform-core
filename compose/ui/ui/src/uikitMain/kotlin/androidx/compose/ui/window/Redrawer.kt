@@ -8,6 +8,7 @@ import platform.Foundation.NSRunLoop
 import platform.Foundation.NSRunLoopCommonModes
 import platform.Foundation.NSSelectorFromString
 import platform.Foundation.NSTimeInterval
+import platform.QuartzCore.CACurrentMediaTime
 import platform.QuartzCore.CADisplayLink
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
@@ -75,6 +76,8 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
         displayLinkConditions.isApplicationActive =
             UIApplication.sharedApplication.applicationState != UIApplicationState.UIApplicationStateBackground
 
+        // Wait for View to be laid out.
+        caDisplayLink.paused = true
         caDisplayLink.addToRunLoop(NSRunLoop.mainRunLoop, NSRunLoopCommonModes)
     }
 
@@ -96,6 +99,17 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
 
         applicationStateListener.dispose()
     }
+
+    /**
+     * Immediately dispatch draw and block the thread until it's finished and presented on the screen.
+     */
+    fun drawSynchronously() {
+        if (caDisplayLink == null) {
+            return
+        }
+        displayLinkConditions.isViewActive = true
+        draw(waitUntilCompletion = true, CACurrentMediaTime())
+    }
 }
 
 class DisplayLinkConditions(
@@ -105,6 +119,13 @@ class DisplayLinkConditions(
      * see [MetalRedrawer.needsProactiveDisplayLink]
      */
     var needsToBeProactive: Boolean = false
+        set(value) {
+            field = value
+
+            update()
+        }
+
+    var isViewActive: Boolean = false
         set(value) {
             field = value
 
@@ -149,7 +170,7 @@ class DisplayLinkConditions(
     }
 
     private fun update() {
-        val isUnpaused = isApplicationActive && (needsToBeProactive || scheduledRedrawsCount > 0)
+        val isUnpaused = isViewActive && isApplicationActive && (needsToBeProactive || scheduledRedrawsCount > 0)
         setPausedCallback(!isUnpaused)
     }
 

@@ -137,17 +137,6 @@ internal class MetalRedrawer(
         context.close()
     }
 
-    /**
-     * Immediately dispatch draw and block the thread until it's finished and presented on the screen.
-     */
-    fun drawSynchronously() {
-        if (caDisplayLink == null) {
-            return
-        }
-
-        draw(waitUntilCompletion = true, CACurrentMediaTime())
-    }
-
     override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
         check(NSThread.isMainThread)
 
