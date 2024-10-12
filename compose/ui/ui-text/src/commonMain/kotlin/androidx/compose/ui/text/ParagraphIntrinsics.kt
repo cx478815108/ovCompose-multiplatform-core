@@ -79,21 +79,14 @@ fun ParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>> = listOf(),
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
-    resourceLoader: Font.ResourceLoader,
-    constraints: Constraints = Constraints(
-        minWidth = 0,
-        minHeight = 0,
-        maxWidth = Int.MAX_VALUE,
-        maxHeight = Int.MAX_VALUE
-    )
+    resourceLoader: Font.ResourceLoader
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
     spanStyles = spanStyles,
     placeholders = placeholders,
     density = density,
-    fontFamilyResolver = createFontFamilyResolver(resourceLoader),
-    constraints
+    fontFamilyResolver = createFontFamilyResolver(resourceLoader)
 )
 
 fun ParagraphIntrinsics(
@@ -102,19 +95,12 @@ fun ParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>> = listOf(),
     placeholders: List<AnnotatedString.Range<Placeholder>> = listOf(),
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver,
-    constraints: Constraints = Constraints(
-        minWidth = 0,
-        minHeight = 0,
-        maxWidth = Int.MAX_VALUE,
-        maxHeight = Int.MAX_VALUE
-    )
+    fontFamilyResolver: FontFamily.Resolver
 ): ParagraphIntrinsics = ActualParagraphIntrinsics(
     text = text,
     style = style,
     spanStyles = spanStyles,
     placeholders = placeholders,
     density = density,
-    fontFamilyResolver = fontFamilyResolver,
-    constraints
+    fontFamilyResolver = fontFamilyResolver
 )

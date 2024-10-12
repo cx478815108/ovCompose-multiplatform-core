@@ -93,7 +93,10 @@
     UIImage *origin = [UIImage imageWithCGImage:imageRef];
     CIImage *inImage = [CIImage imageWithCGImage:imageRef];
 
-    CIVector *biasVector = [CIVector vectorWithX:_matrix[4] Y:_matrix[9] Z:_matrix[14] W:_matrix[19]];
+    CIVector *biasVector = [CIVector vectorWithX:_matrix[4] / 255
+                                               Y:_matrix[9] / 255
+                                               Z:_matrix[14] / 255
+                                               W:_matrix[19] / 255];
     CIFilter *filter = [CIFilter filterWithName:@"CIColorMatrix" withInputParameters:@{
             kCIInputImageKey: inImage,
             @"inputRVector": [CIVector vectorWithValues:_matrix count:4],

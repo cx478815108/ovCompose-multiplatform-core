@@ -239,9 +239,7 @@ internal class ParagraphLayoutCache(
      *
      * After calling paragraphIntrinsics is cached.
      */
-    private fun setLayoutDirection(layoutDirection: LayoutDirection,
-                                   constraints: Constraints = Constraints.fixed(Int.MAX_VALUE,Int.MAX_VALUE)
-    ): ParagraphIntrinsics {
+    private fun setLayoutDirection(layoutDirection: LayoutDirection): ParagraphIntrinsics {
         val localIntrinsics = paragraphIntrinsics
         val intrinsics = if (
             localIntrinsics == null ||
@@ -253,8 +251,7 @@ internal class ParagraphLayoutCache(
                 text = text,
                 style = resolveDefaults(style, layoutDirection),
                 density = density!!,
-                fontFamilyResolver = fontFamilyResolver,
-                constraints = constraints
+                fontFamilyResolver = fontFamilyResolver
             )
         } else {
             localIntrinsics
@@ -273,7 +270,7 @@ internal class ParagraphLayoutCache(
         constraints: Constraints,
         layoutDirection: LayoutDirection
     ): Paragraph {
-        val localParagraphIntrinsics = setLayoutDirection(layoutDirection, constraints)
+        val localParagraphIntrinsics = setLayoutDirection(layoutDirection)
 
         return Paragraph(
             paragraphIntrinsics = localParagraphIntrinsics,

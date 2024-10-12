@@ -38,16 +38,14 @@ internal actual fun ActualParagraphIntrinsics(
     spanStyles: List<Range<SpanStyle>>,
     placeholders: List<Range<Placeholder>>,
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver,
-    constraints: Constraints
+    fontFamilyResolver: FontFamily.Resolver
 ): ParagraphIntrinsics = platformParagraphFactory?.createParagraphIntrinsics(
     text,
     style,
     spanStyles,
     placeholders,
     density,
-    fontFamilyResolver,
-    constraints
+    fontFamilyResolver
 ) ?: SkiaParagraphIntrinsics(
     text,
     style,

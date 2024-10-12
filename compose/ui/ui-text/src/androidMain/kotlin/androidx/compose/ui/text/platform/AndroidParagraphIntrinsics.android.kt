@@ -181,8 +181,7 @@ internal actual fun ActualParagraphIntrinsics(
     spanStyles: List<AnnotatedString.Range<SpanStyle>>,
     placeholders: List<AnnotatedString.Range<Placeholder>>,
     density: Density,
-    fontFamilyResolver: FontFamily.Resolver,
-    constraints: Constraints
+    fontFamilyResolver: FontFamily.Resolver
 ): ParagraphIntrinsics = AndroidParagraphIntrinsics(
     text = text,
     style = style,

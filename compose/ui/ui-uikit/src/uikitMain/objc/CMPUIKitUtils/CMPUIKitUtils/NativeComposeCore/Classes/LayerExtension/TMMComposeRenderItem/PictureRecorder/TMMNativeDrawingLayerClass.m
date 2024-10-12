@@ -16,6 +16,7 @@
 Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
     switch (type) {
         case TMMNativeDrawingTypeShaderRect:
+        case TMMNativeDrawingTypeShaderCircle:
             return [TMMNativeComposeGradientLayer class];
         case TMMNativeDrawingTypeLine:
             return [TMMNativeLineLayer class];

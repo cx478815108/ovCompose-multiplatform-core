@@ -103,19 +103,23 @@ internal actual fun ActualImageShader(
     tileModeX: TileMode,
     tileModeY: TileMode
 ): Shader {
-    return PlatformShader(
-        nativeShader = if (EnableIosRenderLayerV2) {
-            NativeShaderFactory().makeImageShader(
+    // 现在缺少了ImageShader，先解决crash问题，后续补充能力
+    return if (EnableIosRenderLayerV2) {
+        PlatformShader(
+            nativeShader = NativeShaderFactory().makeImageShader(
                 image,
                 tileModeX,
                 tileModeY
             )
-        } else null,
-        skiaShader = image.asSkiaBitmap().makeShader(
-            tileModeX.toSkiaTileMode(),
-            tileModeY.toSkiaTileMode()
         )
-    )
+    } else {
+        PlatformShader(
+            skiaShader = image.asSkiaBitmap().makeShader(
+                tileModeX.toSkiaTileMode(),
+                tileModeY.toSkiaTileMode()
+            )
+        )
+    }
 }
 
 private fun List<Color>.toIntArray(): IntArray =

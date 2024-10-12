@@ -90,8 +90,7 @@ interface PlatformParagraphFactory {
         spanStyles: List<Range<SpanStyle>>,
         placeholders: List<Range<Placeholder>>,
         density: Density,
-        fontFamilyResolver: FontFamily.Resolver,
-        constraints: Constraints
+        fontFamilyResolver: FontFamily.Resolver
     ): ParagraphIntrinsics?
 }
 

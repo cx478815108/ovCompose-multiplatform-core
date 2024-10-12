@@ -31,8 +31,12 @@ class IOSParagraphIntrinsics(
     private val placeholders: List<Range<Placeholder>>,
     val density: Density,
     private val fontFamilyResolver: FontFamily.Resolver,
-    constraints: Constraints
 ) : ParagraphIntrinsics {
+
+    companion object {
+        // Compose允许的最大宽度与高度
+        private const val MAX_BOUNDS = ((1 shl 24) - 1).toFloat()
+    }
 
     internal val nativeParagraph: ITMMComposeTextProtocol = TMMComposeTextCreate()
 
@@ -42,8 +46,8 @@ class IOSParagraphIntrinsics(
     internal val localSize: Point by lazy {
         nativeParagraph.measureAndLayout(
             style.toTMMComposeTextAttributes(text),
-            constraints.maxWidth.toFloat(),
-            constraints.maxHeight.toFloat()
+            MAX_BOUNDS,
+            MAX_BOUNDS
         ).useContents {
             Point(
                 x.toFloat() * density.density,

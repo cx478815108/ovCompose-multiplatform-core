@@ -62,8 +62,7 @@ internal fun injectForCompose() {
             spanStyles: List<AnnotatedString.Range<SpanStyle>>,
             placeholders: List<AnnotatedString.Range<Placeholder>>,
             density: Density,
-            fontFamilyResolver: FontFamily.Resolver,
-            constraints: Constraints
+            fontFamilyResolver: FontFamily.Resolver
         ): ParagraphIntrinsics? =
             if (EnableIosRenderLayerV2 && EnableIOSParagraph) IOSParagraphIntrinsics(
                 text,
@@ -71,8 +70,7 @@ internal fun injectForCompose() {
                 spanStyles,
                 placeholders,
                 density,
-                fontFamilyResolver,
-                constraints
+                fontFamilyResolver
             ) else null
     }
 }

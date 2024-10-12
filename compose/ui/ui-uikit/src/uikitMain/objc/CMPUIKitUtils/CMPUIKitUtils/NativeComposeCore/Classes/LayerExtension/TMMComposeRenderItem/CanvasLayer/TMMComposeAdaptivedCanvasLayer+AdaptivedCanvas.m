@@ -313,6 +313,11 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
            centerY:(float)centerY
             radius:(float)radius
              paint:(TMMComposeNativePaint *)paint {
+    TMMNativeBasicShader *shader = [paint shader];
+    TMMNativeDrawingType drawingType = shader
+                                       ? TMMNativeDrawingTypeShaderCircle
+                                       : TMMNativeDrawingTypeCircle;
+
     const CGFloat originX = self.translateX;
     const CGFloat originY = self.translateY;
     const CGFloat originWidth = CGRectGetWidth(self.frame);
@@ -324,7 +329,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     const TMMNativeDrawPaintingStyle paintStyle = [paint style];
     const CGFloat strokeWidth = [paint strokeWidth];
     UIColor *paintColor = [paint colorFromColorValue];
-    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeCircle, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+    TMMPictureRecorderAddCommand(self.pictureRecorder, drawingType, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                 TMMNativeCircleLayer * _Nonnull layerForDrawing) {
 
         const CGFloat density = TMMComposeCoreDeviceDensity();
@@ -336,12 +341,38 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                                              originHeight - y);
 
         layerForDrawing.frame = layerFrame;
-        [layerForDrawing drawWithCenterX:centerX
-                                 centerY:centerY
-                                  radius:radius
-                              paintColor:paintColor
-                              paintStyle:paintStyle
-                             strokeWidth:strokeWidth];
+        if (!shader) {
+            [layerForDrawing drawWithCenterX:centerX
+                                     centerY:centerY
+                                      radius:radius
+                                  paintColor:paintColor
+                                  paintStyle:paintStyle
+                                 strokeWidth:strokeWidth];
+        } else {
+            [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
+            // 初始化圆形遮罩
+            CAShapeLayer *circleMask = layerForDrawing.mask;
+            if (![circleMask isKindOfClass:[CAShapeLayer class]]) {
+                circleMask = [CAShapeLayer layer];
+            }
+
+            // 创建一个圆形路径
+            UIBezierPath * circlePath = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(
+                    0,
+                    0,
+                    radius * 2 / density,
+                    radius * 2 / density
+            )];
+
+            // 设置 mask 的路径
+            circleMask.path = circlePath.CGPath;
+
+            // 设置居中 position
+            circleMask.position = CGPointMake(x, y);
+
+            // 将圆形遮罩应用到 layerForDrawing
+            layerForDrawing.mask = circleMask;
+        }
     });
 }
 
