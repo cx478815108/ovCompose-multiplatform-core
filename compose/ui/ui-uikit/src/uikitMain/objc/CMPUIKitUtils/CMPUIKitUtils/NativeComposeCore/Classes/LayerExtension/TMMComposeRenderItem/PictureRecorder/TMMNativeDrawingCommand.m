@@ -47,6 +47,8 @@
     command->_sequenceId = sequenceId;
     command->_updateHash = updateHash;
     command->_updateBlock = updateBlock;
+    // 这里 hidden = NO，原因参见 - (void)removeDrawingLayer 里面的注释
+    layer.hidden = NO;
     return command;
 }
 
@@ -117,7 +119,14 @@
 - (void)removeDrawingLayer {
     // TODO 进入全局缓存池
     CALayer *layerForDrawing = _layerFromCreated ?: _layerFromOutside;
-    // hidden 的速度要快于 removeFromSuperlayer
+    /*
+     hidden 的速度要快于 removeFromSuperlayer
+     当前 hidden 的 layer 可能是通过 PictureRecorder 的 addDrawLayerCommand 添加的 layer，
+     这种类型如果在 diff 的过程中发生 TMMNativeDrawingCommand 被删除的操作，则会调用到这里然后 layer 被置为 hidden。
+     虽此时 TMMNativeDrawingCommand 会执行 dealloc ，但 addDrawLayerCommand 传入的 layer 是在 Kt 侧持有的，本身并不会被回收。
+     在 Modifer.alpha 变化的时候，layer 会给到新的 TMMNativeDrawingCommand 去展示，但是此时 layer 被 hidden 了，因此需要在
+     TMMNativeDrawingCommand 的对应的构造方法中置为 YES
+     */
     layerForDrawing.hidden = YES;
 }
 
