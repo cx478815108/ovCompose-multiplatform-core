@@ -119,6 +119,8 @@ class ComposeUIView(
     private val layers: MutableList<UIViewComposeSceneLayer> = mutableListOf()
     private val layoutDirection get() = getLayoutDirection()
 
+    private var isPresent = false
+
     @OptIn(ExperimentalComposeApi::class)
     private val windowContainer: UIView
         get() = if (configuration.platformLayers) { window ?: this } else this
@@ -256,33 +258,47 @@ class ComposeUIView(
         }
     }
 
-    private fun viewWillAppear(animated: Boolean) {
+    private fun viewWillAppear() {
         createMediatorIfNeeded()
-        configuration.delegate.viewWillAppear(animated)
+        configuration.delegate.viewWillAppear(false)
     }
 
-    fun viewDidAppear(animated: Boolean) {
-        mediator?.viewDidAppear(animated)
+    fun appear() {
+        if (isPresent) return
+        isPresent = true
+
+        viewDidAppear()
+    }
+
+    private fun viewDidAppear() {
+        mediator?.viewDidAppear(false)
         layers.fastForEach {
-            it.viewDidAppear(animated)
+            it.viewDidAppear(false)
         }
 
         updateWindowContainer()
 
-        configuration.delegate.viewDidAppear(animated)
+        configuration.delegate.viewDidAppear(false)
         viewLifecycle.viewDidAppear()
     }
 
-    private fun viewWillDisappear(animated: Boolean) {
-        mediator?.viewWillDisappear(animated)
+    private fun viewWillDisappear() {
+        mediator?.viewWillDisappear(false)
         layers.fastForEach {
-            it.viewWillDisappear(animated)
+            it.viewWillDisappear(false)
         }
-        configuration.delegate.viewWillDisappear(animated)
+        configuration.delegate.viewWillDisappear(false)
     }
 
-    fun viewDidDisappear(animated: Boolean) {
-        configuration.delegate.viewDidDisappear(animated)
+    fun disappear() {
+        if (!isPresent) return
+        isPresent = false
+
+        viewDidDisappear()
+    }
+
+    private fun viewDidDisappear() {
+        configuration.delegate.viewDidDisappear(false)
         viewLifecycle.viewDidDisappear()
     }
 
@@ -290,9 +306,9 @@ class ComposeUIView(
         super.willMoveToSuperview(newSuperview)
 
         if (newSuperview == null) {
-            viewWillDisappear(false)
+            viewWillDisappear()
         } else {
-            viewWillAppear(false)
+            viewWillAppear()
         }
     }
 
@@ -300,9 +316,9 @@ class ComposeUIView(
         super.didMoveToSuperview()
 
         if (superview == null) {
-            viewDidDisappear(false)
+            viewDidDisappear()
         } else {
-            viewDidAppear(false)
+            viewDidAppear()
         }
     }
 
