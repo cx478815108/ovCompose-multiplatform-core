@@ -26,6 +26,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
+import androidx.compose.ui.interop.LocalUIView
 import androidx.compose.ui.interop.LocalUIViewController
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
@@ -498,6 +499,7 @@ internal fun ProvideContainerCompositionLocals(
     CompositionLocalProvider(
         // Crucial to make this lazy, for ViewController is not present util UIView attached.
         LocalUIViewController providesLazy lazy { viewController },
+        LocalUIView provides view,
         LocalInterfaceOrientation provides interfaceOrientationState.value,
         LocalSystemTheme provides systemThemeState.value,
         LocalRenderBackend provides renderBackend,
