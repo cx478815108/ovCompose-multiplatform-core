@@ -467,6 +467,9 @@ internal class ComposeSceneMediator(
         renderingComponent.dispose()
         interactionView.dispose()
         rootView.removeFromSuperview()
+        // 漏掉 interactionView 和 renderingView 的 removeFromSuperview() 调用将会导致整个 vc 内存泄漏
+        interactionView.removeFromSuperview()
+        renderingView.removeFromSuperview()
         scene.close()
         // After scene is disposed all UIKit interop actions can't be deferred to be synchronized with rendering
         // Thus they need to be executed now.

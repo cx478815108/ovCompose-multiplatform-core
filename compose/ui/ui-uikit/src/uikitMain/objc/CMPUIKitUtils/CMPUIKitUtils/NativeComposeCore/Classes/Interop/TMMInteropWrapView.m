@@ -11,8 +11,8 @@ NSInteger const gTMMInteractionViewTag = 1008611;
 
 @interface InteropWarpPanGestureRecognizer : UIPanGestureRecognizer
 
-@property (nonatomic, strong) UIView *responderView;
-@property (nonatomic, strong) UIView *interActionView;
+@property (nonatomic, weak) UIView *responderView;
+@property (nonatomic, weak) UIView *interActionView;
 
 - (instancetype)initWithResponder:(UIView *)responderView;
 
