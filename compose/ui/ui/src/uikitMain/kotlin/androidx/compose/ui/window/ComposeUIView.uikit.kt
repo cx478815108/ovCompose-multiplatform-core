@@ -18,28 +18,12 @@ package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.uikit.ComposeUIViewConfiguration
-import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 
 fun ComposeUIView(content: @Composable () -> Unit): ComposeUIView =
     ComposeUIView(configure = {}, content = content)
 
 fun ComposeUIView(
     configure: ComposeUIViewConfiguration.() -> Unit = {},
-    content: @Composable () -> Unit
-): ComposeUIView = ComposeUIView(
-    configuration = ComposeUIViewConfiguration().apply(configure),
-    content = content,
-)
-
-@Deprecated("Use ComposeUIView(ComposeUIViewConfiguration.() -> Unit, @Composable () -> Unit) instead.",
-    ReplaceWith(
-        "ComposeUIView(configuration = ComposeUIViewConfiguration().apply(configure), content = content)",
-        "androidx.compose.ui.window.ComposeUIView",
-        "androidx.compose.ui.uikit.ComposeUIViewConfiguration"
-    )
-)
-fun ComposeUIView(
-    configure: ComposeUIViewControllerConfiguration.() -> Unit = {},
     content: @Composable () -> Unit
 ): ComposeUIView = ComposeUIView(
     configuration = ComposeUIViewConfiguration().apply(configure),
