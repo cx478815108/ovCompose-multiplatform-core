@@ -13,6 +13,7 @@
 #import "TMMComposeAdaptivedCanvasView.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMNativeBasicShader.h"
+#import "TMMComposeNativeColorFilter.h"
 
 inline float TMMComposeCoreDeviceDensity(void) {
     static float density = 0;
@@ -35,8 +36,13 @@ inline uint64_t TMMNativeDataHashFromPaint(TMMComposeNativePaint *paint) {
     if([paint.shader isKindOfClass:TMMNativeBasicShader.class]) {
         shaderHash = [paint.shader propertyHash];
     }
+    
+    CGFloat colorFilterHash = 0;
+    if ([paint.colorFilter isKindOfClass:[TMMComposeNativeColorFilter class]]) {
+        colorFilterHash = [paint.colorFilter hash];
+    }
 
-    const float floats[10] = {
+    const float floats[11] = {
         [paint alpha],
         [paint strokeWidth],
         [paint strokeMiterLimit],
@@ -46,7 +52,8 @@ inline uint64_t TMMNativeDataHashFromPaint(TMMComposeNativePaint *paint) {
         (float)[paint strokeCap],
         (float)[paint strokeJoin],
         (float)[paint filterQuality],
-        (float)shaderHash
+        (float)shaderHash,
+        (float)colorFilterHash
     };
     uint64_t hash = TMMFNVHash(floats, sizeof(floats));
     hash ^= [paint colorValue];

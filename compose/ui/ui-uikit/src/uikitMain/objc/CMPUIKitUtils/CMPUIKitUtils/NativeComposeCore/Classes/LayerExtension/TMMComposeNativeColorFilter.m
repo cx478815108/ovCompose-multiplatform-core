@@ -38,7 +38,7 @@
     self = [super init];
     if (self) {
         // 初始化颜色矩阵
-        CGFloat initialMatrix[20] = {
+        static CGFloat initialMatrix[20] = {
             1.f, 0.f, 0.f, 0.f, 0.f,  // Red
             0.f, 1.f, 0.f, 0.f, 0.f,  // Green
             0.f, 0.f, 1.f, 0.f, 0.f,  // Blue
@@ -475,6 +475,20 @@
             size.width / density,
             size.height / density
     );
+}
+
+- (NSUInteger)hash {
+    static CGFloat matrix[20] = {0};
+    const uint64_t hashMatrix = TMMFNVHash(_matrix, sizeof(matrix));
+    const float floats[6] = {
+        (float)_type,
+        (float)_colorValue,
+        (float)_blendMode,
+        (float)_multiply,
+        (float)_add,
+        (float)hashMatrix
+    };
+    return TMMFNVHash(floats, sizeof(floats));
 }
 
 @end
