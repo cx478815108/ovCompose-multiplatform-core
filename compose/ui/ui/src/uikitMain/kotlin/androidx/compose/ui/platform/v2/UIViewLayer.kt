@@ -4,7 +4,6 @@ import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.boundingRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
@@ -13,7 +12,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.DefaultCameraDistance
 import androidx.compose.ui.graphics.DefaultShadowColor
 import androidx.compose.ui.graphics.Fields
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
@@ -29,6 +27,7 @@ import androidx.compose.ui.platform.isInOutline
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 import androidx.compose.ui.toCGRect
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -40,10 +39,7 @@ import platform.CoreGraphics.CGColorCreateSRGB
 import platform.CoreGraphics.CGPathCreateWithRect
 import platform.CoreGraphics.CGPathCreateWithRoundedRect
 import platform.CoreGraphics.CGPathRef
-import platform.CoreGraphics.CGPointMake
-import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGSizeMake
-import platform.QuartzCore.CALayer
+import platform.UIKit.UIColor
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
 import kotlin.math.abs
@@ -92,13 +88,12 @@ internal class UIViewLayer(
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
     val canvas = AdaptiveCanvas()
-
-    val view: UIView = canvas.view
+    val viewProxy: TMMCanvasViewProxy = canvas.viewProxy
 
     private var isInvalidated = true
 
     init {
-        this.view.clipsToBounds = true
+        this.viewProxy.setClipsToBounds(true)
 
         if (DEBUG) setupDebugView()
     }
@@ -108,12 +103,12 @@ internal class UIViewLayer(
         idLabel.text = "$id"
         idLabel.font = idLabel.font.fontWithSize(8.0)
         idLabel.sizeToFit()
-        this.view.addSubview(idLabel)
+        this.viewProxy.addSubview(idLabel)
     }
 
     override fun destroy() {
         isDestroyed = true
-        this.view.removeFromSuperview()
+        this.viewProxy.removeFromSuperview()
         onDestroy()
     }
 
@@ -126,12 +121,12 @@ internal class UIViewLayer(
             this.size = size
             outlineCache.size = size
 
-            val layerWidth = (size.width / density.density).toDouble()
-            val layerHeight = (size.height / density.density).toDouble()
+            val layerWidth = (size.width / density.density)
+            val layerHeight = (size.height / density.density)
             // IMPORTANT: set bounds instead of frame to work with transform3D properly.
             // Frame should be ignored when transform is applied.
             // Likely, we update the position of view by updating its center property.
-            view.setBounds(CGRectMake(0.0, 0.0, layerWidth, layerHeight))
+            viewProxy.setBounds(0.0f, 0.0f, layerWidth, layerHeight)
             updateLayerCenter()
             updateMatrix()
             invalidate()
@@ -149,13 +144,13 @@ internal class UIViewLayer(
 
     private fun updateLayerCenter() {
         val centerX = transformOrigin.pivotFractionX * size.width
-        val centerPositionX = ((position.x + centerX) / density.density).toDouble()
+        val centerPositionX = ((position.x + centerX) / density.density)
         val centerY = transformOrigin.pivotFractionY * size.height
-        val centerPositionY = ((position.y + centerY) / density.density).toDouble()
+        val centerPositionY = ((position.y + centerY) / density.density)
 
         // IMPORTANT: updating the position of view with center rather than frame
         // to respect the transformation applied in [updateMatrix].
-        view.setCenter(CGPointMake(centerPositionX, centerPositionY))
+        viewProxy.setCenter(centerPositionX, centerPositionY)
     }
 
     override fun mapOffset(point: Offset, inverse: Boolean): Offset {
@@ -225,7 +220,7 @@ internal class UIViewLayer(
             updateMatrix()
         }
         mutatedFields = scope.mutatedFields
-        this.view.alpha = scope.alpha.toDouble()
+        this.viewProxy.setAlpha(scope.alpha)
         updateShadow()
     }
 
@@ -268,11 +263,8 @@ internal class UIViewLayer(
         matrix[0, 2] = 0f
         matrix[1, 2] = 0f
         matrix[3, 2] = 0f
+        this.viewProxy.setAnchorPoint(transformOrigin.pivotFractionX, transformOrigin.pivotFractionY)
 
-        this.view.layer.anchorPoint = CGPointMake(
-            transformOrigin.pivotFractionX.toDouble(),
-            transformOrigin.pivotFractionY.toDouble()
-        )
         // 将Matrix参数传递到OC侧计算矩阵
         canvas.applyTransformMatrix(
             rotationX,
@@ -303,10 +295,10 @@ internal class UIViewLayer(
         }
 
         if (canvas is IOSNativeCanvas) {
-            canvas.drawLayer(view.layer)
+            canvas.drawLayerWithNativeCanvas(this.canvas)
         } else {
             // Basically, this only happens to the direct child view of the root view.
-            view.superview?.bringSubviewToFront(view)
+            viewProxy.bringSelfToFront()
         }
     }
 
@@ -387,40 +379,33 @@ internal class UIViewLayer(
                 else -> return
             }
 
-            view.layer.apply {
-                shadowColor = CGColorCreateSRGB(
+            this.viewProxy.setShadow(
+                shadowOpacity = 0.2f,
+                shadowRadius = minOf(shadowElevation.toDouble() / density, 10.0).toFloat(),
+                shadowOffsetX =  0.0f,
+                shadowOffsetY =  0.0f,
+                shadowPath = path,
+                shadowColor = UIColor.colorWithRed(
                     ambientShadowColor.red.toDouble(),
                     ambientShadowColor.green.toDouble(),
                     ambientShadowColor.blue.toDouble(),
                     ambientShadowColor.alpha.toDouble()
                 )
-
-                shadowPath = path
-                shadowOffset = CGSizeMake(0.0, 0.0)
-                shadowOpacity = 0.2f
-                // Android & Skia calculate shadow according to the z position (i.e. elevation) of the view.
-                // We mimic this behaviour with shadowRadius on iOS.
-                shadowRadius = minOf(shadowElevation.toDouble() / density, 10.0)
-            }
-
+            )
             CFRelease(path)
         } else {
-            view.layer.shadowOpacity = 0f
+            this.viewProxy.clearLayerShadowOpacity()
         }
     }
 
     override fun setPlaced(isPlaced: Boolean) {
-        this.view.setHidden(!isPlaced)
+        this.viewProxy.setHidden(!isPlaced)
     }
 
     override fun updateParentLayer(layer: OwnedLayer?) {
         val superLayer = layer as? UIViewLayer
-        val superView = superLayer?.view ?: rootView
-        if (superView != this.view.superview) {
-            this.view.removeFromSuperview()
-            superView.addSubview(this.view)
-            superLayer?.let { didUpdateParentLayer(it) }
-        }
+        viewProxy.updateParentLayerWithParentProxy(superLayer?.viewProxy, rootView)
+        superLayer?.let { didUpdateParentLayer(it) }
     }
 
     private fun didUpdateParentLayer(superLayer: UIViewLayer) {

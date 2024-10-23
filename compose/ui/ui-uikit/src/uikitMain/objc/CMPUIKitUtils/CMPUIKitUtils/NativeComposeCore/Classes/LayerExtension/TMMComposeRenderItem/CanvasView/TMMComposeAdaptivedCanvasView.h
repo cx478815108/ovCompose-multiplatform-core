@@ -15,9 +15,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMComposeAdaptivedCanvasView : UIView
 
-/// 获取里面的 canvas
-- (TMMComposeAdaptivedCanvasLayer <TMMNativeComposeAdaptivedCanvas> *)adaptivedCanvas;
-
 /// 使用Matrix变换UIView的矩阵，还原Compose中的Matrix操作
 - (void)applyTransformMatrix:(float)rotationX
                    rotationY:(float)rotationY

@@ -79,7 +79,7 @@ private class UIViewLayerModifier(
     }
 
     private fun dispatchViewCallback() {
-        (requireCoordinator(Nodes.Layout).wrapped?.layer as? UIViewLayer)?.view?.let(viewCallback)
+        (requireCoordinator(Nodes.Layout).wrapped?.layer as? UIViewLayer)?.viewProxy?.view()?.let(viewCallback)
     }
 
     override fun toString(): String = buildString {

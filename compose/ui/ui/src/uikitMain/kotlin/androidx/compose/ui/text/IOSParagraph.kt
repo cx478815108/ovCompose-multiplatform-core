@@ -330,7 +330,7 @@ open class IOSParagraph(
         blendMode: BlendMode
     ) {
         val adaptiveCanvas = canvas as AdaptiveCanvas
-        nativeParagraph.paint(adaptiveCanvas.view, color.value)
+        nativeParagraph.paintWithColor(color.value)
         adaptiveCanvas.drawLayer(nativeParagraph as CALayer)
     }
 
@@ -345,7 +345,7 @@ open class IOSParagraph(
     ) {
         val adaptiveCanvas = canvas as AdaptiveCanvas
         // TODO: Brush是类似LinearGradient的渐变色，待支持
-        nativeParagraph.paint(adaptiveCanvas.view, Color.Red.value)
+        nativeParagraph.paintWithColor(Color.Red.value)
         adaptiveCanvas.drawLayer(nativeParagraph as CALayer)
     }
 }

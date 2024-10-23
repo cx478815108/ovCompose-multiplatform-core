@@ -6,6 +6,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @class TMMComposeAdaptivedCanvasView;
+@class TMMCanvasViewProxy;
 
 @protocol ITMMComposeText <NSObject>
 
@@ -22,6 +23,8 @@ NS_ASSUME_NONNULL_BEGIN
 /// 将文本绘制到TMMComposeText上
 - (void)paint:(TMMComposeAdaptivedCanvasView *)view
         color:(uint64_t)color;
+
+- (void)paintWithColor:(uint64_t)color;
 
 /// 获取第一行文本的baseline
 - (CGFloat)getFirstBaseline;

@@ -18,11 +18,9 @@ import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Vertices
 import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.kLog
-import androidx.compose.ui.uikit.utils.TMMComposeAdaptivedCanvasLayer
-import androidx.compose.ui.uikit.utils.TMMComposeAdaptivedCanvasView
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
 import androidx.compose.ui.uikit.utils.TMMComposeMemoryCache
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
-import androidx.compose.ui.uikit.utils.TMMNativeComposeAdaptivedCanvasProtocol
 import androidx.compose.ui.uikit.utils.TMMNativeDrawClipOp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -56,62 +54,58 @@ private const val DEBUG = false
 @HiddenFromObjC
 class AdaptiveCanvas : IOSNativeCanvas {
 
-    override val view: TMMComposeAdaptivedCanvasView = TMMComposeAdaptivedCanvasView()
-
-    // ⚠️这一行不要有变动，不能改为 get() 否则会 crash，原因需要后续继续追踪
-    // 详细数据在这里 https://doc.weixin.qq.com/slide/p3_AP4A4QYkACkTUI1p3JfTDOKk1xUyJ?scode=AJEAIQdfAAoTsEiArdAP4A4QYkACk
-    private val viewLayer = view.adaptivedCanvas() as TMMNativeComposeAdaptivedCanvasProtocol
-    private val nativePaint = (viewLayer as TMMComposeAdaptivedCanvasLayer).paint
+    val viewProxy = TMMCanvasViewProxy()
+    private val nativePaint = viewProxy.paint()
 
     override fun save() {
-        viewLayer.save()
+        viewProxy.save()
     }
 
     override fun restore() {
-        viewLayer.restore()
+        viewProxy.restore()
     }
 
     override fun clearClip() {
-        viewLayer.clearClip()
+        viewProxy.clearClip()
     }
 
     override fun saveLayer(bounds: Rect, paint: Paint) = Unit
 
     override fun translate(dx: Float, dy: Float) {
-        if (DEBUG) kLog("AdaptiveCanvas:${viewLayer} translate dx:${dx} dy:${dy}")
-        viewLayer.translate(dx, dy)
+        if (DEBUG) kLog("AdaptiveCanvas:${viewProxy} translate dx:${dx} dy:${dy}")
+        viewProxy.translate(dx, dy)
     }
 
     override fun scale(sx: Float, sy: Float) {
-        if (DEBUG) kLog("AdaptiveCanvas:${viewLayer} scale sx:${sx} sy:${sy}")
-        viewLayer.scale(sx, sy)
+        if (DEBUG) kLog("AdaptiveCanvas:${viewProxy} scale sx:${sx} sy:${sy}")
+        viewProxy.scale(sx, sy)
     }
 
     override fun rotate(degrees: Float) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} rotate degrees:${degrees}")
+            kLog("viewLayer:${viewProxy} rotate degrees:${degrees}")
         }
-        viewLayer.rotate(degrees)
+        viewProxy.rotate(degrees)
     }
 
     override fun skew(sx: Float, sy: Float) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} skew sx:${sx} sy:${sy}")
+            kLog("viewLayer:${viewProxy} skew sx:${sx} sy:${sy}")
         }
-        viewLayer.skew(sx = sx, sy = sy)
+        viewProxy.skew(sx = sx, sy = sy)
     }
 
     override fun concat(matrix: Matrix) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} concat matrix:${matrix}")
+            kLog("viewLayer:${viewProxy} concat matrix:${matrix}")
         }
     }
 
     override fun clipRect(left: Float, top: Float, right: Float, bottom: Float, clipOp: ClipOp) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} clipRect left:${left} top:${top} right:${right} bottom:${bottom} clipOp:${clipOp}")
+            kLog("viewLayer:${viewProxy} clipRect left:${left} top:${top} right:${right} bottom:${bottom} clipOp:${clipOp}")
         }
-        viewLayer.clipRect(
+        viewProxy.clipRect(
             left = left,
             top = top,
             right = right,
@@ -121,25 +115,29 @@ class AdaptiveCanvas : IOSNativeCanvas {
     }
 
     override fun onPreDraw() {
-        viewLayer.beginDraw()
+        viewProxy.beginDraw()
     }
 
     override fun drawLayer(layer: CALayer) {
-        viewLayer.drawLayer(layer)
+        viewProxy.drawLayer(layer)
+    }
+
+    override fun drawLayerWithNativeCanvas(nativeCanvas: IOSNativeCanvas) {
+        viewProxy.drawLayerWithSubproxy((nativeCanvas as AdaptiveCanvas).viewProxy)
     }
 
     override fun onPostDraw() {
-        viewLayer.finishDraw()
+        viewProxy.finishDraw()
     }
 
     override fun clipRoundRect(rect: RoundRect) {
-        if (DEBUG) kLog("AdaptiveCanvas:${viewLayer} clipRoundRect:${rect}")
+        if (DEBUG) kLog("AdaptiveCanvas:${viewProxy} clipRoundRect:${rect}")
         if (rect.topLeftCornerRadius.greaterThen(CornerRadius.Zero) ||
             rect.topRightCornerRadius.greaterThen(CornerRadius.Zero) ||
             rect.bottomLeftCornerRadius.greaterThen(CornerRadius.Zero) ||
             rect.bottomRightCornerRadius.greaterThen(CornerRadius.Zero)
         ) {
-            viewLayer.clipRoundRect(
+            viewProxy.clipRoundRect(
                 left = rect.left,
                 top = rect.top,
                 right = rect.right,
@@ -158,10 +156,10 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun clipPath(path: Path, clipOp: ClipOp) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} clipPath path:${path} clipOp:${clipOp}")
+            kLog("viewLayer:${viewProxy} clipPath path:${path} clipOp:${clipOp}")
         }
         val nativePath = path as? NativePathImpl ?: return
-        viewLayer.clipPath(
+        viewProxy.clipPath(
             path = nativePath.nativeRef,
             clipOp = clipOp.asNativeEnum()
         )
@@ -169,10 +167,10 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun drawLine(p1: Offset, p2: Offset, paint: Paint) {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} drawLine p1:${p1} p2:${p2} paint:${paint}")
+            kLog("viewLayer:${viewProxy} drawLine p1:${p1} p2:${p2} paint:${paint}")
         }
         nativePaint.sync(paint)
-        viewLayer.drawLine(
+        viewProxy.drawLine(
             pointX1 = p1.x,
             pointY1 = p1.y,
             pointX2 = p2.x,
@@ -183,7 +181,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun drawRect(left: Float, top: Float, right: Float, bottom: Float, paint: Paint) {
         nativePaint.sync(paint)
-        viewLayer.drawRect(
+        viewProxy.drawRect(
             left = left,
             top = top,
             right = right,
@@ -202,7 +200,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
         paint: Paint
     ) {
         nativePaint.sync(paint)
-        viewLayer.drawRoundRect(
+        viewProxy.drawRoundRect(
             left = left,
             top = top,
             right = right,
@@ -220,7 +218,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
     override fun drawCircle(center: Offset, radius: Float, paint: Paint) {
         if (DEBUG) kLog("viewLayer drawCircle")
         nativePaint.sync(paint)
-        viewLayer.drawCircle(center.x, center.y, radius, nativePaint)
+        viewProxy.drawCircle(center.x, center.y, radius, nativePaint)
     }
 
     override fun drawArc(
@@ -239,9 +237,9 @@ class AdaptiveCanvas : IOSNativeCanvas {
         nativePaint.sync(paint)
         val nativePath = path as? NativePathImpl ?: return
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} drawPath path:${path} paint:${paint}")
+            kLog("viewLayer:${viewProxy} drawPath path:${path} paint:${paint}")
         }
-        viewLayer.drawPath(nativePath.nativeRef, nativePaint)
+        viewProxy.drawPath(nativePath.nativeRef, nativePaint)
     }
 
     override fun drawImage(image: ImageBitmap, topLeftOffset: Offset, paint: Paint) {
@@ -272,7 +270,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
         val cacheImage =
             TMMComposeMemoryCache.sharedInstance().objectForKey(NSNumber(paragraphHashCode))
         if (cacheImage != null) {
-            viewLayer.updateContentsWithImage(
+            viewProxy.updateContentsWithImage(
                 cacheImage as UIImage,
                 paragraphHashCode
             )
@@ -292,7 +290,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
             val pixels =
                 bitmapResult.readPixels(bitmapResult.imageInfo, bitmapResult.rowBytes, 0, 0)
             pixels?.usePinned {
-                viewLayer.drawImageWithData(
+                viewProxy.drawImageWithData(
                     it.addressOf(0),
                     pixels.size.toULong(),
                     bitmap.width.toULong(),
@@ -313,7 +311,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
         val cacheImage =
             TMMComposeMemoryCache.sharedInstance().objectForKey(NSNumber(paragraphHashKey))
         if (cacheImage != null) {
-            viewLayer.updateContentsWithImage(
+            viewProxy.updateContentsWithImage(
                 cacheImage as UIImage,
                 paragraphHashKey
             )
@@ -324,7 +322,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun applyRenderEffect(renderEffect: RenderEffect) {
         val blurEffect = renderEffect as? BlurEffect ?: return
-        viewLayer.blur(
+        viewProxy.blur(
             radiusX = blurEffect.radiusX,
             radiusY = blurEffect.radiusY
         )
@@ -367,12 +365,12 @@ class AdaptiveCanvas : IOSNativeCanvas {
     ) {
         val imageRef = image.asCGImage()
         if (DEBUG) {
-            kLog("drawImageRectImpl viewLayer:${viewLayer} imageRef:${imageRef}")
+            kLog("drawImageRectImpl viewLayer:${viewProxy} imageRef:${imageRef}")
         }
         if (imageRef == null) {
             return
         }
-        viewLayer.drawImageRect(
+        viewProxy.drawImageRect(
             imagePointer = image.asCGImage(),
             srcOffsetX = srcOffsetX,
             srcOffsetY = srcOffsetY,
@@ -422,7 +420,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
                 val p1 = points[i]
                 val p2 = points[i + 1]
 
-                viewLayer.drawLine(
+                viewProxy.drawLine(
                     pointX1 = p1.x,
                     pointY1 = p1.y,
                     pointX2 = p2.x,
@@ -442,7 +440,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
                 val y1 = points[i + 1]
                 val x2 = points[i + 2]
                 val y2 = points[i + 3]
-                viewLayer.drawLine(
+                viewProxy.drawLine(
                     pointX1 = x1,
                     pointY1 = y1,
                     pointX2 = x2,
@@ -458,7 +456,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
             listOf(it.x, it.y)
         }
 
-        viewLayer.drawRawPoints(
+        viewProxy.drawRawPoints(
             points = floatList,
             paint = paint
         )
@@ -466,7 +464,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     private fun drawRawPointsImpl(points: FloatArray, paint: TMMComposeNativePaint, stepBy: Int) {
         if (points.size % 2 == 0) {
-            viewLayer.drawRawPoints(
+            viewProxy.drawRawPoints(
                 points = points.toList(),
                 paint = paint
             )
@@ -479,16 +477,16 @@ class AdaptiveCanvas : IOSNativeCanvas {
 
     override fun enableZ() {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} enableZ")
+            kLog("viewLayer:${viewProxy} enableZ")
         }
-        viewLayer.enableZ()
+        viewProxy.enableZ()
     }
 
     override fun disableZ() {
         if (DEBUG) {
-            kLog("viewLayer:${viewLayer} disableZ")
+            kLog("viewLayer:${viewProxy} disableZ")
         }
-        viewLayer.disableZ()
+        viewProxy.disableZ()
     }
 
     override fun applyTransformMatrix(
@@ -501,7 +499,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
         translationY: Float,
         m34Transform: Double
     ) {
-        view.applyTransformMatrix(
+        viewProxy.applyTransformMatrix(
             rotationX,
             rotationY,
             rotationZ,

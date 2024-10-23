@@ -9,11 +9,11 @@ import platform.UIKit.UIView
 
 interface IOSNativeCanvas : Canvas {
 
-    val view: UIView
-
     fun onPreDraw()
 
     fun drawLayer(layer: CALayer)
+
+    fun drawLayerWithNativeCanvas(nativeCanvas: IOSNativeCanvas)
 
     fun onPostDraw()
 

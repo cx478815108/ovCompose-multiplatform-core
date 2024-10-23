@@ -58,6 +58,7 @@
 		F86817182C7CB50500310F5E /* TMMNativeDrawingCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F52C7CB50500310F5E /* TMMNativeDrawingCommand.m */; };
 		F86817192C7CB50500310F5E /* TMMParamsHashUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F62C7CB50500310F5E /* TMMParamsHashUtil.m */; };
 		F86817452C7DB93900310F5E /* ArrayDiffTest.m in Sources */ = {isa = PBXBuildFile; fileRef = F86817442C7DB93900310F5E /* ArrayDiffTest.m */; };
+		F87181132CC8CAB800D4A447 /* TMMCanvasViewProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */; };
 		F8FDB7DB2CA2612E006E7930 /* TMMReportUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F8FDB7DA2CA2612E006E7930 /* TMMReportUtil.m */; };
 /* End PBXBuildFile section */
 
@@ -194,6 +195,8 @@
 		F86816F92C7CB50500310F5E /* TMMNativeDrawingCommand.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMNativeDrawingCommand.h; sourceTree = "<group>"; };
 		F86816FA2C7CB50500310F5E /* TMMNativeRoundRect.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMNativeRoundRect.h; sourceTree = "<group>"; };
 		F86817442C7DB93900310F5E /* ArrayDiffTest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ArrayDiffTest.m; sourceTree = "<group>"; };
+		F87181112CC8CAB800D4A447 /* TMMCanvasViewProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasViewProxy.h; sourceTree = "<group>"; };
+		F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMCanvasViewProxy.m; sourceTree = "<group>"; };
 		F8FDB7D92CA2612E006E7930 /* TMMReportUtil.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMReportUtil.h; sourceTree = "<group>"; };
 		F8FDB7DA2CA2612E006E7930 /* TMMReportUtil.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMReportUtil.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -465,6 +468,8 @@
 			children = (
 				F86816E32C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.h */,
 				F86816E22C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m */,
+				F87181112CC8CAB800D4A447 /* TMMCanvasViewProxy.h */,
+				F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */,
 			);
 			path = CanvasView;
 			sourceTree = "<group>";
@@ -635,6 +640,7 @@
 				F86816FF2C7CB50500310F5E /* TMMNativeComposeGradientLayer.m in Sources */,
 				F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */,
 				F86817182C7CB50500310F5E /* TMMNativeDrawingCommand.m in Sources */,
+				F87181132CC8CAB800D4A447 /* TMMCanvasViewProxy.m in Sources */,
 				F86817072C7CB50500310F5E /* TMMNativeRoundRect.m in Sources */,
 				F86817052C7CB50500310F5E /* TMMComposeNativePaint.m in Sources */,
 				F86817112C7CB50500310F5E /* TMMNativeComposeMatrix.m in Sources */,

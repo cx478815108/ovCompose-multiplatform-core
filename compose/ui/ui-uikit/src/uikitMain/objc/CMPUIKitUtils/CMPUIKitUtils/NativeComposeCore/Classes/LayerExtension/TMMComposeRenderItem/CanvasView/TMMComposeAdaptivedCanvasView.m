@@ -18,10 +18,6 @@
     return [TMMComposeAdaptivedCanvasLayer class];
 }
 
-- (id <TMMNativeComposeAdaptivedCanvas>)adaptivedCanvas {
-    return (id <TMMNativeComposeAdaptivedCanvas>)self.layer;
-}
-
 /// 使用Matrix变换UIView矩阵，还原Compose中的Matrix操作
 - (void)applyTransformMatrix:(float)rotationX
                    rotationY:(float)rotationY

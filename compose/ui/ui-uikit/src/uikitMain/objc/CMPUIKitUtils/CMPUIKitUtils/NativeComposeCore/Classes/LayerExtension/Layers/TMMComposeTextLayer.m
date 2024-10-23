@@ -125,6 +125,13 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
     [self setNeedsDisplay];
 }
 
+- (void)paintWithColor:(uint64_t)color {
+    UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(color);
+    [_textRender updateTextAttribute:NSForegroundColorAttributeName value:foregroundColor];
+
+    [self setNeedsDisplay];
+}
+
 /// 获取第一行文本的baseline
 - (CGFloat)getFirstBaseline {
     return [self getBaselineByIndex:0] * TMMComposeCoreDeviceDensity();
