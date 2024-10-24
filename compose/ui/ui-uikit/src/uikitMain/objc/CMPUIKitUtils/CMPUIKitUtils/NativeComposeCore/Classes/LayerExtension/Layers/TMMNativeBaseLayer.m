@@ -21,7 +21,15 @@
 
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-        @"title" : [self.lookInDebugTitle length] > 0 ? self.lookInDebugTitle : @"Layer",
+            @"title": [self.lookInDebugTitle length] > 0 ? self.lookInDebugTitle : @"Layer",
+            @"properties": @[
+                    @{
+                            @"title": @"Layer 信息",
+                            @"valueType": @"string",
+                            @"section": @"Layer 详细信息",
+                            @"value": [NSString stringWithFormat:@"%@", self]
+                    }
+            ]
     };
 }
 
