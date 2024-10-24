@@ -219,6 +219,10 @@ class ArkUIViewContainer {
         get() = requireNotNull(_arkUIView) { "ArkUIView has not been added to container!" }
 
     internal var onRequestDisallowInterceptTouchEvent: ((Boolean) -> Unit)? = null
+        set(value) {
+            field = value
+            _arkUIView?.onRequestDisallowInterceptTouchEvent = field
+        }
 
     fun dispatchTouchEvent(touchEvent: TouchEvent): Boolean {
         return _arkUIView?.dispatchTouchEvent(touchEvent) ?: return false
