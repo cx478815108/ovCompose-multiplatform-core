@@ -51,7 +51,7 @@
     self.view.center = CGPointMake(centerX, centerY);
 }
 
-- (void)setAnchorPoint:(float)pointX centerY:(float)pointY {
+- (void)setAnchorPoint:(float)pointX pointY:(float)pointY {
     ((CALayer *)self.adaptivedCanvas).anchorPoint = CGPointMake(pointX, pointY);
 }
 
