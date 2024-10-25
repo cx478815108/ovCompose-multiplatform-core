@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0D39C7D62CC27628009946F8 /* TMMNativeArcLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D39C7D52CC27628009946F8 /* TMMNativeArcLayer.m */; };
 		0D59BEDE2C7F391E002528A4 /* TMMComposeNativeColorFilter.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */; };
 		20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */ = {isa = PBXBuildFile; fileRef = 20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */; };
 		201640342C85BE8200FA4FCE /* TMMComposeTextSpanAttributes.m in Sources */ = {isa = PBXBuildFile; fileRef = 201640332C85BE8200FA4FCE /* TMMComposeTextSpanAttributes.m */; };
@@ -93,6 +94,8 @@
 
 /* Begin PBXFileReference section */
 		0D3439742C7F212B0000ED34 /* TMMComposeNativeColorFilter.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeNativeColorFilter.h; sourceTree = "<group>"; };
+		0D39C7D52CC27628009946F8 /* TMMNativeArcLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMNativeArcLayer.m; sourceTree = "<group>"; };
+		0D39C7D72CC27652009946F8 /* TMMNativeArcLayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMNativeArcLayer.h; sourceTree = "<group>"; };
 		0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMComposeNativeColorFilter.m; sourceTree = "<group>"; };
 		20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeTextAttributes.m; sourceTree = "<group>"; };
 		20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeTextAttributes.h; sourceTree = "<group>"; };
@@ -410,6 +413,8 @@
 				F86816B92C7CB50500310F5E /* TMMNativeLineLayer.m */,
 				F86816BB2C7CB50500310F5E /* TMMNativeRoundRectLayer.h */,
 				F86816B52C7CB50500310F5E /* TMMNativeRoundRectLayer.m */,
+				0D39C7D72CC27652009946F8 /* TMMNativeArcLayer.h */,
+				0D39C7D52CC27628009946F8 /* TMMNativeArcLayer.m */,
 			);
 			path = Layers;
 			sourceTree = "<group>";
@@ -668,6 +673,7 @@
 				F86817002C7CB50500310F5E /* TMMNativeLineLayer.m in Sources */,
 				F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */,
 				F86817082C7CB50500310F5E /* TMMDrawUtils.m in Sources */,
+				0D39C7D62CC27628009946F8 /* TMMNativeArcLayer.m in Sources */,
 				F86817102C7CB50500310F5E /* TMMNativeGraphicsLayerScope.m in Sources */,
 				F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */,
 				F86817132C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m in Sources */,

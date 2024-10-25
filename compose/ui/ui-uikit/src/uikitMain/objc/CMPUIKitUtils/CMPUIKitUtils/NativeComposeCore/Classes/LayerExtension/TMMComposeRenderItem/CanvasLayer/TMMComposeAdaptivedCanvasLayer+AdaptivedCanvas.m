@@ -23,6 +23,7 @@
 #import "TMMNativeCircleLayer.h"
 #import "TMMParamsHashUtil.h"
 #import "TMMComposeNativeColorFilter.h"
+#import "TMMNativeArcLayer.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -385,6 +386,39 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
      sweepAngle:(float)sweepAngle
       useCenter:(BOOL)useCenter
           paint:(TMMComposeNativePaint *)paint {
+
+    const CGFloat originX = self.translateX;
+    const CGFloat originY = self.translateY;
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGFloat strokeWidth = [paint strokeWidth];
+    UIColor *paintColor = [paint colorFromColorValue];
+    
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    uint64_t paramsHash = TMMComposeCoreHash8Floats(left, top, right, bottom, startAngle, sweepAngle, useCenter, paintHash);
+    uint64_t finalHash = TMMComposeCoreHash3UInt64(originX, originY, paramsHash);
+    
+    TMMPictureRecorderAddCommand(self.pictureRecorder, 
+                                 TMMNativeDrawingTypeArc,
+                                 finalHash,
+                                 ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer, CALayer * _Nonnull layerForDrawing) {
+
+        
+        const CGRect layerFrame = CGRectMake((originX + left - strokeWidth / 2) / density,
+                                             (originY + top - strokeWidth / 2) / density,
+                                             (right - left + strokeWidth) / density,
+                                             (bottom - top + strokeWidth)  / density);
+
+        [(TMMNativeArcLayer *)layerForDrawing updateArc:layerFrame.size.width
+                                                 height:layerFrame.size.height
+                                             startAngle:startAngle
+                                             sweepAngle:sweepAngle
+                                              useCenter:useCenter
+                                                  color:paintColor
+                                            strokeWidth:strokeWidth / density];
+
+        layerForDrawing.frame = layerFrame;
+    });
+    
 }
 
 - (void)drawPath:(TMMComposeNativePath *)path

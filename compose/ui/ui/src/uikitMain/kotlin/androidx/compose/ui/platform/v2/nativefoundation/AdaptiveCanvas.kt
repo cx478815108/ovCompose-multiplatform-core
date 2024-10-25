@@ -231,6 +231,18 @@ class AdaptiveCanvas : IOSNativeCanvas {
         useCenter: Boolean,
         paint: Paint
     ) {
+        if (DEBUG) kLog("viewLayer drawArc")
+        nativePaint.sync(paint)
+        viewProxy.drawArc(
+            left,
+            top,
+            right,
+            bottom,
+            startAngle,
+            sweepAngle,
+            useCenter,
+            nativePaint
+        )
     }
 
     override fun drawPath(path: Path, paint: Paint) {
