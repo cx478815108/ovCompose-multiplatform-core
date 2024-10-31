@@ -510,7 +510,10 @@ internal class TextAnnotatedStringNode(
                     localBitmap = it
                 }
                 currentParagraphHashCode = paragraphHashCode(this)
-                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
+                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) {
+                    drawPlaceHolder()
+                    return
+                }
             }
             val renderCanvas = localCanvas!!
 
@@ -569,6 +572,10 @@ internal class TextAnnotatedStringNode(
                 }
             }
         }
+        drawPlaceHolder()
+    }
+
+    private fun ContentDrawScope.drawPlaceHolder() {
         if (!placeholders.isNullOrEmpty()) {
             drawContent()
         }
