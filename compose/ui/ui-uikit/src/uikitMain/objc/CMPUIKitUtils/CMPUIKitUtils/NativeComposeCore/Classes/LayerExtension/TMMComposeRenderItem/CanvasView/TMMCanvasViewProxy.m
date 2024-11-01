@@ -354,4 +354,21 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     [self.adaptivedCanvas save];
 }
 
+- (void)dealloc {
+    /*
+     现象：在iPhone7Plus iOS 13.1.3 的系统上，iOSRenderCaseList 首页滑动一段时间后退出页面大概率 crash
+     在线文档记录了堆栈：https://doc.weixin.qq.com/doc/w3_AP4A4QYkACkxKlHmXN2QpCTt7ZpSd?scode=AJEAIQdfAAojV6TBrvAP4A4QYkACk&isEnterEdit=1
+     讨论：为避免 Kt 的对象在 GC 的时候，通过 kotlin::mm::ExtraObjectData::ReleaseAssociatedObject()对 TMMCanvasViewProxy 进行立即释放导致的 Crash
+     TMMCanvasViewProxy 立即释放会让 self.view 和 self.adaptivedCanvas 也会被立即释放。
+     猜测是在未来的某个时间，UIKit 又访问了该 UIView 对象的 CALayer 导致了野指针错误。目前先通过此方式再次进行避免
+     */
+    UIView *view = self.view;
+    TMMComposeAdaptivedCanvasLayer *adaptivedCanvas = self.adaptivedCanvas;
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // 这里调用什么方法无所谓，只需要在 block 捕获了 view 和 adaptivedCanvas 即可。注意两者均需要捕获
+        [view setHidden:YES];
+        [adaptivedCanvas setHidden:YES];
+    });
+}
+
 @end
