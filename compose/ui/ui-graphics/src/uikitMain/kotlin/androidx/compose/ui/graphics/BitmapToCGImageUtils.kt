@@ -18,6 +18,7 @@ import platform.CoreGraphics.CGDataProviderCreateWithData
 import platform.CoreGraphics.CGDataProviderRef
 import platform.CoreGraphics.CGDataProviderRelease
 import platform.CoreGraphics.CGImageAlphaInfo
+import platform.CoreGraphics.CGImageByteOrderInfo
 import platform.CoreGraphics.CGImageCreate
 import platform.CoreGraphics.CGImageRelease
 import platform.CoreGraphics.CGRectMake
@@ -73,7 +74,14 @@ fun bitmapToCGImage(bitmap: Bitmap): UIImage? {
         bitmap.readPixels(copyBitmap.imageInfo, copyBitmap.rowBytes, 0, 0)
         copyBitmap
     } else {
-        bitmap
+        if (bitmap.colorType != ColorType.ALPHA_8) {
+            bitmap
+        } else {
+            val copyBitmap = Bitmap()
+            copyBitmap.allocPixels(bitmap.imageInfo.withColorType(ColorType.RGBA_8888))
+            bitmap.readPixels(copyBitmap.imageInfo, copyBitmap.rowBytes, 0, 0)
+            copyBitmap
+        }
     }
     val dataRef = createCGDataProvider(bitmapResult)
     val width = bitmapResult.width
