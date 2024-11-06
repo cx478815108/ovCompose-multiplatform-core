@@ -21,10 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.SubcomposeLayoutState
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.trace
 import kotlinx.coroutines.Runnable
+
+val LocalOpenPrefetch = staticCompositionLocalOf {
+    false
+}
+
 
 @ExperimentalFoundationApi
 @Composable
@@ -33,6 +39,9 @@ internal actual fun LazyLayoutPreFetcherProxy(
     itemContentFactory: LazyLayoutItemContentFactory,
     subcomposeLayoutState: SubcomposeLayoutState
 ) {
+    if (!LocalOpenPrefetch.current) {
+        return
+    }
     val choreographer = LocalChoreographer.current
     remember(subcomposeLayoutState, prefetchState) {
         LazyLayoutPrefetcher(
