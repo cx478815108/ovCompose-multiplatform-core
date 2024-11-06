@@ -47,8 +47,6 @@
     command->_sequenceId = sequenceId;
     command->_updateHash = updateHash;
     command->_updateBlock = updateBlock;
-    // 这里 hidden = NO，原因参见 - (void)removeDrawingLayer 里面的注释
-    layer.hidden = NO;
     return command;
 }
 
@@ -127,7 +125,16 @@
      在 Modifer.alpha 变化的时候，layer 会给到新的 TMMNativeDrawingCommand 去展示，但是此时 layer 被 hidden 了，因此需要在
      TMMNativeDrawingCommand 的对应的构造方法中置为 YES
      */
-    layerForDrawing.hidden = YES;
+    
+    /**
+     即使 hidden 要快于 removeFromSuperlayer 但是会导致 crash ... 详细过程参见
+     https://doc.weixin.qq.com/doc/w3_AP4A4QYkACkxKlHmXN2QpCTt7ZpSd?scode=AJEAIQdfAAojV6TBrvAP4A4QYkACk&isEnterEdit=1
+     */
+    if (layerForDrawing.delegate) {
+        UIView *view = (UIView *)layerForDrawing.delegate;
+        [view removeFromSuperview];
+    }
+    [layerForDrawing removeFromSuperlayer];
 }
 
 @end
