@@ -55,16 +55,22 @@
 }
 
 - (void)addViewToFront:(UIView *)view {
-    [view removeFromSuperview];
-    [self addSubview:view];
-    [self.frontViews addObject:view];
+    if (view.superview == self) {
+        [self bringSubviewToFront:view];
+    } else {
+        [view removeFromSuperview];
+        [self addSubview:view];
+    }
 }
 
 - (void)layerDidFinishDraw {
     for (UIView *view in _frontViews) {
-        [view removeFromSuperview];
-        // 注意：不要使用 bringSubviewToFront, view 可能都没有添加到视图树上
-        [self addSubview:view];
+        if (view.superview == self) {
+            [self bringSubviewToFront:view];
+        } else {
+            [view removeFromSuperview];
+            [self addSubview:view];
+        }
     }
     [_frontViews removeAllObjects];
 }
