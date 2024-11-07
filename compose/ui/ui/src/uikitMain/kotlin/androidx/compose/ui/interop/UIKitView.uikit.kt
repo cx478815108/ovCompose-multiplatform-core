@@ -430,7 +430,7 @@ private fun parseColor(color: Color): UIColor {
 }
 
 private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    val wrappingView: UIView = TMMInteropWrapView()
+    val wrappingView: UIView = UIView()
     lateinit var component: T
     lateinit var updater: Updater<T>
 
