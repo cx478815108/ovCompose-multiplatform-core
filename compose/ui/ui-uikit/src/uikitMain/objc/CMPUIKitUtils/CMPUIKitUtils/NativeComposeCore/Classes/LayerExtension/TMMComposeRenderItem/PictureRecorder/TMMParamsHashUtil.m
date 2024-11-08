@@ -25,18 +25,18 @@ inline uint64_t TMMHashDrawCircle(TMMComposeNativePaint *paint,
                                   float translateY,
                                   float width,
                                   float height) {
-    const float floats[9] = {
+    const float floats[] = {
         centerX,
         centerY,
         radius,
-        [paint strokeWidth],
-        [paint style],
         translateX,
         translateY,
         width,
         height
     };
-    return TMMFinalHash(floats, sizeof(floats), [paint colorValue]);
+    
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    return TMMFinalHash(floats, sizeof(floats), paintHash);
 }
 
 
@@ -47,17 +47,17 @@ inline uint64_t TMMHashDrawLine(TMMComposeNativePaint *paint,
                                 float pointY2,
                                 float originX,
                                 float originY) {
-    const float floats[8] = {
+    const float floats[] = {
         pointX1,
         pointY1,
         pointX2,
         pointY2,
-        [paint strokeWidth],
-        [paint strokeCap],
         originX,
         originY
     };
-    return TMMFinalHash(floats, sizeof(floats), [paint colorValue]);
+    
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    return TMMFinalHash(floats, sizeof(floats), paintHash);
 }
 
 
@@ -68,17 +68,17 @@ inline uint64_t TMMHashDrawRect(TMMComposeNativePaint *paint,
                                 float top,
                                 float right,
                                 float bottom) {
-    const float floats[9] = {
+    const float floats[] = {
         translateX,
         translateY,
         left,
         top,
         right,
-        bottom,
-        [paint strokeWidth],
-        [paint style],
+        bottom
     };
-    return TMMFinalHash(floats, sizeof(floats), [paint colorValue]);
+    
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    return TMMFinalHash(floats, sizeof(floats), paintHash);
 }
 
 inline uint64_t TMMHashDrawRoundRect(TMMComposeNativePaint *paint, 
@@ -89,7 +89,7 @@ inline uint64_t TMMHashDrawRoundRect(TMMComposeNativePaint *paint,
                                      float bottom,
                                      float radiusX,
                                      float radiusY) {
-    const float floats[11] = {
+    const float floats[] = {
         translateX,
         translateY,
         radiusX,
@@ -97,9 +97,9 @@ inline uint64_t TMMHashDrawRoundRect(TMMComposeNativePaint *paint,
         left,
         top,
         right,
-        bottom,
-        [paint strokeWidth],
-        [paint style],
+        bottom
     };
-    return TMMFinalHash(floats, sizeof(floats), [paint colorValue]);
+    
+    uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
+    return TMMFinalHash(floats, sizeof(floats), paintHash);
 }

@@ -47,6 +47,8 @@ FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash6Floats(float a, float b, fl
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash8Floats(float a, float b, float c, float d, float e, float f, float g, float h);
 
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash3UInt64(uint64_t a, uint64_t b, uint64_t c);
+
+FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHashNSArray(NSArray *array);
 #pragma mark - Native 对象创建
 
 FOUNDATION_EXTERN TMMComposeAdaptivedCanvasView *TMMComposeAdaptivedCanvasViewCreate(void);

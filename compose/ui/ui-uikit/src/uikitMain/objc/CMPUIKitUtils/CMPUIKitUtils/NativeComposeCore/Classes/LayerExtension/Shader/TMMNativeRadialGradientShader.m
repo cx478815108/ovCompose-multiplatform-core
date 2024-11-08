@@ -59,8 +59,8 @@
         _center.x,
         _center.y,
         _radius,
-        _colors.hash,
-        _privateColorStops.hash
+        TMMComposeCoreHashNSArray(_colors),
+        TMMComposeCoreHashNSArray(_privateColorStops)
     };
     return TMMFNVHash(floats, sizeof(floats));
 }

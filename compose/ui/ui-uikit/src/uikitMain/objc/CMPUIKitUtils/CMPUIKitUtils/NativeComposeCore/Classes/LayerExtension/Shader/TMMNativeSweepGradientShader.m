@@ -6,6 +6,7 @@
 //
 
 #import "TMMNativeSweepGradientShader.h"
+#import "TMMDrawUtils.h"
 
 @interface TMMNativeSweepGradientShader()
 @property (nonatomic, strong, readwrite) NSMutableArray <id> *colors;
@@ -48,5 +49,15 @@
     return _privateColorStops;
 }
 
+- (uint64_t)propertyHash {
+    CGFloat floats[] = {
+        (CGFloat)_tileMode,
+        _center.x,
+        _center.y,
+        TMMComposeCoreHashNSArray(_colors),
+        TMMComposeCoreHashNSArray(_privateColorStops)
+    };
+    return TMMFNVHash(floats, sizeof(floats));
+}
 
 @end

@@ -109,6 +109,14 @@ inline uint64_t TMMComposeCoreHash3UInt64(uint64_t a, uint64_t b, uint64_t c) {
     return TMMFNVHash(array, sizeof(array));
 }
 
+inline uint64_t TMMComposeCoreHashNSArray(NSArray *array) {
+    CGFloat floats[array.count];
+    for (int i = 0; i < array.count; ++i) {
+        floats[i] = ((NSObject *)array[i]).hash;
+    }
+    return TMMFNVHash(floats, sizeof(floats));
+}
+
 id _Nullable TMMComposeCoreNativeNullableAnyCast(id _Nullable object) {
     return object;
 }

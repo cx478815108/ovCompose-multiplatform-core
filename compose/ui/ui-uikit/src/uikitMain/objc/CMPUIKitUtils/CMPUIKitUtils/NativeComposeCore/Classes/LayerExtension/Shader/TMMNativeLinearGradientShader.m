@@ -61,8 +61,8 @@
         _from.y,
         _to.x,
         _to.y,
-        _colors.hash,
-        _privateColorStops.hash
+        TMMComposeCoreHashNSArray(_colors),
+        TMMComposeCoreHashNSArray(_privateColorStops)
     };
     return TMMFNVHash(floats, sizeof(floats));
 }
