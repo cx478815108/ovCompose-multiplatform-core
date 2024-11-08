@@ -526,6 +526,10 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     CGFloat translateY = self.translateY;
     self.colorFilter = paint.colorFilter;
 
+    if (dstSizeHeight == 0 || srcSizeHeight == 0) {
+        return;
+    }
+
     const float floats[13] = {
         srcOffsetX,
         srcOffsetY,
@@ -565,8 +569,16 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
             renderImageRef = bluredImage.CGImage;
         }
 
+        CALayerContentsGravity gravity;
+        if (fabsf((float) dstSizeWidth / (float) dstSizeHeight -
+                  (float) srcSizeWidth / (float) srcSizeHeight) < 1e-7f) {
+            gravity = kCAGravityResizeAspect;
+        } else {
+            gravity = kCAGravityResize;
+        }
+
         layerForDrawing.frame = layerFrame;
-        layerForDrawing.contentsGravity = kCAGravityResizeAspect;
+        layerForDrawing.contentsGravity = gravity;
         layerForDrawing.contents = (__bridge id)renderImageRef;
     });
 }
