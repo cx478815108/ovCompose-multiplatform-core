@@ -7,12 +7,15 @@ import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.COpaquePointerVar
 import kotlinx.cinterop.DoubleVar
+import kotlinx.cinterop.StableRef
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.allocArray
+import kotlinx.cinterop.asStableRef
 import kotlinx.cinterop.cValuesOf
 import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
+import kotlinx.cinterop.staticCFunction
 import kotlinx.cinterop.toKStringFromUtf8
 import kotlinx.cinterop.value
 import platform.ohos.NAPI_AUTO_LENGTH
@@ -60,6 +63,7 @@ import platform.ohos.napi_typeof
 import platform.ohos.napi_value
 import platform.ohos.napi_valueVar
 import platform.ohos.napi_valuetype
+import platform.ohos.napi_wrap
 import platform.posix.int32_tVar
 import platform.posix.int64_tVar
 import platform.posix.size_tVar
@@ -227,6 +231,25 @@ object JsEnv {
 
     fun createFloat(value: Float): napi_value? {
         return createDouble(value.toDouble())
+    }
+
+    fun createObjectWithWrap(value: Any): napi_value? {
+        return memScoped {
+            val result = alloc<napi_valueVar>()
+            checkStatus(napi_create_object(env(), result.ptr))
+            val valueRef = StableRef.create(value)
+            checkStatus(
+                napi_wrap(
+                    env(), result.value, valueRef.asCPointer(),
+                    staticCFunction { _: napi_env?, data: COpaquePointer?, _: COpaquePointer? ->
+                        if (data == null) return@staticCFunction
+                        data.asStableRef<Any>().dispose()
+                    },
+                    null, null
+                )
+            )
+            result.value
+        }
     }
 
     fun getBoolean(value: Boolean): napi_value? {

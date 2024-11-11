@@ -182,6 +182,14 @@ class ArkUIView internal constructor(
         }
     }
 
+    fun customProperty(key: String, value: napi_value?) {
+        jsArkUIViewRef.call("customProperty", key.nApiValue(), value)
+    }
+
+    fun getCustomProperty(key: String): napi_value? {
+        return jsArkUIViewRef.call("getCustomProperty", key.nApiValue())
+    }
+
     fun dispose() {
         if (isDebugLogEnabled) {
             kLog("ArkUIView dispose value=${jsOnMeasured?.jsValue?.rawValue}, id=${id}, hash=${hashCode()}")
@@ -240,6 +248,18 @@ class ArkUIRootView(jsArkUIRootView: napi_value) : InteropContainer<ArkUIViewCon
     override var interopViews = mutableSetOf<ArkUIViewContainer>()
         private set
 
+    fun buildView(view: ArkUIView) {
+        val rootView = JsEnv.getReferenceValue(rootViewRef)
+        val addSubViewFunc = JsEnv.getProperty(rootView, "buildView".nApiValue())
+        val jsArkUIView = JsEnv.callFunction(
+            rootView,
+            addSubViewFunc,
+            view.name.nApiValue(),
+            view.parameter.jsValue,
+        )
+        view.bindJs(jsArkUIView)
+    }
+
     override fun addInteropView(nativeView: ArkUIViewContainer) {
         val index = countInteropComponentsBefore(nativeView)
         interopViews.add(nativeView)
@@ -265,15 +285,14 @@ class ArkUIRootView(jsArkUIRootView: napi_value) : InteropContainer<ArkUIViewCon
 
     private fun insertSubView(view: ArkUIView, index: Int) {
         val rootView = JsEnv.getReferenceValue(rootViewRef)
+        val arkUIView = JsEnv.getReferenceValue(view.jsArkUIViewRef)
         val addSubViewFunc = JsEnv.getProperty(rootView, "insertSubView".nApiValue())
-        val jsArkUIView = JsEnv.callFunction(
+        JsEnv.callFunction(
             rootView,
             addSubViewFunc,
-            view.name.nApiValue(),
-            view.parameter.jsValue,
+            arkUIView,
             index.nApiValue()
         )
-        view.bindJs(jsArkUIView)
     }
 
     private fun removeSubView(view: ArkUIView) {

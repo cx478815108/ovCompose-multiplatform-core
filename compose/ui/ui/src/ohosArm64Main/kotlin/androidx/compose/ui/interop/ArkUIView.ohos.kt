@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReusableComposeNode
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.currentComposer
 import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.getValue
@@ -102,6 +103,7 @@ internal fun InternalArkUIView(
     parameter: JsObject = js(),
     update: (JsObject) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     background: Color = Color.Unspecified,
+    updater: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onRelease: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     interactive: Boolean = true,
     adaptiveParams: AdaptiveParams? = null,
@@ -290,10 +292,12 @@ internal fun InternalArkUIView(
                 update(it)
             }
         )
-//
-//        embeddedInteropComponent.updater = Updater(embeddedInteropComponent.component, update) {
-//            interopContext.deferAction(action = it)
-//        }
+
+        embeddedInteropComponent.rootView.buildView(embeddedInteropComponent.component)
+
+        embeddedInteropComponent.updater = Updater(embeddedInteropComponent.component, updater) {
+            interopContext.deferAction(action = it)
+        }
 
         // Call addToHierarchy immediately to trigger the measurement of ArkUI a.s.a.p.
         // It may be lucky to get the measuredWidth and measuredHeight in the measurePolicy above in the first time,
@@ -322,10 +326,10 @@ internal fun InternalArkUIView(
             embeddedInteropComponent.component.update(parameter)
         }
     }
-//
-//    SideEffect {
-//        embeddedInteropComponent.updater.update = update
-//    }
+
+    SideEffect {
+        embeddedInteropComponent.updater.update = updater
+    }
 }
 
 /**
@@ -454,6 +458,33 @@ fun TouchableArkUIView(
 )
 
 @Composable
+fun ArkUIView(
+    name: String,
+    modifier: Modifier,
+    parameter: JsObject = js(),
+    update: (JsObject) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    updater: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onRelease: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    interactive: Boolean = true,
+    adaptiveParams: AdaptiveParams? = null,
+    tag: String? = null,
+    container: InteropContainer = InteropContainer.BACK
+) = InternalArkUIView(
+    name = name,
+    modifier = modifier,
+    parameter = parameter,
+    update = update,
+    background = background,
+    updater = updater,
+    onRelease = onRelease,
+    interactive = interactive,
+    adaptiveParams = adaptiveParams,
+    tag = tag,
+    container = container,
+)
+
+@Composable
 private fun Place(key: Int, modifier: Modifier, measurePolicy: MeasurePolicy) {
     key(key) {
 
@@ -479,6 +510,7 @@ private abstract class EmbeddedInteropComponent(
 ) {
     val container = ArkUIViewContainer()
     lateinit var component: ArkUIView
+    lateinit var updater: Updater<ArkUIView>
 
     fun setBackgroundColor(color: Color) {
         component.backgroundColor = color
@@ -494,6 +526,7 @@ private abstract class EmbeddedInteropComponent(
 
     protected fun removeViewFromHierarchy(view: ArkUIView) {
         rootView.removeInteropView(container)
+        updater.dispose()
         onRelease(component)
     }
 }
