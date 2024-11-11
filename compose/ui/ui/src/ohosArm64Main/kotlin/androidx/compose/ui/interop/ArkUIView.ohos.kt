@@ -104,6 +104,7 @@ internal fun InternalArkUIView(
     update: (JsObject) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     background: Color = Color.Unspecified,
     updater: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onCreate: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onRelease: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     interactive: Boolean = true,
     adaptiveParams: AdaptiveParams? = null,
@@ -295,6 +296,8 @@ internal fun InternalArkUIView(
 
         embeddedInteropComponent.rootView.buildView(embeddedInteropComponent.component)
 
+        onCreate(embeddedInteropComponent.component)
+
         embeddedInteropComponent.updater = Updater(embeddedInteropComponent.component, updater) {
             interopContext.deferAction(action = it)
         }
@@ -465,6 +468,7 @@ fun ArkUIView(
     update: (JsObject) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     background: Color = Color.Unspecified,
     updater: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onCreate: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onRelease: (ArkUIView) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     interactive: Boolean = true,
     adaptiveParams: AdaptiveParams? = null,
@@ -477,6 +481,7 @@ fun ArkUIView(
     update = update,
     background = background,
     updater = updater,
+    onCreate = onCreate,
     onRelease = onRelease,
     interactive = interactive,
     adaptiveParams = adaptiveParams,
