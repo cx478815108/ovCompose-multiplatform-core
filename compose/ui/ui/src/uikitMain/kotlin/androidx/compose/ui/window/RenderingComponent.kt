@@ -12,7 +12,7 @@ import platform.QuartzCore.CAMetalLayer
 import platform.UIKit.UIView
 
 @Suppress("LeakingThis")
-internal sealed class RenderingComponent {
+internal sealed class RenderingComponent<T: UIView> {
 
     interface Delegate {
         fun retrieveInteropTransaction(): UIKitInteropTransaction
@@ -24,7 +24,7 @@ internal sealed class RenderingComponent {
     private val _isReadyToShowContent: MutableState<Boolean> = mutableStateOf(false)
     val isReadyToShowContent: State<Boolean> = _isReadyToShowContent
 
-    val view: UIView = createView()
+    val view: T = createView()
     abstract val redrawer: Redrawer
 
     var isForcedToPresentWithTransactionEveryFrame : Boolean
@@ -36,7 +36,9 @@ internal sealed class RenderingComponent {
             redrawer.isForcedToPresentWithTransactionEveryFrame = value
         }
 
-    protected abstract fun createView(): UIView
+    protected abstract fun createView(): T
+
+    open fun needRedrawSynchronously() = Unit
 
     fun needRedraw() = redrawer.needRedraw()
 
@@ -55,8 +57,8 @@ internal sealed class RenderingComponent {
     }
 }
 
-internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingComponent() {
-    override fun createView(): UIView {
+internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingComponent<RenderingUIView>() {
+    override fun createView(): RenderingUIView {
         return RenderingUIView(this)
     }
 
@@ -73,9 +75,13 @@ internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingCom
     )
 }
 
-internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingComponent() {
-    override fun createView(): UIView {
+internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingComponent<RenderingUIViewForUIViewBackend>() {
+    override fun createView(): RenderingUIViewForUIViewBackend {
         return RenderingUIViewForUIViewBackend(this)
+    }
+
+    override fun needRedrawSynchronously() {
+        view.drawSynchronouslyOnLayout = true
     }
 
     override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
@@ -91,7 +97,7 @@ internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingC
 internal fun RenderingComponent(
     backend: RenderBackend,
     renderDelegate: RenderingComponent.Delegate
-): RenderingComponent {
+): RenderingComponent<*> {
     return when (backend) {
         RenderBackend.Skia -> RenderingComponentForSkia(renderDelegate)
         RenderBackend.UIView -> RenderingComponentForUIView(renderDelegate)

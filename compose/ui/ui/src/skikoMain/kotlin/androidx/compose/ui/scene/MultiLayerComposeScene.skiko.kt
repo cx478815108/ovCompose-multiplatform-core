@@ -204,6 +204,16 @@ private class MultiLayerComposeSceneImpl(
         return mainOwner.measureInConstraints(Constraints())
     }
 
+    override fun getMeasuredContentSize(): IntSize {
+        check(!isClosed) { "ComposeScene is closed" }
+        // Don't use mainOwner.root.width here, as it strictly coerced by [constraints]
+        val children = mainOwner.owner.root.children
+        return IntSize(
+            width = children.maxOfOrNull { it.outerCoordinator.measuredWidth } ?: 0,
+            height = children.maxOfOrNull { it.outerCoordinator.measuredHeight } ?: 0,
+        )
+    }
+
     override fun createComposition(content: @Composable () -> Unit): Composition {
         return mainOwner.setContent(
             compositionContext,

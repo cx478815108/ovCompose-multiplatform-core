@@ -139,6 +139,11 @@ interface ComposeScene {
     fun calculateContentSize(): IntSize
 
     /**
+     * Returns the current content size measured in last draw.
+     */
+    fun getMeasuredContentSize(): IntSize
+
+    /**
      * Returns true if there are pending recompositions, renders or dispatched tasks.
      * Can be called from any thread.
      */

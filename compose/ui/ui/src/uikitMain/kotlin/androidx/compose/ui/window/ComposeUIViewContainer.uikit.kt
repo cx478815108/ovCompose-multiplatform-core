@@ -47,9 +47,14 @@ import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ExportObjCClass
@@ -199,6 +204,11 @@ class ComposeUIView(
         updateFrameSizeSpec()
     }
 
+    override fun setBounds(bounds: CValue<CGRect>) {
+        super.setBounds(bounds)
+        updateFrameSizeSpec()
+    }
+
     private fun updateFrameSizeSpec() {
         frame.useContents {
             isWidthUnspecified = size.width < EPSILON
@@ -249,12 +259,15 @@ class ComposeUIView(
                 height = (size.height * scale).roundToInt()
             )
         }
-        // Optimized for changes only.
-        if (windowContext.setContainerSize(size) || windowContext.setWindowContainer(windowContainer)) {
-            mediator?.viewWillLayoutSubviews()
-            layers.fastForEach {
-                it.viewWillLayoutSubviews()
-            }
+
+        windowContext.setContainerSize(size)
+        windowContext.setWindowContainer(windowContainer)
+
+        // window size unchanged is not adequate to skip rendering.
+        // Size of ComposeUIView may change on its own.
+        mediator?.viewWillLayoutSubviews()
+        layers.fastForEach {
+            it.viewWillLayoutSubviews()
         }
     }
 
@@ -382,9 +395,39 @@ class ComposeUIView(
             windowContext = windowContext,
             coroutineContext = coroutineDispatcher,
             renderingComponentFactory = ::createRenderingComponent,
+            boundsInWindow = ::getBoundsInWindow,
+            onContentSizeChanged = {
+                val sizeSpec = adjustViewSizeToContentSize(it)
+                resizeRootView(sizeSpec)
+
+                with(systemDensity) {
+                    configuration.delegate.viewSizeDidChange(DpSize(it.width.toDp(), it.height.toDp()))
+                }
+            },
             composeSceneFactory = ::createComposeScene,
         )
         return mediator
+    }
+
+    private fun getBoundsInWindow(): IntRect {
+        val offsetInWindow = windowContext.offsetInWindow(view)
+
+        val size = with(systemDensity) {
+            val maxWidth = configuration.maxSize.width.takeIf { it != Dp.Unspecified }?.roundToPx() ?: Constraints.Infinity
+            val maxHeight = configuration.maxSize.height.takeIf { it != Dp.Unspecified }?.roundToPx() ?: Constraints.Infinity
+
+            if (isWidthUnspecified && isHeightUnspecified) {
+                IntSize(maxWidth, maxHeight)
+            } else {
+                view.bounds.useContents {
+                    IntSize(
+                        if (isWidthUnspecified) maxWidth else size.width.dp.roundToPx(),
+                        if (isHeightUnspecified) maxHeight else size.height.dp.roundToPx()
+                    )
+                }
+            }
+        }
+        return IntRect(offset = offsetInWindow, size = size)
     }
 
     private fun initContentIfNot() {
@@ -438,6 +481,21 @@ class ComposeUIView(
         }
         if (isHeightMatchParent) {
             sizeSpec.height = superview?.frame?.useContents { this.size.height }
+        }
+        return sizeSpec
+    }
+
+    private fun adjustViewSizeToContentSize(newSize: IntSize): SizeSpec? {
+        if (!isWidthUnspecified && !isHeightUnspecified) return null
+
+        val sizeSpec = SizeSpec()
+        val density = windowContainer.systemDensity.density
+
+        if (isWidthUnspecified) {
+            sizeSpec.width = newSize.width.toDouble() / density
+        }
+        if (isHeightUnspecified) {
+            sizeSpec.height = newSize.height.toDouble() / density
         }
         return sizeSpec
     }
@@ -534,7 +592,7 @@ private fun getLayoutDirection() =
 
 private class SizeSpec(var width: Double? = null, var height: Double? = null) {
     fun isSameWith(width: Double, height: Double): Boolean {
-        return this.width?.equalsRelaxed(width) != false || this.height?.equalsRelaxed(height) != false
+        return this.width?.equalsRelaxed(width) != false && this.height?.equalsRelaxed(height) != false
     }
 
     fun updateFrom(other: SizeSpec?) {

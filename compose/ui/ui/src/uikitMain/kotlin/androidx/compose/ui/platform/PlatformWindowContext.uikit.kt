@@ -48,20 +48,14 @@ internal class PlatformWindowContext {
         _windowInfo.isWindowFocused = focused
     }
 
-    fun setWindowContainer(windowContainer: UIView): Boolean {
-        if (_windowContainer != windowContainer) {
-            _windowContainer = windowContainer
-            return true
-        }
-        return false
+    fun setWindowContainer(windowContainer: UIView) {
+        _windowContainer = windowContainer
     }
 
-    fun setContainerSize(size: IntSize): Boolean {
+    fun setContainerSize(size: IntSize) {
         if (_windowInfo.containerSize != size) {
             _windowInfo.containerSize = size
-            return true
         }
-        return false
     }
 
     /**

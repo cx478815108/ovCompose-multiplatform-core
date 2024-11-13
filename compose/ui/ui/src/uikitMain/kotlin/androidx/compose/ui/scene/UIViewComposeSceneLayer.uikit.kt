@@ -25,7 +25,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.toDpOffset
-import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.ComposeConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -36,7 +36,6 @@ import androidx.compose.ui.window.ComposeContainer
 import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.ProvideContainerCompositionLocals
 import androidx.compose.ui.window.RenderingComponent
-import kotlin.coroutines.CoroutineContext
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
@@ -49,12 +48,13 @@ import platform.UIKit.UIEvent
 import platform.UIKit.UITouch
 import platform.UIKit.UIView
 import platform.UIKit.UIViewControllerTransitionCoordinatorProtocol
+import kotlin.coroutines.CoroutineContext
 
 internal class UIViewComposeSceneLayer(
     private val composeContainer: ComposeContainer,
     private val initDensity: Density,
     private val initLayoutDirection: LayoutDirection,
-    private val configuration: ComposeUIViewControllerConfiguration,
+    private val configuration: ComposeConfiguration,
     focusStack: FocusStack<UIView>?,
     windowContext: PlatformWindowContext,
     compositionContext: CompositionContext,
@@ -115,6 +115,8 @@ internal class UIViewComposeSceneLayer(
             windowContext = windowContext,
             coroutineContext = compositionContext.effectCoroutineContext,
             renderingComponentFactory = ::createRenderingComponent,
+            boundsInWindow = null,
+            onContentSizeChanged = null,
             composeSceneFactory = ::createComposeScene
         )
     }

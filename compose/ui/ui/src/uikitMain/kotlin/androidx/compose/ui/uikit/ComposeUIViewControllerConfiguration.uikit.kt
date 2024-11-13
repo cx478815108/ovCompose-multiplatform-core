@@ -18,33 +18,22 @@ package androidx.compose.ui.uikit
 
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.ui.platform.AccessibilitySyncOptions
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import kotlinx.cinterop.CValue
 import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
-import platform.UIKit.UIScreen
 
 /**
  * Configuration of ComposeUIViewController behavior.
  */
 // region Tencent Code
-open
-// endregion
-class ComposeUIViewControllerConfiguration {
+abstract class ComposeConfiguration {
     /**
      * Control Compose behaviour on focus changed inside Compose.
      */
     var onFocusBehavior: OnFocusBehavior = OnFocusBehavior.FocusableAboveKeyboard
-
-    /**
-     * Reassign this property with an object implementing [ComposeUIViewControllerDelegate] to receive
-     * UIViewController lifetime events.
-     */
-    // region Tencent Code
-    open
-    // endregion
-    var delegate: ComposeUIViewControllerDelegate = object : ComposeUIViewControllerDelegate {}
 
     @ExperimentalComposeApi
     var platformLayers: Boolean = true
@@ -58,7 +47,7 @@ class ComposeUIViewControllerConfiguration {
     @ExperimentalComposeApi
     var accessibilitySyncOptions: AccessibilitySyncOptions =
         AccessibilitySyncOptions.WhenRequiredByAccessibilityServices(debugLogger = null)
-        
+
     /**
      * Determines whether the Compose view should have an opaque background.
      * Warning: disabling opaque layer may affect performance.
@@ -68,12 +57,23 @@ class ComposeUIViewControllerConfiguration {
 
     var renderBackend: RenderBackend = RenderBackend.UIView
 }
+// endregion
+class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
+    /**
+     * Reassign this property with an object implementing [ComposeUIViewControllerDelegate] to receive
+     * UIViewController lifetime events.
+     */
+    var delegate: ComposeUIViewControllerDelegate = object : ComposeUIViewControllerDelegate {}
+}
 
 // region Tencent Code
 /**
  * Configuration of ComposeUIView behavior.
  */
-class ComposeUIViewConfiguration : ComposeUIViewControllerConfiguration() {
+class ComposeUIViewConfiguration : ComposeConfiguration() {
+
+    var delegate: ComposeUIViewDelegate = object : ComposeUIViewDelegate {}
+
     /**
      * The frame of ComposeUIView.
      * It takes precedence over [position] and [size].
@@ -91,6 +91,13 @@ class ComposeUIViewConfiguration : ComposeUIViewControllerConfiguration() {
      * This value takes effect only when [frame] is null.
      */
     var size: DpSize = DpSize.Zero
+
+    /**
+     * The constraints applied to Compose contents.
+     * This value only takes effects when frame or size are not set, and
+     * contents are measured without any constraints by default.
+     */
+    var maxSize: DpSize = DpSize(Dp.Infinity, Dp.Infinity)
 
     internal fun effectFrame(): CValue<CGRect> {
         return when(val frame = this.frame) {
@@ -119,6 +126,12 @@ interface ComposeUIViewControllerDelegate {
     fun viewWillDisappear(animated: Boolean) = Unit
     fun viewDidDisappear(animated: Boolean) = Unit
 }
+
+// region Tencent Code
+interface ComposeUIViewDelegate: ComposeUIViewControllerDelegate {
+    fun viewSizeDidChange(size: DpSize) = Unit
+}
+// endregion
 
 sealed interface OnFocusBehavior {
     /**

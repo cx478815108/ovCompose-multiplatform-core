@@ -108,6 +108,10 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
             return
         }
         displayLinkConditions.isViewActive = true
+        // Consume a draw request, shouldn't we?
+        if (displayLinkConditions.scheduledRedrawsCount > 0) {
+            displayLinkConditions.scheduledRedrawsCount -= 1
+        }
         draw(waitUntilCompletion = true, CACurrentMediaTime())
     }
 }

@@ -20,7 +20,7 @@ internal class RenderingUIViewForUIViewBackend(
         height = 1.0
     )
 ) {
-    private var firstLayout = true
+    internal var drawSynchronouslyOnLayout = true
 
     /**
      * Canvas used in UIViewBackend will not respond to any operation.
@@ -44,10 +44,10 @@ internal class RenderingUIViewForUIViewBackend(
         traceAction("RenderingUIViewForUIViewBackend layoutSubviews") {
             super.layoutSubviews()
 
-            // 第一次主动触发compose生命周期，解决第一帧不显示内容的问题
-            if (firstLayout) {
+            // Render content synchronously to avoid flickering on first layout and size changed.
+            if (drawSynchronouslyOnLayout) {
                 component.redrawer.drawSynchronously()
-                firstLayout = false
+                drawSynchronouslyOnLayout = false
             }
         }
     }

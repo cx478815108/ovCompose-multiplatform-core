@@ -47,7 +47,7 @@ import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.toDpRect
-import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.ComposeConfiguration
 import androidx.compose.ui.uikit.LocalKeyboardOverlapHeight
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.DpOffset
@@ -144,8 +144,12 @@ private class SemanticsOwnerListenerImpl(
 private class RenderingUIViewDelegateImpl(
     private val interopContext: UIKitInteropContext,
     private val getBoundsInPx: () -> IntRect,
-    private val scene: ComposeScene
+    private val scene: ComposeScene,
+    private val onContentSizeChanged: ((IntSize) -> Unit)?
 ) : RenderingComponent.Delegate {
+
+    private var contentSize: IntSize? = null
+
     override fun retrieveInteropTransaction(): UIKitInteropTransaction =
         interopContext.retrieve()
 
@@ -154,6 +158,15 @@ private class RenderingUIViewDelegateImpl(
         canvas.translate(-topLeft.x, -topLeft.y)
         scene.render(canvas, targetTimestamp.toNanoSeconds())
         canvas.translate(topLeft.x, topLeft.y)
+
+        if (onContentSizeChanged != null) {
+            val contentSize = scene.getMeasuredContentSize()
+            if (contentSize != this.contentSize) {
+                // onContentSizeChanged(contentSize) is not possible due to compiler issue.
+                onContentSizeChanged.invoke(contentSize)
+                this.contentSize = contentSize
+            }
+        }
     }
 }
 
@@ -188,11 +201,13 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
 
 internal class ComposeSceneMediator(
     private val container: UIView,
-    private val configuration: ComposeUIViewControllerConfiguration,
+    private val configuration: ComposeConfiguration,
     private val focusStack: FocusStack<UIView>?,
     private val windowContext: PlatformWindowContext,
     val coroutineContext: CoroutineContext,
-    private val renderingComponentFactory: (RenderingComponent.Delegate) -> RenderingComponent,
+    private val renderingComponentFactory: (RenderingComponent.Delegate) -> RenderingComponent<*>,
+    private val boundsInWindow: (() -> IntRect)?,
+    private val onContentSizeChanged: ((IntSize) -> Unit)?,
     composeSceneFactory: (
         invalidate: () -> Unit,
         platformContext: PlatformContext,
@@ -356,7 +371,8 @@ internal class ComposeSceneMediator(
         RenderingUIViewDelegateImpl(
             interopContext = interopContext,
             getBoundsInPx = ::getBoundsInPx,
-            scene = scene
+            scene = scene,
+            onContentSizeChanged = onContentSizeChanged
         )
     }
 
@@ -519,23 +535,31 @@ internal class ComposeSceneMediator(
         //TODO: Current code updates layout based on rootViewController size.
         // Maybe we need to rewrite it for SingleLayerComposeScene.
 
+        scene.density = density // TODO: Maybe it is wrong to set density to scene here?
+        // TODO: it should be updated on any container bounds change: resize or move itself or any parent
+        val newBounds = boundsInWindow?.invoke() ?: calcBoundsInWindow()
+        // Redraw on bounds changed only.
+        // It will be always true for the first time layout.
+        if (scene.boundsInWindow != newBounds) {
+            renderingComponent.needRedrawSynchronously()
+            scene.boundsInWindow = newBounds
+        }
+    }
+
+    private fun calcBoundsInWindow(): IntRect {
         val offsetInWindow = windowContext.offsetInWindow(container)
         val size = container.bounds.useContents {
             with(density) {
                 toDpRect().toRect().roundToIntRect()
             }
         }
-        val boundsInWindow = IntRect(
+        return IntRect(
             offset = offsetInWindow,
             size = IntSize(
                 width = size.width,
                 height = size.height,
             )
         )
-        scene.density = density // TODO: Maybe it is wrong to set density to scene here?
-        // TODO: it should be updated on any container bounds change: resize or move itself or any parent
-        scene.boundsInWindow = boundsInWindow
-        onComposeSceneInvalidate()
     }
 
     private fun calcSafeArea(): PlatformInsets =

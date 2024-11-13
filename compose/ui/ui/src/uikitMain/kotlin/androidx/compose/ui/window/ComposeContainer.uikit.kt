@@ -403,6 +403,8 @@ internal class ComposeUIViewController(
             windowContext = windowContext,
             coroutineContext = coroutineDispatcher,
             renderingComponentFactory = ::createRenderingComponent,
+            boundsInWindow = null,
+            onContentSizeChanged = null,
             composeSceneFactory = ::createComposeScene,
         )
         EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
