@@ -74,6 +74,8 @@ def configureCInterop(target, isDevice, architecture) {
         ["-linker-option", it]
     }
 
+    def xcodeConfiguration = resolveXcodeConfiguration()
+
     target.compilations.main {
         def taskName = "${compileTaskProvider.name}ObjCLib"
         project.tasks.register(taskName, Exec) {
@@ -90,6 +92,7 @@ def configureCInterop(target, isDevice, architecture) {
             args(
                     "archive",
                     "-scheme", schemeName,
+                    "-configuration", xcodeConfiguration,
                     "-archivePath", buildDir,
                     "-sdk", sdkName,
                     "-destination", destination,
@@ -135,4 +138,11 @@ androidx {
     inceptionYear = "2023"
     description = "Internal iOS UIKit utilities including Objective-C library."
     legacyDisableKotlinStrictApiMode = true
+}
+
+def resolveXcodeConfiguration() {
+    // Set XCODE_CONFIGURATION to Debug to allow breakpoint in the Objective-C source code.
+    def xcodeConfiguration = project.findProperty("XCODE_CONFIGURATION") ?:
+            gradle.parent?.rootProject?.findProperty("XCODE_CONFIGURATION") ?: "Release"
+    return xcodeConfiguration
 }
