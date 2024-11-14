@@ -154,7 +154,8 @@ if (AndroidXComposePlugin.isMultiplatformEnabled(project)) {
 //            jsMain.dependsOn(jsNativeMain)
 //            wasmJsMain.dependsOn(jsNativeMain)
             nativeMain.dependsOn(jsNativeMain)
-            ohosArm64Main.dependsOn(nativeMain)
+            // nativeMain is actually appleMain, not for ohosArm64
+            ohosArm64Main.dependsOn(skikoMain)
             uikitMain.dependsOn(nativeMain)
 //            macosMain.dependsOn(nativeMain)
 
