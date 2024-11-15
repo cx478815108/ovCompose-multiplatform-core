@@ -17,6 +17,7 @@
 package androidx.compose.ui.window
 
 import androidx.compose.ui.toDpOffset
+import androidx.compose.ui.uikit.utils.TMMInteropBaseView
 import androidx.compose.ui.uikit.utils.gTMMInteractionViewTag
 import androidx.compose.ui.unit.DpOffset
 import kotlinx.cinterop.CValue
@@ -37,9 +38,8 @@ import platform.UIKit.UIKeyModifierShift
 import platform.UIKit.UIPress
 import platform.UIKit.UIPressesEvent
 import platform.UIKit.UIView
-
 enum class UITouchesEventPhase {
-    BEGAN, MOVED, ENDED, CANCELLED
+    BEGAN, MOVED, ENDED, CANCELLED,REDIRECTED
 }
 
 internal class InteractionUIView(
@@ -47,7 +47,7 @@ internal class InteractionUIView(
     private var touchesDelegate: Delegate,
     private var updateTouchesCount: (count: Int) -> Unit,
     private var checkBounds: (point: DpOffset) -> Boolean,
-) : UIView(CGRectZero.readValue()) {
+) : TMMInteropBaseView(CGRectZero.readValue()) {
 
     interface Delegate {
         fun pointInside(point: CValue<CGPoint>, event: UIEvent?): Boolean
@@ -92,9 +92,8 @@ internal class InteractionUIView(
 
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {
         super.touchesBegan(touches, withEvent)
-
+        if (this.disableTouch.boolValue) return
         _touchesCount += touches.size
-
         withEvent?.let { event ->
             touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.BEGAN)
         }
@@ -102,17 +101,16 @@ internal class InteractionUIView(
 
     override fun touchesEnded(touches: Set<*>, withEvent: UIEvent?) {
         super.touchesEnded(touches, withEvent)
-
+        val phase = if (this.disableTouch.boolValue) UITouchesEventPhase.REDIRECTED else UITouchesEventPhase.ENDED
         _touchesCount -= touches.size
-
         withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.ENDED)
+            touchesDelegate.onTouchesEvent(this, event, phase)
         }
     }
 
     override fun touchesMoved(touches: Set<*>, withEvent: UIEvent?) {
         super.touchesMoved(touches, withEvent)
-
+        if (this.disableTouch.boolValue) return
         withEvent?.let { event ->
             touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.MOVED)
         }
@@ -120,11 +118,11 @@ internal class InteractionUIView(
 
     override fun touchesCancelled(touches: Set<*>, withEvent: UIEvent?) {
         super.touchesCancelled(touches, withEvent)
-
+        val phase = if (this.disableTouch.boolValue) UITouchesEventPhase.REDIRECTED else UITouchesEventPhase.CANCELLED
         _touchesCount -= touches.size
 
         withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.CANCELLED)
+            touchesDelegate.onTouchesEvent(this, event, phase)
         }
     }
 

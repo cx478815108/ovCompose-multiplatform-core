@@ -24,6 +24,7 @@
 		F10EC0382C88046200E86940 /* TMMTextKitRender+Positioning.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */; };
 		F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */; };
 		F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */; };
+		F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */ = {isa = PBXBuildFile; fileRef = F1A1F9D72CDA4C2E00CA15A8 /* TMMInteropBaseView.m */; };
 		F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */; };
 		F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */; };
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
@@ -126,6 +127,8 @@
 		F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitTailTruncater.h; sourceTree = "<group>"; };
 		F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitTailTruncater.m; sourceTree = "<group>"; };
 		F10EC03F2C8805FA00E86940 /* TMMTextKitTruncating.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitTruncating.h; sourceTree = "<group>"; };
+		F1A1F9D62CDA4C2E00CA15A8 /* TMMInteropBaseView.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMInteropBaseView.h; sourceTree = "<group>"; };
+		F1A1F9D72CDA4C2E00CA15A8 /* TMMInteropBaseView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMInteropBaseView.m; sourceTree = "<group>"; };
 		F1AD4E5C2C801C63000C57E9 /* CALayer+TMMUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CALayer+TMMUtils.h"; sourceTree = "<group>"; };
 		F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "CALayer+TMMUtils.m"; sourceTree = "<group>"; };
 		F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitRender.h; sourceTree = "<group>"; };
@@ -301,6 +304,8 @@
 			children = (
 				B2F0F0A12C7F4011004B7684 /* TMMInteropWrapView.h */,
 				B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */,
+				F1A1F9D62CDA4C2E00CA15A8 /* TMMInteropBaseView.h */,
+				F1A1F9D72CDA4C2E00CA15A8 /* TMMInteropBaseView.m */,
 			);
 			path = Interop;
 			sourceTree = "<group>";
@@ -666,6 +671,7 @@
 				F86817172C7CB50500310F5E /* TMMNativeDrawingLayerClass.m in Sources */,
 				F868170D2C7CB50500310F5E /* TMMNativeRadialGradientShader.m in Sources */,
 				F86816FE2C7CB50500310F5E /* TMMNativeRoundRectLayer.m in Sources */,
+				F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */,
 				F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */,
 				20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */,
 				F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */,

@@ -345,7 +345,7 @@ internal class ComposeSceneMediator(
                     eventType = phase.toPointerEventType(),
                     pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
                         val touch = it as UITouch
-                        val id = touch.hashCode().toLong()
+                        val id = if(phase == UITouchesEventPhase.REDIRECTED) 0 else touch.hashCode().toLong()
                         val position = touch.offsetInView(view, density.density)
                         ComposeScenePointer(
                             id = PointerId(id),
@@ -706,6 +706,7 @@ fun UITouchesEventPhase.toPointerEventType(): PointerEventType =
         UITouchesEventPhase.MOVED -> PointerEventType.Move
         UITouchesEventPhase.ENDED -> PointerEventType.Release
         UITouchesEventPhase.CANCELLED -> PointerEventType.Release
+        UITouchesEventPhase.REDIRECTED -> PointerEventType.Release
     }
 
 fun UIEvent.historicalChangesForTouch(
