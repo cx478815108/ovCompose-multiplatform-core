@@ -39,12 +39,12 @@ class ArkUIView internal constructor(
     val name: String,
     var parameter: JsObject,
     val onMeasured: ((width: Int, height: Int) -> Unit)? = null,
-    val composeParameterUpdater: ((JsObject) -> Unit)? = null
+    val onParameterUpdate: ((JsObject) -> Unit)? = null
 ) {
     internal var onRequestDisallowInterceptTouchEvent: ((Boolean) -> Unit)? = null
 
     private var jsOnMeasured: JsFunction<ArkUIView, Unit>? = null
-    private var jsComposeParameterUpdater: JsFunction<ArkUIView, Unit>? = null
+    private var jsOnParameterUpdate: JsFunction<ArkUIView, Unit>? = null
     private var jsOnRequestDisallowInterceptTouchEvent: JsFunction<ArkUIView, Unit>? = null
 
     // Use `UNDEFINED` instead of 0 as initial value.
@@ -70,11 +70,11 @@ class ArkUIView internal constructor(
             return if (argb != null) Color(argb) else Color.Unspecified
         }
 
-    val measuredHeight: Float?
-        get() = jsArkUIViewRef["measuredHeight"].asFloat()
+    val intrinsicMeasuredHeight: Float?
+        get() = jsArkUIViewRef["intrinsicMeasuredHeight"].asFloat()
 
-    val measuredWidth: Float?
-        get() = jsArkUIViewRef["measuredWidth"].asFloat()
+    val intrinsicMeasuredWidth: Float?
+        get() = jsArkUIViewRef["intrinsicMeasuredWidth"].asFloat()
 
     val id: Float?
         get() = jsArkUIViewRef["id"].asFloat()
@@ -97,15 +97,15 @@ class ArkUIView internal constructor(
             kLog("ArkUIView bindJs value=${jsOnMeasured.jsValue?.rawValue}, id=${id}, hash=${hashCode()}")
         }
 
-        val jsComposeParameterUpdater = jsFunction(this) { newParameter: JsObject? ->
+        val jsOnParameterUpdate = jsFunction(this) { newParameter: JsObject? ->
             if (newParameter != null) {
                 this@ArkUIView.parameter = newParameter
-                composeParameterUpdater?.invoke(newParameter)
+                onParameterUpdate?.invoke(newParameter)
             }
         }
 
-        jsArkUIViewRef["composeParameterUpdater"] = jsComposeParameterUpdater.jsValue
-        this.jsComposeParameterUpdater = jsComposeParameterUpdater
+        jsArkUIViewRef["onParameterUpdate"] = jsOnParameterUpdate.jsValue
+        this.jsOnParameterUpdate = jsOnParameterUpdate
 
         val jsOnRequestDisallowInterceptTouchEvent =
             jsFunction(this) { disallowIntercept: Boolean? ->
@@ -160,14 +160,11 @@ class ArkUIView internal constructor(
     }
 
     fun measure(constraints: Constraints, density: Float) {
-        fun size(width: Int, height: Int) = js {
-            "width"(width)
-            "height"(height)
-        }.jsValue
         jsArkUIViewRef.call("measure", js {
-            "minSize"(size(constraints.minWidth, constraints.minHeight))
-            "maxSize"(size(constraints.maxWidth, constraints.maxHeight))
-            "percentReference"(size(constraints.maxWidth, constraints.maxHeight))
+            "minWidth"(constraints.minWidth / density)
+            "maxWidth"(constraints.maxWidth / density)
+            "minHeight"(constraints.minHeight / density)
+            "maxHeight"(constraints.maxHeight / density)
         })
     }
 
@@ -181,7 +178,7 @@ class ArkUIView internal constructor(
     fun update(parameter: JsObject) {
         if (jsArkUIViewRef != null) {
             this.parameter = parameter
-            jsArkUIViewRef.call("updateArkUIParameter", parameter.jsValue, false.nApiValue())
+            jsArkUIViewRef.call("updateParameterArkUI", parameter.jsValue, false.nApiValue())
         }
     }
 
@@ -201,9 +198,9 @@ class ArkUIView internal constructor(
         jsOnMeasured?.dispose()
         jsOnMeasured = null
 
-        jsArkUIViewRef["composeParameterUpdater"] = null
-        jsComposeParameterUpdater?.dispose()
-        jsComposeParameterUpdater = null
+        jsArkUIViewRef["onParameterUpdate"] = null
+        jsOnParameterUpdate?.dispose()
+        jsOnParameterUpdate = null
 
         jsArkUIViewRef["onRequestDisallowInterceptTouchEvent"] = null
         jsOnRequestDisallowInterceptTouchEvent?.dispose()

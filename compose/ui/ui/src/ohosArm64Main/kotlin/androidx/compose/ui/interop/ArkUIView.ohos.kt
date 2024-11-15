@@ -149,8 +149,8 @@ internal fun InternalArkUIView(
                 // In the current version of Harmony OS, setPosition causes a redraw, and it does not take effect on the emulator.
                 OhosTrace.traceSync("ArkUIView[${newOffset.y}]") {
                     embeddedInteropComponent.component.setTranslation(
-                        newOffset.x / density,
-                        newOffset.y / density
+                        newOffset.x,
+                        newOffset.y
                     )
                 }
             }
@@ -215,7 +215,7 @@ internal fun InternalArkUIView(
             }
         },
         measurePolicy = { _, constraints ->
-//            interopContext.deferAction {
+            interopContext.deferAction {
                 val localConstraints = Constraints(
                     minWidth = constraints.minWidth,
                     maxWidth = constraints.maxWidth,
@@ -229,14 +229,14 @@ internal fun InternalArkUIView(
                     )
                 }
                 embeddedInteropComponent.component.measure(localConstraints, density)
-//            }
+            }
 
             // If already measured, use the measure result from ArkUI.
             // This is designed to handle wrap content.
             val intrinsicMeasuredWidth =
-                embeddedInteropComponent.component.measuredWidth?.toInt()
+                embeddedInteropComponent.component.intrinsicMeasuredWidth?.toInt()
             val intrinsicMeasuredHeight =
-                embeddedInteropComponent.component.measuredHeight?.toInt()
+                embeddedInteropComponent.component.intrinsicMeasuredHeight?.toInt()
 
             val width = intrinsicMeasuredWidth?.coerceIn(constraints.minWidth, constraints.maxWidth)
                 ?: constraints.maxWidth
@@ -266,8 +266,6 @@ internal fun InternalArkUIView(
                 )
             }
 
-            componentSize = IntSize(layoutWidth, layoutHeight)
-
             layout(
                 layoutWidth,
                 layoutHeight
@@ -290,7 +288,7 @@ internal fun InternalArkUIView(
                     layoutKey++
                 }
             },
-            composeParameterUpdater = {
+            onParameterUpdate = {
                 // Need more work. JsObject will be invalid when recomposing.
                 update(it)
             }
