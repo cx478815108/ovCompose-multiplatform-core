@@ -31,6 +31,7 @@ import androidx.compose.ui.interop.LocalUIViewController
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.scheduleGCAsync
 import androidx.compose.ui.platform.v2.UIKitLifecycle
 import androidx.compose.ui.platform.v2.nativefoundation.injectForCompose
 import androidx.compose.ui.scene.ComposeScene
@@ -87,8 +88,6 @@ import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIView
 import platform.UIKit.UIViewController
 import platform.UIKit.UIViewControllerTransitionCoordinatorProtocol
-import platform.darwin.dispatch_async
-import platform.darwin.dispatch_get_main_queue
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.roundToInt
 
@@ -334,9 +333,7 @@ internal class ComposeUIViewController(
     override fun viewDidDisappear(animated: Boolean) {
         super.viewDidDisappear(animated)
 
-        dispatch_async(dispatch_get_main_queue()) {
-            kotlin.native.internal.GC.collect()
-        }
+        scheduleGCAsync()
 
         configuration.delegate.viewDidDisappear(animated)
         controllerLifecycle.viewDidDisappear()
@@ -349,7 +346,7 @@ internal class ComposeUIViewController(
 
     override fun didReceiveMemoryWarning() {
         println("didReceiveMemoryWarning")
-        kotlin.native.internal.GC.collect()
+        scheduleGCAsync()
         super.didReceiveMemoryWarning()
     }
 
