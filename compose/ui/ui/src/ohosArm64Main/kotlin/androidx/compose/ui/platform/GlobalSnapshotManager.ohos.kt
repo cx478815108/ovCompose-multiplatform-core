@@ -17,6 +17,6 @@
 package androidx.compose.ui.platform
 
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 
-internal actual val GlobalSnapshotManagerDispatcher: CoroutineDispatcher = Dispatchers.Main
+internal actual val GlobalSnapshotManagerDispatcher: CoroutineDispatcher =
+    MainDispatcherFactory.getDispatcher()
