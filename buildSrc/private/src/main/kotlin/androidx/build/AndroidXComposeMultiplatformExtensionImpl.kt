@@ -55,9 +55,11 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
     }
 
     override fun android(): Unit = multiplatformExtension.run {
+        val isInCompositeBuild = project.gradle.parent != null
+
         androidTarget {
             // Included into a composite build.
-            if (project.gradle.parent != null) {
+            if (isInCompositeBuild) {
                 if (project.group.toString().startsWith("org.jetbrains.compose")) {
                     // Ignore source files for Android target.
                     // We will add Jetpack Compose for Android projects.
@@ -78,6 +80,17 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val androidMain = sourceSets.getByName("androidMain")
         val jvmMain = getOrCreateJvmMain()
         androidMain.dependsOn(jvmMain)
+
+        if (isInCompositeBuild) {
+            val version = project.redirectAndroidxVersion()
+            val dependencyGroup = project.group.toString().replace(
+                "org.jetbrains.compose",
+                "androidx.compose"
+            )
+            androidMain.dependencies {
+                api("$dependencyGroup:${project.name}:$version")
+            }
+        }
 
         val androidTest = sourceSets.getByName("androidUnitTest")
         val jvmTest = getOrCreateJvmTest()
@@ -350,6 +363,33 @@ fun enableArtifactRedirectingPublishing(project: Project) {
     }
 }
 
+private fun Project.redirectAndroidxVersion(): String {
+    val composeVersion = requireNotNull(artifactRedirectingAndroidxVersion()) {
+        "Please specify artifactRedirecting.androidx.version property"
+    }
+    val material3Version =
+        requireNotNull(artifactRedirectingAndroidxMaterial3Version()) {
+            "Please specify artifactRedirecting.androidx.material3.version property"
+        }
+    val foundationVersion =
+        artifactRedirectingAndroidxFoundationVersion() ?: composeVersion
+    val materialVersion =
+        artifactRedirectingAndroidxMaterialVersion() ?: composeVersion
+
+    val groupId = group.toString()
+
+    val version = if (groupId.contains("org.jetbrains.compose.material3")) {
+        material3Version
+    } else if (groupId.contains("org.jetbrains.compose.foundation")) {
+        foundationVersion
+    } else if (groupId.contains("org.jetbrains.compose.material")) {
+        materialVersion
+    } else {
+        composeVersion
+    }
+    return version
+}
+
 private fun Project.publishAndroidxReference(target: KotlinAndroidTarget) {
     afterEvaluate {
         // Take root component which should contain "variants" (aka usages)
@@ -360,28 +400,7 @@ private fun Project.publishAndroidxReference(target: KotlinAndroidTarget) {
             .withType(KotlinSoftwareComponentWithCoordinatesAndPublication::class.java)
             .getByName("kotlin")
 
-        val composeVersion = requireNotNull(target.project.artifactRedirectingAndroidxVersion()) {
-            "Please specify artifactRedirecting.androidx.version property"
-        }
-        val material3Version =
-            requireNotNull(target.project.artifactRedirectingAndroidxMaterial3Version()) {
-                "Please specify artifactRedirecting.androidx.material3.version property"
-            }
-        val foundationVersion =
-            target.project.artifactRedirectingAndroidxFoundationVersion() ?: composeVersion
-        val materialVersion =
-            target.project.artifactRedirectingAndroidxMaterialVersion() ?: composeVersion
-
-        val groupId = target.project.group.toString()
-        val version = if (groupId.contains("org.jetbrains.compose.material3")) {
-            material3Version
-        } else if (groupId.contains("org.jetbrains.compose.foundation")) {
-            foundationVersion
-        } else if (groupId.contains("org.jetbrains.compose.material")) {
-            materialVersion
-        } else {
-            composeVersion
-        }
+        val version = redirectAndroidxVersion()
         val dependencyGroup = target.project.group.toString().replace(
             "org.jetbrains.compose",
             "androidx.compose"
