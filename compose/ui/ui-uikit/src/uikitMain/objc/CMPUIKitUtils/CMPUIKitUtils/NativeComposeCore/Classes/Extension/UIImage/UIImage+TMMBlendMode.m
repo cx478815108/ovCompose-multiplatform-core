@@ -69,21 +69,27 @@ NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode 
 @implementation UIImage (TMMBlendMode)
 
 - (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode {
-    UIGraphicsBeginImageContextWithOptions(self.size, NO, 0.0f);
-    [tintColor setFill];
-    CGRect bounds = CGRectMake(0, 0, self.size.width, self.size.height);
-    UIRectFill(bounds);
-    const CGBlendMode cgBlendMode = CGBlendModeFromNativeDrawBlendMode(blendMode);
-    //Draw the tinted image in context
-    [self drawInRect:bounds blendMode:cgBlendMode alpha:1.0f];
+    UIGraphicsBeginImageContextWithOptions(self.size, NO, 0.0);
+        
+    CGContextRef ctx = UIGraphicsGetCurrentContext();
+    CGRect area = CGRectMake(0, 0, self.size.width, self.size.height);
+    // Flip the image
+    CGContextScaleCTM(ctx, 1, -1);
+    CGContextTranslateCTM(ctx, 0, -area.size.height);
+    CGContextDrawImage(ctx, area, self.CGImage);
+    CGContextSaveGState(ctx);
+
+    CGContextClipToMask(ctx, area, self.CGImage);
+    CGContextSetFillColorWithColor(ctx, tintColor.CGColor);
+    CGBlendMode cgBlendMode = CGBlendModeFromNativeDrawBlendMode(blendMode);
+    CGContextSetBlendMode(ctx, cgBlendMode);
     
-    if (blendMode != kCGBlendModeDestinationIn) {
-        [self drawInRect:bounds blendMode:kCGBlendModeDestinationIn alpha:1.0f];
-    }
+    CGContextFillRect(ctx, area);
+    CGContextRestoreGState(ctx);
     
-    UIImage *tintedImage = UIGraphicsGetImageFromCurrentImageContext();
+    UIImage *newImage = UIGraphicsGetImageFromCurrentImageContext();
     UIGraphicsEndImageContext();
-    return tintedImage;
+    return newImage;
 }
 
 @end

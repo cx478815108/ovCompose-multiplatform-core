@@ -20,30 +20,46 @@
 - (void)updateColorFilter:(TMMComposeNativeColorFilter *)colorFilter
                blurFilter:(TMMGaussianBlurFilter *)blurFilter
               renderImage:(CGImageRef)renderImage {
-    // 处理最常见的 case，一般都是 darkMode 切换会出现
+    
+    // 最常见 case: colorFilter 和 colorFilter 均未设置的，直接使用原图展示
+    if (colorFilter == nil && blurFilter == nil) {
+        self.mask = nil;
+        self.backgroundColor = [UIColor clearColor].CGColor;
+        self.contents = (__bridge id _Nullable)(renderImage);
+        return;
+    }
+    
+    // 第二常见 case: 一般都是 darkMode 切换会出现
     if (colorFilter.blendMode == TMMNativeDrawBlendModeSrcIn && blurFilter == nil) {
         UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
         self.mask = self.maskImageLayer;
         self.backgroundColor = tintColor.CGColor;
         self.maskImageLayer.frame = self.bounds;
         self.maskImageLayer.contents = (__bridge id _Nullable)(renderImage);
-    } else {
-        // 再处理其他情况
-        self.mask = nil;
-        self.backgroundColor = [UIColor clearColor].CGColor;
-        dispatch_async(dispatch_get_global_queue(0, 0), ^{
-            UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
-            UIImage *finalImage = [UIImage imageWithCGImage:renderImage];
-            finalImage = [finalImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
-            
-            if (blurFilter && finalImage) {
-                finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
-            }
-            dispatch_async(dispatch_get_main_queue(), ^{
-                self.contents = (__bridge id _Nullable)(finalImage.CGImage);
-            });
-        });
+        return;
     }
+    
+    // 最后处理其他 case
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
+        UIImage *originImage = [UIImage imageWithCGImage:renderImage];
+        UIImage *finalImage = originImage;
+        if (colorFilter && finalImage) {
+            finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
+        }
+        
+        if (blurFilter && finalImage) {
+            finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
+        }
+        if (!finalImage) {
+            finalImage = originImage;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.mask = nil;
+            self.backgroundColor = [UIColor clearColor].CGColor;
+            self.contents = (__bridge id _Nullable)(finalImage.CGImage);
+        });
+    });
 }
 
 - (CALayer *)maskImageLayer {
