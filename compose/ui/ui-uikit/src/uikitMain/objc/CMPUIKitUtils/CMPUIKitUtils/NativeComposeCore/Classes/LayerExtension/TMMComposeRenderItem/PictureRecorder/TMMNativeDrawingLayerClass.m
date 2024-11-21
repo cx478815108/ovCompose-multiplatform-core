@@ -13,6 +13,7 @@
 #import "TMMNativeLineLayer.h"
 #import "TMMNativeCircleLayer.h"
 #import "TMMNativeArcLayer.h"
+#import "TMMNativeColorFilterLayer.h"
 
 Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
     switch (type) {
@@ -29,6 +30,8 @@ Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
             return [TMMNativeDrawLayer class];
         case TMMNativeDrawingTypeArc:
             return [TMMNativeArcLayer class];
+        case TMMNativeDrawingTypeImageRect:
+            return [TMMNativeColorFilterLayer class];
         default:
             return [TMMNativeBaseLayer class];
     }

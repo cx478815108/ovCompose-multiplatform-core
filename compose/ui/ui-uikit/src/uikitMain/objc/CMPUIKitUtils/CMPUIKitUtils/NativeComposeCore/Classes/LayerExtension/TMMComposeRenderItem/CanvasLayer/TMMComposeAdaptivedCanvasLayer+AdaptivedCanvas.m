@@ -24,6 +24,7 @@
 #import "TMMParamsHashUtil.h"
 #import "TMMComposeNativeColorFilter.h"
 #import "TMMNativeArcLayer.h"
+#import "TMMNativeColorFilterLayer.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -520,15 +521,15 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
          dstSizeWidth:(int)dstSizeWidth
         dstSizeHeight:(int)dstSizeHeight
                 paint:(TMMComposeNativePaint *)paint {
+    if (dstSizeHeight == 0 || srcSizeHeight == 0) {
+        return;
+    }
+    
     intptr_t address = (intptr_t)(imagePointer);
     uint64_t paintHash = TMMNativeDataHashFromPaint(paint);
     CGFloat translateX = self.translateX;
     CGFloat translateY = self.translateY;
     self.colorFilter = paint.colorFilter;
-
-    if (dstSizeHeight == 0 || srcSizeHeight == 0) {
-        return;
-    }
 
     const float floats[13] = {
         srcOffsetX,
@@ -546,40 +547,26 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
         self.blurRadius
     };
     uint64_t finalHash = TMMFNVHash(floats, sizeof(floats));
-    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageRect, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
-                                                                                                   CALayer * _Nonnull layerForDrawing) {
+    TMMPictureRecorderAddCommand(self.pictureRecorder, 
+                                 TMMNativeDrawingTypeImageRect,
+                                 finalHash,
+                                 ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                   TMMNativeColorFilterLayer * _Nonnull layerForDrawing) {
 
         const CGFloat density = TMMComposeCoreDeviceDensity();
         const CGRect layerFrame = CGRectMake(translateX / density,
                                              translateY / density,
                                              dstSizeWidth / density,
                                              dstSizeHeight / density);
-
-        CGImageRef renderImageRef = (CGImageRef)imagePointer;
-
-        TMMComposeNativeColorFilter *colorFilter = hostingLayer.colorFilter;
-        if (colorFilter && renderImageRef) {
-            UIImage *colorImage = [colorFilter filterImageWithImageRef:renderImageRef];
-            renderImageRef = colorImage.CGImage;
-        }
-
-        TMMGaussianBlurFilter *filter = hostingLayer.blurFilter;
-        if (filter && renderImageRef) {
-            UIImage *bluredImage = [filter filterImageWithImageRef:renderImageRef];
-            renderImageRef = bluredImage.CGImage;
-        }
-
-        CALayerContentsGravity gravity;
-        if (fabsf((float) dstSizeWidth / (float) dstSizeHeight -
-                  (float) srcSizeWidth / (float) srcSizeHeight) < 1e-7f) {
+        CALayerContentsGravity gravity = kCAGravityResize;
+        if (fabsf((float) dstSizeWidth / (float) dstSizeHeight - (float) srcSizeWidth / (float) srcSizeHeight) < 1e-7f) {
             gravity = kCAGravityResizeAspect;
-        } else {
-            gravity = kCAGravityResize;
         }
-
         layerForDrawing.frame = layerFrame;
         layerForDrawing.contentsGravity = gravity;
-        layerForDrawing.contents = (__bridge id)renderImageRef;
+        [layerForDrawing updateColorFilter:hostingLayer.colorFilter
+                                blurFilter:hostingLayer.blurFilter
+                               renderImage:(CGImageRef)imagePointer];
     });
 }
 

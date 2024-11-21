@@ -1,5 +1,9 @@
 package androidx.compose.ui.platform.v2
 
+import androidx.compose.ui.uikit.utils.TMMNativeTraceBegin
+import androidx.compose.ui.uikit.utils.TMMNativeTraceEnd
+import androidx.compose.ui.uikit.utils.TMMNativeTraceScene
+
 object PerformanceTrace {
 
     var traceImpl: SyncTraceInterface? = null
@@ -46,5 +50,15 @@ value class TraceScene private constructor(val value: Int) {
 
         // Compose Scene draw
         val DrawFrame = TraceScene(1)
+    }
+}
+
+object DefaultSignPostSyncTrace : SyncTraceInterface {
+    override fun startTrace(scene: Int, taskId: Long) {
+        TMMNativeTraceBegin(TMMNativeTraceScene.TMMNativeTraceSceneDrawFrame.value, taskId)
+    }
+
+    override fun endTrace(scene: Int, taskId: Long) {
+        TMMNativeTraceEnd(TMMNativeTraceScene.TMMNativeTraceSceneDrawFrame.value, taskId)
     }
 }

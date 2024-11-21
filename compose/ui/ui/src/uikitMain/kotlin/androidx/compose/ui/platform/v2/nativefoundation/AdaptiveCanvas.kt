@@ -383,7 +383,7 @@ class AdaptiveCanvas : IOSNativeCanvas {
             return
         }
         viewProxy.drawImageRect(
-            imagePointer = image.asCGImage(),
+            imagePointer = imageRef,
             srcOffsetX = srcOffsetX,
             srcOffsetY = srcOffsetY,
             srcSizeWidth = srcSizeWidth,
