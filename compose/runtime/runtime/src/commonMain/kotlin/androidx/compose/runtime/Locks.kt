@@ -32,6 +32,10 @@ fun platformSynchronizedObject(): Lock {
     return locksFactory?.platformSynchronizedObject() ?: SlowSynchronizedObject()
 }
 
+fun platformReentrantLockObject(): Lock {
+    return locksFactory?.reentrantLockObject() ?: SlowSynchronizedObject()
+}
+
 inline fun <R> synchronized(lock: Lock, block: () -> R): R {
     return if (lock is PlatformSynchronizedObject) {
         lock.lock()

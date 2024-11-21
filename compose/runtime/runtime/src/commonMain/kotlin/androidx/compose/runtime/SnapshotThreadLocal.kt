@@ -27,7 +27,7 @@ import androidx.compose.runtime.internal.emptyThreadMap
  */
 internal class SnapshotThreadLocal<T> {
     private val map = AtomicReference<ThreadMap>(emptyThreadMap)
-    private val writeMutex = SynchronizedObject()
+    private val writeMutex = platformSynchronizedObject()
 
     @Suppress("UNCHECKED_CAST")
     fun get(): T? = map.get().get(currentThreadId()) as T?
