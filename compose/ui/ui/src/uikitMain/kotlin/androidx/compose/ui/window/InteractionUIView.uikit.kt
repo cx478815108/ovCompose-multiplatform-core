@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.window
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.utils.TMMInteropBaseView
 import androidx.compose.ui.uikit.utils.gTMMInteractionViewTag
@@ -91,6 +92,10 @@ internal class InteractionUIView(
     }
 
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {
+        if (!ComposeTabService.composeGestureEnable) {
+            return originalTouchesBegan(touches, withEvent)
+        }
+
         super.touchesBegan(touches, withEvent)
         if (this.disableTouch.boolValue) return
         _touchesCount += touches.size
@@ -100,15 +105,21 @@ internal class InteractionUIView(
     }
 
     override fun touchesEnded(touches: Set<*>, withEvent: UIEvent?) {
+        if (!ComposeTabService.composeGestureEnable) {
+            return originalTouchesEnded(touches, withEvent)
+        }
         super.touchesEnded(touches, withEvent)
-        val phase = if (this.disableTouch.boolValue) UITouchesEventPhase.REDIRECTED else UITouchesEventPhase.ENDED
+        if (this.disableTouch.boolValue) return
         _touchesCount -= touches.size
         withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, phase)
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.ENDED)
         }
     }
 
     override fun touchesMoved(touches: Set<*>, withEvent: UIEvent?) {
+        if (!ComposeTabService.composeGestureEnable) {
+            return originalTouchesMoved(touches, withEvent)
+        }
         super.touchesMoved(touches, withEvent)
         if (this.disableTouch.boolValue) return
         withEvent?.let { event ->
@@ -117,12 +128,45 @@ internal class InteractionUIView(
     }
 
     override fun touchesCancelled(touches: Set<*>, withEvent: UIEvent?) {
-        super.touchesCancelled(touches, withEvent)
-        val phase = if (this.disableTouch.boolValue) UITouchesEventPhase.REDIRECTED else UITouchesEventPhase.CANCELLED
-        _touchesCount -= touches.size
+        if (!ComposeTabService.composeGestureEnable) {
+            return originalTouchesCancelled(touches, withEvent)
+        }
+        if (!this.disableTouch.boolValue) {
+            super.touchesCancelled(touches, withEvent)
+        }
 
+        _touchesCount -= touches.size
         withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, phase)
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.CANCELLED)
+        }
+    }
+
+    private fun originalTouchesBegan(touches: Set<*>, withEvent: UIEvent?) {
+        super.touchesBegan(touches, withEvent)
+        _touchesCount += touches.size
+        withEvent?.let { event ->
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.BEGAN)
+        }
+    }
+    private fun originalTouchesEnded(touches: Set<*>, withEvent: UIEvent?) {
+        super.touchesEnded(touches, withEvent)
+        _touchesCount -= touches.size
+        withEvent?.let { event ->
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.ENDED)
+        }
+    }
+    private fun originalTouchesMoved(touches: Set<*>, withEvent: UIEvent?) {
+        super.touchesMoved(touches, withEvent)
+        withEvent?.let { event ->
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.MOVED)
+        }
+    }
+
+    private fun originalTouchesCancelled(touches: Set<*>, withEvent: UIEvent?) {
+        super.touchesCancelled(touches, withEvent)
+        _touchesCount -= touches.size
+        withEvent?.let { event ->
+            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.CANCELLED)
         }
     }
 

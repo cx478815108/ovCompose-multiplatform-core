@@ -31,3 +31,17 @@ object GlobalSwitch {
     }
 }
 
+object ComposeTabService {
+
+    private const val COMPOSE_GESTURE_TAB = "ios_compose_gesture"
+    private var tabService: ((tabKey:String, defaultValue:Boolean) -> Boolean)? = null
+    fun injectTabService(service: (tabKey:String, defaultValue:Boolean) -> Boolean) {
+        tabService = service
+    }
+
+    val composeGestureTab: Boolean by lazy {
+        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_TAB, false) ?: false)
+    }
+
+}
+

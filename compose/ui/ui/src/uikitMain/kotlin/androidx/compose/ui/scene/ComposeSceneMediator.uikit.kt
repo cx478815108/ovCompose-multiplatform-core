@@ -17,6 +17,7 @@
 package androidx.compose.ui.scene
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
@@ -341,11 +342,15 @@ internal class ComposeSceneMediator(
                 }
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {
+                val finalPhase =
+                    if (ComposeTabService.composeGestureEnable && phase == UITouchesEventPhase.CANCELLED) {
+                        PointerEventType.Unknown
+                    } else phase.toPointerEventType()
                 scene.sendPointerEvent(
-                    eventType = phase.toPointerEventType(),
+                    eventType = finalPhase,
                     pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
                         val touch = it as UITouch
-                        val id = if(phase == UITouchesEventPhase.REDIRECTED) 0 else touch.hashCode().toLong()
+                        val id = touch.hashCode().toLong()
                         val position = touch.offsetInView(view, density.density)
                         ComposeScenePointer(
                             id = PointerId(id),

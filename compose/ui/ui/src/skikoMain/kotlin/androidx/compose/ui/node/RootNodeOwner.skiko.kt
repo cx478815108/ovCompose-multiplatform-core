@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.node
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,7 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformRootForTest
 import androidx.compose.ui.platform.PlatformTextInputSessionScope
 import androidx.compose.ui.platform.RenderNodeLayer
+import androidx.compose.ui.renderComposeScene
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneInputHandler
 import androidx.compose.ui.scene.ComposeScenePointer
@@ -209,11 +211,15 @@ internal class RootNodeOwner(
             val positionInWindow = owner.calculatePositionInWindow(it.position)
             bounds?.contains(positionInWindow.round()) ?: true
         }
-        pointerInputEventProcessor.process(
-            event,
-            IdentityPositionCalculator,
-            isInBounds = isInBounds
-        )
+        if (ComposeTabService.composeGestureEnable && event.eventType == PointerEventType.Unknown) {
+            pointerInputEventProcessor.processCancel()
+        } else {
+            pointerInputEventProcessor.process(
+                event,
+                IdentityPositionCalculator,
+                isInBounds = isInBounds
+            )
+        }
     }
 
     fun onKeyEvent(keyEvent: KeyEvent): Boolean {
