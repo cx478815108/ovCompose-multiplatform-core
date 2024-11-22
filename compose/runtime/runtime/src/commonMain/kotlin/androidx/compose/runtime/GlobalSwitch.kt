@@ -39,7 +39,7 @@ object ComposeTabService {
         tabService = service
     }
 
-    val composeGestureTab: Boolean by lazy {
+    val composeGestureEnable: Boolean by lazy {
         EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_TAB, false) ?: false)
     }
 
