@@ -16,6 +16,9 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.createSynchronizedObject
+import androidx.compose.ui.synchronized
+
 /**
  * 只支持主线程的Choreographer单例管理类，vsync回调来自XComponent
  * */
@@ -23,21 +26,42 @@ object ChoreographerManager {
 
     private var lastTimestamp = 0L
     private var callbacks = ArrayList<Choreographer.FrameCallback>()
+    private val lock = createSynchronizedObject()
 
+    /**
+     * 运行在主、子线程
+     * */
     fun registerVsync(callback: Choreographer.FrameCallback) {
-        callbacks.add(callback)
+        synchronized(lock) {
+            callbacks.add(callback)
+        }
     }
 
+    /**
+     * 运行在主线程
+     * */
     fun unregisterVsync(callback: Choreographer.FrameCallback) {
-        callbacks.remove(callback)
+        synchronized(lock) {
+            callbacks.remove(callback)
+        }
     }
 
+
+    /**
+     * 运行在主线程
+     * */
     fun onVsync(timestamp: Long) {
         if (lastTimestamp == timestamp) {
             return
         }
         lastTimestamp = timestamp
-        callbacks.forEach { it.doFrame(timestamp) }
-        callbacks.clear()
+
+        var callback: Choreographer.FrameCallback? = null
+        while (true) {
+            synchronized(lock) {
+                callback = callbacks.removeFirstOrNull() ?: return
+            }
+            callback?.doFrame(timestamp)
+        }
     }
 }
