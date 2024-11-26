@@ -49,6 +49,7 @@ import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.PlistSanityCheck
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
+import androidx.compose.ui.uikit.utils.CMPRenderBackend
 import androidx.compose.ui.uikit.utils.CMPViewController
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.unit.Density
@@ -149,6 +150,7 @@ internal class ComposeUIViewController(
 
     init {
         injectForCompose()
+        setRenderBackend(configuration.renderBackend.asNative())
     }
 
     private var isInsideSwiftUI = false
@@ -202,7 +204,7 @@ internal class ComposeUIViewController(
     val renderBackend: RenderBackend
         get() = configuration.renderBackend
 
-    private val controllerLifecycle = UIKitLifecycle()
+    private var controllerLifecycle : UIKitLifecycle? = null
 
     @Suppress("unused")
     @ObjCAction
@@ -229,7 +231,7 @@ internal class ComposeUIViewController(
         PlistSanityCheck.performIfNeeded()
         configuration.delegate.viewDidLoad()
         systemThemeState.value = traitCollection.userInterfaceStyle.asComposeSystemTheme()
-        controllerLifecycle.didLoadView()
+        controllerLifecycle?.didLoadView()
     }
 
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
@@ -318,7 +320,7 @@ internal class ComposeUIViewController(
         updateWindowContainer()
 
         configuration.delegate.viewDidAppear(animated)
-        controllerLifecycle.viewDidAppear()
+        controllerLifecycle?.viewDidAppear()
     }
 
     override fun viewWillDisappear(animated: Boolean) {
@@ -336,12 +338,17 @@ internal class ComposeUIViewController(
         scheduleGCAsync()
 
         configuration.delegate.viewDidDisappear(animated)
-        controllerLifecycle.viewDidDisappear()
+        controllerLifecycle?.viewDidDisappear()
     }
 
     override fun viewControllerDidLeaveWindowHierarchy() {
         super.viewControllerDidLeaveWindowHierarchy()
         dispose()
+    }
+
+    override fun viewControllerPrepareForReuse() {
+        super.viewControllerPrepareForReuse()
+        createMediatorIfNeeded()
     }
 
     override fun didReceiveMemoryWarning() {
@@ -405,6 +412,8 @@ internal class ComposeUIViewController(
             composeSceneFactory = ::createComposeScene,
         )
         EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
+        val controllerLifecycle =  UIKitLifecycle()
+        this.controllerLifecycle = controllerLifecycle
         mediator.setContent {
             CompositionLocalProvider(LocalLifecycleOwner provides controllerLifecycle) {
                 ProvideContainerCompositionLocals(container, content)
@@ -415,7 +424,8 @@ internal class ComposeUIViewController(
     }
 
     private fun dispose() {
-        controllerLifecycle.dispose()
+        controllerLifecycle?.dispose()
+        controllerLifecycle = null
         mediator?.dispose()
         mediator = null
         layers.fastForEach {
@@ -452,6 +462,13 @@ internal class ComposeUIViewController(
             )
     }
 
+}
+
+private inline fun RenderBackend.asNative() : CMPRenderBackend {
+    return when (this) {
+        RenderBackend.UIView -> CMPRenderBackend.CMPRenderBackendUIView
+        RenderBackend.Skia  -> CMPRenderBackend.CMPRenderBackendSkia
+    }
 }
 
 private fun UIViewController.checkIfInsideSwiftUI(): Boolean {
