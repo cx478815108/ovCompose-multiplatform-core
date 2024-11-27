@@ -25,7 +25,10 @@ import androidx.compose.ui.synchronized
 object ChoreographerManager {
 
     private var lastTimestamp = 0L
-    private var callbacks = ArrayList<Choreographer.FrameCallback>()
+    private val backingCallbacks1 = ArrayList<Choreographer.FrameCallback>()
+    private val backingCallbacks2 = ArrayList<Choreographer.FrameCallback>()
+    private var callbacks = backingCallbacks1
+
     private val lock = createSynchronizedObject()
 
     /**
@@ -55,13 +58,16 @@ object ChoreographerManager {
             return
         }
         lastTimestamp = timestamp
-
-        var callback: Choreographer.FrameCallback? = null
-        while (true) {
-            synchronized(lock) {
-                callback = callbacks.removeFirstOrNull() ?: return
+        var list: ArrayList<Choreographer.FrameCallback>? = null
+        synchronized(lock) {
+            list = callbacks
+            callbacks = if (callbacks == backingCallbacks1) {
+                backingCallbacks2
+            } else {
+                backingCallbacks1
             }
-            callback?.doFrame(timestamp)
         }
+        list?.forEach { it.doFrame(timestamp) }
+        list?.clear()
     }
 }
