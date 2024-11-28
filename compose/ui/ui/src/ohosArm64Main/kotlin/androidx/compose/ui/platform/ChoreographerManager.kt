@@ -18,47 +18,61 @@ package androidx.compose.ui.platform
 
 import androidx.compose.ui.createSynchronizedObject
 import androidx.compose.ui.synchronized
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * 只支持主线程的Choreographer单例管理类，vsync回调来自XComponent
  * */
 object ChoreographerManager {
 
-    private var lastTimestamp = 0L
-    private val backingCallbacks1 = ArrayList<Choreographer.FrameCallback>()
-    private val backingCallbacks2 = ArrayList<Choreographer.FrameCallback>()
+    private var curFrameTimeNs = 0L
+    private val backingCallbacks1 = ArrayList<FrameCallback>()
+    private val backingCallbacks2 = ArrayList<FrameCallback>()
     private var callbacks = backingCallbacks1
-
     private val lock = createSynchronizedObject()
+    private var vsyncProxyList = ArrayList<IVsyncProxy>()
 
     /**
      * 运行在主、子线程
      * */
-    fun registerVsync(callback: Choreographer.FrameCallback) {
+    fun postFrameCallback(callback: FrameCallback) {
         synchronized(lock) {
             callbacks.add(callback)
+        }
+        // 如果在主线程立即执行，在子线程时切线程，与Android Choreographer实现一致
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            vsyncProxyList.firstOrNull { it.isActive() }?.requireFrameCallback()
         }
     }
 
     /**
      * 运行在主线程
      * */
-    fun unregisterVsync(callback: Choreographer.FrameCallback) {
+    fun removeFrameCallback(callback: FrameCallback) {
         synchronized(lock) {
             callbacks.remove(callback)
         }
     }
 
+    fun addVsyncProxy(proxy: IVsyncProxy) {
+        vsyncProxyList.add(proxy)
+    }
+
+    fun removeVsyncProxy(proxy: IVsyncProxy) {
+        vsyncProxyList.remove(proxy)
+    }
 
     /**
      * 运行在主线程
      * */
     fun onVsync(timestamp: Long) {
-        if (lastTimestamp == timestamp) {
+        if (curFrameTimeNs == timestamp) {
             return
         }
-        lastTimestamp = timestamp
-        var list: ArrayList<Choreographer.FrameCallback>? = null
+        curFrameTimeNs = timestamp
+        var list: ArrayList<FrameCallback>? = null
         synchronized(lock) {
             list = callbacks
             callbacks = if (callbacks == backingCallbacks1) {
@@ -69,5 +83,12 @@ object ChoreographerManager {
         }
         list?.forEach { it.doFrame(timestamp) }
         list?.clear()
+    }
+
+    /**
+     * 获取当前帧时间戳,单位ns
+     * */
+    fun getCurFrameTimeNs(): Long {
+        return curFrameTimeNs
     }
 }

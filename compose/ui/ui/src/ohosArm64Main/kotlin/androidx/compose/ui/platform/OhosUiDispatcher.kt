@@ -18,7 +18,6 @@ package androidx.compose.ui.platform
 
 import androidx.compose.ui.createSynchronizedObject
 import androidx.compose.ui.synchronized
-import com.tencent.tmm.knoi.handler.isMainThread
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -26,7 +25,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 /**
  * copy from AndroidUiDispatcher
@@ -44,12 +42,12 @@ class OhosUiDispatcher private constructor(
     private val lock = createSynchronizedObject()
 
     private val toRunTrampolined = ArrayDeque<Runnable>()
-    private var toRunOnFrame = mutableListOf<Choreographer.FrameCallback>()
-    private var spareToRunOnFrame = mutableListOf<Choreographer.FrameCallback>()
+    private var toRunOnFrame = mutableListOf<FrameCallback>()
+    private var spareToRunOnFrame = mutableListOf<FrameCallback>()
     private var scheduledTrampolineDispatch = false
     private var scheduledFrameDispatch = false
 
-    private val dispatchCallback = object : Choreographer.FrameCallback, Runnable {
+    private val dispatchCallback = object : FrameCallback, Runnable {
         override fun run() {
             performTrampolineDispatch()
             synchronized(lock) {
@@ -121,26 +119,18 @@ class OhosUiDispatcher private constructor(
     }
 
     companion object {
-        val Main = OhosUiDispatcher(
-            if (isMainThread()) Choreographer()
-            else runBlocking(Dispatchers.Main) { Choreographer() },
-            Handler()
-        )
+        val Main = OhosUiDispatcher(Choreographer(), Handler())
     }
 }
 
 class Choreographer {
 
     fun removeFrameCallback(callback: FrameCallback) {
-        ChoreographerManager.unregisterVsync(callback)
+        ChoreographerManager.removeFrameCallback(callback)
     }
 
     fun postFrameCallback(callback: FrameCallback) {
-        ChoreographerManager.registerVsync(callback)
-    }
-
-    interface FrameCallback {
-        fun doFrame(frameTimeNanos: Long)
+        ChoreographerManager.postFrameCallback(callback)
     }
 }
 

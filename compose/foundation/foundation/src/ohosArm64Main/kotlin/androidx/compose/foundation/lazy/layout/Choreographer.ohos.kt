@@ -23,6 +23,7 @@ val LocalChoreographer = staticCompositionLocalOf<Choreographer> {
 }
 
 /**
+ * todo 还依赖drawingTimeNs 等宝哥迁移完成，这个类就可以删掉了
  * 简单版单线程的Choreographer,只在主线程使用,未实现线程安全
  * */
 class Choreographer {
@@ -33,28 +34,6 @@ class Choreographer {
     private var drawingTimeNs = 0L
 
     /**
-     * 当前帧时间戳
-     * */
-    private var curFrameTimeNs = 0L
-
-    /**
-     * 上一帧时间戳
-     * */
-    private var preFrameTimeNs = 0L
-
-    private val frameCallbacks = ArrayList<FrameCallback>()
-
-    internal fun postFrameCallback(callback: FrameCallback) {
-        if (!frameCallbacks.contains(callback)) {
-            frameCallbacks.add(callback)
-        }
-    }
-
-    internal fun removeFrameCallback(callback: FrameCallback) {
-        frameCallbacks.remove(callback)
-    }
-
-    /**
      * 获取绘制时间戳,单位ns
      * */
     fun getDrawingTimeNs(): Long {
@@ -62,56 +41,9 @@ class Choreographer {
     }
 
     /**
-     * 获取一帧时间间隔,单位ns
-     * */
-    fun getFrameIntervalNs(): Long {
-        return if (preFrameTimeNs == 0L) {
-            frameIntervalNs
-        } else {
-            curFrameTimeNs - preFrameTimeNs
-        }
-    }
-
-    /**
-     * 获取当前帧时间戳,单位ns
-     * */
-    fun getCurFrameTimeNs(): Long {
-        return curFrameTimeNs
-    }
-
-    /**
-     * 获取下一帧时间戳,单位ns
-     * */
-    fun getNextFrameTimeNs(): Long {
-        return curFrameTimeNs + getFrameIntervalNs()
-    }
-
-
-    /**
-     * 每一帧vsync回调
-     * */
-    fun onVsync(timestamp: Long) {
-        preFrameTimeNs = curFrameTimeNs
-        curFrameTimeNs = timestamp
-        if (frameCallbacks.isNotEmpty()) {
-            frameCallbacks.forEach { it.doFrame(timestamp) }
-            frameCallbacks.clear()
-        }
-    }
-
-    /**
      * 触发Draw的时间
      * */
     fun onDraw(timestamp: Long) {
         drawingTimeNs = timestamp
-    }
-
-    companion object {
-        // 默认帧间隔时间,按60帧算
-        private const val frameIntervalNs = 1000L * 1000000 / 60
-    }
-
-    interface FrameCallback {
-        fun doFrame(frameTimeNanos: Long)
     }
 }

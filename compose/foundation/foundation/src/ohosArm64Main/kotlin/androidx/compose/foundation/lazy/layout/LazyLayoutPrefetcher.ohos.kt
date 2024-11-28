@@ -23,6 +23,8 @@ import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.SubcomposeLayoutState
+import androidx.compose.ui.platform.ChoreographerManager
+import androidx.compose.ui.platform.FrameCallback
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.trace
 import kotlinx.coroutines.Runnable
@@ -64,8 +66,7 @@ internal class LazyLayoutPrefetcher(
     private val choreographer: Choreographer
 ) : RememberObserver,
     LazyLayoutPrefetchState.Prefetcher,
-    Runnable,
-    Choreographer.FrameCallback {
+    Runnable, FrameCallback {
 
     /**
      * The list of currently not processed prefetch requests. The requests will be processed one by
@@ -98,9 +99,9 @@ internal class LazyLayoutPrefetcher(
         }
         val currentTimeNs = nanoTime()
         val latestFrameVsyncNs = choreographer.getDrawingTimeNs()
-        val nextFrameNs = latestFrameVsyncNs + choreographer.getFrameIntervalNs()
+        val nextFrameNs = latestFrameVsyncNs + getFrameIntervalNs()
         var oneOverTimeTaskAllowed = currentTimeNs > nextFrameNs
-            && latestFrameVsyncNs != choreographer.getCurFrameTimeNs()
+            && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()
         var scheduleForNextFrame = false
 
         while (prefetchRequests.isNotEmpty() && !scheduleForNextFrame) {
@@ -157,7 +158,7 @@ internal class LazyLayoutPrefetcher(
         if (scheduleForNextFrame) {
             // there is not enough time left in this frame. we schedule a next frame callback
             // in which we are going to post the message in the handler again.
-            choreographer.postFrameCallback(this)
+            ChoreographerManager.postFrameCallback(this)
         } else {
             prefetchScheduled = false
         }
@@ -193,6 +194,13 @@ internal class LazyLayoutPrefetcher(
         return kotlin.system.getTimeNanos()
     }
 
+    /**
+     * 获取一帧时间间隔,单位ns
+     * */
+    private fun getFrameIntervalNs(): Long {
+        return 1000L * 1000000 / 120
+    }
+
     override fun schedulePrefetch(
         index: Int,
         constraints: Constraints
@@ -216,7 +224,7 @@ internal class LazyLayoutPrefetcher(
         isActive = false
         prefetchState.prefetcher = null
         LazyUtils.remove(this)
-        choreographer.removeFrameCallback(this)
+        ChoreographerManager.removeFrameCallback(this)
     }
 
     override fun onAbandoned() {}
