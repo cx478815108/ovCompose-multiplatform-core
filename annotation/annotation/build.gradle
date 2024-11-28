@@ -62,6 +62,13 @@ kotlin {
         tasks.withType(KotlinNativeCompile).configureEach {
             it.dependsOn(tasks.named("commonize"))
         }
+
+        ohosArm64Main {
+            dependencies {
+                // Add this to make it compatible backwards.
+                implementation("org.jetbrains.compose.annotation-internal-stub:annotation:1.0.3")
+            }
+        }
     }
 }
 
