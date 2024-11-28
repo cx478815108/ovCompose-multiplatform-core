@@ -96,13 +96,7 @@ kotlin {
 //        wasmJsMain.dependsOn(jsWasmMain)
 
         nativeMain.dependsOn(jsNativeMain)
-        ohosArm64Main {
-            dependsOn(nativeMain)
-            dependencies {
-                // Add this to make it compatible backwards.
-                implementation("org.jetbrains.compose.collection-internal-stub:collection:1.0.0")
-            }
-        }
+        ohosArm64Main.dependsOn(nativeMain)
 //        linuxArm64Main.dependsOn(nativeMain)
 //        linuxArm64Test.dependsOn(nativeTest)
 //        linuxX64Main.dependsOn(nativeMain)
