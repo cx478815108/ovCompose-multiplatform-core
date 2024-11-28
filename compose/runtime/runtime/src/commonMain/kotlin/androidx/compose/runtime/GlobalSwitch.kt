@@ -42,6 +42,13 @@ object ComposeTabService {
     val composeGestureEnable: Boolean by lazy {
         EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, false) ?: false)
     }
+}
 
+object CrashReporter {
+    var reportImpl : ((throwable:Throwable) ->Unit)? = null
+
+    fun reportThrowable(throwable:Throwable) {
+        reportImpl?.invoke(throwable)
+    }
 }
 

@@ -19,6 +19,7 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.CrashReporter
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
@@ -246,7 +247,12 @@ class ComposeUIView(
             // in super.layoutSubviews call. Invoke initContentIfNot after super.layoutSubviews
             // will also trigger the resize of subviews.
             // In most cases, Compose content will be initialized in safeAreaInsetsDidChange.
-            initContentIfNot()
+            try {
+                initContentIfNot()
+            } catch (throwable : Throwable) {
+                CrashReporter.reportThrowable(throwable)
+                throw throwable
+            }
         }
     }
 
