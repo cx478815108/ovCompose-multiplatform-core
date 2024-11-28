@@ -10,6 +10,7 @@
 #import "TMMGaussianBlurFilter.h"
 #import "TMMDrawUtils.h"
 #import "UIImage+TMMBlendMode.h"
+#import "CALayer+TMMUtils.h"
 
 @interface TMMNativeColorFilterLayer()
 @property (nonatomic, strong) CALayer *maskImageLayer;
@@ -36,6 +37,7 @@
         self.backgroundColor = tintColor.CGColor;
         self.maskImageLayer.frame = self.bounds;
         self.maskImageLayer.contents = (__bridge id _Nullable)(renderImage);
+        self.contents = nil;
         return;
     }
     
@@ -66,7 +68,7 @@
     if (_maskImageLayer) {
         return _maskImageLayer;
     }
-    _maskImageLayer = [CALayer layer];
+    _maskImageLayer = [CALayer tmm_Layer:CALayer.class withAnimations:NO];
     return _maskImageLayer;
 }
 

@@ -33,7 +33,17 @@
             @"opacity" : [NSNull null],
             @"frame" : [NSNull null],
             @"backgroundColor" : [NSNull null],
-            @"path" : [NSNull null]
+            @"path" : [NSNull null],
+            @"mask" : [NSNull null],
+            @"borderWidth" : [NSNull null],
+            @"borderColor" : [NSNull null],
+            @"shadowColor" : [NSNull null],
+            @"shadowOpacity" : [NSNull null],
+            @"shadowOffset" : [NSNull null],
+            @"shadowRadius" : [NSNull null],
+            @"shadowPath" : [NSNull null],
+            @"filters" : [NSNull null],
+            @"backgroundFilters" : [NSNull null],
         };
     });
     return disableActions;
