@@ -51,10 +51,12 @@ import androidx.compose.ui.toDpRect
 import androidx.compose.ui.uikit.ComposeConfiguration
 import androidx.compose.ui.uikit.LocalKeyboardOverlapHeight
 import androidx.compose.ui.uikit.RenderBackend
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.roundToIntRect
@@ -679,8 +681,16 @@ internal class ComposeSceneMediator(
         return scene.calculateContentSize()
     }
 
-    var density by scene::density
-    var layoutDirection by scene::layoutDirection
+    var density: Density
+        get() = scene.density
+        set(value) {
+            scene.density = value
+        }
+    var layoutDirection: LayoutDirection
+        get() = scene.layoutDirection
+        set(value) {
+            scene.layoutDirection = value
+        }
 
 }
 
