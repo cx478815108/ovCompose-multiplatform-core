@@ -58,8 +58,7 @@
     if (view.superview == self) {
         [self bringSubviewToFront:view];
     } else {
-        [view removeFromSuperview];
-        [self addSubview:view];
+        [self.frontViews addObject:view];
     }
 }
 
