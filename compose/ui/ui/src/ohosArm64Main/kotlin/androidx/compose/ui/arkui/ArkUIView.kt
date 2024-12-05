@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.interop.ArkUIView
 import androidx.compose.ui.graphics.isDebugLogEnabled
 import androidx.compose.ui.graphics.kLog
+import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.napi.JsEnv
 import androidx.compose.ui.napi.JsFunction
 import androidx.compose.ui.napi.JsObject
@@ -260,7 +261,9 @@ class ArkUIRootView(jsArkUIRootView: napi_value) : InteropContainer<ArkUIViewCon
             view.name.nApiValue(),
             view.parameter.jsValue,
         )
-        view.bindJs(jsArkUIView)
+        OhosTrace.traceSync("bindJs") {
+            view.bindJs(jsArkUIView)
+        }
     }
 
     override fun addInteropView(nativeView: ArkUIViewContainer) {

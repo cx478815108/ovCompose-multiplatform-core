@@ -228,7 +228,10 @@ internal fun InternalArkUIView(
                                 + ", constraints=$constraints, localConstraints=$localConstraints"
                     )
                 }
-                embeddedInteropComponent.component.measure(localConstraints, density)
+                OhosTrace.traceSync("ArkUIViewMeasure") {
+                    embeddedInteropComponent.component.measure(localConstraints, density)
+                }
+
 //            }
 
             // If already measured, use the measure result from ArkUI.
