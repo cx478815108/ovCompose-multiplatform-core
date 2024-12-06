@@ -75,7 +75,7 @@ object ChoreographerManager {
         var list: ArrayList<FrameCallback>? = null
         synchronized(lock) {
             list = callbacks
-            callbacks = if (callbacks == backingCallbacks1) {
+            callbacks = if (callbacks === backingCallbacks1) {
                 backingCallbacks2
             } else {
                 backingCallbacks1
