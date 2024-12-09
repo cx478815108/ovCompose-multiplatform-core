@@ -20,6 +20,8 @@ internal class UIKitLifecycle : LifecycleOwner {
     */
     private var isTopOfStack = false
 
+    private var didNotSendOnCreateEvent = true
+
     private val applicationStateListener = ApplicationStateListener {
         // 闭包回调的值是当前应用是否回到前台，只需要处理栈顶 vc
         if (isTopOfStack) {
@@ -52,7 +54,15 @@ internal class UIKitLifecycle : LifecycleOwner {
     }
 
     fun didLoadView() {
-        handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        sendOnCreateIfNeed()
+    }
+
+    private fun sendOnCreateIfNeed() {
+        if (didNotSendOnCreateEvent) {
+            // 不发送直接 ON_DESTROY 会 crash
+            handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+            didNotSendOnCreateEvent = false
+        }
     }
 
     fun viewDidAppear() {
@@ -66,6 +76,7 @@ internal class UIKitLifecycle : LifecycleOwner {
     }
 
     fun dispose() {
+        sendOnCreateIfNeed()
         handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
         applicationStateListener.dispose()
     }
