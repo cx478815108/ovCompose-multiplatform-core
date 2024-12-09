@@ -67,15 +67,6 @@ internal class PlatformWindowContext {
      */
     fun offsetInWindow(container: UIView): IntOffset {
         val density = container.systemDensity
-        return if (_windowContainer != null && _windowContainer != container) {
-            container.convertPoint(
-                point = cValue { container.bounds.useContents { origin } },
-                toView = _windowContainer,
-            )
-        } else {
-            cValue { container.bounds.useContents { origin } }
-        }.useContents {
-            toDpOffset().toOffset(density).round()
-        }
+        return container.bounds.useContents { origin }.toDpOffset().toOffset(density).round()
     }
 }
