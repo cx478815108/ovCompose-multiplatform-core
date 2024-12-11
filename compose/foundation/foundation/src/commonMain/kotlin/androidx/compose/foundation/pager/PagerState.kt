@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
+import androidx.compose.runtime.platformSynchronizedObject
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -206,6 +207,12 @@ abstract class PagerState(
 
         val consumedInt = consumed.roundToInt()
 
+        // region Tencent Code Modify
+        accumulator = consumed - consumedInt
+        // nothing to scroll
+        if (delta.absoluteValue < 1e-4f) return delta
+        // end region
+
         val layoutInfo = pagerLayoutInfoState.value
 
         if (layoutInfo.tryToApplyScrollWithoutRemeasure(-consumedInt)) {
@@ -221,7 +228,9 @@ abstract class PagerState(
             scrollPosition.applyScrollDelta(consumedInt)
             remeasurement?.forceRemeasure()
         }
-        accumulator = consumed - consumedInt
+        // region Tencent Code Modify
+        /*accumulator = consumed - consumedInt*/
+        // end region
 
         // Avoid floating-point rounding error
         return if (changed) consumed else delta
