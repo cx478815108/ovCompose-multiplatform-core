@@ -112,7 +112,12 @@ internal abstract class NodeCoordinator(
     }
 
     private fun hasNode(type: NodeKind<*>): Boolean {
-        return headNode(type.includeSelfInTraversal)?.has(type) == true
+        // region Tencent Code: Avoid both boxing Boolean values and invoking equals on them.
+        // return headNode(type.includeSelfInTraversal)?.has(type) == true
+
+        val node = headNode(type.includeSelfInTraversal) ?: return false
+        return node.has(type)
+        // endregion
     }
 
     fun head(type: NodeKind<*>): Modifier.Node? {
