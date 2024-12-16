@@ -20,16 +20,19 @@ class JsFunction<Receiver : Any, R>(
 ) {
     private val callRef = StableRef.create(JsFunctionCall(receiver, block))
 
-    val jsValue = JsEnv.createFunction(
+    private val jsValueRef = JsEnv.createFunction(
         name, staticCFunction { _: napi_env?, callbackInfo: napi_callback_info? ->
             val context = JsCallContext(callbackInfo)
             val call = context.data?.asStableRef<JsFunctionCall<*, *>>()
                 ?.get() as JsFunctionCall<Receiver, R>
             call(context).nApiValue()
         }, callRef.asCPointer()
-    )
+    ).let(JsEnv::createReference)
+
+    val jsValue get() = JsEnv.getReferenceValue(jsValueRef)
 
     fun dispose() {
+        JsEnv.deleteReference(jsValueRef)
         callRef.dispose()
     }
 }
