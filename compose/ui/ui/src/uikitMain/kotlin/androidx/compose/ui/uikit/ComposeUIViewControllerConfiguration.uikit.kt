@@ -17,6 +17,8 @@
 package androidx.compose.ui.uikit
 
 import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.AccessibilitySyncOptions
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -56,7 +58,10 @@ abstract class ComposeConfiguration {
     var opaque: Boolean = true
 
     var renderBackend: RenderBackend = RenderBackend.UIView
+
+    var boundsPositionCalculator: ((bounds: Rect) -> Rect)? = null
 }
+
 // endregion
 class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
     /**

@@ -22,6 +22,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
@@ -79,6 +80,13 @@ interface PlatformContext {
      * @see SemanticsOwnerListener
      */
     val semanticsOwnerListener: SemanticsOwnerListener? get() = null
+
+    // region Tencent Code
+    /**
+     * block of calculating compose bounds in outer scrollable container window
+     */
+    val boundsPositionCalculator : ((offset: Rect) -> Rect)? get() = null
+    // endregion
 
     interface RootForTestListener {
         fun onRootForTestCreated(root: PlatformRootForTest)

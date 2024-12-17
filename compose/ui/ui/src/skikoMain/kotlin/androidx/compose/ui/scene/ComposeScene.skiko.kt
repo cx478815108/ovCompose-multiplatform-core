@@ -262,6 +262,13 @@ interface ComposeScene {
 
     fun setLayerFactory(factory: OwnedLayerFactory)
 
+    // region Tencent Code
+    /**
+     * notify outer container scroll offset changed
+     */
+    fun outerContainerOffsetChange(x: Float, y: Float)
+    // endregion
+
 }
 
 private fun currentTimeForEvent(): Long =

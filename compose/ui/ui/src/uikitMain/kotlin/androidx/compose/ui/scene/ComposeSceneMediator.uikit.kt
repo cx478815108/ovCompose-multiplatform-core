@@ -296,7 +296,10 @@ internal class ComposeSceneMediator(
             textToolbar = uiKitTextInputService,
             windowInfo = windowContext.windowInfo,
             density = container.systemDensity,
-            semanticsOwnerListener = semanticsOwnerListener
+            semanticsOwnerListener = semanticsOwnerListener,
+            // region Tencent Code
+            boundsPositionCalculator = configuration.boundsPositionCalculator
+            // endregion
         )
     }
 
@@ -500,6 +503,10 @@ internal class ComposeSceneMediator(
     }
 
     fun onComposeSceneInvalidate() = renderingComponent.needRedraw()
+
+    // region Tencent Code
+    fun outerContainerOffsetChange(x: Float, y: Float) = scene.outerContainerOffsetChange(x, y)
+    // endregion
 
     fun setLayout(value: SceneLayout) {
         _layout = value

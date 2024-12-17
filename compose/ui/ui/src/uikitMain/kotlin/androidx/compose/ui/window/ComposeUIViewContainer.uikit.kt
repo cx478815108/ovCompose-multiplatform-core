@@ -544,6 +544,10 @@ class ComposeUIView(
         layers.remove(layer)
     }
 
+    fun outerContainerOffsetChange(x: Float, y: Float) {
+        mediator?.outerContainerOffsetChange(x, y)
+    }
+
     private inner class ComposeSceneContextImpl(
         override val platformContext: PlatformContext,
     ) : ComposeSceneContext {

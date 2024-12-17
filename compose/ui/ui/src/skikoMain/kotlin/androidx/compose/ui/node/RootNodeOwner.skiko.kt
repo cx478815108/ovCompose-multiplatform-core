@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusOwner
 import androidx.compose.ui.focus.FocusOwnerImpl
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.graphicsLayer
@@ -123,6 +124,13 @@ internal class RootNodeOwner(
     val semanticsOwner = SemanticsOwner(owner.root)
 
     var layerFactory: OwnedLayerFactory? = null
+
+    // region Tencent Code
+    /**
+     * record outer container's scroll offset
+     */
+    private var outerContainerOffset = Offset.Zero
+    // endregion
 
     /**
      * Bounds of [Owner] in window coordinates.
@@ -235,6 +243,16 @@ internal class RootNodeOwner(
         val last = result.lastOrNull()
         return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
     }
+
+    // region Tencent Code
+    fun outerContainerOffsetChange(x: Float, y: Float) {
+        if (outerContainerOffset.y != y || outerContainerOffset.x != x ) {
+            outerContainerOffset = Offset(x, y)
+            owner.root.layoutDelegate.measurePassDelegate.notifyChildrenUsingCoordinatesWhilePlacing()
+            measureAndLayoutDelegate.dispatchOnPositionedCallbacks(forceDispatch = true)
+        }
+    }
+    // endregion
 
     private inner class OwnerImpl(
         layoutDirection: LayoutDirection,
@@ -399,6 +417,12 @@ internal class RootNodeOwner(
             val offset = bounds?.topLeft?.toOffset() ?: Offset.Zero
             return positionInWindow - offset
         }
+
+        // region Tencent Code
+        override fun boundsBoxInContainerWindow(bounds: Rect): Rect {
+            return platformContext.boundsPositionCalculator?.invoke(bounds) ?: bounds
+        }
+        // endregion
 
         private val endApplyChangesListeners = mutableVectorOf<(() -> Unit)?>()
 

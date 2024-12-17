@@ -755,6 +755,13 @@ internal abstract class NodeCoordinator(
         return owner.calculatePositionInWindow(positionInRoot)
     }
 
+    // region Tencent Code
+    override fun boundsBoxInContainerWindow(bounds: Rect): Rect {
+        val owner = layoutNode.requireOwner()
+        return owner.boundsBoxInContainerWindow(bounds)
+    }
+    // endregion
+
     private fun LayoutCoordinates.toCoordinator() =
         (this as? LookaheadLayoutCoordinates)?.coordinator ?: this as NodeCoordinator
 

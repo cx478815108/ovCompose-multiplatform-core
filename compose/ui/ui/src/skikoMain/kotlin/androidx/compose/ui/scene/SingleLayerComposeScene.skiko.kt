@@ -106,6 +106,12 @@ private class SingleLayerComposeSceneImpl(
         mainOwner.layerFactory = factory
     }
 
+    // region Tencent Code
+    override fun outerContainerOffsetChange(x: Float, y: Float) {
+        mainOwner.outerContainerOffsetChange(x, y)
+    }
+    // endregion
+
     override var density: Density = density
         set(value) {
             check(!isClosed) { "ComposeScene is closed" }
