@@ -43,7 +43,10 @@ static CGFloat const gBlurRadiusMinimumDiff = 0.01;
         
         // 获取处理后的图像
         CIImage *outputCIImage = [self.blurFilter outputImage];
-        CGImageRef processedImageRef = [self.ciContext createCGImage:outputCIImage fromRect:[outputCIImage extent]];
+        size_t width = CGImageGetWidth(imageRef);
+        size_t height = CGImageGetHeight(imageRef);
+        CGRect rect = CGRectMake(0, 0, width, height);
+        CGImageRef processedImageRef = [self.ciContext createCGImage:outputCIImage fromRect:rect];
         if (processedImageRef) {
             UIImage *image = [UIImage imageWithCGImage:processedImageRef];
             CFRelease(processedImageRef);
