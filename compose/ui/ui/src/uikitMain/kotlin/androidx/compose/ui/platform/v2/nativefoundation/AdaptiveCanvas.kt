@@ -1,7 +1,6 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.ui.graphics.asCGImage
-import androidx.compose.ui.graphics.toCGBitmapInfo
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -16,24 +15,15 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.Vertices
-import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.kLog
+import androidx.compose.ui.graphics.skBitmapPtr
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
-import androidx.compose.ui.uikit.utils.TMMComposeMemoryCache
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
+import androidx.compose.ui.uikit.utils.TMMNativeComposeHasTextImageCache
 import androidx.compose.ui.uikit.utils.TMMNativeDrawClipOp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlinx.cinterop.addressOf
-import kotlinx.cinterop.usePinned
-import org.jetbrains.skia.Bitmap
-import org.jetbrains.skia.ColorType
-import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
-import platform.Foundation.NSNumber
 import platform.QuartzCore.CALayer
-import platform.UIKit.UIImage
-import platform.posix.CHAR_BIT
-import platform.posix.size_t
 import kotlin.experimental.ExperimentalObjCRefinement
 
 private inline fun ClipOp.asNativeEnum(): TMMNativeDrawClipOp {
@@ -271,62 +261,12 @@ class AdaptiveCanvas : IOSNativeCanvas {
     }
 
     override fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int) {
-        bitmapToCGImage(image.asSkiaBitmap(), paragraphHashCode)
+        viewProxy.drawTextSkBitmap(image.skBitmapPtr(), paragraphHashCode)
     }
 
-    private fun bitmapToCGImage(bitmap: Bitmap, paragraphHashCode: Int): Unit {
-        if (bitmap.width == 0 || bitmap.height == 0 || bitmap.drawsNothing()) {
-            return
-        }
-
-        val cacheImage =
-            TMMComposeMemoryCache.sharedInstance().objectForKey(NSNumber(paragraphHashCode))
-        if (cacheImage != null) {
-            viewProxy.updateContentsWithImage(
-                cacheImage as UIImage,
-                paragraphHashCode
-            )
-        } else {
-            val bitsPerComponent: size_t = if (bitmap.colorType == ColorType.ARGB_4444) 4u else 8u
-            val bitmapInfo = bitmap.toCGBitmapInfo() ?: return
-            val bitmapResult = if (bitmap.colorType == ColorType.RGB_565) {
-                val copyBitmap = Bitmap()
-                copyBitmap.allocPixels(bitmap.imageInfo.withColorType(ColorType.RGBA_8888))
-                bitmap.readPixels(copyBitmap.imageInfo, copyBitmap.rowBytes, 0, 0)
-                copyBitmap
-            } else {
-                bitmap
-            }
-            val byteSize = bitmapResult.computeByteSize()
-            val bytesPerPixel = (bitmapResult.imageInfo.bytesPerPixel * CHAR_BIT).toULong()
-            val pixels =
-                bitmapResult.readPixels(bitmapResult.imageInfo, bitmapResult.rowBytes, 0, 0)
-            pixels?.usePinned {
-                viewProxy.drawImageWithData(
-                    it.addressOf(0),
-                    pixels.size.toULong(),
-                    bitmap.width.toULong(),
-                    bitmap.height.toULong(),
-                    byteSize.toULong(),
-                    bytesPerPixel,
-                    bitsPerComponent,
-                    bitmapResult.rowBytes.toULong(),
-                    bitmapInfo,
-                    CGColorSpaceCreateDeviceRGB(),
-                    paragraphHashCode
-                )
-            }
-        }
-    }
-
-    override fun needRedrawImageWithHashCode(paragraphHashKey: Int): Boolean {
-        val cacheImage =
-            TMMComposeMemoryCache.sharedInstance().objectForKey(NSNumber(paragraphHashKey))
-        if (cacheImage != null) {
-            viewProxy.updateContentsWithImage(
-                cacheImage as UIImage,
-                paragraphHashKey
-            )
+    override fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean {
+        if (TMMNativeComposeHasTextImageCache(paragraphHashCode)) {
+            viewProxy.drawTextSkBitmapWithCacheKey(paragraphHashCode)
             return false
         }
         return true

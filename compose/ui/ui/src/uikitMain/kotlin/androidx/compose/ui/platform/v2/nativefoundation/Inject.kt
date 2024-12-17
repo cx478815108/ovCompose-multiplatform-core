@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.Lock
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.PlatformParagraphFactory
 import androidx.compose.ui.text.platform.platformParagraphFactory
+import androidx.compose.ui.uikit.utils.TMMNativeComposeTextSetShouldAsyncDecodeTextImage
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 
@@ -41,6 +43,9 @@ internal fun injectForCompose() {
 
         override fun reentrantLockObject(): Lock = NativeReentrantLockImpl()
     }
+
+    val textAsyncDecode = ComposeTabService.textAsyncDecodeEnable
+    TMMNativeComposeTextSetShouldAsyncDecodeTextImage(textAsyncDecode)
 
     /*注入 iOS 平台的 Paragraph */
     platformParagraphFactory = object : PlatformParagraphFactory {

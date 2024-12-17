@@ -10,6 +10,9 @@
 #import "TMMNativeRoundRect.h"
 #import "TMMNativeBezierPathUtil.h"
 
+// 需要可以注释该宏
+#define NSLog(...)
+
 static const float TMMComposeNativePathOpTypeNone = 0.0f;
 static const float TMMComposeNativePathOpTypeMoveTo = 1.0f;
 static const float TMMComposeNativePathOpTypeRelativeMoveTo = 2.0f;

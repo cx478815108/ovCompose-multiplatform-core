@@ -25,6 +25,7 @@
 #import "TMMComposeNativeColorFilter.h"
 #import "TMMNativeArcLayer.h"
 #import "TMMNativeColorFilterLayer.h"
+#import "TMMImageBitmapUtil.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -451,54 +452,56 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     
 }
 
-- (void)drawImageWithData:(void *)data
-               dataLength:(NSUInteger)dataLength
-                    width:(size_t)width
-                   height:(size_t)height
-                 byteSize:(size_t)byteSize
-            bytesPerPixel:(size_t)bytesPerPixel
-         bitsPerComponent:(size_t)bitsPerComponent
-                 rowBytes:(size_t)rowBytes
-               bitmapInfo:(CGBitmapInfo)bitmapInfo
-               colorSpace:(CGColorSpaceRef)colorSpace
-         paragraphHashKey:(int32_t)paragraphHashKey {
+- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int32_t)cacheKey {
     const float layerWidth = CGRectGetWidth(self.frame);
     const float layerHeight = CGRectGetHeight(self.frame);
     const CGFloat density = TMMComposeCoreDeviceDensity();
     const CGFloat translateX = self.translateX / density;
     const CGFloat translateY = self.translateY / density;
-    const uint64_t finalHash = TMMFNVHashFloatArray(@[@(layerWidth), @(layerHeight), @(translateX), @(translateY), @(paragraphHashKey), @0]);
-    // Kt 侧会提前进行判断是否有缓存，因此无需放到 recorder 内去处理了
-    UIImage *image = UIImageFromBitmapParams(data, dataLength, width, height, byteSize, bytesPerPixel, bitsPerComponent, rowBytes, bitmapInfo);
-    if (image && width > 0 && height > 0) {
-        [TMMComposeMemoryCache.sharedInstance setObject:image forKey:@(paragraphHashKey) withCost:byteSize];
-    }
+    const uint64_t finalHash = TMMComposeCoreHash6Floats(layerWidth, layerHeight, translateX, translateY, skBitmap, cacheKey);
 
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
-        layerForDrawing.contents = nil;
-        layerForDrawing.frame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
-                                           translateY + hostingLayer.bounds.origin.y,
-                                           image.size.width / density,
-                                           image.size.height / density);
-        layerForDrawing.contentsGravity = kCAGravityTop;
-        layerForDrawing.contents = (__bridge id)image.CGImage;
-        layerForDrawing.contentsScale = density;
+        bool async = TMMNativeComposeGetShouldAsyncDecodeTextImage();
+        if (async) {
+            CGSize imageSize = TMMNativeComposeUIImageSizeFromSkBitmap(skBitmap);
+            CGRect layerForDrawingFrame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
+                                                     translateY + hostingLayer.bounds.origin.y,
+                                                     imageSize.width / density,
+                                                     imageSize.height / density);
+            layerForDrawing.frame = layerForDrawingFrame;
+            layerForDrawing.contentsGravity = kCAGravityTop;
+            layerForDrawing.contentsScale = density;
+            TMMNativeComposeUIImageAsyncFromSkBitmap(skBitmap, cacheKey, ^(UIImage *image){
+                layerForDrawing.contents = (__bridge id)image.CGImage;
+            });
+        } else {
+            UIImage *image = TMMNativeComposeUIImageFromSkBitmap(skBitmap, cacheKey);
+            CGRect layerForDrawingFrame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
+                                                     translateY + hostingLayer.bounds.origin.y,
+                                                     image.size.width / density,
+                                                     image.size.height / density);
+            layerForDrawing.frame = layerForDrawingFrame;
+            layerForDrawing.contentsGravity = kCAGravityTop;
+            layerForDrawing.contentsScale = density;
+            layerForDrawing.contents = (__bridge id)image.CGImage;
+        }
     });
 }
 
-- (void)updateContentsWithImage:(UIImage *)image
-               paragraphHashKey:(int32_t )paragraphHashKey {
+/// 该方法会在Kt 侧绘制文本的时候，命中缓存后直接调用
+- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey {
     const float layerWidth = CGRectGetWidth(self.frame);
     const float layerHeight = CGRectGetHeight(self.frame);
     const CGFloat density = TMMComposeCoreDeviceDensity();
     const CGFloat translateX = self.translateX / density;
     const CGFloat translateY = self.translateY / density;
 
-    const uint64_t finalHash = TMMFNVHashFloatArray(@[@(layerWidth), @(layerHeight), @(translateX), @(translateY), @(paragraphHashKey), @0]);
+    const uint64_t finalHash = TMMComposeCoreHash6Floats(layerWidth, layerHeight, translateX, translateY, cacheKey, 0);
 
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
+        UIImage *image = [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)];
         layerForDrawing.frame = CGRectMake(translateX + hostingLayer.bounds.origin.x,
                                            translateY + hostingLayer.bounds.origin.y,
                                            image.size.width / density,

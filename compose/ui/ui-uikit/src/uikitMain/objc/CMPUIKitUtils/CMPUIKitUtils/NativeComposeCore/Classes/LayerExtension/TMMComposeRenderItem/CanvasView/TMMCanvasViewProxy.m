@@ -298,33 +298,12 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                                   paint:paint];
 }
 
-- (void)drawImageWithData:(void *)data
-               dataLength:(NSUInteger)dataLength
-                    width:(size_t)width
-                   height:(size_t)height
-                 byteSize:(size_t)byteSize
-            bytesPerPixel:(size_t)bytesPerPixel
-         bitsPerComponent:(size_t)bitsPerComponent
-                 rowBytes:(size_t )rowBytes
-               bitmapInfo:(CGBitmapInfo)bitmapInfo
-               colorSpace:(CGColorSpaceRef)colorSpace
-         paragraphHashKey:(int32_t)paragraphHashKey {
-    [self.adaptivedCanvas drawImageWithData:data
-                                 dataLength:dataLength
-                                      width:width
-                                     height:height
-                                   byteSize:byteSize
-                              bytesPerPixel:bytesPerPixel
-                           bitsPerComponent:bitsPerComponent
-                                   rowBytes:rowBytes
-                                 bitmapInfo:bitmapInfo
-                                 colorSpace:colorSpace
-                           paragraphHashKey:paragraphHashKey];
+- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int)cacheKey {
+    [self.adaptivedCanvas drawTextSkBitmap:skBitmap cacheKey:cacheKey];
 }
 
-- (void)updateContentsWithImage:(UIImage *)image
-               paragraphHashKey:(int32_t )paragraphHashKey {
-    [self.adaptivedCanvas updateContentsWithImage:image paragraphHashKey:paragraphHashKey];
+- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey {
+    [self.adaptivedCanvas drawTextSkBitmapWithCacheKey:cacheKey];
 }
 
 - (void)drawRawPoints:(NSArray <NSNumber *> *)points

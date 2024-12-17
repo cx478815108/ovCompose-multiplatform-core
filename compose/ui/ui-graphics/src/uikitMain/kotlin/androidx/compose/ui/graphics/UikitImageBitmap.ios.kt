@@ -18,27 +18,17 @@ package androidx.compose.ui.graphics
 
 import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
-import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.useContents
-import kotlinx.cinterop.usePinned
-import platform.CoreGraphics.CGBitmapContextCreate
-import platform.CoreGraphics.CGBitmapContextCreateImage
-import platform.CoreGraphics.CGColorSpaceCreateDeviceRGB
+import org.jetbrains.skia.impl.getPtr
 import platform.CoreGraphics.CGColorSpaceGetModel
-import platform.CoreGraphics.CGColorSpaceRelease
-import platform.CoreGraphics.CGContextDrawImage
-import platform.CoreGraphics.CGContextRelease
 import platform.CoreGraphics.CGImageGetBitmapInfo
 import platform.CoreGraphics.CGImageGetBitsPerComponent
 import platform.CoreGraphics.CGImageGetBitsPerPixel
 import platform.CoreGraphics.CGImageGetColorSpace
 import platform.CoreGraphics.CGImageRef
-import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
-import platform.Foundation.NSData
-import platform.Foundation.dataWithBytes
 import platform.UIKit.UIImage
 
 class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
@@ -102,18 +92,8 @@ class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
 
 }
 
-/**
- * 从kotlin直接创建UIImage，由于拷贝，耗时高于直接从OC创建，未来图片库实现时，可以直接从OC创建
- */
-fun ByteArray.toUIImage(): ImageBitmap? {
-    this.usePinned {
-        // 如果使用 dataWithBytesNoCopy, NSData 释放的时候会回收 ByteArray，可能会导致内存问题。
-        val data = NSData.dataWithBytes(it.addressOf(0), size.toULong())
-        UIImage.imageWithData(data)?.apply {
-            return UikitImageBitmap(decodeCGImage(this))
-        }
-    }
-    return null
+fun ImageBitmap.skBitmapPtr() : Long {
+    return if (this is SkiaBackedImageBitmap) getPtr(this.bitmap).toLong() else 0L
 }
 
 fun ImageBitmap.asCGImage(): CGImageRef? =
@@ -122,31 +102,3 @@ fun ImageBitmap.asCGImage(): CGImageRef? =
         is SkiaBackedImageBitmap -> bitmapToCGImage(bitmap)?.CGImage
         else -> throw UnsupportedOperationException("Unable to obtain CGImageRef")
     }
-
-private fun decodeCGImage(uiImage: UIImage): UIImage {
-
-    uiImage.size.useContents {
-        val colorSpace = CGColorSpaceCreateDeviceRGB()
-        val context = CGBitmapContextCreate(
-            null,
-            width.toULong(),
-            height.toULong(),
-            8u,
-            0u,
-            colorSpace,
-            2u
-        )
-
-        CGContextDrawImage(
-            context,
-            CGRectMake(0.0, 0.0, width, height),
-            uiImage.CGImage
-        )
-
-        val decodedImage = CGBitmapContextCreateImage(context)
-        CGContextRelease(context)
-        CGColorSpaceRelease(colorSpace)
-
-        return UIImage.imageWithCGImage(decodedImage)
-    }
-}
