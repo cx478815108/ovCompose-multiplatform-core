@@ -55,11 +55,7 @@
 }
 
 - (void)addViewToFront:(UIView *)view {
-    if (view.superview == self) {
-        [self bringSubviewToFront:view];
-    } else {
-        [self.frontViews addObject:view];
-    }
+    [self.frontViews addObject:view];
 }
 
 - (void)layerDidFinishDraw {

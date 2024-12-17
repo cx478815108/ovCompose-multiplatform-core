@@ -47,6 +47,8 @@ private data class UIViewLayerElement(
     }
 
     override fun update(node: UIViewLayerModifier) {
+        // 这里增加对 UIViewLayer 的 invalidate,解决 viewCallback 回调时 混排未被添加上的问题
+        (node.coordinator?.wrapped?.layer as? UIViewLayer)?.invalidate()
         node.viewCallback = viewCallback
     }
 
