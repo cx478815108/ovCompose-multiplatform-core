@@ -215,7 +215,10 @@ internal class LayoutNode(
     internal val parent: LayoutNode?
         get() {
             var parent = _foldedParent
-            while (parent?.isVirtual == true) {
+            // region Tencent Code: Avoid boxing.
+            // while (parent?.isVirtual == true) {
+            while (parent != null && parent.isVirtual) {
+            // endregion
                 parent = parent._foldedParent
             }
             return parent
