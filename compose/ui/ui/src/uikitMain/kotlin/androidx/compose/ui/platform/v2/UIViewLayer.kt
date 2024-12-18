@@ -63,9 +63,16 @@ internal class UIViewLayer(
 
     // Internal for testing
     internal val matrix = Matrix()
+    private var _inverseMatrix = Matrix().apply {
+        // Mark this as invalid.
+        values[0] = Float.NaN
+    }
     private val inverseMatrix: Matrix
-        get() = Matrix().apply {
-            matrix.invertTo(this)
+        get() {
+            if (_inverseMatrix.values[0].isNaN()) {
+                matrix.invertTo(_inverseMatrix)
+            }
+            return _inverseMatrix
         }
 
     private var isDestroyed = false
@@ -229,6 +236,9 @@ internal class UIViewLayer(
         val pivotY = transformOrigin.pivotFractionY * size.height
 
         matrix.reset()
+        // Mark inverseMatrix as invalid. It will be lazy evaluated when accessed.
+        _inverseMatrix.values[0] = Float.NaN
+
         matrix.translate(x = -pivotX, y = -pivotY)
         matrix *= Matrix().apply {
             rotateZ(rotationZ)
