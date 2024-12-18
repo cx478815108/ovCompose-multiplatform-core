@@ -34,6 +34,7 @@ import org.jetbrains.kotlin.konan.target.KonanTarget
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.publish.maven.tasks.AbstractPublishToMaven
 import org.gradle.kotlin.dsl.create
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
 import org.jetbrains.kotlin.gradle.targets.js.dsl.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.js.testing.KotlinJsTest
 import org.tomlj.Toml
@@ -205,6 +206,7 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val commonMain = sourceSets.getByName("commonMain")
         val nativeMain = sourceSets.create("nativeMain")
         val darwinMain = sourceSets.create("darwinMain")
+        val nonDarwinMain = sourceSets.create("nonDarwinMain")
 //        val macosMain = sourceSets.create("macosMain")
 //        val macosX64Main = sourceSets.getByName("macosX64Main")
 //        val macosArm64Main = sourceSets.getByName("macosArm64Main")
@@ -214,6 +216,7 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val uikitSimArm64Main = sourceSets.getByName("uikitSimArm64Main")
         nativeMain.dependsOn(commonMain)
         darwinMain.dependsOn(nativeMain)
+        nonDarwinMain.dependsOn(commonMain)
 //        macosMain.dependsOn(darwinMain)
 //        macosX64Main.dependsOn(macosMain)
 //        macosArm64Main.dependsOn(macosMain)
@@ -225,6 +228,7 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val commonTest = sourceSets.getByName("commonTest")
         val nativeTest = sourceSets.create("nativeTest")
         val darwinTest = sourceSets.create("darwinTest")
+        val nonDarwinTest = sourceSets.create("nonDarwinTest")
 //        val macosTest = sourceSets.create("macosTest")
 //        val macosX64Test = sourceSets.getByName("macosX64Test")
 //        val macosArm64Test = sourceSets.getByName("macosArm64Test")
@@ -234,6 +238,7 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         val uikitSimArm64Test = sourceSets.getByName("uikitSimArm64Test")
         nativeTest.dependsOn(commonTest)
         darwinTest.dependsOn(nativeTest)
+        nonDarwinTest.dependsOn(commonTest)
 //        macosTest.dependsOn(darwinTest)
 //        macosX64Test.dependsOn(macosTest)
 //        macosArm64Test.dependsOn(macosTest)
@@ -241,6 +246,19 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         uikitX64Test.dependsOn(uikitTest)
         uikitArm64Test.dependsOn(uikitTest)
         uikitSimArm64Test.dependsOn(uikitTest)
+
+        targets.all { target ->
+            if (target.platformType != KotlinPlatformType.common &&
+                (target !is KotlinNativeTarget || !target.konanTarget.family.isAppleFamily)) {
+                sourceSets.getByName("${target.name}Main").dependsOn(nonDarwinMain)
+                if (target.name == "android") {
+                    sourceSets.getByName("androidUnitTest").dependsOn(nonDarwinTest)
+                    sourceSets.getByName("androidInstrumentedTest").dependsOn(nonDarwinTest)
+                } else {
+                    sourceSets.getByName("${target.name}Test").dependsOn(nonDarwinTest)
+                }
+            }
+        }
     }
 
     override fun linuxX64(): Unit = multiplatformExtension.run {

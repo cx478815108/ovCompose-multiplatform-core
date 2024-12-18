@@ -48,7 +48,7 @@ internal class FlushCoroutineDispatcher(
     /*
     private val tasksLock = createSynchronizedObject()
     */
-    private val tasksLock =  platformSynchronizedObject()
+    private val tasksLock = platformSynchronizedObject()
     // end region
     private val tasksCopy = mutableSetOf<Runnable>()
     @Volatile

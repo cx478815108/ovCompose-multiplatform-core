@@ -3,10 +3,6 @@ package androidx.compose.ui.platform.v2.nativefoundation
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
-import androidx.compose.runtime.Lock
-import androidx.compose.runtime.LocksFactory
-import androidx.compose.runtime.PlatformSynchronizedObject
-import androidx.compose.runtime.locksFactory
 import androidx.compose.ui.graphics.setNativePathFactory
 import androidx.compose.ui.graphics.setNativeShaderFactory
 import androidx.compose.ui.text.AnnotatedString
@@ -36,13 +32,6 @@ internal fun injectForCompose() {
 
     /* 注入 iOS 平台的 Shader */
     setNativeShaderFactory(NativeShaderFactoryImpl)
-
-    /* 注入 iOS 平台的锁实现 */
-    locksFactory = object : LocksFactory {
-        override fun platformSynchronizedObject(): PlatformSynchronizedObject = NativeLockImpl()
-
-        override fun reentrantLockObject(): Lock = NativeReentrantLockImpl()
-    }
 
     val textAsyncDecode = ComposeTabService.textAsyncDecodeEnable
     TMMNativeComposeTextSetShouldAsyncDecodeTextImage(textAsyncDecode)
