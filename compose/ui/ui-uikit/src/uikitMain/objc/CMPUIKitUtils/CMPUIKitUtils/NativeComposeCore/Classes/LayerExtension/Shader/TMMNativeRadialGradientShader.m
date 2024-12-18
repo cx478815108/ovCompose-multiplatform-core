@@ -24,8 +24,16 @@
 }
 
 - (void)addColor:(float)colorRed colorGreen:(float)colorGreen colorBlue:(float)colorBlue colorAlpha:(float)colorAlpha {
-    UIColor *color = [UIColor colorWithRed:colorRed green:colorGreen blue:colorBlue alpha:colorAlpha];
-    [self.colors addObject:(id)color.CGColor];
+    /*
+     clearColor has a black color channel with an alpha of 0
+     see: https://stackoverflow.com/questions/24882361/ios-white-to-transparent-gradient-layer-is-gray
+     */
+    if (colorRed <= 0 && colorGreen <= 0 && colorBlue <= 0 && colorAlpha <= 0) {
+        [self.colors addObject:(id)[[UIColor whiteColor] colorWithAlphaComponent:0].CGColor];
+    } else {
+        UIColor *color = [UIColor colorWithRed:colorRed green:colorGreen blue:colorBlue alpha:colorAlpha];
+        [self.colors addObject:(id)color.CGColor];
+    }
 }
 
 - (void)addColorStops:(float)colorStop {

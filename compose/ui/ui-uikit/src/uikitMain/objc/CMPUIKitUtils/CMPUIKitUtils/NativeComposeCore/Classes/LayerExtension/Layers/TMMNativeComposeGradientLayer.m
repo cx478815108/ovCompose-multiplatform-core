@@ -52,22 +52,22 @@
         // horizontalGradient
         self.startPoint = (CGPoint){
             .x = MIN(fromX / layerSize.width, 1),
-            .y = 0.5,
+            .y = 0,
         };
         self.endPoint = (CGPoint){
             .x = MIN(toX / layerSize.width, 1),
-            .y = 0.5,
+            .y = 0,
         };
     } else if (from.x <= 0 && to.x <= 0) {
         const float fromY = from.y / denstity;
         const float toY = to.y / denstity;
         // verticalGradient
         self.startPoint = (CGPoint){
-            .x = 0.5,
+            .x = 0,
             .y = MIN(fromY / layerSize.height, 1),
         };
         self.endPoint = (CGPoint){
-            .x = 0.5,
+            .x = 0,
             .y = MIN(toY / layerSize.height, 1),
         };
     } else {
