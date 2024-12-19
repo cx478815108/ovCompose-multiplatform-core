@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.ThrowableCache
 import androidx.compose.runtime.platformSynchronizedObject
 import androidx.compose.runtime.synchronized
 import kotlinx.coroutines.CoroutineDispatcher
@@ -135,7 +136,7 @@ internal class FlushCoroutineDispatcher(
             }
         }
         continuation.invokeOnCancellation {
-            job.cancel()
+            job.cancel(ThrowableCache.jobCancellationException)
         }
     }
 }

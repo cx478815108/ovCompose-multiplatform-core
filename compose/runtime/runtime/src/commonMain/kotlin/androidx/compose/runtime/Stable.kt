@@ -16,6 +16,8 @@
 
 package androidx.compose.runtime
 
+import kotlinx.coroutines.CancellationException
+
 /**
  * Stable is used to communicate some guarantees to the compose compiler about how a certain type
  * or function will behave.
@@ -52,4 +54,10 @@ var ComposeEnableCachedThrowable = true
 
 fun enableCachedThrowable(enable: Boolean) {
     ComposeEnableCachedThrowable = enable
+}
+
+object ThrowableCache {
+    private val cachedCancellationException = CancellationException("Global cache jobCancellationException")
+
+    val jobCancellationException : CancellationException? = if (ComposeEnableCachedThrowable) cachedCancellationException else null
 }
