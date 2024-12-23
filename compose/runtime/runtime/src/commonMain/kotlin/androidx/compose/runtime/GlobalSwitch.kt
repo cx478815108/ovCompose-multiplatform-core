@@ -35,7 +35,10 @@ object ComposeTabService {
 
     private const val COMPOSE_GESTURE_ENABLE = "ios_compose_gesture"
     private const val COMPOSE_TEXT_DISABLE = "ios_compose_text_async_disable"
+    private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
+
     private var tabService: ((tabKey:String, defaultValue:Boolean) -> Boolean)? = null
+
     fun injectTabService(service: (tabKey:String, defaultValue:Boolean) -> Boolean) {
         tabService = service
     }
@@ -47,6 +50,10 @@ object ComposeTabService {
     val textAsyncDecodeEnable : Boolean by lazy {
         val service = tabService
         if (service != null) !service.invoke(COMPOSE_TEXT_DISABLE, false) else true
+    }
+
+    val sendTouchesAsynchronously : Boolean by lazy {
+        tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, false) ?: false
     }
 }
 

@@ -75,6 +75,10 @@ import kotlinx.cinterop.CValue
 import kotlinx.cinterop.ObjCAction
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.jetbrains.skiko.SkikoKeyboardEvent
 import platform.CoreGraphics.CGAffineTransformIdentity
 import platform.CoreGraphics.CGAffineTransformInvert
@@ -217,6 +221,9 @@ internal class ComposeSceneMediator(
         coroutineContext: CoroutineContext
     ) -> ComposeScene,
 ) {
+    // region Tencent Code
+    private val coroutineScope = CoroutineScope(Dispatchers.Main)
+    // endregion
     private val focusable: Boolean get() = focusStack != null
     private val keyboardOverlapHeightState: MutableState<Float> = mutableStateOf(0f)
     private var _layout: SceneLayout = SceneLayout.Undefined
@@ -347,32 +354,74 @@ internal class ComposeSceneMediator(
                 }
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {
+                // region Tencent Code
+                // scene.sendPointerEvent(
+                //     eventType = phase.toPointerEventType(),
+                //     pointers = event.touchesForView(view)?.map {
+                //         val touch = it as UITouch
+                //         val id = touch.hashCode().toLong()
+                //         val position = touch.offsetInView(view, density.density)
+                //         ComposeScenePointer(
+                //             id = PointerId(id),
+                //             position = position,
+                //             pressed = touch.isPressed,
+                //             type = PointerType.Touch,
+                //             pressure = touch.force.toFloat(),
+                //             historical = event.historicalChangesForTouch(
+                //                 touch,
+                //                 view,
+                //                 density.density
+                //             )
+                //         )
+                //     } ?: emptyList(),
+                //     timeMillis = (event.timestamp * 1e3).toLong(),
+                //     nativeEvent = event
+                // )
                 val finalPhase =
                     if (ComposeTabService.composeGestureEnable && phase == UITouchesEventPhase.CANCELLED) {
                         PointerEventType.Unknown
                     } else phase.toPointerEventType()
-                scene.sendPointerEvent(
-                    eventType = finalPhase,
-                    pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
-                        val touch = it as UITouch
-                        val id = touch.hashCode().toLong()
-                        val position = touch.offsetInView(view, density.density)
-                        ComposeScenePointer(
-                            id = PointerId(id),
-                            position = position,
-                            pressed = touch.isPressed,
-                            type = PointerType.Touch,
-                            pressure = touch.force.toFloat(),
-                            historical = event.historicalChangesForTouch(
-                                touch,
-                                view,
-                                density.density
-                            )
+
+                val pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
+                    val touch = it as UITouch
+                    val id = touch.hashCode().toLong()
+                    val position = touch.offsetInView(view, density.density)
+                    ComposeScenePointer(
+                        id = PointerId(id),
+                        position = position,
+                        pressed = touch.isPressed,
+                        type = PointerType.Touch,
+                        pressure = touch.force.toFloat(),
+                        historical = event.historicalChangesForTouch(
+                            touch,
+                            view,
+                            density.density
                         )
-                    } ?: emptyList(),
-                    timeMillis = (event.timestamp * 1e3).toLong(),
-                    nativeEvent = event
-                )
+                    )
+                } ?: emptyList()
+                val timestamp = (event.timestamp * 1e3).toLong()
+
+                if (ComposeTabService.sendTouchesAsynchronously) {
+                    // Send pointers to compose later in main loop to
+                    // avoid make changes directly in system touch callbacks.
+                    // This helps make scrolling smoother.
+                    coroutineScope.launch(Dispatchers.Main) {
+                        scene.sendPointerEvent(
+                            eventType = finalPhase,
+                            pointers = pointers,
+                            timeMillis = timestamp,
+                            nativeEvent = event
+                        )
+                    }
+                } else {
+                    scene.sendPointerEvent(
+                        eventType = finalPhase,
+                        pointers = pointers,
+                        timeMillis = timestamp,
+                        nativeEvent = event
+                    )
+                }
+                // endregion
             }
         }
     }
@@ -489,6 +538,17 @@ internal class ComposeSceneMediator(
         )
 
     fun dispose() {
+        // region Tencent Code
+        // focusStack?.popUntilNext(renderingView)
+        // renderingView.dispose()
+        // interactionView.dispose()
+        // rootView.removeFromSuperview()
+        // scene.close()
+        // // After scene is disposed all UIKit interop actions can't be deferred to be synchronized with rendering
+        // // Thus they need to be executed now.
+        // interopContext.retrieve().actions.forEach { it.invoke() }
+
+        coroutineScope.cancel()
         focusStack?.popUntilNext(interactionView)
         renderingComponent.dispose()
         interactionView.dispose()
@@ -500,6 +560,7 @@ internal class ComposeSceneMediator(
         // After scene is disposed all UIKit interop actions can't be deferred to be synchronized with rendering
         // Thus they need to be executed now.
         interopContext.retrieve().actions.forEach { it.invoke() }
+        // endregion
     }
 
     fun onComposeSceneInvalidate() = renderingComponent.needRedraw()
