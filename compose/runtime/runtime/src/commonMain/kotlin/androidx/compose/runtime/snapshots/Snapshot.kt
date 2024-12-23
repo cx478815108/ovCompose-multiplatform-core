@@ -31,6 +31,7 @@ import androidx.compose.runtime.currentThreadId
 import androidx.compose.runtime.monitor.CalledFromWrongThreadException
 import androidx.compose.runtime.monitor.ComposeDiagnosticMonitor
 import androidx.compose.runtime.monitor.StateMergeConflictException
+import androidx.compose.runtime.platformReentrantLockObject
 import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
@@ -1742,7 +1743,7 @@ private val threadSnapshot = SnapshotThreadLocal<Snapshot>()
  * of the fields below.
  */
 @PublishedApi
-internal val lock = createSynchronizedObject()
+internal val lock = platformReentrantLockObject()
 
 @PublishedApi
 internal inline fun <T> sync(block: () -> T): T = synchronized(lock, block)
