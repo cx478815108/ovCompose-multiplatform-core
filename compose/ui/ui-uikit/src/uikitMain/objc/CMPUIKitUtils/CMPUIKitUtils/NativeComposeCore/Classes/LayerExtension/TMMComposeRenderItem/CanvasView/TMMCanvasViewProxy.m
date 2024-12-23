@@ -10,6 +10,7 @@
 #import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.h"
 #import "TMMComposeNativePaint.h"
+#import "UIViewUtils.h"
 
 @interface TMMCanvasViewProxy()
 @property (nonatomic, strong) TMMComposeAdaptivedCanvasLayer *adaptivedCanvas;
@@ -37,7 +38,7 @@
 }
 
 - (void)removeFromSuperview {
-    [self.view removeFromSuperview];
+    TMMCMPUIViewFastRemoveFromSuperview(self.view);
 }
 
 - (void)setBounds:(float)originX
@@ -76,8 +77,8 @@
 - (void)updateParentLayerWithParentProxy:(nullable TMMCanvasViewProxy *)parentProxy rootView:(UIView *)rootView {
     UIView *superView = parentProxy.view ? parentProxy.view : rootView;
     if (superView != self.view.superview) {
-        [self.view removeFromSuperview];
-        [superView addSubview:self.view];
+        TMMCMPUIViewFastRemoveFromSuperview(self.view);
+        TMMCMPUIViewFastAddSubview(superView, self.view);
     }
 }
 
@@ -331,6 +332,10 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 
 - (void)save {
     [self.adaptivedCanvas save];
+}
+
+- (NSString *)debugDescription {
+    return [NSString stringWithFormat:@"<ViewProxy:%p, view:%p>",self, self.view];
 }
 
 @end
