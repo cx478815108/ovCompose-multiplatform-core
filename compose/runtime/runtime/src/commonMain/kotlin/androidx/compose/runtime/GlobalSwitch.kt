@@ -13,6 +13,8 @@ var EnableIOSParagraph = false
 
 var EnableSkiaBackedCanvasLog = false
 
+var DeleteRedundantGraphicsLayer = false
+
 object GlobalSwitch {
     private val observers = mutableListOf<(Boolean) -> Unit>()
 

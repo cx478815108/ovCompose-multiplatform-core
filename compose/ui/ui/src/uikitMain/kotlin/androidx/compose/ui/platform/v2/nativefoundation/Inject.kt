@@ -1,6 +1,7 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.runtime.ComposeTabService
+import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.graphics.setNativePathFactory
@@ -26,6 +27,9 @@ internal fun injectForCompose() {
 
     if (didInject) return
     didInject = true
+
+    /* iOS 平台去掉多余的文本的 GraphicsLayer  */
+    DeleteRedundantGraphicsLayer = true
 
     /* 注入 iOS 平台的 Path */
     setNativePathFactory { NativePathImpl() }
