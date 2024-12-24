@@ -119,8 +119,6 @@ internal interface OwnedLayer {
     //region iOS Binding
     fun setPlaced(isPlaced: Boolean) = Unit
 
-    fun updateParentLayer(layer: OwnedLayer?) = Unit
-    
-    fun removeFromParent() = Unit
+    fun updateParentLayer(parentLayer: OwnedLayer?) = Unit
     //endregion
 }

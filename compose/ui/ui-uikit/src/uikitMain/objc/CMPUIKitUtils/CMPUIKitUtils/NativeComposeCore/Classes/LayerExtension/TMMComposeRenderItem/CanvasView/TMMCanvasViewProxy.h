@@ -68,12 +68,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// - Parameter subproxy: TMMCanvasViewProxy
 - (void)drawLayerWithSubproxy:(nullable TMMCanvasViewProxy *)subproxy;
 
-/// 更新父节点，如果父节点不存在，则更新到 rootView 上
-/// - Parameters:
-///   - parentProxy: 父 parentProxy
-///   - rootView: rootView
-- (void)updateParentLayerWithParentProxy:(nullable TMMCanvasViewProxy *)parentProxy 
-                                rootView:(UIView *)rootView;
+/// 设置父节点
+- (void)setParent:(nullable TMMCanvasViewProxy *)parentProxy;
+
+/// 将自身添加到 rootView 上
+/// - Parameter rootView: UIView
+- (void)attachToRootView:(UIView *)rootView;
 
 /// 同步矩阵信息
 - (void)applyTransformMatrix:(float)rotationX

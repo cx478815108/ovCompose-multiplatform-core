@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import kotlinx.cinterop.useContents
 import platform.CoreFoundation.CFRelease
-import platform.CoreGraphics.CGColorCreateSRGB
 import platform.CoreGraphics.CGPathCreateWithRect
 import platform.CoreGraphics.CGPathCreateWithRoundedRect
 import platform.CoreGraphics.CGPathRef
@@ -96,6 +95,7 @@ internal class UIViewLayer(
 
     val canvas = AdaptiveCanvas()
     val viewProxy: TMMCanvasViewProxy = canvas.viewProxy
+    var cachedParentLayer: OwnedLayer? = null
 
     private var isInvalidated = true
 
@@ -412,13 +412,20 @@ internal class UIViewLayer(
         this.viewProxy.setHidden(!isPlaced)
     }
 
-    override fun updateParentLayer(layer: OwnedLayer?) {
-        val superLayer = layer as? UIViewLayer
-        viewProxy.updateParentLayerWithParentProxy(superLayer?.viewProxy, rootView)
-        superLayer?.let { didUpdateParentLayer(it) }
+    override fun updateParentLayer(parentLayer: OwnedLayer?) {
+        val parentViewLayer = (parentLayer as? UIViewLayer)
+        if (parentViewLayer != null) {
+            if (cachedParentLayer != parentLayer) {
+                cachedParentLayer = parentLayer
+                viewProxy.setParent(parentViewLayer.viewProxy)
+                didUpdateParentLayer(parentViewLayer)
+            }
+        } else {
+            viewProxy.attachToRootView(rootView)
+        }
     }
 
-    private fun didUpdateParentLayer(superLayer: UIViewLayer) {
+    private inline fun didUpdateParentLayer(superLayer: UIViewLayer) {
         val renderEffect = superLayer.renderEffect ?: return
         canvas.applyRenderEffect(renderEffect)
     }

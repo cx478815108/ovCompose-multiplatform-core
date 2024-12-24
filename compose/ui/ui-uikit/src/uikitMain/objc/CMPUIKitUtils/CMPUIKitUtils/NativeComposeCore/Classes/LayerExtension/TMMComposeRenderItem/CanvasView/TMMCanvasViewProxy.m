@@ -74,11 +74,15 @@
     }
 }
 
-- (void)updateParentLayerWithParentProxy:(nullable TMMCanvasViewProxy *)parentProxy rootView:(UIView *)rootView {
-    UIView *superView = parentProxy.view ? parentProxy.view : rootView;
-    if (superView != self.view.superview) {
-        TMMCMPUIViewFastRemoveFromSuperview(self.view);
-        TMMCMPUIViewFastAddSubview(superView, self.view);
+- (void)setParent:(nullable TMMCanvasViewProxy *)parentProxy {
+    if (parentProxy) {
+        TMMCMPUIViewFastAddSubview(parentProxy.view, self.view);
+    }
+}
+
+- (void)attachToRootView:(UIView *)rootView {
+    if (self.view.superview != rootView) {
+        TMMCMPUIViewFastAddSubview(rootView, self.view);
     }
 }
 
