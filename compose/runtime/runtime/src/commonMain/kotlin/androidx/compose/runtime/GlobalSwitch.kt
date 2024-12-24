@@ -55,7 +55,8 @@ object ComposeTabService {
     }
 
     val sendTouchesAsynchronously : Boolean by lazy {
-        tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, false) ?: false
+        // default to true, disable this if issue occurs with remote config.
+        tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, true) ?: true
     }
 }
 
