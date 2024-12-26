@@ -44,6 +44,8 @@
             @"shadowPath" : [NSNull null],
             @"filters" : [NSNull null],
             @"backgroundFilters" : [NSNull null],
+            @"contentsGravity" : [NSNull null],
+            @"contentsScale" : [NSNull null],
         };
     });
     return disableActions;
