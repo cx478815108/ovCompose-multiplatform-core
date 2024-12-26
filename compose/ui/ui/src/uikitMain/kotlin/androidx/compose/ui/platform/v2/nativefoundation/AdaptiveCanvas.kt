@@ -42,7 +42,7 @@ private const val DEBUG = false
 
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
-class AdaptiveCanvas : IOSNativeCanvas {
+internal class AdaptiveCanvas : IOSNativeCanvas {
 
     val viewProxy = TMMCanvasViewProxy()
     private val nativePaint = viewProxy.paint()
@@ -260,13 +260,31 @@ class AdaptiveCanvas : IOSNativeCanvas {
         )
     }
 
-    override fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int) {
-        viewProxy.drawTextSkBitmap(image.skBitmapPtr(), paragraphHashCode)
+    override fun drawParagraphImage(
+        image: ImageBitmap,
+        width: Int,
+        height: Int,
+        paragraphHashCode: Int
+    ) {
+        viewProxy.drawTextSkBitmap(
+            skBitmap = image.skBitmapPtr(),
+            cacheKey = paragraphHashCode,
+            width = width,
+            height = height
+        )
     }
 
-    override fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean {
+    override fun needRedrawImageWithHashCode(
+        paragraphHashCode: Int,
+        width: Int,
+        height: Int
+    ): Boolean {
         if (TMMNativeComposeHasTextImageCache(paragraphHashCode)) {
-            viewProxy.drawTextSkBitmapWithCacheKey(paragraphHashCode)
+            viewProxy.drawTextSkBitmapWithCacheKey(
+                cacheKey = paragraphHashCode,
+                width = width,
+                height = height
+            )
             return false
         }
         return true

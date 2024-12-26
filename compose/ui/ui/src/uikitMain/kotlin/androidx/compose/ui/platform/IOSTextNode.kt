@@ -4,14 +4,21 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 
-/**
- * IOS平台的文本节点
- */
+/** IOS平台的文本节点 */
 class IOSTextNode : PlatformTextNode {
-    override fun needRedrawText(nativeCanvas: androidx.compose.ui.graphics.Canvas,
-                                paragraphHashCode: Int): Boolean {
+
+    override fun needRedrawText(
+        nativeCanvas: Canvas,
+        paragraphHashKey: Int,
+        width: Int,
+        height: Int,
+    ): Boolean {
         if (nativeCanvas is IOSNativeCanvas) {
-            return nativeCanvas.needRedrawImageWithHashCode(paragraphHashCode)
+            return nativeCanvas.needRedrawImageWithHashCode(
+                paragraphHashCode = paragraphHashKey,
+                width = width,
+                height = height
+            )
         }
         return false
     }
@@ -26,7 +33,12 @@ class IOSTextNode : PlatformTextNode {
     ) {
         imageBitmap?.let {
             if (nativeCanvas is IOSNativeCanvas) {
-                nativeCanvas.drawParagraphImage(it, paragraphHashCode)
+                nativeCanvas.drawParagraphImage(
+                    image = it,
+                    paragraphHashCode = paragraphHashCode,
+                    width = width,
+                    height = height
+                )
             }
         }
     }

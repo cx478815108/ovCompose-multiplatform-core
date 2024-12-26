@@ -417,7 +417,13 @@ internal class TextStringSimpleNode(
                 localCanvas = canvas
             } else {
                 currentParagraphHashCode = paragraphHashCode()
-                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return
+                if (platformTextDelegate?.needRedrawText(
+                        nativeCanvas = canvas,
+                        paragraphHashKey = currentParagraphHashCode,
+                        width = layoutCache.layoutSize.width,
+                        height = layoutCache.layoutSize.height
+                    ) == false
+                ) return
                 ensureTextBitmap()
             }
 
@@ -464,11 +470,11 @@ internal class TextStringSimpleNode(
                 }
                 if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
-                        localBitmap,
-                        layoutCache.layoutSize.width,
-                        layoutCache.layoutSize.height,
-                        currentParagraphHashCode,
-                        canvas
+                        imageBitmap = localBitmap,
+                        width = layoutCache.layoutSize.width,
+                        height = layoutCache.layoutSize.height,
+                        paragraphHashCode = currentParagraphHashCode,
+                        nativeCanvas = canvas
                     )
                     localBitmap = null
                     localCanvas = null

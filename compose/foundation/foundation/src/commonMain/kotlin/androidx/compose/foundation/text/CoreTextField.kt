@@ -33,9 +33,7 @@ import androidx.compose.foundation.text.selection.SimpleLayout
 import androidx.compose.foundation.text.selection.TextFieldSelectionHandle
 import androidx.compose.foundation.text.selection.TextFieldSelectionManager
 import androidx.compose.foundation.text.selection.isSelectionHandleInVisibleBound
-import androidx.compose.foundation.text.selection.selectionGestureInput
 import androidx.compose.foundation.text.selection.textFieldMagnifier
-import androidx.compose.foundation.text.selection.updateSelectionTouchMode
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.EnableIOSParagraph
@@ -67,7 +65,6 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -418,8 +415,10 @@ internal fun CoreTextField(
                     localCanvas = canvas
                 } else {
                     currentParagraphHashCode = paragraphHashCode(offsetMapping, value, layoutResult.value)
-                    if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) return@drawBehind
-                    val newBitmap = ImageBitmap(layoutResult.value.size.width, layoutResult.value.size.height)
+                    val width = layoutResult.value.size.width
+                    val height = layoutResult.value.size.height
+                    if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode, width, height) == false) return@drawBehind
+                    val newBitmap = ImageBitmap(width, height)
                     localCanvas = Canvas(newBitmap)
                     localBitmap = newBitmap
                 }

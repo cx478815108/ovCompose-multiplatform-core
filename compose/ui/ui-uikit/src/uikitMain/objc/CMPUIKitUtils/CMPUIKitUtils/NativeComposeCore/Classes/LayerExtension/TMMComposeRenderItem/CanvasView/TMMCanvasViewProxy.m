@@ -303,12 +303,12 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                                   paint:paint];
 }
 
-- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int)cacheKey {
-    [self.adaptivedCanvas drawTextSkBitmap:skBitmap cacheKey:cacheKey];
+- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int)cacheKey width:(int)width height:(int)height {
+    [self.adaptivedCanvas drawTextSkBitmap:skBitmap cacheKey:cacheKey width:width height:height];
 }
 
-- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey {
-    [self.adaptivedCanvas drawTextSkBitmapWithCacheKey:cacheKey];
+- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey width:(int)width height:(int)height {
+    [self.adaptivedCanvas drawTextSkBitmapWithCacheKey:cacheKey width:width height:height];
 }
 
 - (void)drawRawPoints:(NSArray <NSNumber *> *)points

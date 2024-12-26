@@ -505,12 +505,14 @@ internal class TextAnnotatedStringNode(
             if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
-                ImageBitmap(textLayoutResult.size.width, textLayoutResult.size.height).let {
+                val width = textLayoutResult.size.width
+                val height = textLayoutResult.size.height
+                ImageBitmap(width, height).let {
                     localCanvas = Canvas(it)
                     localBitmap = it
                 }
                 currentParagraphHashCode = paragraphHashCode(this)
-                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode) == false) {
+                if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode, width, height) == false) {
                     drawPlaceHolder()
                     return
                 }

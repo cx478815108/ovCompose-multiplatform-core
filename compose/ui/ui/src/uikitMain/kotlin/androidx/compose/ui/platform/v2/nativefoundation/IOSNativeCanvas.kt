@@ -29,9 +29,10 @@ interface IOSNativeCanvas : Canvas {
         translationY: Float,
         m34Transform: Double
     )
-    fun drawParagraphImage(image: ImageBitmap, paragraphHashCode: Int)
 
-    fun needRedrawImageWithHashCode(paragraphHashCode: Int): Boolean
+    fun drawParagraphImage(image: ImageBitmap, width: Int, height: Int, paragraphHashCode: Int)
+
+    fun needRedrawImageWithHashCode(paragraphHashCode: Int, width: Int, height: Int): Boolean
 
     fun applyRenderEffect(renderEffect: RenderEffect)
 

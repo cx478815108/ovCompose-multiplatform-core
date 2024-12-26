@@ -72,9 +72,25 @@ NS_ASSUME_NONNULL_BEGIN
         dstSizeHeight:(int)dstSizeHeight
                 paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int32_t)cacheKey;
+/// 对 Skbitmap 的文本图片绘制
+/// - Parameters:
+///   - skBitmap: skbitmap 的指针
+///   - cacheKey: 缓存 key
+///   - width: 图片的宽度
+///   - height: 图片的高度
+- (void)drawTextSkBitmap:(intptr_t)skBitmap
+                cacheKey:(int32_t)cacheKey
+                   width:(int)width
+                  height:(int)height;
 
-- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey;
+/// 根据缓存 key 对文本进行绘制
+/// - Parameters:
+///   - cacheKey: 缓存 key
+///   - width: 图片的宽度
+///   - height: 图片的高度
+- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey
+                               width:(int)width
+                              height:(int)height;
 
 - (void)drawRawPoints:(NSArray <NSNumber *> *)points
         paint:(TMMComposeNativePaint *)paint;
