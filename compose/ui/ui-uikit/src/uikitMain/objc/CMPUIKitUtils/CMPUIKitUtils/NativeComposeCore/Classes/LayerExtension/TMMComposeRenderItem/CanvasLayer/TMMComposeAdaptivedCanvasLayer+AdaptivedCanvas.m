@@ -483,16 +483,17 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     const CGFloat translateY = self.translateY / density;
 
     const uint64_t finalHash = TMMComposeCoreHash6Floats(width, height, translateX, translateY, cacheKey, 0);
-
+    // 此时需要先获取 image，防止在下面过一段时间后执行 layerForDrawing 内部逻辑的时候，image 被 TMMComposeMemoryCache 内部淘汰掉
+    UIImage *image = [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)];
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
-        
-        UIImage *image = [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)];
         layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
         if (image) {
             layerForDrawing.contentsGravity = kCAGravityTop;
             layerForDrawing.contents = (__bridge id)image.CGImage;
             layerForDrawing.contentsScale = density;
+        } else {
+            layerForDrawing.contents = nil;
         }
     });
 }
