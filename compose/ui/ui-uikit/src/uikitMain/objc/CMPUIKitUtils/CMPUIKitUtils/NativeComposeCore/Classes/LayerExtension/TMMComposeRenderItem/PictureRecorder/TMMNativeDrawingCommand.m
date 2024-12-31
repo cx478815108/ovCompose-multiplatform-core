@@ -83,10 +83,6 @@
 #endif
 }
 
-- (void)dispose {
-    [self removeDrawingLayer];
-}
-
 - (Class)layerClass {
     return _layerClass ?: [_layerFromOutside class];
 }
@@ -111,30 +107,6 @@
     return _drawingType == object.drawingType
         && _sequenceId == object.sequenceId
         && _updateHash == object.updateHash;
-}
-
-#pragma mark - private
-- (void)removeDrawingLayer {
-    // TODO 进入全局缓存池
-    CALayer *layerForDrawing = _layerFromCreated ?: _layerFromOutside;
-    /*
-     hidden 的速度要快于 removeFromSuperlayer
-     当前 hidden 的 layer 可能是通过 PictureRecorder 的 addDrawLayerCommand 添加的 layer，
-     这种类型如果在 diff 的过程中发生 TMMNativeDrawingCommand 被删除的操作，则会调用到这里然后 layer 被置为 hidden。
-     虽此时 TMMNativeDrawingCommand 会执行 dealloc ，但 addDrawLayerCommand 传入的 layer 是在 Kt 侧持有的，本身并不会被回收。
-     在 Modifer.alpha 变化的时候，layer 会给到新的 TMMNativeDrawingCommand 去展示，但是此时 layer 被 hidden 了，因此需要在
-     TMMNativeDrawingCommand 的对应的构造方法中置为 YES
-     */
-    
-    /**
-     即使 hidden 要快于 removeFromSuperlayer 但是会导致 crash ... 详细过程参见
-     https://doc.weixin.qq.com/doc/w3_AP4A4QYkACkxKlHmXN2QpCTt7ZpSd?scode=AJEAIQdfAAojV6TBrvAP4A4QYkACk&isEnterEdit=1
-     */
-    if (layerForDrawing.delegate) {
-        UIView *view = (UIView *)layerForDrawing.delegate;
-        [view removeFromSuperview];
-    }
-    [layerForDrawing removeFromSuperlayer];
 }
 
 @end

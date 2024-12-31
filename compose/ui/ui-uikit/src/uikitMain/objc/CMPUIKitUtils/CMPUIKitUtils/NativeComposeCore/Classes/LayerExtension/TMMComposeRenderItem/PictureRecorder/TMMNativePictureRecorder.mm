@@ -337,7 +337,6 @@ NS_INLINE void applyDiffChanges(const DiffResult &diffResult,
     for (NSInteger i = 0; i < deleteSize; i++) {
         NSInteger removeIndex = diffResult.deletsItems[i];
         TMMNativeDrawingCommand *commandToBeDelete = processArray[removeIndex];
-        [commandToBeDelete dispose];
         processArray[removeIndex] = nullptr;
         [drawingLayers removeObject:[commandToBeDelete layerForRendering]];
     }
