@@ -48,6 +48,7 @@ internal class InteractionUIView(
     private var touchesDelegate: Delegate,
     private var updateTouchesCount: (count: Int) -> Unit,
     private var checkBounds: (point: DpOffset) -> Boolean,
+    private var becomeFirstResponder: Boolean = true,
 ) : TMMInteropBaseView(CGRectZero.readValue()) {
 
     interface Delegate {
@@ -71,7 +72,7 @@ internal class InteractionUIView(
         this.setTag(gTMMInteractionViewTag)
     }
 
-    override fun canBecomeFirstResponder() = true
+    override fun canBecomeFirstResponder() = becomeFirstResponder
 
     override fun pressesBegan(presses: Set<*>, withEvent: UIPressesEvent?) {
         handleUIViewPressesBegan(keyboardEventHandler, presses, withEvent)

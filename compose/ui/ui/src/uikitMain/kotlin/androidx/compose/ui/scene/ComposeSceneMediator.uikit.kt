@@ -280,7 +280,8 @@ internal class ComposeSceneMediator(
             checkBounds = { dpPoint: DpOffset ->
                 val point = dpPoint.toOffset(container.systemDensity)
                 getBoundsInPx().contains(point.round())
-            }
+            },
+            becomeFirstResponder = configuration.canBecomeFirstResponder
         )
     }
 

@@ -59,6 +59,8 @@ abstract class ComposeConfiguration {
 
     var renderBackend: RenderBackend = RenderBackend.UIView
 
+    var canBecomeFirstResponder = false
+
     var boundsPositionCalculator: ((bounds: Rect) -> Rect)? = null
 }
 
