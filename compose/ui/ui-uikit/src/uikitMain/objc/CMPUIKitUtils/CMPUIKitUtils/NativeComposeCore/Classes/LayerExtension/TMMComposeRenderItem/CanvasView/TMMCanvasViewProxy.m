@@ -338,8 +338,8 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     [self.adaptivedCanvas save];
 }
 
-- (NSString *)description {
-    return [NSString stringWithFormat:@"<ViewProxy:%p, view:%p, layer:%p>",self, self.view, self.view.layer];
+- (NSString *)debugDescription {
+    return [NSString stringWithFormat:@"<ViewProxy:%p, view:%p>",self, self.view];
 }
 
 @end
