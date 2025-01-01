@@ -17,6 +17,7 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.CrashReporter
@@ -49,6 +50,8 @@ import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
+import androidx.compose.ui.uikit.utils.TMMNativeCreateComposeSceneReusePool
+import androidx.compose.ui.uikit.utils.TMMNativeReleaseComposeSceneReusePool
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -125,6 +128,8 @@ class ComposeUIView(
     private val layoutDirection get() = getLayoutDirection()
 
     private var isPresent = false
+
+    private var nativeReusePool: Long = 0
 
     @OptIn(ExperimentalComposeApi::class)
     private val windowContainer: UIView
@@ -393,6 +398,10 @@ class ComposeUIView(
     }
 
     private fun createMediator(): ComposeSceneMediator {
+        if (ComposeTabService.viewProxyReuseEnable) {
+            releaseReusePoolIfNeeded()
+            this.nativeReusePool = TMMNativeCreateComposeSceneReusePool()
+        }
         val mediator = ComposeSceneMediator(
             container = view,
             configuration = configuration,
@@ -410,8 +419,19 @@ class ComposeUIView(
                 }
             },
             composeSceneFactory = ::createComposeScene,
+            nativeReusePool = nativeReusePool
         )
         return mediator
+    }
+
+    private inline fun releaseReusePoolIfNeeded() {
+        if (!ComposeTabService.viewProxyReuseEnable) {
+            return
+        }
+        if (this.nativeReusePool != 0L) {
+            TMMNativeReleaseComposeSceneReusePool(this.nativeReusePool)
+            this.nativeReusePool = 0L
+        }
     }
 
     private fun getBoundsInWindow(): IntRect {
@@ -532,7 +552,7 @@ class ComposeUIView(
         layers.fastForEach {
             it.close()
         }
-
+        releaseReusePoolIfNeeded()
         scheduleGCAsync()
     }
 

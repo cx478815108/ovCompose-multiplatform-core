@@ -23,9 +23,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// 获取内部的 paint
 - (TMMComposeNativePaint *)paint;
 
-/// 自身从视图树上移除
-- (void)removeFromSuperview;
-
 /// 设置 bounds
 /// - Parameters:
 ///   - originX: originX

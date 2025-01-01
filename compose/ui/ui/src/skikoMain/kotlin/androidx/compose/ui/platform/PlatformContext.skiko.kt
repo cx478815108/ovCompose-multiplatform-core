@@ -22,7 +22,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
@@ -86,6 +85,11 @@ interface PlatformContext {
      * block of calculating compose bounds in outer scrollable container window
      */
     val boundsPositionCalculator : ((offset: Rect) -> Rect)? get() = null
+
+    /*
+    * native objects reusePool pointer
+    */
+    val nativeReusePool : Long
     // endregion
 
     interface RootForTestListener {
@@ -126,6 +130,10 @@ interface PlatformContext {
                 isWindowFocused = true
             }
             override val inputModeManager: InputModeManager = DefaultInputModeManager()
+
+            // region Tencent Code
+            override val nativeReusePool: Long = 0
+            // end region
         }
     }
 }

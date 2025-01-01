@@ -52,7 +52,8 @@ internal class UIViewLayer(
     private val invalidateParentLayer: () -> Unit,
     private val drawBlock: (Canvas) -> Unit,
     private val onDestroy: () -> Unit = {},
-    private val rootView: UIView
+    private val rootView: UIView,
+    nativeReusePool: Long = 0
 ) : OwnedLayer {
     private val id = lastId++
     private var size = IntSize.Zero
@@ -93,9 +94,9 @@ internal class UIViewLayer(
     private var spotShadowColor: Color = DefaultShadowColor
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
-    val canvas = AdaptiveCanvas()
+    private val canvas = AdaptiveCanvas(nativeReusePool)
     val viewProxy: TMMCanvasViewProxy = canvas.viewProxy
-    var cachedParentLayer: OwnedLayer? = null
+    private var cachedParentLayer: OwnedLayer? = null
 
     private var isInvalidated = true
 
@@ -114,9 +115,11 @@ internal class UIViewLayer(
     }
 
     override fun destroy() {
-        isDestroyed = true
-        this.viewProxy.removeFromSuperview()
-        onDestroy()
+        if (!isDestroyed) {
+            onDestroy()
+            isDestroyed = true
+            this.canvas.destroy()
+        }
     }
 
     override fun reuseLayer(drawBlock: (Canvas) -> Unit, invalidateParentLayer: () -> Unit) {

@@ -23,10 +23,18 @@
 {
     self = [super init];
     if (self) {
-        _view = [[TMMComposeAdaptivedCanvasView alloc] initWithFrame:CGRectZero];
+        _view = [[TMMComposeAdaptivedCanvasView alloc] init];
         _adaptivedCanvas = (TMMComposeAdaptivedCanvasLayer *)_view.layer;
     }
     return self;
+}
+
+- (void)prepareForReuse {
+    [(TMMComposeAdaptivedCanvasView *)self.view prepareForReuse];
+}
+
+- (void)enterReusePool {
+    [(TMMComposeAdaptivedCanvasView *)self.view enterReusePool];
 }
 
 - (TMMComposeNativePaint *)paint {
@@ -35,10 +43,6 @@
 
 - (void)addSubview:(UIView *)view {
     [self.view addSubview:view];
-}
-
-- (void)removeFromSuperview {
-    TMMCMPUIViewFastRemoveFromSuperview(self.view);
 }
 
 - (void)setBounds:(float)originX
@@ -65,7 +69,10 @@
 }
 
 - (void)setHidden:(BOOL)hidden {
-    [self.view setHidden:hidden];
+    UIView *view = self.view;
+    if (view.hidden != hidden) {
+        [view setHidden:hidden];
+    }
 }
 
 - (void)drawLayerWithSubproxy:(nullable TMMCanvasViewProxy *)subproxy {

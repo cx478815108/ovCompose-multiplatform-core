@@ -69,6 +69,29 @@ static float const gBlurMinimumRadius = 0.001;
     }
 }
 
+- (void)prepareForReuse {
+    [self removeFromSuperlayer];
+    _translateX = 0;
+    _translateY = 0;
+    _blurRadius = 0;
+    _colorFilter = nil;
+    _blurFilter = nil;
+    [_paint prepareForReuse];
+    self.shadowColor = [UIColor clearColor].CGColor;
+    self.shadowRadius = 0;
+    self.shadowOpacity = 0;
+    self.shadowPath = NULL;
+    self.anchorPoint = CGPointMake(0.5, 0.5);
+    self.transform = CATransform3DIdentity;
+    self.position = CGPointZero;
+    self.cornerRadius = 0;
+    self.mask = nil;
+}
+
+- (void)enterReusePool {
+    TMMPictureRecorderEnterReusePool(_pictureRecorder);
+}
+
 #pragma mark - lookin debug
 - (NSDictionary *)lookin_customDebugInfos {
     return @{

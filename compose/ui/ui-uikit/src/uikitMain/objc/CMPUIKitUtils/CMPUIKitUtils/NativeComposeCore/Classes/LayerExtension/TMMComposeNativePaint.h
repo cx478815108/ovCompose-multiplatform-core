@@ -27,7 +27,11 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong, nullable) id pathEffect;
 @property (nonatomic, strong, nullable) id colorFilter;
 
+/// 从 colorValue 中获取一个 UIColor
 - (UIColor *)colorFromColorValue;
+
+/// 准备复用
+- (void)prepareForReuse;
 
 @end
 

@@ -17,6 +17,7 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.EnableIosRenderLayerV2
@@ -52,6 +53,8 @@ import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.CMPRenderBackend
 import androidx.compose.ui.uikit.utils.CMPViewController
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
+import androidx.compose.ui.uikit.utils.TMMNativeCreateComposeSceneReusePool
+import androidx.compose.ui.uikit.utils.TMMNativeReleaseComposeSceneReusePool
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -157,6 +160,8 @@ internal class ComposeUIViewController(
     private var mediator: ComposeSceneMediator? = null
     private val layers: MutableList<UIViewComposeSceneLayer> = mutableListOf()
     private val layoutDirection get() = getLayoutDirection()
+
+    private var nativeReusePool: Long = 0
 
     @OptIn(ExperimentalComposeApi::class)
     private val windowContainer: UIView
@@ -400,6 +405,10 @@ internal class ComposeUIViewController(
     }
 
     private fun createMediator(): ComposeSceneMediator {
+        if (ComposeTabService.viewProxyReuseEnable) {
+            releaseReusePoolIfNeeded()
+            nativeReusePool = TMMNativeCreateComposeSceneReusePool()
+        }
         val mediator = ComposeSceneMediator(
             container = view,
             configuration = configuration,
@@ -410,6 +419,7 @@ internal class ComposeUIViewController(
             boundsInWindow = null,
             onContentSizeChanged = null,
             composeSceneFactory = ::createComposeScene,
+            nativeReusePool = nativeReusePool
         )
         EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
         val controllerLifecycle =  UIKitLifecycle()
@@ -423,6 +433,16 @@ internal class ComposeUIViewController(
         return mediator
     }
 
+    private inline fun releaseReusePoolIfNeeded() {
+        if (!ComposeTabService.viewProxyReuseEnable) {
+            return
+        }
+        if (nativeReusePool != 0L) {
+            TMMNativeReleaseComposeSceneReusePool(nativeReusePool)
+            nativeReusePool = 0L
+        }
+    }
+
     private fun dispose() {
         controllerLifecycle?.dispose()
         controllerLifecycle = null
@@ -431,7 +451,7 @@ internal class ComposeUIViewController(
         layers.fastForEach {
             it.close()
         }
-
+        releaseReusePoolIfNeeded()
     }
 
     fun attachLayer(layer: UIViewComposeSceneLayer) {

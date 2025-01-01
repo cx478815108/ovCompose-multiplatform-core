@@ -38,7 +38,11 @@ NS_ASSUME_NONNULL_BEGIN
 /// 辅助 debug 的标题
 @property (nonatomic, copy, nullable) NSString *lookInDebugTitle;
 
-//- (void)setColorFilterInfo:(TMMComposeNativeColorFilter *)colorFilter;
+/// 准备被复用上屏了，应该在此处初始化一相关属性
+- (void)prepareForReuse;
+
+/// 进入复用池了
+- (void)enterReusePool;
 
 @end
 

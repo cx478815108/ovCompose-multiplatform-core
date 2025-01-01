@@ -30,7 +30,9 @@ internal class IOSPlatformContextImpl(
     density: Density,
     override val semanticsOwnerListener: PlatformContext.SemanticsOwnerListener?,
     // region Tencent Code
-    override val boundsPositionCalculator: ((offset: Rect) -> Rect)?
+    override val boundsPositionCalculator: ((offset: Rect) -> Rect)?,
+
+    override val nativeReusePool: Long
     // endregion
 ) : PlatformContext by PlatformContext.Empty {
     override val textInputService: PlatformTextInputService = inputServices

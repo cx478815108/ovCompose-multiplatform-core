@@ -215,6 +215,7 @@ internal class ComposeSceneMediator(
     private val renderingComponentFactory: (RenderingComponent.Delegate) -> RenderingComponent<*>,
     private val boundsInWindow: (() -> IntRect)?,
     private val onContentSizeChanged: ((IntSize) -> Unit)?,
+    private val nativeReusePool: Long = 0,
     composeSceneFactory: (
         invalidate: () -> Unit,
         platformContext: PlatformContext,
@@ -306,7 +307,8 @@ internal class ComposeSceneMediator(
             density = container.systemDensity,
             semanticsOwnerListener = semanticsOwnerListener,
             // region Tencent Code
-            boundsPositionCalculator = configuration.boundsPositionCalculator
+            boundsPositionCalculator = configuration.boundsPositionCalculator,
+            nativeReusePool = nativeReusePool
             // endregion
         )
     }
@@ -460,7 +462,7 @@ internal class ComposeSceneMediator(
         }
 
         if (configuration.renderBackend == RenderBackend.UIView) {
-            scene.setLayerFactory(UIViewLayerFactory(renderingView))
+            scene.setLayerFactory(UIViewLayerFactory(renderingView, nativeReusePool))
         }
 
         rootView.translatesAutoresizingMaskIntoConstraints = false

@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.graphics.asCGImage
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -18,6 +19,8 @@ import androidx.compose.ui.graphics.Vertices
 import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.graphics.skBitmapPtr
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyDequeFromReusePool
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyEnqueToReusePool
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
 import androidx.compose.ui.uikit.utils.TMMNativeComposeHasTextImageCache
 import androidx.compose.ui.uikit.utils.TMMNativeDrawClipOp
@@ -42,9 +45,12 @@ private const val DEBUG = false
 
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
-internal class AdaptiveCanvas : IOSNativeCanvas {
+internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNativeCanvas {
 
-    val viewProxy = TMMCanvasViewProxy()
+    val viewProxy: TMMCanvasViewProxy =
+        if (ComposeTabService.viewProxyReuseEnable) TMMCanvasViewProxyDequeFromReusePool(
+            nativeReusePool
+        ) else TMMCanvasViewProxy()
     private val nativePaint = viewProxy.paint()
 
     override fun save() {
@@ -479,5 +485,11 @@ internal class AdaptiveCanvas : IOSNativeCanvas {
             translationY,
             m34Transform
         )
+    }
+
+    fun destroy() {
+        if (ComposeTabService.viewProxyReuseEnable) {
+            TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
+        }
     }
 }

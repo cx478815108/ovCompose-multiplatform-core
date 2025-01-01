@@ -7,6 +7,7 @@
 
 #import "TMMComposeAdaptivedCanvasView.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
+#import "UIViewUtils.h"
 
 @interface TMMComposeAdaptivedCanvasView()
 @property (nonatomic, strong, nullable) NSMutableArray <UIView *> *frontViews;
@@ -16,6 +17,22 @@
 
 + (Class)layerClass {
     return [TMMComposeAdaptivedCanvasLayer class];
+}
+
+- (void)prepareForReuse {
+    self.hidden = NO;
+    self.alpha = 1.0;
+    _canBeRemovedDuringReusing = NO;
+    [(TMMComposeAdaptivedCanvasLayer *)self.layer prepareForReuse];
+}
+
+- (void)enterReusePool {
+    _canBeRemovedDuringReusing = YES;
+    TMMCMPUIViewFastRemoveFromSuperview(self);
+    for (UIView *view in self.subviews) {
+        TMMCMPUIViewFastRemoveFromSuperview(view);
+    }
+    [(TMMComposeAdaptivedCanvasLayer *)self.layer enterReusePool];
 }
 
 /// 使用Matrix变换UIView矩阵，还原Compose中的Matrix操作

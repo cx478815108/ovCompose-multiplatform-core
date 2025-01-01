@@ -66,29 +66,6 @@ private:
     std::shared_ptr<SaveState> currentState = head;
 };
 
-#pragma mark - public
-void *TMMPictureRecorderSaveStackCreate() {
-    return new SaveStack();
-}
-
-void TMMPictureRecorderSaveStackPush(TMMComposeAdaptivedCanvasLayer *layer, void *ptr) {
-    SaveStack *stack = (SaveStack *)ptr;
-    stack->push(layer);
-}
-
-void TMMPictureRecorderSaveStackPop(TMMComposeAdaptivedCanvasLayer *layer, void *ptr) {
-    SaveStack *stack = (SaveStack *)ptr;
-    stack->pop(layer);
-}
-
-void TMMPictureRecorderSaveStackRelease(void *ptr) {
-    if (ptr) {
-        SaveStack *stack = (SaveStack *)ptr;
-        delete stack;
-    }
-}
-
-
 #pragma mark -
 struct RangeIndexs {
     NSInteger from;
@@ -457,6 +434,15 @@ struct PictureRecorder {
     TMMNativeDrawingCommand *commandAtIndex(NSInteger index) const {
         return finalCommandList[index];
     }
+    
+    void enterReusePool() {
+        saveStack = SaveStack();
+        finalCommandList.clear();
+        currentCommandList.clear();
+        sequenceTable.clear();
+        [drawingLayers removeAllObjects];
+        diffReuseTable.clear();
+    }
 
 private:
     
@@ -505,6 +491,11 @@ void TMMPictureRecorderRelease(TMMPictureRecorderRef ref) {
         PictureRecorder *recorder = (PictureRecorder *)ref;
         delete recorder;
     }
+}
+
+void TMMPictureRecorderEnterReusePool(TMMPictureRecorderRef ref) {
+    PictureRecorder *recorder = (PictureRecorder *)ref;
+    recorder->enterReusePool();
 }
 
 void TMMPictureRecorderSave(TMMPictureRecorderRef ref, TMMComposeAdaptivedCanvasLayer *layer) {

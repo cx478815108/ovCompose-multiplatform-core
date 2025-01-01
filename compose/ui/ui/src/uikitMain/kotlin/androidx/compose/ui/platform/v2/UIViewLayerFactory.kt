@@ -6,7 +6,11 @@ import androidx.compose.ui.node.OwnedLayerFactory
 import androidx.compose.ui.unit.Density
 import platform.UIKit.UIView
 
-class UIViewLayerFactory(private val rootView: UIView): OwnedLayerFactory() {
+class UIViewLayerFactory(
+    private val rootView: UIView,
+    private val nativeReusePool: Long = 0
+) : OwnedLayerFactory() {
+
     override fun createLayer(
         density: Density,
         drawBlock: (Canvas) -> Unit,
@@ -18,7 +22,8 @@ class UIViewLayerFactory(private val rootView: UIView): OwnedLayerFactory() {
             invalidateParentLayer,
             drawBlock,
             onDestroy,
-            rootView
+            rootView,
+            nativeReusePool
         )
     }
 }

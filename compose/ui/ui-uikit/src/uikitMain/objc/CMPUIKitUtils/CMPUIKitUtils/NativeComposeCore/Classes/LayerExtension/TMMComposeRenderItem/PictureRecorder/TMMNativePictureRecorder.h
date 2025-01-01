@@ -40,6 +40,10 @@ FOUNDATION_EXTERN void TMMPictureRecorderRestore(TMMPictureRecorderRef ref, TMMC
 ///   - layer: 当前的画布 layer
 FOUNDATION_EXTERN void TMMPictureRecorderFinishRecording(TMMPictureRecorderRef ref, TMMComposeAdaptivedCanvasLayer *layer);
 
+/// 让 TMMPictureRecorderRef 准备复用
+/// - Parameter ref: TMMPictureRecorderCreate 创建的对象
+FOUNDATION_EXTERN void TMMPictureRecorderEnterReusePool(TMMPictureRecorderRef ref);
+
 /// 让 TMMPictureRecorderRef 停止录制
 /// - Parameters:
 ///   - ref: TMMPictureRecorderCreate 创建的对象

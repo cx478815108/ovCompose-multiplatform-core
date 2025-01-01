@@ -15,6 +15,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMComposeAdaptivedCanvasView : UIView
 
+/// 标记是否能被 [TMMNativeDrawingCommand  removeDrawingLayer] 内部移除
+@property (nonatomic, assign, readonly) BOOL canBeRemovedDuringReusing;
+
 /// 使用Matrix变换UIView的矩阵，还原Compose中的Matrix操作
 - (void)applyTransformMatrix:(float)rotationX
                    rotationY:(float)rotationY
@@ -32,6 +35,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 该方法是在 layer 完成了 PictureRecorder 的操作后调用，主要用于再次调整视图的层级
 - (void)layerDidFinishDraw;
+
+/// 准备复用
+- (void)prepareForReuse;
+
+/// 进入复用池
+- (void)enterReusePool;
 
 @end
 

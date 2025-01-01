@@ -6,14 +6,15 @@ var EnableIosRenderLayerV2 = false
         GlobalSwitch.notifyObservers()
     }
 
-/**
- * IOSParagraph开关
- */
+/** IOSParagraph开关 */
 var EnableIOSParagraph = false
 
 var EnableSkiaBackedCanvasLog = false
 
 var DeleteRedundantGraphicsLayer = false
+
+/* 强制开启 ViewProxy 复用 */
+var ForceEnableViewProxyReuse = false
 
 object GlobalSwitch {
     private val observers = mutableListOf<(Boolean) -> Unit>()
@@ -38,10 +39,10 @@ object ComposeTabService {
     private const val COMPOSE_GESTURE_ENABLE = "ios_compose_gesture"
     private const val COMPOSE_TEXT_DISABLE = "ios_compose_text_async_disable"
     private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
+    private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
+    private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
 
-    private var tabService: ((tabKey:String, defaultValue:Boolean) -> Boolean)? = null
-
-    fun injectTabService(service: (tabKey:String, defaultValue:Boolean) -> Boolean) {
+    fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
         tabService = service
     }
 
@@ -49,21 +50,26 @@ object ComposeTabService {
         EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, false) ?: false)
     }
 
-    val textAsyncDecodeEnable : Boolean by lazy {
+    val textAsyncDecodeEnable: Boolean by lazy {
         val service = tabService
         if (service != null) !service.invoke(COMPOSE_TEXT_DISABLE, false) else true
     }
 
-    val sendTouchesAsynchronously : Boolean by lazy {
+    val sendTouchesAsynchronously: Boolean by lazy {
         // default to true, disable this if issue occurs with remote config.
         tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, true) ?: true
+    }
+
+    val viewProxyReuseEnable: Boolean by lazy {
+        if (ForceEnableViewProxyReuse) true else tabService?.invoke(VIEW_PROXY_REUSE_ENABLE, false)
+            ?: false
     }
 }
 
 object CrashReporter {
-    var reportImpl : ((throwable:Throwable) ->Unit)? = null
+    var reportImpl: ((throwable: Throwable) -> Unit)? = null
 
-    fun reportThrowable(throwable:Throwable) {
+    fun reportThrowable(throwable: Throwable) {
         reportImpl?.invoke(throwable)
     }
 }
