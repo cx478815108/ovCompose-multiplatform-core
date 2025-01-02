@@ -20,19 +20,15 @@
 }
 
 - (void)prepareForReuse {
+    self.clipsToBounds = YES;
     self.hidden = NO;
     self.alpha = 1.0;
-    _canBeRemovedDuringReusing = NO;
-    [(TMMComposeAdaptivedCanvasLayer *)self.layer prepareForReuse];
-}
-
-- (void)enterReusePool {
-    _canBeRemovedDuringReusing = YES;
     TMMCMPUIViewFastRemoveFromSuperview(self);
-    for (UIView *view in self.subviews) {
-        TMMCMPUIViewFastRemoveFromSuperview(view);
+    NSArray<TMMComposeAdaptivedCanvasView *> *subviews = self.subviews;
+    for (NSInteger i = subviews.count - 1; i >=0; i--) {
+        TMMCMPUIViewFastRemoveFromSuperview(subviews[i]);
     }
-    [(TMMComposeAdaptivedCanvasLayer *)self.layer enterReusePool];
+    [(TMMComposeAdaptivedCanvasLayer *)self.layer prepareForReuse];
 }
 
 /// 使用Matrix变换UIView矩阵，还原Compose中的Matrix操作

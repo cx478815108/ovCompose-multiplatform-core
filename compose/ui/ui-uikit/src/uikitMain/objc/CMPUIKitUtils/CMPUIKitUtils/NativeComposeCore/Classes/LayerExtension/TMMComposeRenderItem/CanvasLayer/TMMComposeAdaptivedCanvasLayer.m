@@ -71,6 +71,9 @@ static float const gBlurMinimumRadius = 0.001;
 
 - (void)prepareForReuse {
     [self removeFromSuperlayer];
+    if (_pictureRecorder != NULL) {
+        TMMPictureRecorderPrepareForReuse(_pictureRecorder);
+    }
     _translateX = 0;
     _translateY = 0;
     _blurRadius = 0;
@@ -86,10 +89,10 @@ static float const gBlurMinimumRadius = 0.001;
     self.position = CGPointZero;
     self.cornerRadius = 0;
     self.mask = nil;
-}
-
-- (void)enterReusePool {
-    TMMPictureRecorderEnterReusePool(_pictureRecorder);
+    NSArray <TMMComposeAdaptivedCanvasLayer *> *sublayers = self.sublayers;
+    for (NSInteger i = sublayers.count - 1; i >= 0; i--) {
+        [sublayers[i] removeFromSuperlayer];
+    }
 }
 
 #pragma mark - lookin debug
@@ -109,6 +112,7 @@ static float const gBlurMinimumRadius = 0.001;
 
 - (void)dealloc {
     TMMPictureRecorderRelease(_pictureRecorder);
+    _pictureRecorder = NULL;
 }
 
 @end

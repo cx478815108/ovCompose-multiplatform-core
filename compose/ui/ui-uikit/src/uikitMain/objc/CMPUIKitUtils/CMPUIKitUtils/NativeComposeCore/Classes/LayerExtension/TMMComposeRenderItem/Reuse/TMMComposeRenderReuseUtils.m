@@ -12,7 +12,6 @@
 #pragma mark - TMMCanvasViewProxy 私有接口声明
 @interface TMMCanvasViewProxy()
 - (void)prepareForReuse;
-- (void)enterReusePool;
 @end
 
 /// 所有 Compose 场景都可以从全局的缓存池中复用 TMMCanvasViewProxy
@@ -52,6 +51,7 @@ TMMCanvasViewProxy * _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t reus
         [proxy prepareForReuse];
     } else {
         proxy = [globalReusePool() dequeueObject];
+        [proxy prepareForReuse];
         if (!proxy) {
             proxy = [[TMMCanvasViewProxy alloc] init];
         }
@@ -64,8 +64,5 @@ FOUNDATION_EXTERN void TMMCanvasViewProxyEnqueToReusePool(TMMCanvasViewProxy * _
     BOOL enqueResult = [cache enqueObject:proxy];
     if (!enqueResult) {
         enqueResult = [globalReusePool() enqueObject:proxy];
-    }
-    if (enqueResult) {
-        [proxy enterReusePool];
     }
 }

@@ -42,7 +42,7 @@ FOUNDATION_EXTERN void TMMPictureRecorderFinishRecording(TMMPictureRecorderRef r
 
 /// 让 TMMPictureRecorderRef 准备复用
 /// - Parameter ref: TMMPictureRecorderCreate 创建的对象
-FOUNDATION_EXTERN void TMMPictureRecorderEnterReusePool(TMMPictureRecorderRef ref);
+FOUNDATION_EXTERN void TMMPictureRecorderPrepareForReuse(TMMPictureRecorderRef ref);
 
 /// 让 TMMPictureRecorderRef 停止录制
 /// - Parameters:

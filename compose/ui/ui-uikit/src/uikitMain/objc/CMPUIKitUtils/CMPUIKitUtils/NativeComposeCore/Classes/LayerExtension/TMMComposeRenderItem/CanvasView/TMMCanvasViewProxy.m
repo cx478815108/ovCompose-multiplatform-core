@@ -33,10 +33,6 @@
     [(TMMComposeAdaptivedCanvasView *)self.view prepareForReuse];
 }
 
-- (void)enterReusePool {
-    [(TMMComposeAdaptivedCanvasView *)self.view enterReusePool];
-}
-
 - (TMMComposeNativePaint *)paint {
     return _adaptivedCanvas.paint;
 }
@@ -345,7 +341,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     [self.adaptivedCanvas save];
 }
 
-- (NSString *)debugDescription {
+- (NSString *)description {
     return [NSString stringWithFormat:@"<ViewProxy:%p, view:%p>",self, self.view];
 }
 

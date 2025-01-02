@@ -436,7 +436,7 @@ struct PictureRecorder {
         return finalCommandList[index];
     }
     
-    void enterReusePool() {
+    void prepareForReuse() {
         saveStack = SaveStack();
         finalCommandList.clear();
         currentCommandList.clear();
@@ -494,9 +494,9 @@ void TMMPictureRecorderRelease(TMMPictureRecorderRef ref) {
     }
 }
 
-void TMMPictureRecorderEnterReusePool(TMMPictureRecorderRef ref) {
+void TMMPictureRecorderPrepareForReuse(TMMPictureRecorderRef ref) {
     PictureRecorder *recorder = (PictureRecorder *)ref;
-    recorder->enterReusePool();
+    recorder->prepareForReuse();
 }
 
 void TMMPictureRecorderSave(TMMPictureRecorderRef ref, TMMComposeAdaptivedCanvasLayer *layer) {

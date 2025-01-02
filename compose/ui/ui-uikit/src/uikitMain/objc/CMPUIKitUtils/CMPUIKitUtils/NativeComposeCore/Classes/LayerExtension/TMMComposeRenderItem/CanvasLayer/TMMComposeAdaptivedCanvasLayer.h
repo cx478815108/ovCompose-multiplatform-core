@@ -41,9 +41,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// 准备被复用上屏了，应该在此处初始化一相关属性
 - (void)prepareForReuse;
 
-/// 进入复用池了
-- (void)enterReusePool;
-
 @end
 
 NS_ASSUME_NONNULL_END
