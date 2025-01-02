@@ -72,7 +72,8 @@ typedef void(^TMMDrawCommandLayerRemoveBlock)(CALayer *layerForDrawing);
 - (CALayer *)layerForRendering;
 
 /// diff 后有一些 Command 会被删除，需要调用这个，里面会移除多余的 layer
-- (void)dispose;
+/// - Parameter hostingLayer: diff 的容器layer，此时 command 上的 layer 是孩子节点
+- (void)dispose:(CALayer *)hostingLayer;
 
 @end
 

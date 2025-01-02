@@ -83,8 +83,8 @@
 #endif
 }
 
-- (void)dispose {
-    [self removeDrawingLayer];
+- (void)dispose:(CALayer *)hostingLayer {
+    [self removeDrawingLayer:hostingLayer];
 }
 
 - (Class)layerClass {
@@ -114,7 +114,7 @@
 }
 
 #pragma mark - private
-- (void)removeDrawingLayer {
+- (void)removeDrawingLayer:(CALayer *)hostingLayer {
     // TODO 进入全局缓存池
     CALayer *layerForDrawing = _layerFromCreated ?: _layerFromOutside;
     /*
@@ -130,6 +130,13 @@
      即使 hidden 要快于 removeFromSuperlayer 但是会导致 crash ... 详细过程参见
      https://doc.weixin.qq.com/doc/w3_AP4A4QYkACkxKlHmXN2QpCTt7ZpSd?scode=AJEAIQdfAAojV6TBrvAP4A4QYkACk&isEnterEdit=1
      */
+    if (layerForDrawing.superlayer != hostingLayer) {
+        /*
+         经过日志查看和 UI 验证，当前的 layer 可能在diff 的时候，已经被添加到其他的 layer 上了用作展示
+         因此这里需要判断，如果当前 diff的容器layer(hostingLayer) 需要删除掉的 layer 的父节点不是自己则不能移除
+         */
+        return;
+    }
     if (layerForDrawing.delegate) {
         UIView *view = (UIView *)layerForDrawing.delegate;
         [view removeFromSuperview];

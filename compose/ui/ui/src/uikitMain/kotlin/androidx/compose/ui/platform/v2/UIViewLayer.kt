@@ -418,8 +418,11 @@ internal class UIViewLayer(
     override fun updateParentLayer(parentLayer: OwnedLayer?) {
         val parentViewLayer = (parentLayer as? UIViewLayer)
         if (parentViewLayer != null) {
-            viewProxy.setParent(parentViewLayer.viewProxy)
-            didUpdateParentLayer(parentViewLayer)
+             if (cachedParentLayer != parentViewLayer) {
+                 cachedParentLayer = parentViewLayer
+                 viewProxy.setParent(parentViewLayer.viewProxy)
+                 didUpdateParentLayer(parentViewLayer)
+             }
         } else {
             viewProxy.attachToRootView(rootView)
         }

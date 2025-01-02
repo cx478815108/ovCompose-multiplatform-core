@@ -269,6 +269,7 @@ NS_INLINE DiffResult diffDrawCommands(std::unordered_map<NSUInteger, ListEntry, 
 }
 
 NS_INLINE void applyDiffChanges(const DiffResult &diffResult,
+                                TMMComposeAdaptivedCanvasLayer *hostingLayer,
                                 NSMutableArray <CALayer *> *drawingLayers,
                                 std::vector<TMMNativeDrawingCommand *> &oldArray,
                                 std::vector<TMMNativeDrawingCommand *> &newArray,
@@ -314,7 +315,7 @@ NS_INLINE void applyDiffChanges(const DiffResult &diffResult,
     for (NSInteger i = 0; i < deleteSize; i++) {
         NSInteger removeIndex = diffResult.deletsItems[i];
         TMMNativeDrawingCommand *commandToBeDelete = processArray[removeIndex];
-        [commandToBeDelete dispose];
+        [commandToBeDelete dispose:hostingLayer];
         processArray[removeIndex] = nullptr;
         [drawingLayers removeObject:[commandToBeDelete layerForRendering]];
     }
@@ -416,7 +417,7 @@ struct PictureRecorder {
         
         // step2: 应用 diff
         std::vector<TMMNativeDrawingCommand *> updatedCommands;
-        applyDiffChanges(diffResult, drawingLayers, finalCommandList, currentCommandList, updatedCommands);
+        applyDiffChanges(diffResult, hostingLayer, drawingLayers, finalCommandList, currentCommandList, updatedCommands);
         currentCommandList.clear();
         
         // step3: 处理 command
