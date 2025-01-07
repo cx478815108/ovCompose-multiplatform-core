@@ -40,10 +40,15 @@ object ComposeTabService {
     private const val COMPOSE_TEXT_DISABLE = "ios_compose_text_async_disable"
     private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
     private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
+    private const val COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE = "ios_compose_scroll_animation_fix"
     private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
 
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
         tabService = service
+    }
+
+    val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
+        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
     }
 
     val composeGestureEnable: Boolean by lazy {
