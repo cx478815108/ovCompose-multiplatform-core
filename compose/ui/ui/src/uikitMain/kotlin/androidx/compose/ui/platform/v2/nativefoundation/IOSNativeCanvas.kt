@@ -34,6 +34,10 @@ interface IOSNativeCanvas : Canvas {
 
     fun needRedrawImageWithHashCode(paragraphHashCode: Int, width: Int, height: Int): Boolean
 
+    fun asyncDrawIntoCanvas(globalTask: () -> Long, paragraphHashCode: Int, width: Int, height: Int)
+
+    fun imageFromImageBitmap(paragraphHashCode: Int, imageBitmap: ImageBitmap) : Long
+
     fun applyRenderEffect(renderEffect: RenderEffect)
 
     fun clearClip()

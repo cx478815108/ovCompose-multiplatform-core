@@ -14,6 +14,7 @@
 #import "TMMNativeCircleLayer.h"
 #import "TMMNativeArcLayer.h"
 #import "TMMNativeColorFilterLayer.h"
+#import "TMMAsyncTaskLayer.h"
 
 Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
     switch (type) {
@@ -32,6 +33,8 @@ Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type) {
             return [TMMNativeArcLayer class];
         case TMMNativeDrawingTypeImageRect:
             return [TMMNativeColorFilterLayer class];
+        case TMMNativeDrawingTypeImageData:
+            return [TMMAsyncTaskLayer class];
         default:
             return [TMMNativeBaseLayer class];
     }

@@ -310,8 +310,19 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     [self.adaptivedCanvas drawTextSkBitmap:skBitmap cacheKey:cacheKey width:width height:height];
 }
 
-- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey width:(int)width height:(int)height {
-    [self.adaptivedCanvas drawTextSkBitmapWithCacheKey:cacheKey width:width height:height];
+- (void)drawTextSkBitmapWithUIImagePtr:(intptr_t)imagePtr width:(int)width height:(int)height {
+    [self.adaptivedCanvas drawTextSkBitmapWithUIImagePtr:imagePtr width:width height:height];
+}
+
+- (void)asyncDrawIntoCanvas:(TMMNativeOneResultBlock)globalTask
+                   cacheKey:(int32_t)cacheKey
+                      width:(int)width
+                     height:(int)height {
+    [self.adaptivedCanvas asyncDrawIntoCanvas:globalTask cacheKey:cacheKey width:width height:height];
+}
+
+- (intptr_t)imageFromImageBitmap:(intptr_t)imageBitmap cacheKey:(int32_t)cacheKey {
+    return [self.adaptivedCanvas imageFromImageBitmap:imageBitmap cacheKey:cacheKey];
 }
 
 - (void)drawRawPoints:(NSArray <NSNumber *> *)points

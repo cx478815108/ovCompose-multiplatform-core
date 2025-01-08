@@ -20,5 +20,9 @@ interface PlatformTextNode {
         height: Int,
         paragraphHashCode: Int,
         nativeCanvas: Canvas
-    ): Unit
+    )
+
+    fun imageFromImageBitmap(nativeCanvas: Canvas, paragraphHashCode: Int, imageBitmap: ImageBitmap) : Long
+
+    fun asyncDrawIntoCanvas(nativeCanvas: Canvas, asyncTask: () -> Long, paragraphHashCode: Int, width: Int, height: Int)
 }

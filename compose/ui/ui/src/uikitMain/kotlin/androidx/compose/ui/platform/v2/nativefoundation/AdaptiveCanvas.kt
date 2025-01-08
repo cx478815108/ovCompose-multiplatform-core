@@ -285,15 +285,29 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
         width: Int,
         height: Int
     ): Boolean {
-        if (TMMNativeComposeHasTextImageCache(paragraphHashCode)) {
-            viewProxy.drawTextSkBitmapWithCacheKey(
-                cacheKey = paragraphHashCode,
+        val imagePtr = TMMNativeComposeHasTextImageCache(paragraphHashCode)
+        if (imagePtr != 0L) {
+            viewProxy.drawTextSkBitmapWithUIImagePtr(
+                imagePtr = imagePtr,
                 width = width,
                 height = height
             )
             return false
         }
         return true
+    }
+
+    override fun asyncDrawIntoCanvas(
+        globalTask: () -> Long,
+        paragraphHashCode: Int,
+        width: Int,
+        height: Int
+    ) {
+        viewProxy.asyncDrawIntoCanvas(globalTask, paragraphHashCode, width, height)
+    }
+
+    override fun imageFromImageBitmap(paragraphHashCode: Int, imageBitmap: ImageBitmap): Long {
+        return viewProxy.imageFromImageBitmap(imageBitmap.skBitmapPtr(), paragraphHashCode)
     }
 
     override fun applyRenderEffect(renderEffect: RenderEffect) {

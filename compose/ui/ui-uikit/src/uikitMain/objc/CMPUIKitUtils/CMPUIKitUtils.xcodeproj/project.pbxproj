@@ -63,6 +63,7 @@
 		F86817192C7CB50500310F5E /* TMMParamsHashUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F62C7CB50500310F5E /* TMMParamsHashUtil.m */; };
 		F86817452C7DB93900310F5E /* ArrayDiffTest.m in Sources */ = {isa = PBXBuildFile; fileRef = F86817442C7DB93900310F5E /* ArrayDiffTest.m */; };
 		F87181132CC8CAB800D4A447 /* TMMCanvasViewProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */; };
+		F89161632D2D514200EB3EAB /* TMMAsyncTaskLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */; };
 		F8A852422D1BF84600E58B40 /* TMMRenderReuseCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */; };
 		F8AD99352D0AFB540093716A /* TMMImageBitmapUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */; };
 		F8BBF4902D191769003ACD11 /* UIViewUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F8BBF48F2D191769003ACD11 /* UIViewUtils.m */; };
@@ -213,6 +214,8 @@
 		F86817442C7DB93900310F5E /* ArrayDiffTest.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ArrayDiffTest.m; sourceTree = "<group>"; };
 		F87181112CC8CAB800D4A447 /* TMMCanvasViewProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasViewProxy.h; sourceTree = "<group>"; };
 		F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMCanvasViewProxy.m; sourceTree = "<group>"; };
+		F89161612D2D514200EB3EAB /* TMMAsyncTaskLayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMAsyncTaskLayer.h; sourceTree = "<group>"; };
+		F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMAsyncTaskLayer.m; sourceTree = "<group>"; };
 		F8A852402D1BF84600E58B40 /* TMMRenderReuseCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMRenderReuseCache.h; sourceTree = "<group>"; };
 		F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMRenderReuseCache.m; sourceTree = "<group>"; };
 		F8AD99332D0AFB540093716A /* TMMImageBitmapUtil.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMImageBitmapUtil.h; sourceTree = "<group>"; };
@@ -460,6 +463,8 @@
 				0D39C7D52CC27628009946F8 /* TMMNativeArcLayer.m */,
 				F85774F32CED955700C9150C /* TMMNativeColorFilterLayer.h */,
 				F85774F42CED955700C9150C /* TMMNativeColorFilterLayer.m */,
+				F89161612D2D514200EB3EAB /* TMMAsyncTaskLayer.h */,
+				F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */,
 			);
 			path = Layers;
 			sourceTree = "<group>";
@@ -737,6 +742,7 @@
 				F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */,
 				F86817082C7CB50500310F5E /* TMMDrawUtils.m in Sources */,
 				0D39C7D62CC27628009946F8 /* TMMNativeArcLayer.m in Sources */,
+				F89161632D2D514200EB3EAB /* TMMAsyncTaskLayer.m in Sources */,
 				F8A852422D1BF84600E58B40 /* TMMRenderReuseCache.m in Sources */,
 				F86817102C7CB50500310F5E /* TMMNativeGraphicsLayerScope.m in Sources */,
 				F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */,

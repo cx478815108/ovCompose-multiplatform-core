@@ -386,6 +386,11 @@ void TMMNativeComposeUIImageAsyncFromSkBitmap(intptr_t skBitmapPtrAddress, int32
     });
 }
 
-bool TMMNativeComposeHasTextImageCache(int32_t cacheKey) {
-    return [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)] != nil;
+intptr_t TMMNativeComposeHasTextImageCache(int32_t cacheKey) {
+    UIImage *image = [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)];
+    if (image) {
+        CFTypeRef imageRef = (__bridge_retained CFTypeRef)image;
+        return (intptr_t)imageRef;
+    }
+    return 0;
 }

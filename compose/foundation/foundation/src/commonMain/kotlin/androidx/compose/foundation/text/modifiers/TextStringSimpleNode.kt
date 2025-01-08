@@ -17,6 +17,7 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.getValue
@@ -60,6 +61,7 @@ import androidx.compose.ui.semantics.showTextSubstitution
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.textSubstitution
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -401,6 +403,79 @@ internal class TextStringSimpleNode(
         localBitmap = newBitmap
     }
 
+    private inline fun ContentDrawScope.asyncDrawIntoCanvas(localParagraph: Paragraph) {
+        drawIntoCanvas { canvas ->
+            val currentParagraphHashCode = paragraphHashCode()
+            if (platformTextDelegate?.needRedrawText(
+                    nativeCanvas = canvas,
+                    paragraphHashKey = currentParagraphHashCode,
+                    width = layoutCache.layoutSize.width,
+                    height = layoutCache.layoutSize.height
+                ) == false
+            ) return
+
+            val willClip = layoutCache.didOverflow
+            val layoutSizeWidth = layoutCache.layoutSize.width
+            val layoutSizeHeight = layoutCache.layoutSize.height
+
+            val globalTask : () -> Long = {
+                val newBitmap = ImageBitmap(layoutSizeWidth, layoutSizeHeight)
+                val renderCanvas = Canvas(newBitmap)
+                if (willClip) {
+                    val bounds = Rect(Offset.Zero, Size(layoutSizeWidth.toFloat(), layoutSizeHeight.toFloat()))
+                    renderCanvas.save()
+                    renderCanvas.clipRect(bounds)
+                }
+                try {
+                    val textDecoration = style.textDecoration ?: TextDecoration.None
+                    val shadow = style.shadow ?: Shadow.None
+                    val drawStyle = style.drawStyle ?: Fill
+                    val brush = style.brush
+                    if (brush != null) {
+                        val alpha = style.alpha
+                        localParagraph.paint(
+                            canvas = renderCanvas,
+                            brush = brush,
+                            alpha = alpha,
+                            shadow = shadow,
+                            drawStyle = drawStyle,
+                            textDecoration = textDecoration
+                        )
+                    } else {
+                        val overrideColorVal = overrideColor?.invoke() ?: Color.Unspecified
+                        val color = if (overrideColorVal.isSpecified) {
+                            overrideColorVal
+                        } else if (style.color.isSpecified) {
+                            style.color
+                        } else {
+                            Color.Black
+                        }
+                        localParagraph.paint(
+                            canvas = renderCanvas,
+                            color = color,
+                            shadow = shadow,
+                            drawStyle = drawStyle,
+                            textDecoration = textDecoration
+                        )
+                    }
+                    platformTextDelegate?.imageFromImageBitmap(canvas, currentParagraphHashCode, newBitmap) ?: 0
+                } finally {
+                    if (willClip) {
+                        renderCanvas.restore()
+                    }
+                }
+            }
+
+            platformTextDelegate?.asyncDrawIntoCanvas(
+                canvas,
+                globalTask,
+                currentParagraphHashCode,
+                layoutSizeWidth,
+                layoutSizeHeight
+            )
+        }
+    }
+
     /**
      * Optimized Text draw.
      */
@@ -411,6 +486,12 @@ internal class TextStringSimpleNode(
         }
 
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
+
+        if (ComposeTabService.textAsyncPaint) {
+            asyncDrawIntoCanvas(localParagraph)
+            return
+        }
+
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
             if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {

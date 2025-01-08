@@ -26,6 +26,7 @@
 #import "TMMNativeArcLayer.h"
 #import "TMMNativeColorFilterLayer.h"
 #import "TMMImageBitmapUtil.h"
+#import "TMMAsyncTaskLayer.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -476,26 +477,50 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     });
 }
 
-/// 该方法会在Kt 侧绘制文本的时候，命中缓存后直接调用
-- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey width:(int)width height:(int)height {
+/// 该方法会在 Kt 侧绘制文本的时候，命中缓存后直接调用
+- (void)drawTextSkBitmapWithUIImagePtr:(intptr_t)imagePtr width:(int)width height:(int)height {
     const CGFloat density = TMMComposeCoreDeviceDensity();
     const CGFloat translateX = self.translateX / density;
     const CGFloat translateY = self.translateY / density;
 
-    const uint64_t finalHash = TMMComposeCoreHash6Floats(width, height, translateX, translateY, cacheKey, 0);
-    // 此时需要先获取 image，防止在下面过一段时间后执行 layerForDrawing 内部逻辑的时候，image 被 TMMComposeMemoryCache 内部淘汰掉
-    UIImage *image = [[TMMComposeMemoryCache sharedInstance] objectForKey:@(cacheKey)];
+    const uint64_t finalHash = TMMComposeCoreHash6Floats(width, height, translateX, translateY, imagePtr, 0);
+    // 入参的 image 已经被从 TMMComposeMemoryCache 取出后 CFRetain 了，确保不会被释放
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
         layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
+        CFTypeRef cfImageRef = (CFTypeRef)imagePtr;
+        UIImage *image = (__bridge UIImage *)cfImageRef;
         if (image) {
             layerForDrawing.contentsGravity = kCAGravityTop;
             layerForDrawing.contents = (__bridge id)image.CGImage;
             layerForDrawing.contentsScale = density;
+            // 下面一行 release 对应着 TMMNativeComposeHasTextImageCache() 函数的 retain
+            CFRelease(cfImageRef);
         } else {
             layerForDrawing.contents = nil;
         }
     });
+}
+
+- (void)asyncDrawIntoCanvas:(TMMNativeOneResultBlock)globalTask
+                   cacheKey:(int32_t)cacheKey
+                      width:(int)width
+                     height:(int)height {
+    const CGFloat density = TMMComposeCoreDeviceDensity();
+    const CGFloat translateX = self.translateX / density;
+    const CGFloat translateY = self.translateY / density;
+    const uint64_t finalHash = TMMComposeCoreHash6Floats(width, height, translateX, translateY, cacheKey, 0);
+    TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
+                                                                                                   TMMAsyncTaskLayer * _Nonnull layerForDrawing) {
+        layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
+        [layerForDrawing commitAsyncTask:globalTask density:density];
+    });
+}
+
+- (intptr_t)imageFromImageBitmap:(intptr_t)imageBitmap cacheKey:(int32_t)cacheKey {
+    UIImage *image = TMMNativeComposeUIImageFromSkBitmap(imageBitmap, cacheKey);
+    CFTypeRef imageRef = (__bridge_retained CFTypeRef)image;
+    return (intptr_t)imageRef;
 }
 
 - (void)drawImageRect:(void *)imagePointer

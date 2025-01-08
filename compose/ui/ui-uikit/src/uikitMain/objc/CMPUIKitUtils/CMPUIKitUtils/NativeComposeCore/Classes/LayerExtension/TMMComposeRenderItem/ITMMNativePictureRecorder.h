@@ -14,6 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 @class TMMComposeNativePath;
 @class TMMNativeComposeMatrix;
 
+typedef intptr_t(^TMMNativeOneResultBlock)(void);
+
 @protocol ITMMNativePictureRecorder <NSObject>
 
 - (void)drawLayer:(CALayer *)layer;
@@ -88,9 +90,26 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - cacheKey: 缓存 key
 ///   - width: 图片的宽度
 ///   - height: 图片的高度
-- (void)drawTextSkBitmapWithCacheKey:(int32_t)cacheKey
-                               width:(int)width
-                              height:(int)height;
+- (void)drawTextSkBitmapWithUIImagePtr:(intptr_t)imagePtr
+                                 width:(int)width
+                                height:(int)height;
+
+/// 异步执行文本的绘制任务
+/// - Parameters:
+///   - globalTask: 由 Kt 侧传入的任务，将会在异步执行
+///   - cacheKey: 文本的缓存 cache
+///   - width: 文本图片的宽度
+///   - height: 文本图片的高度
+- (void)asyncDrawIntoCanvas:(TMMNativeOneResultBlock)globalTask
+                   cacheKey:(int32_t)cacheKey
+                      width:(int)width
+                     height:(int)height;
+
+/// 根据 Skia 的 bitmap 的 ptr 获取一个 UIImage
+/// - Parameters:
+///   - imageBitmap: imageBitmap
+///   - cacheKey: 文本的缓存 cache
+- (intptr_t)imageFromImageBitmap:(intptr_t)imageBitmap cacheKey:(int32_t)cacheKey;
 
 - (void)drawRawPoints:(NSArray <NSNumber *> *)points
         paint:(TMMComposeNativePaint *)paint;

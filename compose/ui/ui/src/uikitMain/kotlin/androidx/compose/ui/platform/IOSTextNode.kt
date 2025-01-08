@@ -42,4 +42,27 @@ class IOSTextNode : PlatformTextNode {
             }
         }
     }
+
+    override fun imageFromImageBitmap(
+        nativeCanvas: Canvas,
+        paragraphHashCode: Int,
+        imageBitmap: ImageBitmap
+    ): Long {
+        if (nativeCanvas is IOSNativeCanvas) {
+            return nativeCanvas.imageFromImageBitmap(paragraphHashCode, imageBitmap)
+        }
+        throw RuntimeException("nativeCanvas is not IOSNativeCanvas")
+    }
+
+    override fun asyncDrawIntoCanvas(
+        nativeCanvas: Canvas,
+        asyncTask: () -> Long,
+        paragraphHashCode: Int,
+        width: Int,
+        height: Int
+    ) {
+        if (nativeCanvas is IOSNativeCanvas) {
+            nativeCanvas.asyncDrawIntoCanvas(asyncTask, paragraphHashCode, width, height)
+        }
+    }
 }

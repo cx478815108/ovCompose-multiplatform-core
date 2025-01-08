@@ -16,6 +16,8 @@ var DeleteRedundantGraphicsLayer = false
 /* 强制开启 ViewProxy 复用 */
 var ForceEnableViewProxyReuse = false
 
+var ForceEnableTextAsyncPaint = false
+
 object GlobalSwitch {
     private val observers = mutableListOf<(Boolean) -> Unit>()
 
@@ -41,6 +43,7 @@ object ComposeTabService {
     private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
     private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
     private const val COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE = "ios_compose_scroll_animation_fix"
+    private const val COMPOSE_TEXT_ASYNC_PAINT = "ios_compose_text_async_paint"
     private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
 
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
@@ -70,6 +73,11 @@ object ComposeTabService {
 
     val viewProxyReuseEnable: Boolean by lazy {
         if (ForceEnableViewProxyReuse) true else tabService?.invoke(VIEW_PROXY_REUSE_ENABLE, false)
+            ?: false
+    }
+
+    val textAsyncPaint: Boolean by lazy {
+        if (ForceEnableTextAsyncPaint) true else tabService?.invoke(COMPOSE_TEXT_ASYNC_PAINT, false)
             ?: false
     }
 }

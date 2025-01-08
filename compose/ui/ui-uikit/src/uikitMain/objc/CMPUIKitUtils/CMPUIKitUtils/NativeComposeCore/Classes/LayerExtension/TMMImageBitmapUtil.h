@@ -34,8 +34,8 @@ FOUNDATION_EXTERN UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmap(intptr
 ///   - provide: 异步回调的 block
 FOUNDATION_EXTERN void TMMNativeComposeUIImageAsyncFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey, TMMImageProvideBlock provide);
 
-/// 判断是否存在文本的缓存
+/// 获取缓存的文本，文本不存在则返回 0，否则返回文本的 ptr 地址
 /// - Parameter cacheKey: 缓存 key
-FOUNDATION_EXTERN bool TMMNativeComposeHasTextImageCache(int32_t cacheKey);
+FOUNDATION_EXTERN intptr_t TMMNativeComposeHasTextImageCache(int32_t cacheKey);
 
 NS_ASSUME_NONNULL_END
