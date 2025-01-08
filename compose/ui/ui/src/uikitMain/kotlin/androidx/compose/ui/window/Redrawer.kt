@@ -1,5 +1,6 @@
 package androidx.compose.ui.window
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.interop.UIKitInteropTransaction
 import kotlinx.cinterop.ObjCAction
@@ -16,6 +17,8 @@ import platform.UIKit.UIApplicationState
 import platform.UIKit.UIApplicationWillEnterForegroundNotification
 import platform.darwin.NSInteger
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
 
 internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
 
@@ -29,7 +32,14 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
             val targetTimestamp = currentTargetTimestamp ?: return@DisplayLinkProxy
 
             displayLinkConditions.onDisplayLinkTick {
-                draw(waitUntilCompletion = false, targetTimestamp)
+                if (ComposeTabService.sendTouchesAsynchronously) {
+                    // call draw asynchronously to avoid blocking display link callback.
+                    dispatch_async(dispatch_get_main_queue()) {
+                        draw(waitUntilCompletion = false, targetTimestamp)
+                    }
+                } else {
+                    draw(waitUntilCompletion = false, targetTimestamp)
+                }
             }
         },
         selector = NSSelectorFromString(DisplayLinkProxy::handleDisplayLinkTick.name)

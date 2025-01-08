@@ -60,6 +60,9 @@ object ComposeTabService {
         if (service != null) !service.invoke(COMPOSE_TEXT_DISABLE, false) else true
     }
 
+    /**
+     * Reuse this key for dispatching render event asynchronously.
+     */
     val sendTouchesAsynchronously: Boolean by lazy {
         // default to true, disable this if issue occurs with remote config.
         tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, true) ?: true
