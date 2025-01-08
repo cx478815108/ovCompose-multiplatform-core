@@ -28,28 +28,32 @@ typedef TMMNativeDrawingCommand <TMMAnyItemDiffable> * TMMDiffableCommand;
  */
 class SaveStack {
 public:
+    SaveStack() {
+        // 通过测试得出的经验数字 4
+        stack.reserve(4);
+    }
+    
     void push(TMMComposeAdaptivedCanvasLayer *layer) {
-        auto newState = std::make_shared<SaveState>();
-        newState->transform = layer.transform;
-        newState->translateX = layer.translateX;
-        newState->translateY = layer.translateY;
-        newState->previous = currentState;
-        currentState->next = newState;
-        currentState = newState;
+        SaveState newState;
+        newState.transform = layer.transform;
+        newState.translateX = layer.translateX;
+        newState.translateY = layer.translateY;
+
+        if (!stack.empty()) {
+            newState.previousIndex = stack.size() - 1;
+        }
+        stack.push_back(std::move(newState));
     }
     
     void pop(TMMComposeAdaptivedCanvasLayer *layer) {
-        if (currentState) {
+        if (!stack.empty()) {
+            const SaveState& currentState = stack.back();
             // 恢复 layer 的属性
-            layer.translateX = currentState->translateX;
-            layer.translateY = currentState->translateY;
-            layer.transform = currentState->transform;
-            auto previousState = currentState->previous;
-            // kotlin 侧 push 和 pop 不匹配会导致这里 crash，需要对 previousState 判空
-            if (previousState) {
-                currentState = previousState;
-                currentState->next = nullptr;
-            }
+            layer.translateX = currentState.translateX;
+            layer.translateY = currentState.translateY;
+            layer.transform = currentState.transform;
+
+            stack.pop_back();
         }
     }
 
@@ -58,12 +62,10 @@ private:
         CATransform3D transform = CATransform3DIdentity;
         CGFloat translateX = 0;
         CGFloat translateY = 0;
-        std::shared_ptr<SaveState> previous = nullptr;
-        std::shared_ptr<SaveState> next = nullptr;
+        std::size_t previousIndex = 0;
     };
     
-    std::shared_ptr<SaveState> head = std::make_shared<SaveState>();
-    std::shared_ptr<SaveState> currentState = head;
+    std::vector<SaveState> stack;
 };
 
 #pragma mark -

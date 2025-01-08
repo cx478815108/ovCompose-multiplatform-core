@@ -81,7 +81,10 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
         FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
         const float density = TMMComposeCoreDeviceDensity();
         const float radius = topLeftCornerRadiusX / density;
-        self.cornerRadius = radius;
+        CGFloat currentRadius = radius;
+        if (!FLOAT_EQUAL(currentRadius, radius)) {
+            self.cornerRadius = radius;
+        }
         self.masksToBounds = YES;
         // 这一行非常重要 Kt 侧 restore 后可以直接从 clipRect 变为 clipRoundRect，不同类型的 clip 为互斥类型
         self.mask = nil;

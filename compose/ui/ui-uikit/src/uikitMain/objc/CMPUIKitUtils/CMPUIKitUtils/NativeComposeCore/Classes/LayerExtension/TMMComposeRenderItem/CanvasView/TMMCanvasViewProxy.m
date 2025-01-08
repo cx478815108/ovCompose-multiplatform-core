@@ -53,7 +53,10 @@
 }
 
 - (void)setAnchorPoint:(float)pointX pointY:(float)pointY {
-    ((CALayer *)self.adaptivedCanvas).anchorPoint = CGPointMake(pointX, pointY);
+    CGPoint newPoint = CGPointMake(pointX, pointY);
+    if (!CGPointEqualToPoint(self.adaptivedCanvas.anchorPoint, newPoint)) {
+        ((CALayer *)self.adaptivedCanvas).anchorPoint = newPoint;
+    }
 }
 
 - (void)setAlpha:(float)alpha {
