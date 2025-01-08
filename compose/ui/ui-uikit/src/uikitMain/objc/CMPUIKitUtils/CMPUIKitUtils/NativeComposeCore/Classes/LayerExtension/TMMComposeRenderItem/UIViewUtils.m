@@ -10,6 +10,7 @@
 
 static void (*originAddSubviewIMP)(__unsafe_unretained id, SEL, id);
 static void (*removeFromSuperViewIMP)(__unsafe_unretained id, SEL);
+static void (*originSetHiddenIMP)(__unsafe_unretained id, SEL, BOOL);
 
 #pragma mark - CMPUIViewHookOptimization
 @interface CMPUIViewHookOptimization : NSObject
@@ -23,8 +24,10 @@ static void (*removeFromSuperViewIMP)(__unsafe_unretained id, SEL);
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         // 存储原始的 addSubview 和 removeFromSuperview 的指针，即使后续被 hook，也不影响已记录的指针
-        originAddSubviewIMP = (void *)class_getMethodImplementation([UIView class], @selector(addSubview:));
-        removeFromSuperViewIMP = (void *)class_getMethodImplementation([UIView class], @selector(removeFromSuperview));
+        Class cls = [UIView class];
+        originAddSubviewIMP = (void *)class_getMethodImplementation(cls, @selector(addSubview:));
+        removeFromSuperViewIMP = (void *)class_getMethodImplementation(cls, @selector(removeFromSuperview));
+        originSetHiddenIMP = (void *)class_getMethodImplementation(cls, @selector(setHidden:));
     });
 }
 
@@ -49,4 +52,8 @@ void TMMCMPUIViewFastAddSubview(UIView *superview, UIView *subview) {
 
 void TMMCMPUIViewFastRemoveFromSuperview(UIView *view) {
     removeFromSuperViewIMP(view, @selector(removeFromSuperview));
+}
+
+void TMMCMPUIViewFastSetHidden(UIView *view, BOOL hidden) {
+    originSetHiddenIMP(view, @selector(setHidden:), hidden);
 }

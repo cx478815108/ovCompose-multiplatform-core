@@ -67,7 +67,7 @@
 - (void)setHidden:(BOOL)hidden {
     UIView *view = self.view;
     if (view.hidden != hidden) {
-        [view setHidden:hidden];
+        TMMCMPUIViewFastSetHidden(view, hidden);
     }
 }
 
