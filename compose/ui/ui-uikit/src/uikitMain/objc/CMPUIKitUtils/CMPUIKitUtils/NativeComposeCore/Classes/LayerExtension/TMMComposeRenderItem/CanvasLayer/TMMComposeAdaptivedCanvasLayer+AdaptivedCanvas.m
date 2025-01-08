@@ -81,7 +81,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
         FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
         const float density = TMMComposeCoreDeviceDensity();
         const float radius = topLeftCornerRadiusX / density;
-        CGFloat currentRadius = radius;
+        CGFloat currentRadius = self.cornerRadius;
         if (!FLOAT_EQUAL(currentRadius, radius)) {
             self.cornerRadius = radius;
         }
