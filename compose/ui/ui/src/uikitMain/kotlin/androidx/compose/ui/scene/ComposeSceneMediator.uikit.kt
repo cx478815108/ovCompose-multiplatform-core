@@ -357,9 +357,36 @@ internal class ComposeSceneMediator(
                 }
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {
+                // region Tencent Code
+                // scene.sendPointerEvent(
+                //     eventType = phase.toPointerEventType(),
+                //     pointers = event.touchesForView(view)?.map {
+                //         val touch = it as UITouch
+                //         val id = touch.hashCode().toLong()
+                //         val position = touch.offsetInView(view, density.density)
+                //         ComposeScenePointer(
+                //             id = PointerId(id),
+                //             position = position,
+                //             pressed = touch.isPressed,
+                //             type = PointerType.Touch,
+                //             pressure = touch.force.toFloat(),
+                //             historical = event.historicalChangesForTouch(
+                //                 touch,
+                //                 view,
+                //                 density.density
+                //             )
+                //         )
+                //     } ?: emptyList(),
+                //     timeMillis = (event.timestamp * 1e3).toLong(),
+                //     nativeEvent = event
+                // )
+                val finalPhase =
+                    if (ComposeTabService.composeGestureEnable && phase == UITouchesEventPhase.CANCELLED) {
+                        PointerEventType.Unknown
+                    } else phase.toPointerEventType()
                 scene.sendPointerEvent(
-                    eventType = phase.toPointerEventType(),
-                    pointers = event.touchesForView(view)?.map {
+                    eventType = finalPhase,
+                    pointers = (event.touchesForView(view) ?: event.allTouches)?.map {
                         val touch = it as UITouch
                         val id = touch.hashCode().toLong()
                         val position = touch.offsetInView(view, density.density)
@@ -379,6 +406,7 @@ internal class ComposeSceneMediator(
                     timeMillis = (event.timestamp * 1e3).toLong(),
                     nativeEvent = event
                 )
+                // endregion
             }
         }
     }
