@@ -81,8 +81,14 @@
 }
 
 - (void)setParent:(nullable TMMCanvasViewProxy *)parentProxy {
-    if (parentProxy) {
-        TMMCMPUIViewFastAddSubview(parentProxy.view, self.view);
+    UIView *subview = self.view;
+    UIView *superview = parentProxy.view;
+    /*
+     这里的 if 判断不仅仅是为了提升性能，更是为了避免 bug，原因是 view 如何反复地添加到相同的父 view 上，
+     会被 remove 再 add，导致 viewPager 的某一些动画会闪烁
+     */
+    if (subview.superview != superview) {
+        TMMCMPUIViewFastAddSubview(superview, subview);
     }
 }
 
