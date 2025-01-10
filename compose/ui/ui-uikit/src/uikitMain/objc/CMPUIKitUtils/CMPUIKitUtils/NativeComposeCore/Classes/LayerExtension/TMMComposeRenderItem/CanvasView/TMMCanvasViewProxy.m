@@ -41,6 +41,12 @@
     [self.view addSubview:view];
 }
 
+- (void)deatchFromRootIfNeed:(UIView *)rootView {
+    if (self.view.superview == rootView) {
+        TMMCMPUIViewFastRemoveFromSuperview(self.view);
+    }
+}
+
 - (void)setBounds:(float)originX
           originY:(float)originY
       boundsWidth:(float)boundsWidth

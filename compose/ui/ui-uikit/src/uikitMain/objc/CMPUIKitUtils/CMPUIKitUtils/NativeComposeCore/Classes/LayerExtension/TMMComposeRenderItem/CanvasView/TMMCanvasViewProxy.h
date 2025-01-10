@@ -16,6 +16,10 @@ NS_ASSUME_NONNULL_BEGIN
 /// 获取内部的真实视图, kt 侧应该尽可能不去使用该接口
 - (UIView *)view;
 
+/// 如有必要则从 root 上移除掉
+/// - Parameter rootView: root 视图
+- (void)deatchFromRootIfNeed:(UIView *)rootView;
+
 /// 直接添加一个 UIView , kt 侧应该尽可能不去使用该接口
 /// - Parameter view: UIView
 - (void)addSubview:(UIView *)view;
