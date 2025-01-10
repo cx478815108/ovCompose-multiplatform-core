@@ -502,6 +502,7 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
     }
 
     fun destroy() {
+        viewProxy.removeFromSuperView()
         if (ComposeTabService.viewProxyReuseEnable) {
             TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
         }

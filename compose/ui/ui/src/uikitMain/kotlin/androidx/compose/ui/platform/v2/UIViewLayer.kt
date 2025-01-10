@@ -118,7 +118,6 @@ internal class UIViewLayer(
         if (!isDestroyed) {
             isDestroyed = true
             onDestroy()
-            this.viewProxy.deatchFromRootIfNeed(rootView)
             this.canvas.destroy()
         }
     }
