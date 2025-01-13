@@ -236,7 +236,7 @@ NS_INLINE CGBitmapInfo CGBitmapInfoIntValueFromColorTypeAndAlphaType(TMMSkiaColo
     return (CGBitmapInfo)bitmapInfo;
 }
 
-static UIImage * _Nullable TMMNativeComposeUIImageFromClonedSkBitmap(KNativePointer clonedSkBitmapPtr) {
+static UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer clonedSkBitmapPtr) {
     KNativePointer skBitmapPtr = (KNativePointer)clonedSkBitmapPtr;
     if (skBitmapPtr == NULL) {
         return nil;
@@ -312,17 +312,6 @@ static UIImage * _Nullable TMMNativeComposeUIImageFromClonedSkBitmap(KNativePoin
     return image;
 }
 
-
-NS_INLINE dispatch_queue_t TMMTextAsyncQueue(void) {
-    static dispatch_queue_t queue = NULL;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        queue = dispatch_queue_create("com.tencent.qqlive.cmp.native.compose.text.queue", DISPATCH_QUEUE_CONCURRENT);
-        dispatch_set_target_queue(queue, dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_HIGH, 0));
-    });
-    return queue;
-}
-
 #pragma mark - public
 void TMMNativeComposeTextSetShouldAsyncDecodeTextImage(bool async) {
     gShouldAsyncDecodeTextImage = async;
@@ -354,36 +343,11 @@ UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddr
     if (skBitmapPtr == NULL) {
         return nil;
     }
-    
-    KNativePointer clonedSkBitmapPtr = org_jetbrains_skia_Bitmap__1nMakeClone(skBitmapPtr);
-    UIImage *image = TMMNativeComposeUIImageFromClonedSkBitmap(clonedSkBitmapPtr);
-    if (clonedSkBitmapPtr != NULL) {
-        SkiaBitmapReleaseFunc func = org_jetbrains_skia_Bitmap__1nGetFinalizer();
-        func(clonedSkBitmapPtr);
-    }
+    UIImage *image = TMMNativeComposeUIImageFromSkBitmapPtr(skBitmapPtr);
     if (image) {
         [[TMMComposeMemoryCache sharedInstance] setObject:image forKey:@(cacheKey)];
     }
     return image;
-}
-
-void TMMNativeComposeUIImageAsyncFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey, TMMImageProvideBlock provide) {
-    // 空指针校验
-    KNativePointer skBitmapPtr = (KNativePointer)skBitmapPtrAddress;
-    if (skBitmapPtr == NULL) {
-        return provide(nil);
-    }
-    
-    skBitmapPtr = org_jetbrains_skia_Bitmap__1nMakeClone(skBitmapPtr);
-    dispatch_async(TMMTextAsyncQueue(), ^{
-        UIImage *image = TMMNativeComposeUIImageFromClonedSkBitmap(skBitmapPtr);
-        if (image) {
-            [[TMMComposeMemoryCache sharedInstance] setObject:image forKey:@(cacheKey)];
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            provide(image);
-        });
-    });
 }
 
 intptr_t TMMNativeComposeHasTextImageCache(int32_t cacheKey) {

@@ -27,13 +27,6 @@ FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitm
 /// - Parameter cacheKey: 缓存 key
 FOUNDATION_EXTERN UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey);
 
-/// 根据 skBitmap 的地址异步创建一个 UIImage，cacheKey，如果存在缓存则直接返回
-/// - Parameters:
-///   - skBitmapPtrAddress: 地址值
-///   - cacheKey: 缓存 key
-///   - provide: 异步回调的 block
-FOUNDATION_EXTERN void TMMNativeComposeUIImageAsyncFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey, TMMImageProvideBlock provide);
-
 /// 获取缓存的文本，文本不存在则返回 0，否则返回文本的 ptr 地址
 /// - Parameter cacheKey: 缓存 key
 FOUNDATION_EXTERN intptr_t TMMNativeComposeHasTextImageCache(int32_t cacheKey);

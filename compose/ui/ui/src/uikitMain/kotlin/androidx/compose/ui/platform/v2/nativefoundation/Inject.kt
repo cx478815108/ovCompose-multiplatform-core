@@ -37,9 +37,6 @@ internal fun injectForCompose() {
     /* 注入 iOS 平台的 Shader */
     setNativeShaderFactory(NativeShaderFactoryImpl)
 
-    val textAsyncDecode = ComposeTabService.textAsyncDecodeEnable
-    TMMNativeComposeTextSetShouldAsyncDecodeTextImage(textAsyncDecode)
-
     /*注入 iOS 平台的 Paragraph */
     platformParagraphFactory = object : PlatformParagraphFactory {
         override fun createParagraph(

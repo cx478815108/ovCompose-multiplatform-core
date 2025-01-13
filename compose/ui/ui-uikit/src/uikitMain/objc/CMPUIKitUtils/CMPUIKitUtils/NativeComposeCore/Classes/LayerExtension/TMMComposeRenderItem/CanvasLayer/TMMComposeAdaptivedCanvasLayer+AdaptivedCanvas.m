@@ -461,22 +461,14 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     const CGFloat translateX = self.translateX / density;
     const CGFloat translateY = self.translateY / density;
     const uint64_t finalHash = TMMComposeCoreHash6Floats(width, height, translateX, translateY, skBitmap, cacheKey);
-
+    UIImage *image = TMMNativeComposeUIImageFromSkBitmap(skBitmap, cacheKey);
     TMMPictureRecorderAddCommand(self.pictureRecorder, TMMNativeDrawingTypeImageData, finalHash, ^(TMMComposeAdaptivedCanvasLayer * _Nonnull hostingLayer,
                                                                                                    CALayer * _Nonnull layerForDrawing) {
         CGRect layerForDrawingFrame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
         layerForDrawing.frame = layerForDrawingFrame;
         layerForDrawing.contentsGravity = kCAGravityTop;
         layerForDrawing.contentsScale = density;
-        bool async = TMMNativeComposeGetShouldAsyncDecodeTextImage();
-        if (async) {
-            TMMNativeComposeUIImageAsyncFromSkBitmap(skBitmap, cacheKey, ^(UIImage *image){
-                layerForDrawing.contents = (__bridge id)image.CGImage;
-            });
-        } else {
-            UIImage *image = TMMNativeComposeUIImageFromSkBitmap(skBitmap, cacheKey);
-            layerForDrawing.contents = (__bridge id)image.CGImage;
-        }
+        layerForDrawing.contents = (__bridge id)image.CGImage;
     });
 }
 
