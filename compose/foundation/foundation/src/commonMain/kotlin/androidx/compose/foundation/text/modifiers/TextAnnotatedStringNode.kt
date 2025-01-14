@@ -17,6 +17,7 @@
 package androidx.compose.foundation.text.modifiers
 
 import androidx.compose.foundation.text.DefaultMinLines
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.getValue
@@ -60,6 +61,7 @@ import androidx.compose.ui.semantics.showTextSubstitution
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.textSubstitution
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.TextLayoutInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -491,12 +493,92 @@ internal class TextAnnotatedStringNode(
         return contentDrawScope.draw()
     }
 
+    private inline fun ContentDrawScope.asyncDrawIntoCanvas(textLayoutResult: TextLayoutResult) {
+        selectionController?.draw(this)
+        drawIntoCanvas { canvas ->
+            val localParagraph = textLayoutResult.multiParagraph
+            val width = textLayoutResult.size.width
+            val height = textLayoutResult.size.height
+            val currentParagraphHashCode = paragraphHashCode(this)
+            if (platformTextDelegate?.needRedrawText(canvas, currentParagraphHashCode, width, height) == false) {
+                drawPlaceHolder()
+                return
+            }
+
+            val globalTask : ()->Long = {
+                val newBitmap = ImageBitmap(width, height)
+                val renderCanvas = Canvas(newBitmap)
+
+                val willClip = textLayoutResult.hasVisualOverflow && overflow != TextOverflow.Visible
+                if (willClip) {
+                    val bounds = Rect(Offset.Zero, Size(width.toFloat(), height.toFloat()))
+                    renderCanvas.save()
+                    renderCanvas.clipRect(bounds)
+                }
+                try {
+                    val textDecoration = style.textDecoration ?: TextDecoration.None
+                    val shadow = style.shadow ?: Shadow.None
+                    val drawStyle = style.drawStyle ?: Fill
+                    val brush = style.brush
+                    if (brush != null) {
+                        val alpha = style.alpha
+                        localParagraph.paint(
+                            canvas = renderCanvas,
+                            brush = brush,
+                            alpha = alpha,
+                            shadow = shadow,
+                            drawStyle = drawStyle,
+                            decoration = textDecoration
+                        )
+                    } else {
+                        val overrideColorVal = overrideColor?.invoke() ?: Color.Unspecified
+                        val color = if (overrideColorVal.isSpecified) {
+                            overrideColorVal
+                        } else if (style.color.isSpecified) {
+                            style.color
+                        } else {
+                            Color.Black
+                        }
+                        localParagraph.paint(
+                            canvas = renderCanvas,
+                            color = color,
+                            shadow = shadow,
+                            drawStyle = drawStyle,
+                            decoration = textDecoration
+                        )
+                    }
+                    platformTextDelegate?.imageFromImageBitmap(canvas, currentParagraphHashCode, newBitmap) ?: 0
+                } finally {
+                    if (willClip) {
+                        canvas.restore()
+                    }
+                }
+            }
+
+            platformTextDelegate?.asyncDrawIntoCanvas(
+                canvas,
+                globalTask,
+                currentParagraphHashCode,
+                width,
+                height
+            )
+        }
+        drawPlaceHolder()
+    }
+
     override fun ContentDrawScope.draw() {
         if (!isAttached) {
             // no-up for !isAttached. The node will invalidate when attaching again.
             return
         }
         selectionController?.draw(this)
+
+        if (ComposeTabService.textAsyncPaint) {
+            val layoutCache = getLayoutCache(this)
+            val textLayoutResult = layoutCache.textLayoutResult
+            asyncDrawIntoCanvas(textLayoutResult)
+            return
+        }
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
             val layoutCache = getLayoutCache(this)
