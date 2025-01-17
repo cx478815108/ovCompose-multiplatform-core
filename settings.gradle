@@ -232,6 +232,8 @@ includeProject(":compose:ui:ui-util")
 //includeProject(":compose:ui:ui:integration-tests:ui-demos")
 //includeProject(":compose:ui:ui:ui-samples", "compose/ui/ui/samples")
 includeProject(":compose:ui:ui-uikit")
+//先注释，待kn2.0升级后放开
+includeProject(":compose:ui:ui-ohos")
 
 //includeProject(":lint-checks")
 //includeProject(":lint-checks:integration-tests")

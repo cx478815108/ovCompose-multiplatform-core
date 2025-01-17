@@ -217,6 +217,13 @@ if(AndroidXComposePlugin.isMultiplatformEnabled(project)) {
             jsNativeMain.dependsOn(skikoMain)
             nativeMain.dependsOn(jsNativeMain)
             ohosArm64Main.dependsOn(nativeMain)
+            ohosArm64Main {
+                dependsOn(nativeMain)
+                dependencies {
+                    //先注释，待kn2.0升级后放开
+                    //api project(":compose:ui:ui-ohos")
+                }
+            }
 //            jsWasmMain.dependsOn(jsNativeMain)
 //            jsWasmMain.dependsOn(notMobileMain)
 //            macosMain.dependsOn(notMobileMain)
