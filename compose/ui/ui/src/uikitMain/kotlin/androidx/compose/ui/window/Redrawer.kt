@@ -24,6 +24,8 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
 
     var isForcedToPresentWithTransactionEveryFrame: Boolean = false
 
+    private var isDisposed = false
+
     /**
      * null after [dispose] call
      */
@@ -35,7 +37,10 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
                 if (ComposeTabService.sendTouchesAsynchronously) {
                     // call draw asynchronously to avoid blocking display link callback.
                     dispatch_async(dispatch_get_main_queue()) {
-                        draw(waitUntilCompletion = false, targetTimestamp)
+                        if (!isDisposed) {
+                            // Do not call draw after disposed.
+                            draw(waitUntilCompletion = false, targetTimestamp)
+                        }
                     }
                 } else {
                     draw(waitUntilCompletion = false, targetTimestamp)
@@ -104,6 +109,7 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
     open fun dispose() {
         check(caDisplayLink != null) { "MetalRedrawer.dispose() was called more than once" }
 
+        isDisposed = true
         caDisplayLink?.invalidate()
         caDisplayLink = null
 
