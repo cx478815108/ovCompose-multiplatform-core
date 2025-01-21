@@ -38,4 +38,18 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
     });
 }
 
+- (NSDictionary *)lookin_customDebugInfos {
+    return @{
+            @"title": @"Text",
+            @"properties": @[
+                    @{
+                            @"title": @"Layer 信息",
+                            @"valueType": @"string",
+                            @"section": @"Layer 详细信息",
+                            @"value": [NSString stringWithFormat:@"%@", self]
+                    }
+            ]
+    };
+}
+
 @end

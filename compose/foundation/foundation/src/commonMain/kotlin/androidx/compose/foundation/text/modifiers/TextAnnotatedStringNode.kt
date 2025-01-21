@@ -674,7 +674,7 @@ internal class TextAnnotatedStringNode(
         result = 31 * result + softWrap.hashCode()
         result = 31 * result + maxLines
         result = 31 * result + minLines
-        result = 31 * result + (textLayoutResult.size.hashCode() ?: 0)
+        result = 31 * result + textLayoutResult.hashCode()
         if (style.brush == null) {
             val overrideColorVal = overrideColor?.invoke() ?: Color.Unspecified
             val color = if (overrideColorVal.isSpecified) {
