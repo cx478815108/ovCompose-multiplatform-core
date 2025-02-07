@@ -9,6 +9,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+FOUNDATION_EXTERN_INLINE CALayer *TMMCALayerCreateWithoutImplicitAnimations(Class layerClass);
+
 @interface CALayer (TMMUtils)
 
 + (CALayer *)tmm_Layer:(Class)layerClass withAnimations:(BOOL)implicitAnimations;

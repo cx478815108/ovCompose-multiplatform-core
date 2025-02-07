@@ -354,6 +354,37 @@ NS_INLINE void applyDiffChanges(const DiffResult &diffResult,
     oldArray.swap(processArray);
 }
 
+/// 将 finalCommandList 、currentCommandList 等属性抽到单独的 struct 中，进行懒加载
+/// 实验中发现较多的 PictureRecorder 甚至可以不用创建 PictureRecorderProps
+struct PictureRecorderProps {
+    std::vector<TMMNativeDrawingCommand *> finalCommandList;
+    std::vector<TMMNativeDrawingCommand *> currentCommandList;
+    NSMutableArray <CALayer *> *drawingLayers = @[].mutableCopy;
+    std::unordered_map<NSUInteger, ListEntry, NodeHash, NodeEqual> diffReuseTable;
+    std::unordered_map<TMMNativeDrawingType, NSInteger> sequenceTable;
+    
+    inline void prepareForReuse() {
+        finalCommandList.clear();
+        currentCommandList.clear();
+        [drawingLayers removeAllObjects];
+        diffReuseTable.clear();
+        sequenceTable.clear();
+    }
+    
+    inline void resetSequenceTable() {
+        // 清空 sequenceTable
+        for (auto& pair : sequenceTable) {
+            pair.second = 0;
+        }
+    }
+    
+    inline NSInteger allocSequenceId(TMMNativeDrawingType type) {
+        NSInteger sequenceId = sequenceTable[type];
+        sequenceTable[type] = sequenceId + 1;
+        return sequenceId;
+    }
+};
+
 #pragma mark -
 struct PictureRecorder {
     void addDrawLayerCommand(TMMPictureRecorderRef ref,  CALayer *layer, _Nullable TMMDrawingLayerUpdateBlock update) {
@@ -364,47 +395,52 @@ struct PictureRecorder {
         drawLayerCountTable[address] = count;
         NSCAssert(count < 2, @"当前组件暂时不支持同一个 layer 在多个区域进行绘制的能力");
 #endif
-        NSInteger sequenceId = allocSequenceId(TMMNativeDrawingTypeDrawLayer);
+        initPropsIfNeeded();
+        NSInteger sequenceId = props->allocSequenceId(TMMNativeDrawingTypeDrawLayer);
         TMMNativeDrawingCommand *command = [TMMNativeDrawingCommand commandWithSequenceId:sequenceId
                                                                               drawingType:TMMNativeDrawingTypeDrawLayer
                                                                                     layer:layer 
                                                                                updateHash:[layer hash]
                                                                               updateBlock:update];
-        currentCommandList.emplace_back(command);
+        props->currentCommandList.emplace_back(command);
     }
     
     void addCommand(TMMPictureRecorderRef ref, TMMNativeDrawingType drawingType, uint64_t updateHash, TMMDrawingLayerUpdateBlock update) {
+        initPropsIfNeeded();
         Class layerClass = TMMDrawingLayerClassFromType(drawingType);
-        NSInteger sequenceId = allocSequenceId(drawingType);
+        NSInteger sequenceId = props->allocSequenceId(drawingType);
         TMMNativeDrawingCommand *command = [TMMNativeDrawingCommand commandWithSequenceId:sequenceId
                                                                               drawingType:drawingType
                                                                                layerClass:layerClass
                                                                                updateHash:updateHash
                                                                               updateBlock:update];
-        currentCommandList.emplace_back(command);
-    }
-    
-    inline NSInteger allocSequenceId(TMMNativeDrawingType type) {
-        NSInteger sequenceId = sequenceTable[type];
-        sequenceTable[type] = sequenceId + 1;
-        return sequenceId;
+        props->currentCommandList.emplace_back(command);
     }
     
     inline void startRecording() {
 #ifdef DEBUG
         drawLayerCountTable.clear();
 #endif
-        for (auto& pair : sequenceTable) {
-            pair.second = 0;
-        }
     }
     
     void finishRecording(TMMComposeAdaptivedCanvasLayer *hostingLayer) {
+        if (!props) {
+            return;
+        }
+        
+        // 清空 sequenceTable
+        PictureRecorderProps &currentProps = *props;
+        currentProps.resetSequenceTable();
+        std::vector<TMMNativeDrawingCommand *> &finalCommandList = currentProps.finalCommandList;
+        std::vector<TMMNativeDrawingCommand *> &currentCommandList = currentProps.currentCommandList;
+        NSMutableArray <CALayer *> *drawingLayers = currentProps.drawingLayers;
+        std::unordered_map<NSUInteger, ListEntry, NodeHash, NodeEqual> &diffReuseTable = currentProps.diffReuseTable;
+        
         // 完全是新建的，不用走 diff 算法了，速度更快，这种 case 应该是最常见的，放在首位
         if (finalCommandList.empty() && !currentCommandList.empty()) {
             // 对于空数组 swap 非空数组，非空的会清空。
             finalCommandList.swap(currentCommandList);
-            commitCommandsWithCollect(finalCommandList, hostingLayer);
+            commitCommandsWithCollect(finalCommandList, hostingLayer, currentProps);
             return;
         }
         
@@ -423,7 +459,7 @@ struct PictureRecorder {
         currentCommandList.clear();
         
         // step3: 处理 command
-        commitCommands(updatedCommands, hostingLayer);
+        commitCommands(updatedCommands, hostingLayer, currentProps);
     }
     
     inline void save(TMMComposeAdaptivedCanvasLayer *hostingLayer) {
@@ -435,16 +471,19 @@ struct PictureRecorder {
     }
     
     TMMNativeDrawingCommand *commandAtIndex(NSInteger index) const {
-        return finalCommandList[index];
+        return props->finalCommandList[index];
     }
     
     void prepareForReuse() {
         saveStack = SaveStack();
-        finalCommandList.clear();
-        currentCommandList.clear();
-        sequenceTable.clear();
-        [drawingLayers removeAllObjects];
-        diffReuseTable.clear();
+        props->prepareForReuse();
+    }
+    
+    ~PictureRecorder() {
+        if (props) {
+            delete props;
+            props = nullptr;
+        }
     }
 
 private:
@@ -454,19 +493,22 @@ private:
 #endif
     
     SaveStack saveStack;
-    std::vector<TMMNativeDrawingCommand *> finalCommandList;
-    std::vector<TMMNativeDrawingCommand *> currentCommandList;
-    std::unordered_map<TMMNativeDrawingType, NSInteger> sequenceTable;
-    NSMutableArray <CALayer *> *drawingLayers = @[].mutableCopy;
-    std::unordered_map<NSUInteger, ListEntry, NodeHash, NodeEqual> diffReuseTable;
+    
+    PictureRecorderProps *props = nullptr;
+    
+    inline void initPropsIfNeeded() {
+        if (!props) {
+            props = new PictureRecorderProps();
+        }
+    }
 
-    inline void commitCommandsWithCollect(std::vector<TMMNativeDrawingCommand *> &updatedCommands, TMMComposeAdaptivedCanvasLayer *hostingLayer) const {
-        collectDrawingLayers(updatedCommands);
-        commitCommands(updatedCommands, hostingLayer);
+    inline void commitCommandsWithCollect(const std::vector<TMMNativeDrawingCommand *> &updatedCommands, TMMComposeAdaptivedCanvasLayer *hostingLayer, const PictureRecorderProps &props) const {
+        collectDrawingLayers(updatedCommands, props);
+        commitCommands(updatedCommands, hostingLayer, props);
     }
     
-    inline void commitCommands(std::vector<TMMNativeDrawingCommand *> &updatedCommands, TMMComposeAdaptivedCanvasLayer *hostingLayer) const {
-        hostingLayer.sublayers = drawingLayers;
+    inline void commitCommands(const std::vector<TMMNativeDrawingCommand *> &updatedCommands, TMMComposeAdaptivedCanvasLayer *hostingLayer, const PictureRecorderProps &props) const {
+        hostingLayer.sublayers = props.drawingLayers;
         // apply diff 的过程已经对 drawRect 的 layer 做了正确的排序了
         for (NSInteger i = 0; i < updatedCommands.size(); i++) {
             TMMNativeDrawingCommand *command = updatedCommands[i];
@@ -474,12 +516,12 @@ private:
         }
     }
     
-    inline void collectDrawingLayers(std::vector<TMMNativeDrawingCommand *> &commands) const {
+    inline void collectDrawingLayers(const std::vector<TMMNativeDrawingCommand *> &commands, const PictureRecorderProps &props) const {
         // 下面的过程已经对 drawRect 的 layer 做了正确的排序了
         for (NSInteger i = 0; i < commands.size(); i++) {
             TMMNativeDrawingCommand *command = commands[i];
             CALayer *layer = [command layerForRendering];
-            [drawingLayers addObject:layer];
+            [props.drawingLayers addObject:layer];
         }
     }
 };

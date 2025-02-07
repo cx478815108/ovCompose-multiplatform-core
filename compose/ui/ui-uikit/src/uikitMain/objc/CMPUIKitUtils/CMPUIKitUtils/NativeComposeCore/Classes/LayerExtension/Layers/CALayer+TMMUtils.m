@@ -52,3 +52,10 @@
 }
 
 @end
+
+/// 比 OC 的调用方法更快，也去掉了 if 判断
+CALayer *TMMCALayerCreateWithoutImplicitAnimations(Class layerClass) {
+    CALayer *layer = [[layerClass alloc] init];
+    layer.actions = [CALayer tmm_actionsToDisableAnimations];
+    return layer;
+}

@@ -65,7 +65,7 @@
 - (CALayer *)layerForRendering {
     CALayer *layer = _layerFromCreated ?: _layerFromOutside;
     if (!layer) {
-        layer = [CALayer tmm_Layer:_layerClass withAnimations:NO];
+        layer = TMMCALayerCreateWithoutImplicitAnimations(_layerClass);
         _layerFromCreated = layer;
     }
     return layer;

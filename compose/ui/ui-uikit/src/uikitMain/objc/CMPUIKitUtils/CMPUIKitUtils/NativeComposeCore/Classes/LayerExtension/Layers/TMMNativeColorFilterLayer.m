@@ -68,7 +68,7 @@
     if (_maskImageLayer) {
         return _maskImageLayer;
     }
-    _maskImageLayer = [CALayer tmm_Layer:CALayer.class withAnimations:NO];
+    _maskImageLayer = TMMCALayerCreateWithoutImplicitAnimations([CALayer class]);
     return _maskImageLayer;
 }
 
