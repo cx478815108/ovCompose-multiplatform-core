@@ -361,27 +361,23 @@ struct PictureRecorderProps {
     std::vector<TMMNativeDrawingCommand *> currentCommandList;
     NSMutableArray <CALayer *> *drawingLayers = @[].mutableCopy;
     std::unordered_map<NSUInteger, ListEntry, NodeHash, NodeEqual> diffReuseTable;
-    std::unordered_map<TMMNativeDrawingType, NSInteger> sequenceTable;
+    std::array<NSInteger, TMMNativeDrawingTypeCount> sequenceTable;
     
     inline void prepareForReuse() {
         finalCommandList.clear();
         currentCommandList.clear();
         [drawingLayers removeAllObjects];
         diffReuseTable.clear();
-        sequenceTable.clear();
+        sequenceTable.fill(0);
     }
     
     inline void resetSequenceTable() {
         // 清空 sequenceTable
-        for (auto& pair : sequenceTable) {
-            pair.second = 0;
-        }
+        sequenceTable.fill(0);
     }
     
     inline NSInteger allocSequenceId(TMMNativeDrawingType type) {
-        NSInteger sequenceId = sequenceTable[type];
-        sequenceTable[type] = sequenceId + 1;
-        return sequenceId;
+        return sequenceTable[type]++;
     }
 };
 
