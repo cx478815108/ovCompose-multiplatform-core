@@ -466,13 +466,16 @@ struct PictureRecorder {
         saveStack.pop(hostingLayer);
     }
     
+    // 该方法只给单元测试使用，此处无需检查 props 是否未空
     TMMNativeDrawingCommand *commandAtIndex(NSInteger index) const {
         return props->finalCommandList[index];
     }
     
     void prepareForReuse() {
         saveStack = SaveStack();
-        props->prepareForReuse();
+        if (props) {
+            props->prepareForReuse();
+        }
     }
     
     ~PictureRecorder() {

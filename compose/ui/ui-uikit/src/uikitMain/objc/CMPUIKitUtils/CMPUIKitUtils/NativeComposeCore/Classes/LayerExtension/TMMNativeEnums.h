@@ -108,7 +108,7 @@ typedef NS_ENUM(NSInteger, TMMNativeTileMode) {
 };
 
 /// 注意：新增 TMMNativeDrawingType 需要增加 TMMNativeDrawingTypeCount 
-const NSInteger TMMNativeDrawingTypeCount = 24;
+static const NSInteger TMMNativeDrawingTypeCount = 24;
 
 typedef NS_ENUM(NSInteger, TMMNativeDrawingType) {
     TMMNativeDrawingTypeNone,
