@@ -4,6 +4,7 @@ import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
+import androidx.compose.runtime.EnableLocaleListCachedHashCode
 import androidx.compose.ui.graphics.setNativePathFactory
 import androidx.compose.ui.graphics.setNativeShaderFactory
 import androidx.compose.ui.text.AnnotatedString
@@ -30,6 +31,9 @@ internal fun injectForCompose() {
 
     /* iOS 平台去掉多余的文本的 GraphicsLayer  */
     DeleteRedundantGraphicsLayer = true
+
+    /* 开启 LocaleList hash 缓存 */
+    EnableLocaleListCachedHashCode = true
 
     /* 注入 iOS 平台的 Path */
     setNativePathFactory { NativePathImpl() }

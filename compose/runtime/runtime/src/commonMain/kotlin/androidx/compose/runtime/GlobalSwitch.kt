@@ -13,6 +13,8 @@ var EnableSkiaBackedCanvasLog = false
 
 var DeleteRedundantGraphicsLayer = false
 
+var EnableLocaleListCachedHashCode = false
+
 /* 强制开启 ViewProxy 复用 */
 var ForceEnableViewProxyReuse = false
 
