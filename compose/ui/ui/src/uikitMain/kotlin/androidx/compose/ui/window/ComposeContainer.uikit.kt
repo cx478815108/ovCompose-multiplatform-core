@@ -225,7 +225,9 @@ internal class ComposeUIViewController(
     @OptIn(ExperimentalComposeApi::class)
     override fun loadView() {
         view = UIView().apply {
-            setClipsToBounds(true)
+            if (configuration.clipChildren) {
+                setClipsToBounds(true)
+            }
             opaque = configuration.opaque
             backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
         } // rootView needs to interop with UIKit

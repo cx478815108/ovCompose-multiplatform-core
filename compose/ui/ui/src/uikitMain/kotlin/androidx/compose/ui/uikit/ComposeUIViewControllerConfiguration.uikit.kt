@@ -71,6 +71,11 @@ class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
      * UIViewController lifetime events.
      */
     var delegate: ComposeUIViewControllerDelegate = object : ComposeUIViewControllerDelegate {}
+
+    /**
+     * Compose containers decide whether to recursively clip all child views.
+     */
+    var clipChildren = true
 }
 
 // region Tencent Code
@@ -105,6 +110,11 @@ class ComposeUIViewConfiguration : ComposeConfiguration() {
      * contents are measured without any constraints by default.
      */
     var maxSize: DpSize = DpSize(Dp.Infinity, Dp.Infinity)
+
+    /**
+     * Compose containers decide whether to recursively clip all child views.
+     */
+    var clipChildren = true
 
     internal fun effectFrame(): CValue<CGRect> {
         return when(val frame = this.frame) {

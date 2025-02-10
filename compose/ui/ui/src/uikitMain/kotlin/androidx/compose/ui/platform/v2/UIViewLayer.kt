@@ -53,7 +53,8 @@ internal class UIViewLayer(
     private val drawBlock: (Canvas) -> Unit,
     private val onDestroy: () -> Unit = {},
     private val rootView: UIView,
-    nativeReusePool: Long = 0
+    nativeReusePool: Long = 0,
+    clipChildren: Boolean = true
 ) : OwnedLayer {
     private val id = lastId++
     private var size = IntSize.Zero
@@ -101,7 +102,9 @@ internal class UIViewLayer(
     private var isInvalidated = true
 
     init {
-        this.viewProxy.setClipsToBounds(true)
+        if (clipChildren) {
+            this.viewProxy.setClipsToBounds(true)
+        }
 
         if (DEBUG) setupDebugView()
     }

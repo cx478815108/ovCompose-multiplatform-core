@@ -49,6 +49,8 @@ import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.toDpRect
 import androidx.compose.ui.uikit.ComposeConfiguration
+import androidx.compose.ui.uikit.ComposeUIViewConfiguration
+import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
 import androidx.compose.ui.uikit.LocalKeyboardOverlapHeight
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.Density
@@ -444,7 +446,12 @@ internal class ComposeSceneMediator(
         }
 
         if (configuration.renderBackend == RenderBackend.UIView) {
-            scene.setLayerFactory(UIViewLayerFactory(renderingView, nativeReusePool))
+            val clipChildren = when (configuration) {
+                is ComposeUIViewControllerConfiguration ->  configuration.clipChildren
+                is ComposeUIViewConfiguration -> configuration.clipChildren
+                else -> true
+            }
+            scene.setLayerFactory(UIViewLayerFactory(renderingView, nativeReusePool, clipChildren))
         }
 
         rootView.translatesAutoresizingMaskIntoConstraints = false

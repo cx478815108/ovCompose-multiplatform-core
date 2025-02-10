@@ -8,7 +8,8 @@ import platform.UIKit.UIView
 
 class UIViewLayerFactory(
     private val rootView: UIView,
-    private val nativeReusePool: Long = 0
+    private val nativeReusePool: Long = 0,
+    private val clipChildren: Boolean = true
 ) : OwnedLayerFactory() {
 
     override fun createLayer(
@@ -23,7 +24,8 @@ class UIViewLayerFactory(
             drawBlock,
             onDestroy,
             rootView,
-            nativeReusePool
+            nativeReusePool,
+            clipChildren
         )
     }
 }
