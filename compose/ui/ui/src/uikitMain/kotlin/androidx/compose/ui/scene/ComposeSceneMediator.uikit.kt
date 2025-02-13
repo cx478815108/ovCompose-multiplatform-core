@@ -301,6 +301,12 @@ internal class ComposeSceneMediator(
         })
     }
 
+    // region Tencent Code
+    internal fun accessibilityMediator() : AccessibilityMediator? {
+        return semanticsOwnerListener.current?.second
+    }
+    // endregion
+
     private val platformContext: PlatformContext by lazy {
         IOSPlatformContextImpl(
             inputServices = uiKitTextInputService,

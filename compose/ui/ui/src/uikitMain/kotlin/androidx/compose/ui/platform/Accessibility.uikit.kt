@@ -44,6 +44,7 @@ import kotlinx.coroutines.launch
 import platform.CoreGraphics.CGRectMake
 import platform.UIKit.NSStringFromCGRect
 import platform.UIKit.UIAccessibilityCustomAction
+import platform.UIKit.UIAccessibilityElement
 import platform.UIKit.UIAccessibilityFocusedElement
 import platform.UIKit.UIAccessibilityIsVoiceOverRunning
 import platform.UIKit.UIAccessibilityLayoutChangedNotification
@@ -871,6 +872,10 @@ internal class AccessibilityMediator constructor(
      * [AccessibilityElement].
      */
     private val accessibilityElementsMap = mutableMapOf<Int, AccessibilityElement>()
+
+    internal fun getAccessibilityElements() : List<UIAccessibilityElement> {
+        return accessibilityElementsMap.values.toList()
+    }
 
     init {
         val updateIntervalMillis = 50L

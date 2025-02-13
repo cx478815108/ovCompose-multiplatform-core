@@ -31,6 +31,7 @@ import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.equalsRelaxed
 import androidx.compose.ui.graphics.traceAction
 import androidx.compose.ui.node.LargeDimension
+import androidx.compose.ui.platform.AccessibilityMediator
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
@@ -72,6 +73,7 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSize
 import platform.CoreGraphics.CGSizeMake
+import platform.UIKit.UIAccessibilityElement
 import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
 import platform.UIKit.UIResponder
@@ -601,7 +603,20 @@ class ComposeUIView(
             }
         }
     }
+
+    internal fun accessibilityMediator() : AccessibilityMediator? {
+        return mediator?.accessibilityMediator()
+    }
 }
+
+// region Tencent Code
+fun UIView.composeAccessibilityElements() : List<UIAccessibilityElement>? {
+    if (this is ComposeUIView) {
+        return this.accessibilityMediator()?.getAccessibilityElements()
+    }
+    return null
+}
+// endregion
 
 private fun UIUserInterfaceStyle.asComposeSystemTheme(): SystemTheme {
     return when (this) {

@@ -30,6 +30,7 @@ import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.interop.LocalUIView
 import androidx.compose.ui.interop.LocalUIViewController
+import androidx.compose.ui.platform.AccessibilityMediator
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
@@ -73,6 +74,7 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGSize
 import platform.CoreGraphics.CGSizeEqualToSize
 import platform.Foundation.NSStringFromClass
+import platform.UIKit.UIAccessibilityElement
 import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
 import platform.UIKit.UIContentSizeCategoryAccessibilityExtraExtraExtraLarge
@@ -485,7 +487,21 @@ internal class ComposeUIViewController(
             )
     }
 
+    // region Tencent Code
+    internal fun accessibilityMediator() : AccessibilityMediator? {
+        return mediator?.accessibilityMediator()
+    }
+    // endregion
 }
+
+// region Tencent Code
+fun UIViewController.composeAccessibilityElements() : List<UIAccessibilityElement>? {
+    if (this is ComposeUIViewController) {
+        return this.accessibilityMediator()?.getAccessibilityElements()
+    }
+    return null
+}
+// endregion
 
 private inline fun RenderBackend.asNative() : CMPRenderBackend {
     return when (this) {
