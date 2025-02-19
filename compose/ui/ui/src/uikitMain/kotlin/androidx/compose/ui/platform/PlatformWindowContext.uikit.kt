@@ -21,7 +21,7 @@ import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.safeRound
 import androidx.compose.ui.unit.toOffset
 import kotlinx.cinterop.cValue
 import kotlinx.cinterop.useContents
@@ -67,6 +67,21 @@ internal class PlatformWindowContext {
      */
     fun offsetInWindow(container: UIView): IntOffset {
         val density = container.systemDensity
-        return container.bounds.useContents { origin }.toDpOffset().toOffset(density).round()
+        // region Tencent Code Modify
+        /**
+         * return if (_windowContainer != null && _windowContainer != container) {
+         *     container.convertPoint(
+         *         point = cValue { container.bounds.useContents { origin } },
+         *         toView = _windowContainer,
+         *     )
+         * } else {
+         *     cValue { container.bounds.useContents { origin } }
+         * }.useContents {
+         *     toDpOffset().toOffset(density).round()
+         * }
+         */
+        return container.bounds.useContents { origin }.toDpOffset().toOffset(density).safeRound()
+        // endregion
+
     }
 }
