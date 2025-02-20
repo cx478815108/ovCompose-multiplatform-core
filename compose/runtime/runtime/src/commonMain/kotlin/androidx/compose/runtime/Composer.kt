@@ -1045,6 +1045,21 @@ sealed interface Composer {
      */
     fun collectParameterInformation()
 
+    // region Tencent Code
+    /**
+     * A tooling API function. DO NOT call directly.
+     *
+     * Called by the inspector to inform the composer that it should collect additional
+     * information about call parameters. By default, only collect parameter information for
+     * scopes that are [recordUsed] has been called on. If [collectParameterInformation] is called
+     * it will attempt to collect all calls even if the runtime doesn't need them.
+     *
+     * WARNING: calling this will result in a significant number of additional allocations that are
+     * typically avoided.
+     */
+    fun recordParameterInformation()
+    // endregion
+
     /**
      * A Compose internal function. DO NOT call directly.
      *
@@ -1560,6 +1575,12 @@ internal class ComposerImpl(
         forceRecomposeScopes = true
         sourceInformationEnabled = true
     }
+
+    // region Tencent Code
+    override fun recordParameterInformation() {
+        sourceInformationEnabled = true
+    }
+    // endregion
 
     @OptIn(InternalComposeApi::class)
     internal fun dispose() {
