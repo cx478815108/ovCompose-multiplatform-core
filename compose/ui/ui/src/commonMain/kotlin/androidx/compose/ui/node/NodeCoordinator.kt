@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.node
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
@@ -329,7 +330,11 @@ internal abstract class NodeCoordinator(
                 .notifyChildrenUsingCoordinatesWhilePlacing()
             val layer = layer
             if (layer != null) {
-                updateLayerPosition(layer)
+                if (ComposeTabService.reduceUpdateParentLayer) {
+                    updateLayerPositionWithNoUpdateParentLayer(layer)
+                } else {
+                    updateLayerPosition(layer)
+                }
             } else {
                 wrappedBy?.invalidateLayer()
             }
@@ -354,7 +359,12 @@ internal abstract class NodeCoordinator(
         val layer = layer
         if (layer != null) {
             if (EnableIosRenderLayerV2) {
-                updateLayerPosition(layer)
+                if (ComposeTabService.reduceUpdateParentLayer) {
+                    updateLayerHierarchy(layer)
+                    updateLayerPositionWithNoUpdateParentLayer(layer)
+                } else {
+                    updateLayerPosition(layer)
+                }
             }
             layer.drawLayer(canvas)
         } else {
@@ -420,7 +430,11 @@ internal abstract class NodeCoordinator(
                     invalidateParentLayer
                 ).apply {
                     resize(measuredSize)
-                    updateLayerPosition(this)
+                    if (ComposeTabService.reduceUpdateParentLayer) {
+                        updateLayerPositionWithNoUpdateParentLayer(this)
+                    } else {
+                        updateLayerPosition(this)
+                    }
                 }
                 updateLayerParameters()
                 layoutNode.innerLayerCoordinatorIsDirty = true
@@ -1156,6 +1170,33 @@ internal abstract class NodeCoordinator(
             offsetFromEdge.getDistanceSquared()
         } else {
             Float.POSITIVE_INFINITY // miss
+        }
+    }
+
+    private fun updateLayerHierarchy(layer: OwnedLayer) {
+        // TODO: parent layer may be changed according to the layer block updates
+        //  of layout nodes.
+        layer.updateParentLayer(parentLayerNode?.layer)
+    }
+
+    private fun updateLayerPositionWithNoUpdateParentLayer(layer: OwnedLayer) {
+        val parentLayerNode = this.parentLayerNode
+        if (EnableIosRenderLayerV2) {
+            // TODO: parent layer may be changed according to the layer block updates
+            //  of layout nodes.
+            // iOS Binding: position relative to parent layer in iOS.
+            if (parentLayerNode == null) {
+                layer.move(position)
+            } else {
+                // TODO: Work out a better way to keep track on position changes.
+                //  Position of UIViewLayer is relative to its parent layer
+                //  Any changes happened to the nodes between parent layer and current layer
+                //  will not be notified.
+                val layerPosition = parentLayerNode.localPositionOf(wrappedBy!!, position.toOffset())
+                layer.move(layerPosition.round())
+            }
+        } else {
+            layer.move(position)
         }
     }
 

@@ -18,6 +18,9 @@ var EnableLocaleListCachedHashCode = false
 /* 强制开启 ViewProxy 复用 */
 var ForceEnableViewProxyReuse = false
 
+/* 本地开关强制不优化 updateParentLayer 的频率方便各场景快速回滚 */
+var ForceDisableReduceUpdateParentLayer = false
+
 var ForceEnableTextAsyncPaint = false
 
 object GlobalSwitch {
@@ -40,11 +43,12 @@ object GlobalSwitch {
 
 object ComposeTabService {
 
+    // 是否关闭 updateParentLayer 频率优化
+    private const val COMPOSE_REDUCE_UPDATE_PARENT_DISABLE = "ios_compose_reduce_update_parent_disable"
     private const val COMPOSE_GESTURE_ENABLE = "ios_compose_gesture"
     private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
     private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
     private const val COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE = "ios_compose_scroll_animation_fix"
-    private const val COMPOSE_TEXT_ASYNC_PAINT = "ios_compose_text_async_paint"
     private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
 
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
@@ -72,10 +76,23 @@ object ComposeTabService {
             ?: false
     }
 
-    val textAsyncPaint: Boolean by lazy {
-        if (ForceEnableTextAsyncPaint) true else tabService?.invoke(COMPOSE_TEXT_ASYNC_PAINT, false)
-            ?: false
+    val reduceUpdateParentLayer: Boolean by lazy {
+        if (ForceDisableReduceUpdateParentLayer) {
+            // 本地强制关闭，返回 false
+            false
+        } else {
+            val currentTabService = tabService
+            if (currentTabService != null) {
+                // tab 返回为 true  则说明关闭了该优化
+                !currentTabService.invoke(COMPOSE_REDUCE_UPDATE_PARENT_DISABLE, false)
+            } else {
+                true
+            }
+        }
     }
+
+    // 已全量
+    const val textAsyncPaint: Boolean = true
 }
 
 object CrashReporter {
