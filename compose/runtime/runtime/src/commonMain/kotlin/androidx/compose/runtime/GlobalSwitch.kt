@@ -21,8 +21,6 @@ var ForceEnableViewProxyReuse = false
 /* 本地开关强制不优化 updateParentLayer 的频率方便各场景快速回滚 */
 var ForceDisableReduceUpdateParentLayer = false
 
-var ForceEnableTextAsyncPaint = false
-
 object GlobalSwitch {
     private val observers = mutableListOf<(Boolean) -> Unit>()
 
@@ -77,7 +75,7 @@ object ComposeTabService {
     }
 
     val reduceUpdateParentLayer: Boolean by lazy {
-        if (ForceDisableReduceUpdateParentLayer) {
+        if (!EnableIosRenderLayerV2 || ForceDisableReduceUpdateParentLayer) {
             // 本地强制关闭，返回 false
             false
         } else {
@@ -92,7 +90,13 @@ object ComposeTabService {
     }
 
     // 已全量
-    const val textAsyncPaint: Boolean = true
+    val textAsyncPaint: Boolean by lazy {
+        if (EnableIosRenderLayerV2) {
+            true
+        } else {
+            false
+        }
+    }
 }
 
 object CrashReporter {
