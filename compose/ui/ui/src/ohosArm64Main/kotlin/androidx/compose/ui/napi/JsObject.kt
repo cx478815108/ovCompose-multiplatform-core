@@ -1,15 +1,15 @@
 package androidx.compose.ui.napi
 
+import kotlin.native.ref.createCleaner
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import platform.ohos.napi_ref
 import platform.ohos.napi_value
-import kotlin.native.ref.createCleaner
 
 
-private val JsCleanerCoroutineScope =
+internal val JsCleanerCoroutineScope =
     CoroutineScope(CoroutineName("JsCleanerCoroutineScope") + Dispatchers.Main)
 
 open class JsObject(value: napi_value?) {

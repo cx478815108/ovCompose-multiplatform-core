@@ -194,6 +194,7 @@ COMPOSE_COMPILER = { group = "org.jetbrains.compose.compiler", atomicGroupVersio
 COMPOSE_DESKTOP = { group = "org.jetbrains.compose.desktop", atomicGroupVersion = "versions.COMPOSE" }
 COMPOSE_FOUNDATION = { group = "org.jetbrains.compose.foundation", atomicGroupVersion = "versions.COMPOSE" }
 COMPOSE_MATERIAL = { group = "org.jetbrains.compose.material", atomicGroupVersion = "versions.COMPOSE" }
+COMPOSE_EXPORT = { group = "org.jetbrains.compose.export", atomicGroupVersion = "versions.COMPOSE" }
 
 # The version of material3 used in compose multiplatform gradle plugin is definitely the same with the version of compose.
 # Keep the versions aligned to make it easier to maintain.

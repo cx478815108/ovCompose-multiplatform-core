@@ -149,6 +149,7 @@ includeProject(":compose:mpp")
 //if (DefaultNativePlatform.getCurrentOperatingSystem().isMacOsX()) {
 //    includeProject(":compose:mpp:demo-uikit")
 //}
+includeProject(":compose:export:export")
 
 includeProject(":compose:foundation")
 includeProject(":compose:foundation:foundation")

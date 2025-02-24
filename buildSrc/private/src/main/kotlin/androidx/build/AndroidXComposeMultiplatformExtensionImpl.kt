@@ -275,6 +275,14 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         ohosArm64 {  }
     }
 
+    override fun ohos(configure: Action<KotlinNativeTarget>): Unit = multiplatformExtension.run {
+        ohosArm64(configure)
+    }
+
+    override fun ohos(configure: KotlinNativeTarget.() -> Unit): Unit = multiplatformExtension.run {
+        ohosArm64(configure)
+    }
+
     private fun getOrCreateJvmMain(): KotlinSourceSet =
         getOrCreateSourceSet("jvmMain", "commonMain")
 

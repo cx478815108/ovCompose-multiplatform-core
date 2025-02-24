@@ -39,7 +39,6 @@ dependencies {
         implementation("androidx.annotation:annotation:1.1.0")
         implementation(libs.kotlinStdlib)
         implementation(libs.atomicFu)
-
         testImplementation(libs.kotlinTestJunit)
         testImplementation(libs.junit)
         testImplementation(libs.robolectric)

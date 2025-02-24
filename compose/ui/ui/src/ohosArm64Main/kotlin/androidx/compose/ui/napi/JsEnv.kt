@@ -39,6 +39,7 @@ import platform.ohos.napi_get_boolean
 import platform.ohos.napi_get_cb_info
 import platform.ohos.napi_get_element
 import platform.ohos.napi_get_global
+import platform.ohos.napi_get_named_property
 import platform.ohos.napi_get_null
 import platform.ohos.napi_get_property
 import platform.ohos.napi_get_property_names
@@ -148,6 +149,15 @@ object JsEnv {
         `object` ?: return
         key ?: return
         checkStatus(napi_set_property(env(), `object`, key, value ?: getNull()))
+    }
+
+    fun getNamedProperty(`object`: napi_value?, str: String): napi_value? {
+        `object` ?: return null
+        return memScoped {
+            val result = alloc<napi_valueVar>()
+            checkStatus(napi_get_named_property(env(), `object`, str, result.ptr))
+            result.value
+        }
     }
 
     fun createObject(): napi_value? {
@@ -289,6 +299,18 @@ object JsEnv {
         }
     }
 
+    fun getValueInt32(value: napi_value?, default: Int): Int {
+        value ?: return default
+        return memScoped {
+            val result = alloc<int32_tVar>()
+            if (checkStatus(napi_get_value_int32(env(), value, result.ptr))) {
+                result.value
+            } else {
+                default
+            }
+        }
+    }
+
     fun getValueInt64(value: napi_value?): Long? {
         value ?: return null
 
@@ -298,6 +320,18 @@ object JsEnv {
                 result.value
             } else {
                 null
+            }
+        }
+    }
+
+    fun getValueInt64(value: napi_value?, default: Long): Long {
+        value ?: return default
+        return memScoped {
+            val result = alloc<int64_tVar>()
+            if (checkStatus(napi_get_value_int64(env(), value, result.ptr))) {
+                result.value
+            } else {
+                default
             }
         }
     }

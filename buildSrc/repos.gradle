@@ -58,6 +58,9 @@ def addMavenRepositories(RepositoryHandler handler) {
         }
     }
     handler.maven {
+        url("https://mirrors.tencent.com/repository/maven/tencentvideo")
+    }
+    handler.maven {
         url("https://mirrors.tencent.com/repository/maven/tmm-snapshot")
     }
     def isJBFork = true
