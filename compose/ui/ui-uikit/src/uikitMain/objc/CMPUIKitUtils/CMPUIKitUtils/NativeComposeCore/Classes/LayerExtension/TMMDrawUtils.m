@@ -207,12 +207,6 @@ UIImage *TMMDecodedImageFromPath(NSString *imagePath) {
     return [UIImage imageWithCGImage:decodedImage];
 }
 
-void TMMViewAddViewToFront(UIView *view, UIView *childView) {
-    if ([view isKindOfClass:[TMMComposeAdaptivedCanvasView class]] && childView) {
-        [(TMMComposeAdaptivedCanvasView *)view addViewToFront:childView];
-    }
-}
-
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Warc-performSelector-leaks"
 

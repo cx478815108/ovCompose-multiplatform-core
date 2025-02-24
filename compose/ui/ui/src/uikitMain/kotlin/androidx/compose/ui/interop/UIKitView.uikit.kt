@@ -40,11 +40,10 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
-import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.uikit.utils.TMMInteropWrapView
-import androidx.compose.ui.uikit.utils.TMMViewAddViewToFront
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -132,34 +131,40 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     val interopContext = LocalUIKitInteropContext.current
 
     Place(
-        measurePolicy = {_, constraints ->
+        measurePolicy = { _, constraints ->
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
-        modifier = Modifier.uiViewLayer { view ->
-            TMMComposeMarkViewForVideoReport(view)
-            embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
-                CGRectMake(0.0, 0.0, this.size.width, this.size.height)
-            })
-            TMMViewAddViewToFront(view, embeddedInteropComponent.wrappingView)
-            view.userInteractionEnabled = interactive
-        }.then(modifier).onGloballyPositioned { coordinates ->
-            if (size != coordinates.size) {
-                val newSize = coordinates.size.toSize() / density
-                interopContext.deferAction {
-                    onResize(
-                        embeddedInteropComponent.component,
-                        CGRectMake(0.0, 0.0, newSize.width.toDouble(), newSize.height.toDouble()),
-                    )
+        modifier = Modifier
+            .uiViewLayer { view ->
+                embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
+                    CGRectMake(0.0, 0.0, this.size.width, this.size.height)
+                })
+                view.userInteractionEnabled = interactive
+            }.then(modifier).drawLayer { canvas ->
+                (canvas as AdaptiveCanvas).drawLayer(embeddedInteropComponent.wrappingView.layer)
+            }.onGloballyPositioned { coordinates ->
+                if (size != coordinates.size) {
+                    val newSize = coordinates.size.toSize() / density
+                    interopContext.deferAction {
+                        onResize(
+                            embeddedInteropComponent.component,
+                            CGRectMake(
+                                0.0,
+                                0.0,
+                                newSize.width.toDouble(),
+                                newSize.height.toDouble()
+                            ),
+                        )
+                    }
+                    size = coordinates.size
                 }
-                size = coordinates.size
+            }.let {
+                if (interactive) {
+                    it.pointerInteropFilter()
+                } else {
+                    it
+                }
             }
-        }.let {
-            if (interactive) {
-                it.pointerInteropFilter()
-            } else {
-                it
-            }
-        }
     )
 
     DisposableEffect(Unit) {
@@ -429,8 +434,8 @@ private fun parseColor(color: Color): UIColor {
     )
 }
 
-private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    val wrappingView: UIView = UIView()
+private class EmbeddedInteropForUIViewBackend<T : UIView>(val onRelease: (T) -> Unit) {
+    var wrappingView: UIView = TMMInteropWrapView()
     lateinit var component: T
     lateinit var updater: Updater<T>
 

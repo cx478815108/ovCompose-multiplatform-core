@@ -19,7 +19,6 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.utils.TMMInteropBaseView
-import androidx.compose.ui.uikit.utils.gTMMInteractionViewTag
 import androidx.compose.ui.unit.DpOffset
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.readValue
@@ -69,7 +68,6 @@ internal class InteractionUIView(
     init {
         multipleTouchEnabled = true
         userInteractionEnabled = true
-        this.setTag(gTMMInteractionViewTag)
     }
 
     override fun canBecomeFirstResponder() = becomeFirstResponder
