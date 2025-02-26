@@ -1,9 +1,7 @@
 package androidx.compose.runtime
 
-import kotlinx.atomicfu.locks.SynchronizedObject
-
 // region Tencent Code
-actual typealias Lock = SynchronizedObject
+actual typealias Lock = Any
 
 actual fun platformSynchronizedObject(): Lock {
     return Lock()
