@@ -5,6 +5,9 @@ package androidx.compose.ui.arkui
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import androidx.compose.ui.annotation.InternalComposeApi
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_holder_c_init
 import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.napi.DisposableRef
 import androidx.compose.ui.napi.JsEnv
@@ -13,8 +16,6 @@ import androidx.compose.ui.platform.Context
 import androidx.compose.ui.platform.ContextImpl
 import androidx.compose.ui.platform.UIContext
 import androidx.compose.ui.platform.UIContextImpl
-import androidx.compose.ui.platform.ohos.androidx_compose_ui_arkui_xcomponent_c_finishDraw
-import androidx.compose.ui.platform.ohos.androidx_compose_ui_arkui_xcomponent_c_prepareDraw
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -249,11 +250,11 @@ internal abstract class BasicArkUIViewController(
 
 
     private fun prepareDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_xcomponent_c_prepareDraw(render)
+        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw(render)
     }
 
     private fun finishDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_xcomponent_c_finishDraw(render)
+        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw(render)
     }
 }
 
@@ -425,6 +426,11 @@ fun _ArkUIViewController_onFinalize(controllerRef: COpaquePointer) {
     controllerRef.getController()?.onFinalize()
     // 取消 StableRef 对 DisposableRef 的引用
     controllerRef.asStableRef<DisposableRef<BasicArkUIViewController>>().dispose()
+}
+
+@InternalComposeApi
+fun _InitXComponent(env: napi_env, exports: napi_value) {
+    androidx_compose_ui_arkui_utils_xcomponent_holder_c_init(env, exports)
 }
 
 // 创建一个 Stable<DisposableRef<BasicArkUIViewController>> 的不透明指针

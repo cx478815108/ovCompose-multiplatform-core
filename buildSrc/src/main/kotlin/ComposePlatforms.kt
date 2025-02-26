@@ -66,6 +66,8 @@ enum class ComposePlatforms(vararg val alternativeNames: String) {
             ComposePlatforms.AndroidRelease
         )
 
+        val OHOS = EnumSet.of(ComposePlatforms.OhosArm64)
+
         // These platforms are not supported by skiko yet
 //        val NO_SKIKO = EnumSet.of(
 //            ComposePlatforms.TvosArm64,

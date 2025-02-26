@@ -18,14 +18,10 @@ import androidx.compose.ui.napi.JsEnv
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformContextImpl
 import androidx.compose.ui.platform.PlatformWindowContext
-import androidx.compose.ui.platform.createPointersByChangedTouches
-import androidx.compose.ui.platform.ohos.ohos_create_native_touch_event_from_jsevent
-import androidx.compose.ui.platform.pointerEventType
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.window.ComposeArkUIViewControllerConfiguration
 import kotlin.coroutines.CoroutineContext
-import kotlinx.cinterop.pointed
 import org.jetbrains.skiko.currentNanoTime
 import platform.ohos.napi_env
 import platform.ohos.napi_value
@@ -118,46 +114,6 @@ internal class ComposeSceneMediator(
                 iterator.remove()
             }
         }
-    }
-
-    // 原本的方案还需要链接一个 so 库，太麻烦了
-    @Deprecated("使用重载函数 sendPointerEvent(napi_env, napi_value) 直接通过 kotlin 代码读取数值")
-    @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
-    fun sendPointerEvent(nativeTouchEvent: napi_value): Boolean {
-        val nativeTouchObject = ohos_create_native_touch_event_from_jsevent(nativeTouchEvent)
-            ?: return false
-
-        val eventType = nativeTouchObject.pointerEventType()
-
-        suppressGCIfNeed(eventType)
-
-        val changedPointers = nativeTouchObject.createPointersByChangedTouches(configuration.internalGetDensity().density)
-        val timestamp = nativeTouchObject.pointed.timeStamp
-
-        val position = changedPointers.firstOrNull()?.position ?: return false
-
-        // remove the inactive touches.
-        activeChangedPointers.removeIf { (_, pointer) -> !pointer.pressed }
-        // put the changed touches.
-        activeChangedPointers.putAll(changedPointers.associateBy { it.id })
-        val pointers = activeChangedPointers.values.toList()
-        // Test whether the event hits the interopView. If so, return false and skip the event.
-        val nativeEvent = TouchEvent(nativeTouchEvent)
-        // 临时屏蔽异步发送事件，解决响应时延变长问题
-        /*scope.launch {
-            if (dispose) {
-                return@launch
-            }*/
-        OhosTrace.traceSync("sendPointerEvent") {
-            scene.sendPointerEvent(
-                eventType = eventType,
-                pointers = pointers,
-                timeMillis = timestamp,
-                nativeEvent = nativeEvent
-            )
-        }
-        // }
-        return true
     }
 
     @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)

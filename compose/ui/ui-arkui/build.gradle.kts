@@ -1,0 +1,94 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCompilation
+
+plugins {
+    id("AndroidXPlugin")
+    id("kotlin-multiplatform")
+}
+
+kotlin {
+    ohosArm64 {
+        val main by compilations.getting {
+            // Temporarily disable CMake due to pending readiness of Harmony Native SDK dependencies for Kotlin
+            // cmakes.create("compose_arkui_utils") {
+            //     sourceDir = "src/ohosArm64Main/cpp/compose/src/main/cpp"
+            // }
+            cinterops.create("compose_arkui_utils") {
+                defFile("src/nativeInterop/cinterop/compose_arkui_utils.def")
+                includeDirs("src/ohosArm64Main/cpp/compose/src/main/cpp/compose")
+            }
+        }
+    }
+}
+
+// Models CMake integration after Kotlin's CInterop API to enable C/C++ project compilation.
+// Planned for future migration into Kotlin Gradle Plugin, providing HarmonyOS projects with
+// similar native interoperability capabilities as CInterop.
+val KotlinNativeCompilation.cmakes: CMakeSettingsHolder
+    get() = CMakeSettingsHolder(this)
+
+class CMakeSettings(val name: String) {
+    var sourceDir: String = ""
+}
+
+class CMakeSettingsHolder(private val compilation: KotlinNativeCompilation) {
+
+    fun create(name: String, configure: CMakeSettings.() -> Unit): CMakeSettings {
+        val settings = CMakeSettings(name).apply(configure)
+        check(settings.sourceDir.isNotEmpty()) { "sourceDir is empty." }
+        compilation.cmake(settings.name, settings.sourceDir)
+        return settings
+    }
+
+    private fun KotlinNativeCompilation.cmake(name: String, sourceDirString: String) {
+        val sourceDir = file(sourceDirString)
+        val buildDir = "${project.buildDir}/cpp/${target.name}/$name"
+        val binaryFile = File(buildDir, "lib${name}.a")
+
+        val userHomeDir = System.getProperty("user.home")
+        val harmonyNativeDir = "$userHomeDir/.konan/dependencies/native-14-ohos-macos-aarch64"
+        val cmakePath = File("$harmonyNativeDir/build-tools/cmake/bin/cmake")
+        val cmakeToolChainPath = File("$harmonyNativeDir/build/cmake/ohos.toolchain.cmake")
+
+        val taskCmakeConfig = "${compileTaskProvider.name}lib${name}CMakeConfig"
+        val taskCmakeBuild = "${compileTaskProvider.name}lib${name}CMakeBuild"
+        tasks.register<Exec>(taskCmakeConfig) {
+            group = "build"
+            description = "CMake Config"
+            commandLine(
+                cmakePath.absolutePath,
+                "-S", sourceDir,
+                "-B", buildDir,
+                "-GNinja",
+                "-DCMAKE_TOOLCHAIN_FILE=${cmakeToolChainPath.absolutePath}",
+                "-DOHOS_ARCH=arm64-v8a",
+                "-DOHOS_PLATFORM=OHOS"
+            )
+        }
+
+        tasks.register<Exec>(taskCmakeBuild) {
+            group = "build"
+            description = "CMake Build"
+            dependsOn(taskCmakeConfig)
+            commandLine(
+                cmakePath.absolutePath,
+                "--build", buildDir
+            )
+        }
+
+        tasks.getByName(compileTaskProvider.name) {
+            dependsOn(taskCmakeBuild)
+            inputs
+                .file(binaryFile)
+                .withPropertyName("$name-${target.name}-static-lib")
+        }
+
+        target.binaries.all {
+            freeCompilerArgs += listOf("-include-binary", binaryFile.absolutePath)
+        }
+        target.compilations.all {
+            kotlinOptions {
+                freeCompilerArgs += listOf("-include-binary", binaryFile.absolutePath)
+            }
+        }
+    }
+}

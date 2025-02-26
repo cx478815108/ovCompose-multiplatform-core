@@ -1,4 +1,0 @@
-package =  androidx.compose.ui.ohos.utils
-headers = xcomponent_render_c.h
-#staticLibraries = /Users/jiamiao/Documents/workspace_flutter/InteropC2/shared/build/iosSimulatorArm64CInteropLib.a
-#libraryPaths = /Users/jiamiao/Documents/workspace_flutter/InteropC2/shared/build

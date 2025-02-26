@@ -59,6 +59,10 @@ val mainComponents =
 //            supportedPlatforms = ComposePlatforms.JVM_BASED
 //        ),
         ComposeComponent(
+            ":compose:ui:ui-arkui",
+            supportedPlatforms = ComposePlatforms.OHOS
+        ),
+        ComposeComponent(
             ":compose:ui:ui-uikit",
             supportedPlatforms = ComposePlatforms.IOS
         ),

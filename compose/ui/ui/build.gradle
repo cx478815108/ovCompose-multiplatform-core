@@ -143,12 +143,13 @@ if(AndroidXComposePlugin.isMultiplatformEnabled(project)) {
 
 //        configureDarwinFlags()
         ohos {
-            compilations.main.cinterops {
-                ohos {
-                    defFile = file("src/ohosInterop/cinterop/ohos.def")
-                    includeDirs(file("src/ohosInterop/headers"))
-                }
-            }
+            // 合入 TencentVideoKMM 项目 Cinterop 发生冲突，待 Kotlin 升级直接集成 HiTrace
+//            compilations.main.cinterops {
+//                ohos {
+//                    defFile = file("src/ohosInterop/cinterop/ohos.def")
+//                    includeDirs(file("src/ohosInterop/headers"))
+//                }
+//            }
         }
     }
 
@@ -223,10 +224,8 @@ if(AndroidXComposePlugin.isMultiplatformEnabled(project)) {
             nativeMain.dependsOn(jsNativeMain)
             ohosArm64Main.dependsOn(nativeMain)
             ohosArm64Main {
-                dependsOn(nativeMain)
                 dependencies {
-                    //先注释，待kn2.0升级后放开
-                    //api project(":compose:ui:ui-ohos")
+                    api project(":compose:ui:ui-arkui")
                 }
             }
 //            jsWasmMain.dependsOn(jsNativeMain)
