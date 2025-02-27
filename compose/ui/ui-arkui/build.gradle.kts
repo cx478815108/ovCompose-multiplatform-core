@@ -27,6 +27,8 @@ kotlin {
     }
 }
 
+apply(from = "androidx.gradle")
+
 // Models CMake integration after Kotlin's CInterop API to enable C/C++ project compilation.
 // Planned for future migration into Kotlin Gradle Plugin, providing HarmonyOS projects with
 // similar native interoperability capabilities as CInterop.
