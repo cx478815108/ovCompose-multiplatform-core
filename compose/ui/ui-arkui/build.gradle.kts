@@ -16,6 +16,13 @@ kotlin {
                 defFile("src/nativeInterop/cinterop/compose_arkui_utils.def")
                 includeDirs("src/ohosArm64Main/cpp/compose/src/main/cpp/compose")
             }
+
+            cinterops.create("arkui") {
+                val cinterop = File(project.projectDir, "src/ohosArm64Main/cinterop")
+                defFile(File(cinterop, "arkui.def"))
+                includeDirs(File(cinterop, "include"))
+                includeDirs(File(cinterop, "include/arkui"))
+            }
         }
     }
 }

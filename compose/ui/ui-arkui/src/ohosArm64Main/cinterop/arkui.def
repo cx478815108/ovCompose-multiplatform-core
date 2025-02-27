@@ -1,0 +1,2 @@
+package = platform.arkui
+headers = ace/xcomponent/native_interface_xcomponent.h native_interface_accessibility.h
