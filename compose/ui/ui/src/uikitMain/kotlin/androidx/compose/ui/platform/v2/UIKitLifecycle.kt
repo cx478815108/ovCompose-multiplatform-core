@@ -2,15 +2,43 @@ package androidx.compose.ui.platform.v2
 
 import androidx.compose.ui.window.ApplicationStateListener
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
+import platform.Foundation.NSLog
+
+/*
+* 相关 Crash :
+* https://bugly.woa.com/v2/exception/crash/issues/detail?productId=d591c6d8f7&pid=2&token=105d0f82cccebf87335239eb94153f5d&feature=FEEEE0858FB3BB483639B7628C6E30BD&cId=C45F85B2-5943-489F-A8A4-100126054C80
+* 通过代码分析在 dispose 后，重新 addObserver ，此时 observer 的 state 会是 DESTROYED
+* 再次触发 LifecycleRegistry.nonJvm.kt 289 行 sync 后 则可能出触发次错误
+* kotlin.IllegalStateException no event down from INITIALIZED 或者 kotlin.IllegalStateException no event up from xxxx
+*/
+private class UIKitLifecycleRegistry(provider: LifecycleOwner) : LifecycleRegistry(provider) {
+
+    private var isDisposed = false
+
+    override fun handleLifecycleEvent(event: Event) {
+        if (event == Lifecycle.Event.ON_DESTROY) {
+            isDisposed = true
+        }
+        super.handleLifecycleEvent(event)
+    }
+    override fun addObserver(observer: LifecycleObserver) {
+        if (!isDisposed) {
+            super.addObserver(observer)
+        } else {
+            NSLog("[UIKitLifecycleRegistry] addObserver after ON_DESTROY is a bad case")
+        }
+    }
+}
 
 /*
 * 给 UIKit 使用的 Lifecycle
 */
 internal class UIKitLifecycle : LifecycleOwner {
 
-    override val lifecycle: LifecycleRegistry = LifecycleRegistry(this)
+    override val lifecycle: LifecycleRegistry = UIKitLifecycleRegistry(this)
 
     /*
     字段的意义：标记当前 vc 是否在栈顶，如果不在栈顶，需要忽略 ApplicationStateListener 的回调，应该由栈顶的 vc 去处理
