@@ -668,6 +668,9 @@ CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat translateX, 
 
 - (void)finishDraw {
     TMMPictureRecorderFinishRecording(self.pictureRecorder, self);
+    if ([self.delegate respondsToSelector:@selector(layerDidFinishDraw)]) {
+        [(TMMComposeAdaptivedCanvasView *)self.delegate layerDidFinishDraw];
+    }
 }
 
 - (void)restore {

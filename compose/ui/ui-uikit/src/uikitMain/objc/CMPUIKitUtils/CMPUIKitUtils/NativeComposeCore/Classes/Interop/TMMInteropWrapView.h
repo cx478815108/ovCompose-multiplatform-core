@@ -8,9 +8,12 @@
 
 #import <UIKit/UIKit.h>
 
+/// InteractionViewTag
+FOUNDATION_EXTERN NSInteger const gTMMInteractionViewTag;
+
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TMMInteropWrapView : UIView
+@interface TMMInteropWrapView : UIScrollView
 
 @end
 
