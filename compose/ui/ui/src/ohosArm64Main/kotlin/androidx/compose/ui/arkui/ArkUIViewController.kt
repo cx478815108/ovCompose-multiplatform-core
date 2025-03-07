@@ -5,6 +5,12 @@ package androidx.compose.ui.arkui
 import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import androidx.compose.ui.annotation.InternalComposeApi
+import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcher
+import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcherImpl
+import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcherOwner
+import androidx.compose.ui.arkui.extra.DefaultExtraStorage
+import androidx.compose.ui.arkui.extra.ExtraStorage
+import androidx.compose.ui.arkui.extra.ExtraStorageOwner
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_holder_c_init
@@ -36,7 +42,7 @@ import platform.ohos.napi_value
  * @author gavinbaoliu
  * @since 2024/5/9
  */
-sealed interface ArkUIViewController : LifecycleOwner {
+sealed interface ArkUIViewController : LifecycleOwner, OnBackPressedDispatcherOwner, ExtraStorageOwner {
 
     /**
      * Return harmony ArkUI Context
@@ -135,6 +141,15 @@ internal abstract class BasicArkUIViewController(
 
     override val lifecycle: Lifecycle get() = lifecycleRegistry
 
+    override val onBackPressedDispatcher: OnBackPressedDispatcher = OnBackPressedDispatcherImpl(
+        fallback = {
+            // 调用 ArkTS 的方法做兜底实现
+            false
+        }
+    )
+
+    override val extras: ExtraStorage by lazy { DefaultExtraStorage() }
+
     override fun invalidate() {
         invalid = true
     }
@@ -184,6 +199,9 @@ internal abstract class BasicArkUIViewController(
         androidx.compose.ui.graphics.kLog("ArkViewController($id) onPageHide active=$active")
     }
 
+    override fun onBackPress(): Boolean {
+        return onBackPressedDispatcher.onBackPressed()
+    }
 
     @CallSuper
     @MainThread
