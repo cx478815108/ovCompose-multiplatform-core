@@ -1092,6 +1092,9 @@ internal class CompositionImpl(
     }
 
     override fun invalidate(scope: RecomposeScopeImpl, instance: Any?): InvalidationResult {
+        // region Tencent Code
+        composer.recompositionHandler.invalidate(scope, instance)
+        // endregion
         if (scope.defaultsInScope) {
             scope.defaultsInvalid = true
         }
