@@ -155,7 +155,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             }
         }.let {
             if (interactive) {
-                it.pointerInteropFilter()
+                it.pointerInteropFilter(embeddedInteropComponent.wrappingView)
             } else {
                 it
             }
