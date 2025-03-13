@@ -19,11 +19,6 @@ object OhosTrace {
     }
 
     var traceImpl: SyncTraceInterface? = DefaultTrace
-        set(value) {
-            if (traceImpl == null) {
-                field = value
-            }
-        }
 
     var globalVsyncId: Long = 0
         private set
