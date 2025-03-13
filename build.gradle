@@ -28,6 +28,9 @@ buildscript {
         classpath(libs.atomicFuPluginz)
         // This should be removed once https://github.com/Kotlin/kotlinx-atomicfu/issues/399 is fixed
         classpath("org.jetbrains.kotlin:atomicfu:${libs.versions.kotlin.get()}")
+        // region Tencent Code
+        classpath(libs.k2config.gradle.plugin)
+        // endregion
     }
 }
 

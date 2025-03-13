@@ -30,7 +30,7 @@ internal actual class WeakKeysCache<K : Any, V> : Cache<K, V> {
     private val lock : Lock? = if (ComposeTabService.textAsyncPaint) platformSynchronizedObject() else null
     // end region
 
-    override fun get(key: K, loader: (K) -> V): V {
+    actual override fun get(key: K, loader: (K) -> V): V {
         // region Tencent Code
         val lock = this.lock
         if (lock != null) {

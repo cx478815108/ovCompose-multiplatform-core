@@ -42,7 +42,6 @@ androidXComposeMultiplatform {
 kotlin {
     jvm {
         withJava()
-        jvmToolchain(8)
     }
     // Not all modules can have these targets, so declare them here instead of androidXComposeMultiplatform.
     // We can support the kotlin-native targets supported by kotlin coroutines:

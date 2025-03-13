@@ -23,8 +23,8 @@ actual open class Lock {
     protected val nativeLock = nativeHeap.alloc<pthread_mutex_t>()
 
     private val cleaner = createCleaner(nativeLock) {
-        pthread_mutex_destroy(nativeLock.ptr)
-        nativeHeap.free(nativeLock)
+        pthread_mutex_destroy(it.ptr)
+        nativeHeap.free(it)
     }
 
     fun lock() {
