@@ -104,6 +104,7 @@ internal fun LazyList(
 
     // region Tencent Code
     // Preserve the original var name to make less changes
+    @Suppress("NAME_SHADOWING")
     val overscrollEffect = if (overscrollEffect == null) {
         ScrollableDefaults.overscrollEffect()
     } else {
