@@ -34,11 +34,11 @@
     const CGFloat scaledWidth = lineWidth / _density;
     const CGFloat strokeRadius = scaledWidth / 2;
     // 起始和终点位置也需要计算相对于x/y的值
-    const CGFloat startPointX = (pointX1 - MIN(pointX1, pointX2)) / _density + strokeRadius;
-    const CGFloat startPointY = (pointY1 - MIN(pointY1, pointY2)) / _density + strokeRadius;
-    const CGFloat endPointX = (pointX2 - MIN(pointX1, pointX2)) / _density + strokeRadius;
-    const CGFloat endPointY = (pointY2 - MIN(pointY1, pointY2)) / _density + strokeRadius;
-    
+    const CGFloat startPointX = (pointX1 - MIN(pointX1, pointX2)) / _density;
+    const CGFloat startPointY = (pointY1 - MIN(pointY1, pointY2)) / _density;
+    const CGFloat endPointX = (pointX2 - MIN(pointX1, pointX2)) / _density;
+    const CGFloat endPointY = (pointY2 - MIN(pointY1, pointY2)) / _density;
+
     UIBezierPath *path = [UIBezierPath bezierPath];
     [path moveToPoint:CGPointMake(startPointX, startPointY)];
     [path addLineToPoint:CGPointMake(endPointX, endPointY)];
