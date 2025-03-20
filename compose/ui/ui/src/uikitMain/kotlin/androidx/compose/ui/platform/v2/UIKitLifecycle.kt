@@ -17,6 +17,7 @@ import platform.Foundation.NSLog
 private class UIKitLifecycleRegistry(provider: LifecycleOwner) : LifecycleRegistry(provider) {
 
     private var isDisposed = false
+    private val observerSet = HashSet<LifecycleObserver>()
 
     override fun handleLifecycleEvent(event: Event) {
         if (event == Lifecycle.Event.ON_DESTROY) {
@@ -26,10 +27,22 @@ private class UIKitLifecycleRegistry(provider: LifecycleOwner) : LifecycleRegist
     }
     override fun addObserver(observer: LifecycleObserver) {
         if (!isDisposed) {
-            super.addObserver(observer)
+            if (observerSet.add(observer)) {
+                // Adding the same observer again will RESET its state to INITIALIZED.
+                // Thus causing the 'kotlin.IllegalStateException no event down from INITIALIZED'
+                // with a following ON_DESTROY event.
+                super.addObserver(observer)
+            } else {
+                NSLog("[UIKitLifecycleRegistry] addObserver called with duplicated observer: $observer")
+            }
         } else {
             NSLog("[UIKitLifecycleRegistry] addObserver after ON_DESTROY is a bad case")
         }
+    }
+
+    override fun removeObserver(observer: LifecycleObserver) {
+        super.removeObserver(observer)
+        observerSet.remove(observer)
     }
 }
 
