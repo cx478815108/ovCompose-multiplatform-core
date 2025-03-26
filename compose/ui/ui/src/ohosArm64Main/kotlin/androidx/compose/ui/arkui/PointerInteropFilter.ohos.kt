@@ -26,6 +26,7 @@ import androidx.compose.ui.input.pointer.PointerInputFilter
 import androidx.compose.ui.input.pointer.PointerInputModifier
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
+import androidx.compose.ui.interop.arkc.InteropWrapper
 import androidx.compose.ui.platform.debugInspectorInfo
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.util.fastAll
@@ -115,6 +116,23 @@ internal fun Modifier.pointerInteropPlaceholderFilter(view: ArkUIViewContainer):
     val filter = PointerInteropFilter()
 
     filter.onTouchEvent = PointerInteropPlaceholderDispatcher
+
+    val requestDisallowInterceptTouchEvent = RequestDisallowInterceptTouchEvent()
+    filter.requestDisallowInterceptTouchEvent = requestDisallowInterceptTouchEvent
+    view.onRequestDisallowInterceptTouchEvent = requestDisallowInterceptTouchEvent
+    return this.then(filter)
+}
+
+@ExperimentalComposeUiApi
+internal fun Modifier.pointerInteropPlaceholderFilter(view: InteropWrapper): Modifier {
+    val filter = PointerInteropFilter()
+    filter.onTouchEvent = {
+        when (it.type) {
+            TouchEvent.ACTION_DOWN -> view.enabled = true
+            TouchEvent.ACTION_UP -> view.enabled = false
+        }
+        PointerInteropPlaceholderDispatcher(it)
+    }
 
     val requestDisallowInterceptTouchEvent = RequestDisallowInterceptTouchEvent()
     filter.requestDisallowInterceptTouchEvent = requestDisallowInterceptTouchEvent

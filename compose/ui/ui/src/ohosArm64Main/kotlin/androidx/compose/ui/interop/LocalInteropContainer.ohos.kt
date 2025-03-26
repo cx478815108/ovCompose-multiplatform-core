@@ -18,6 +18,11 @@ package androidx.compose.ui.interop
 
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.arkui.ArkUIRootView
+import androidx.compose.ui.interop.arkc.ArkUINativeInteropContainer
+
+val LocalArkUINativeInteropContainer = staticCompositionLocalOf<ArkUINativeInteropContainer> {
+    error("CompositionLocal ArkUI Native InteropContainer not provided")
+}
 
 val LocalInteropContainer = staticCompositionLocalOf<ArkUIRootView> {
     error("CompositionLocal LayerContainer not provided")
