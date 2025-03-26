@@ -20,12 +20,12 @@ import androidx.compose.runtime.Composition
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalContext
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReusableComposition
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.extention.DelicateComposeApi
+import androidx.compose.ui.extention.GlobalContentScope
 import androidx.compose.ui.node.LayoutNode
-import androidx.compose.ui.node.Owner
 import androidx.compose.ui.node.RootNodeOwner
 
 /**
@@ -37,7 +37,7 @@ import androidx.compose.ui.node.RootNodeOwner
  * Can be backed by `mutableStateOf` to dynamically change top-level locals.
  * @param content A `@Composable` function declaring the UI contents
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, DelicateComposeApi::class)
 internal fun RootNodeOwner.setContent(
     parent: CompositionContext,
     getCompositionLocalContext: () -> CompositionLocalContext? = { null },
@@ -49,7 +49,9 @@ internal fun RootNodeOwner.setContent(
             ProvideCommonCompositionLocals(
                 owner = owner,
                 uriHandler = remember { PlatformUriHandler() },
-                content = content
+                // region Tencent Code
+                content = { GlobalContentScope.content(content) }
+                // endregion
             )
         }
     }
