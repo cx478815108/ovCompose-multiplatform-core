@@ -123,11 +123,11 @@ def configureCInterop(target, isDevice, architecture) {
     }
 
     target.binaries.all {
-        freeCompilerArgs += compilerArgs
+        freeCompilerArgs += xcodeConfiguration == "Debug" ? [] : compilerArgs
     }
     target.compilations.all {
         kotlinOptions {
-            freeCompilerArgs += compilerArgs
+            freeCompilerArgs += xcodeConfiguration == "Debug" ? [] : compilerArgs
         }
     }
 }
