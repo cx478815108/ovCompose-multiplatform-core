@@ -129,7 +129,7 @@ internal fun Modifier.pointerInteropPlaceholderFilter(view: InteropWrapper): Mod
     filter.onTouchEvent = {
         when (it.type) {
             TouchEvent.ACTION_DOWN -> view.enabled = true
-            TouchEvent.ACTION_UP -> view.enabled = false
+            TouchEvent.ACTION_UP, TouchEvent.ACTION_CANCEL -> view.enabled = false
         }
         PointerInteropPlaceholderDispatcher(it)
     }
