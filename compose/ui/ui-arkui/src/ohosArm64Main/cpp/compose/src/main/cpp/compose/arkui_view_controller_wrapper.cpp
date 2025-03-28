@@ -67,6 +67,19 @@ static napi_value InitUIContext(napi_env env, napi_callback_info info) {
     return nullptr;
 }
 
+static napi_value InitMessenger(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value args[1] = {nullptr};
+    napi_value thisArg = nullptr;
+    napi_get_cb_info(env, info, &argc, args, &thisArg, nullptr);
+
+    void *controller = nullptr;
+    napi_unwrap(env, thisArg, &controller);
+    ArkUIViewController *typedController = reinterpret_cast<ArkUIViewController *>(controller);
+    ArkUIViewController_setMessenger(typedController, args[0]);
+    return nullptr;
+}
+
 static napi_value AboutToAppear(napi_env env, napi_callback_info info) {
     size_t argc = 0;
     napi_value thisArg = nullptr;
@@ -208,6 +221,38 @@ static napi_value CancelSyncRefresh(napi_env env, napi_callback_info info) {
     return nullptr;
 }
 
+static napi_value SendMessage(napi_env env, napi_callback_info info) {
+    size_t argc = 2;
+    napi_value args[2] = {nullptr, nullptr};
+    napi_value thisArg = nullptr;
+    napi_get_cb_info(env, info, &argc, args, &thisArg, nullptr);
+
+    char typeString[OH_XCOMPONENT_ID_BUFFER_LEN_MAX] = {0};
+    size_t typeSize = 0;
+    napi_get_value_string_utf8(env, args[0], typeString, OH_XCOMPONENT_ID_BUFFER_LEN_MAX, &typeSize);
+    std::string type(typeString);
+
+    char messageString[OH_XCOMPONENT_ID_BUFFER_LEN_MAX] = {0};
+    size_t messageSize = 0;
+    napi_get_value_string_utf8(env, args[1], messageString, OH_XCOMPONENT_ID_BUFFER_LEN_MAX, &messageSize);
+    std::string message(messageString);
+
+    void *controller = nullptr;
+    napi_unwrap(env, thisArg, &controller);
+    ArkUIViewController *typedController = reinterpret_cast<ArkUIViewController *>(controller);
+
+    auto response = ArkUIViewController_sendMessage(typedController, type, message);
+
+    napi_value result = nullptr;
+
+    if (response == nullptr) {
+        napi_get_null(env, &result);
+    } else {
+        napi_create_string_utf8(env, response, NAPI_AUTO_LENGTH, &result);
+    }
+    return result;
+}
+
 
 static void bindFunction(napi_env env, napi_value object, const char *functionName, napi_callback functionCallback) {
     napi_value functionValue = nullptr;
@@ -223,6 +268,7 @@ napi_value Wrapped(napi_env env, void *nativeController) {
     bindFunction(env, result, "init", Init);
     bindFunction(env, result, "initContext", InitContext);
     bindFunction(env, result, "initUIContext", InitUIContext);
+    bindFunction(env, result, "initMessenger", InitMessenger);
     bindFunction(env, result, "aboutToAppear", AboutToAppear);
     bindFunction(env, result, "aboutToDisappear", AboutToDisappear);
     bindFunction(env, result, "onPageShow", OnPageShow);
@@ -233,6 +279,7 @@ napi_value Wrapped(napi_env env, void *nativeController) {
     bindFunction(env, result, "onKeyboardHide", KeyboardWillHide);
     bindFunction(env, result, "requestSyncRefresh", RequestSyncRefresh);
     bindFunction(env, result, "cancelSyncRefresh", CancelSyncRefresh);
+    bindFunction(env, result, "sendMessage", SendMessage);
     return result;
 }
 } // namespace androidx::compose::ui::arkui::utils::ArkUIViewControllerWrapper

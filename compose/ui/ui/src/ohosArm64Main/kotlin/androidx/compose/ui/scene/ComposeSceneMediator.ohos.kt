@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.arkui.InternalArkUIViewController
 import androidx.compose.ui.arkui.TouchEvent
@@ -15,10 +17,20 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.interop.ArkUIInteropContext
 import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.napi.JsEnv
+import androidx.compose.ui.platform.LocalKeyboardAvoidFocusOffset
+import androidx.compose.ui.platform.LocalKeyboardOverlapHeight
+import androidx.compose.ui.platform.PlatformClipboardProxy
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformContextImpl
+import androidx.compose.ui.platform.PlatformSizeChangeDispatcher
+import androidx.compose.ui.platform.PlatformTextToolbar
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.textinput.KeyboardVisibilityListenerImpl
+import androidx.compose.ui.platform.textinput.TextInputService
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.window.ComposeArkUIViewControllerConfiguration
 import kotlin.coroutines.CoroutineContext
@@ -39,14 +51,18 @@ internal class ComposeSceneMediator(
         coroutineContext: CoroutineContext
     ) -> ComposeScene
 ) {
+    private val keyboardOverlapHeightState: MutableState<Dp> = mutableStateOf(0.dp)
+    private val keyboardAvoidFocusOffsetState: MutableState<Dp> = mutableStateOf(0.dp)
+
     private var dispose = false
     private var sizeChange = false
 
-    @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
     private val platformContext: PlatformContext by lazy {
         PlatformContextImpl(
             windowContext.windowInfo,
-            configuration.internalGetDensity
+            TextInputService(),
+            PlatformTextToolbar(controller.messenger, PlatformClipboardProxy(controller.messenger)),
+            densityProvider = { scene.density }
         )
     }
 
@@ -62,9 +78,22 @@ internal class ComposeSceneMediator(
         ComposeSceneRender(onDraw = scene::render)
     }
 
-    @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
+    private val keyboardVisibilityListener by lazy {
+        KeyboardVisibilityListenerImpl(
+            density = { scene.density },
+            keyboardOverlapHeightState = keyboardOverlapHeightState,
+            keyboardAvoidFocusOffsetState = keyboardAvoidFocusOffsetState,
+            sceneMediatorProvider = { this },
+            focusManagerProvider = { scene.focusManager },
+        )
+    }
+
+    private val sizeChangeDispatcher by lazy {
+        PlatformSizeChangeDispatcher(controller.messenger)
+    }
+
     fun setSize(width: Int, height: Int) {
-        scene.density = configuration.internalGetDensity()
+        scene.density = Density(controller.density)
         val bounds = scene.boundsInWindow
         if (bounds?.width != width || bounds.height != height) {
             scene.boundsInWindow = IntRect(0, 0, width, height)
@@ -82,6 +111,14 @@ internal class ComposeSceneMediator(
         render.draw(targetTimestamp)
         // processInteropActions needs to be placed behind render.draw() to avoid drawing out of sync problems
         processInteropActions()
+    }
+
+    fun keyboardWillShow(keyboardHeight: Float) {
+        keyboardVisibilityListener.keyboardWillShow(keyboardHeight)
+    }
+
+    fun keyboardWillHide() {
+        keyboardVisibilityListener.keyboardWillHide()
     }
 
     fun dispose() {
@@ -102,6 +139,7 @@ internal class ComposeSceneMediator(
     private fun notifySizeChange(id: String) {
         if (sizeChange) {
             sizeChange = false
+            sizeChangeDispatcher.onComposeSizeChange(id, render.width, render.height)
         }
     }
 
@@ -121,7 +159,7 @@ internal class ComposeSceneMediator(
         val eventType = event.pointerEventType
         suppressGCIfNeed(eventType)
 
-        val changedPointers = event.getChangedPointers(configuration.internalGetDensity().density)
+        val changedPointers = event.getChangedPointers(scene.density.density)
         if (changedPointers.isEmpty()) return false
 
         // remove the inactive touches.
@@ -161,7 +199,11 @@ internal class ComposeSceneMediator(
 
     @Composable
     private fun ProvideComposeSceneMediatorCompositionLocals(content: @Composable () -> Unit) {
-        CompositionLocalProvider(content = content)
+        CompositionLocalProvider(
+            LocalKeyboardOverlapHeight provides keyboardOverlapHeightState.value,
+            LocalKeyboardAvoidFocusOffset provides keyboardAvoidFocusOffsetState.value,
+            content = content
+        )
     }
 
     fun getViewHeight() = scene.boundsInWindow?.height ?: 0

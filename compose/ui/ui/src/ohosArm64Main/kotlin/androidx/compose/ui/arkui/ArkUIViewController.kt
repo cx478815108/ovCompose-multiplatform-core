@@ -6,14 +6,17 @@ import androidx.annotation.CallSuper
 import androidx.annotation.MainThread
 import androidx.compose.ui.annotation.InternalComposeApi
 import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcher
-import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcherImpl
 import androidx.compose.ui.arkui.backhandler.OnBackPressedDispatcherOwner
+import androidx.compose.ui.arkui.backhandler.PlatformOnBackPressedDispatcher
+import androidx.compose.ui.arkui.density.DensityManager
 import androidx.compose.ui.arkui.extra.DefaultExtraStorage
 import androidx.compose.ui.arkui.extra.ExtraStorage
 import androidx.compose.ui.arkui.extra.ExtraStorageOwner
+import androidx.compose.ui.arkui.messenger.MessengerImpl
+import androidx.compose.ui.arkui.messenger.MessengerOwner
+import androidx.compose.ui.arkui.messenger.RemoteMessengerImpl
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
-import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_holder_c_init
 import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.napi.DisposableRef
 import androidx.compose.ui.napi.JsEnv
@@ -68,7 +71,8 @@ sealed interface ArkUIViewController : LifecycleOwner, OnBackPressedDispatcherOw
 /**
  * InternalArkUIViewController，负责桥接 Compose 与鸿蒙 ArkUI 间的交互逻辑，这些 API 被设计为内部的，不可被开发者调用
  */
-internal sealed interface InternalArkUIViewController : ArkUIViewController {
+internal sealed interface InternalArkUIViewController : ArkUIViewController, MessengerOwner {
+    val density: Float
     fun aboutToAppear() {}
     fun aboutToDisappear() {}
     fun onPageShow()
@@ -107,6 +111,7 @@ internal abstract class BasicArkUIViewController(
     private var syncInvalid = false
     private var syncRefreshId = 0
     private val syncRefreshList = ArrayList<Int>()
+    private val densityManager by lazy { DensityManager(this) }
 
     internal var id: String = ""
     internal var env: napi_env? = null
@@ -141,14 +146,14 @@ internal abstract class BasicArkUIViewController(
 
     override val lifecycle: Lifecycle get() = lifecycleRegistry
 
-    override val onBackPressedDispatcher: OnBackPressedDispatcher = OnBackPressedDispatcherImpl(
-        fallback = {
-            // 调用 ArkTS 的方法做兜底实现
-            false
-        }
-    )
+    override val onBackPressedDispatcher: OnBackPressedDispatcher by lazy { PlatformOnBackPressedDispatcher(this) }
+
+    override val messenger: MessengerImpl = MessengerImpl()
 
     override val extras: ExtraStorage by lazy { DefaultExtraStorage() }
+
+    override val density: Float
+        get() = densityManager.getDensity()
 
     override fun invalidate() {
         invalid = true
@@ -303,6 +308,16 @@ fun _ArkUIViewController_setUIContext(controllerRef: COpaquePointer, uiContext: 
 }
 
 @InternalComposeApi
+fun _ArkUIViewController_setMessenger(controllerRef: COpaquePointer, messenger: napi_value) {
+    controllerRef.getController()?.messenger?.bind(RemoteMessengerImpl(messenger))
+}
+
+@InternalComposeApi
+fun _ArkUIViewController_sendMessage(controllerRef: COpaquePointer, type: String, message: String): String? {
+    return controllerRef.getController()?.messenger?.handle(type, message)
+}
+
+@InternalComposeApi
 fun _ArkUIViewController_setXComponentRender(controllerRef: COpaquePointer, render: COpaquePointer) {
     controllerRef.getController()?.render = render
 }
@@ -444,11 +459,6 @@ fun _ArkUIViewController_onFinalize(controllerRef: COpaquePointer) {
     controllerRef.getController()?.onFinalize()
     // 取消 StableRef 对 DisposableRef 的引用
     controllerRef.asStableRef<DisposableRef<BasicArkUIViewController>>().dispose()
-}
-
-@InternalComposeApi
-fun _InitXComponent(env: napi_env, exports: napi_value) {
-    androidx_compose_ui_arkui_utils_xcomponent_holder_c_init(env, exports)
 }
 
 // 创建一个 Stable<DisposableRef<BasicArkUIViewController>> 的不透明指针

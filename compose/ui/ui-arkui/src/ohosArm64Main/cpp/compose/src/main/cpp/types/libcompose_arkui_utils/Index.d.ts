@@ -1,3 +1,4 @@
+// TODO: Gavin 2025/3/13 naming ArkUIViewController
 export declare interface ArkViewController {
   init(id: string, backRootView: any /*ArkUIRootView*/, foreRootView: any /*ArkUIRootView*/, touchableRootView: any /*ArkUIRootView*/): void
 
@@ -24,4 +25,12 @@ export declare interface ArkViewController {
   requestSyncRefresh(): number
 
   cancelSyncRefresh(refreshId: number)
+}
+
+export declare interface InternalArkUIViewController extends ArkViewController {
+  /* 注入 ArkUI 侧的 Messenger, 给 Compose 侧调用 */
+  initMessenger(messenger: /*Messenger*/ any)
+
+  /* 向 Kotlin 发送消息 */
+  sendMessage(type: string, message: string): string | null
 }

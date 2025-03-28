@@ -1,5 +1,6 @@
 package androidx.compose.ui.platform
 
+import androidx.compose.ui.text.input.PlatformTextInputService
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
@@ -11,6 +12,8 @@ import androidx.compose.ui.unit.dp
  */
 internal class PlatformContextImpl(
     override val windowInfo: WindowInfo,
+    override val textInputService: PlatformTextInputService,
+    override val textToolbar: TextToolbar,
     densityProvider: () -> Density,
 ) : PlatformContext by PlatformContext.Empty {
 

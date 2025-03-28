@@ -1,33 +1,41 @@
 // TODO: Gavin 2024/12/6 依赖 knoi
 // import { registerSingleServiceProvider } from 'knoi';
-import { HashMap } from '@kit.ArkTS'
+import { Messenger } from './messenger/Messenger';
 
 
 export class ComposeSizeProxy {
-  private sizeCache = new HashMap<string, Size>()
-  private listeners = new HashMap<string, (width: number, height: number) => void>()
+  private sizeCache: Size = { width: 0, height: 0 }
+  private listener: ((width: number, height: number) => void) | null = null
 
-  constructor() {
-    // TODO: Gavin 2024/12/6 依赖 knoi
-    // registerSingleServiceProvider("IComposeSizeService", this)
+  constructor(messenger: Messenger) {
+    messenger.onReceive("compose.ui.ComposeSizeChange", (message) => this.onComposeSizeChange(message))
   }
 
-  public onComposeSizeChange(id: string, width: number, height: number) {
-    this.sizeCache.set(id, { width: width, height: height })
-    this.listeners.get(id)?.(width, height)
+  private onComposeSizeChange(message: string): string {
+    let parts = message.split('#');
+    if (parts.length === 2) {
+      const width = parseInt(parts[0], 10);
+      const height = parseInt(parts[1], 10);
+
+      this.sizeCache = { width: width, height: height }
+      this.listener?.(width, height)
+      console.log("ComposeSizeProxy", "onComposeSizeChange width ", width, "height:", height)
+
+    } else {
+      console.error("Invalid input string format");
+    }
+    return ""
   }
 
-  public registerSizeChange(id: string, callback: (width: number, height: number) => void) {
-    this.listeners.set(id, callback)
+  public registerSizeChange(callback: (width: number, height: number) => void) {
+    this.listener = callback
   }
 
-  public unregisterSizeChange(id: string) {
-    this.listeners.remove(id)
+  public unregisterSizeChange() {
+    this.listener = null
   }
 
-  public getComposeSize(id: string): Size {
-    return this.sizeCache.get(id) || { width: 0, height: 0 }
+  public getComposeSize(): Size {
+    return this.sizeCache
   }
 }
-
-export default new ComposeSizeProxy()

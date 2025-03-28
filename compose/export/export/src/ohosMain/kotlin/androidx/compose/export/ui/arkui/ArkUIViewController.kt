@@ -26,9 +26,11 @@ import androidx.compose.ui.arkui._ArkUIViewController_onSurfaceDestroyed
 import androidx.compose.ui.arkui._ArkUIViewController_onSurfaceHide
 import androidx.compose.ui.arkui._ArkUIViewController_onSurfaceShow
 import androidx.compose.ui.arkui._ArkUIViewController_requestSyncRefresh
+import androidx.compose.ui.arkui._ArkUIViewController_sendMessage
 import androidx.compose.ui.arkui._ArkUIViewController_setContext
 import androidx.compose.ui.arkui._ArkUIViewController_setEnv
 import androidx.compose.ui.arkui._ArkUIViewController_setId
+import androidx.compose.ui.arkui._ArkUIViewController_setMessenger
 import androidx.compose.ui.arkui._ArkUIViewController_setRootView
 import androidx.compose.ui.arkui._ArkUIViewController_setUIContext
 import androidx.compose.ui.arkui._ArkUIViewController_setXComponentRender
@@ -60,6 +62,16 @@ fun _Export_ArkUIViewController_setContext(controllerRef: COpaquePointer, contex
 @CName("androidx_compose_ui_arkui_ArkUIViewController_setUIContext")
 fun _Export_ArkUIViewController_setUIContext(controllerRef: COpaquePointer, uiContext: napi_value) =
     _ArkUIViewController_setUIContext(controllerRef, uiContext)
+
+@InternalExportApi
+@CName("androidx_compose_ui_arkui_ArkUIViewController_setMessenger")
+fun _Export_ArkUIViewController_setMessenger(controllerRef: COpaquePointer, messenger: napi_value) =
+    _ArkUIViewController_setMessenger(controllerRef, messenger)
+
+@InternalExportApi
+@CName("androidx_compose_ui_arkui_ArkUIViewController_sendMessage")
+fun _Export_ArkUIViewController_sendMessage(controllerRef: COpaquePointer, type: String, message: String): String? =
+    _ArkUIViewController_sendMessage(controllerRef, type, message)
 
 @InternalExportApi
 @CName("androidx_compose_ui_arkui_ArkUIViewController_setXComponentRender")

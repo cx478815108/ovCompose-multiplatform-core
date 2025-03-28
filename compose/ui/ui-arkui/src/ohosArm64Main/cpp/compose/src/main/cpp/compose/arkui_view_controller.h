@@ -13,6 +13,7 @@ std::string ArkUIViewController_getId(ArkUIViewController *controller);
 void ArkUIViewController_setEnv(ArkUIViewController *controller, napi_env env);
 void ArkUIViewController_setContext(ArkUIViewController *controller, napi_value context);
 void ArkUIViewController_setUIContext(ArkUIViewController *controller, napi_value context);
+void ArkUIViewController_setMessenger(ArkUIViewController *controller, napi_value messenger);
 void ArkUIViewController_setXComponentRender(ArkUIViewController *controller, void *render);
 void *ArkUIViewController_getXComponentRender(ArkUIViewController *controller);
 void ArkUIViewController_setRootView(ArkUIViewController *controller, napi_value backRootView, napi_value foreRootView, napi_value touchableRootView);
@@ -36,6 +37,7 @@ void ArkUIViewController_keyboardWillShow(ArkUIViewController *controller, doubl
 void ArkUIViewController_keyboardWillHide(ArkUIViewController *controller);
 int ArkUIViewController_requestSyncRefresh(ArkUIViewController *controller);
 void ArkUIViewController_cancelSyncRefresh(ArkUIViewController *controller, uint64_t refreshId);
+const char *ArkUIViewController_sendMessage(ArkUIViewController *controller, const std::string &type, const std::string &message);
 void ArkUIViewController_onFinalize(ArkUIViewController *controller);
 } // namespace androidx::compose::ui::arkui::utils
 #endif

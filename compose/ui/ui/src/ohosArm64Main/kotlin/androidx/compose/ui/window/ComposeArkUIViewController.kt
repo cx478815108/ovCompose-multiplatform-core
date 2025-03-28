@@ -3,7 +3,10 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.arkui.ArkUIViewController
 import androidx.compose.ui.arkui.createControllerRef
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_wrapped
 import kotlinx.cinterop.COpaquePointer
+import platform.ohos.napi_env
+import platform.ohos.napi_value
 
 /**
  * 创建一个包含 Compose UI 组件的 ComposeArkUIViewController，用于将 Compose UI 接入鸿蒙 ArkUI 视图体系
@@ -29,3 +32,8 @@ fun ComposeArkUIViewController(
     configuration = ComposeArkUIViewControllerConfiguration().apply(configure),
     content = content
 ).createControllerRef()
+
+// TODO: Gavin 2025/3/14 直接把 wrapped 包装到 ComposeArkUIViewController 函数内
+fun ComposeArkUIViewControllerWrapped(env: napi_env, controller: COpaquePointer): napi_value {
+    return androidx_compose_ui_arkui_utils_wrapped(env, controller) as napi_value
+}

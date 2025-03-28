@@ -50,6 +50,13 @@ void ArkUIViewController_setUIContext(ArkUIViewController *controller, napi_valu
     androidx_compose_ui_arkui_ArkUIViewController_setUIContext(controller, uiContext);
 }
 
+void ArkUIViewController_setMessenger(ArkUIViewController *controller, napi_value messenger) {
+    if (controller == nullptr || messenger == nullptr) {
+        LOGE("ArkUIViewController_setUIContext: controller or context is null");
+        return;
+    }
+    androidx_compose_ui_arkui_ArkUIViewController_setMessenger(controller, messenger);
+}
 
 void ArkUIViewController_setXComponentRender(ArkUIViewController *controller, void *render) {
     if (controller == nullptr) {
@@ -253,6 +260,10 @@ void ArkUIViewController_cancelSyncRefresh(ArkUIViewController *controller, uint
         return;
     }
     androidx_compose_ui_arkui_ArkUIViewController_cancelSyncRefresh(controller, refreshId);
+}
+
+const char *ArkUIViewController_sendMessage(ArkUIViewController *controller, const std::string &type, const std::string &message) {
+    return androidx_compose_ui_arkui_ArkUIViewController_sendMessage(controller, type.c_str(), message.c_str());
 }
 
 void ArkUIViewController_onFinalize(ArkUIViewController *controller) {

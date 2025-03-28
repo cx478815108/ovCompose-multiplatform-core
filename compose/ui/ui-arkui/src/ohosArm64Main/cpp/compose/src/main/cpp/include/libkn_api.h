@@ -240,12 +240,15 @@ extern void androidx_compose_ui_arkui_ArkUIViewController_onSurfaceDestroyed(voi
 extern void androidx_compose_ui_arkui_ArkUIViewController_onSurfaceHide(void* controllerRef);
 extern void androidx_compose_ui_arkui_ArkUIViewController_onSurfaceShow(void* controllerRef);
 extern libkn_KInt androidx_compose_ui_arkui_ArkUIViewController_requestSyncRefresh(void* controllerRef);
+extern const char* androidx_compose_ui_arkui_ArkUIViewController_sendMessage(void* controllerRef, const char* type, const char* message);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setContext(void* controllerRef, void* context);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setEnv(void* controllerRef, void* env);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setId(void* controllerRef, const char* id);
+extern void androidx_compose_ui_arkui_ArkUIViewController_setMessenger(void* controllerRef, void* messenger);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setRootView(void* controllerRef, void* backRootView, void* foreRootView, void* touchableRootView);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setUIContext(void* controllerRef, void* uiContext);
 extern void androidx_compose_ui_arkui_ArkUIViewController_setXComponentRender(void* controllerRef, void* render);
+extern void androidx_compose_ui_arkui_init(void* env, void* exports);
 extern void androidx_compose_ui_arkui_ArkViewController_aboutToAppear(void* controllerPtr);
 extern void androidx_compose_ui_arkui_ArkViewController_aboutToDisappear(void* controllerPtr);
 extern void androidx_compose_ui_arkui_ArkViewController_dispatchHoverEvent(void* controllerPtr);
@@ -284,6 +287,7 @@ extern libkn_KBoolean ComposeControllerSendPointerEvent(void* controllerPtr, voi
 extern void ComposeControllerSetLogEnabled(libkn_KBoolean isEnabled);
 extern void ComposeControllerSetSize(void* controllerPtr, libkn_KInt componentWidth, libkn_KInt componentHeight);
 extern void* createExamplesArkUIViewController(void* env);
+extern void* createExamplesArkUIViewControllerWrapped(void* env);
 
 typedef struct {
   /* Service functions. */
@@ -347,12 +351,15 @@ typedef struct {
                 void (*_Export_ArkUIViewController_onSurfaceHide)(void* controllerRef);
                 void (*_Export_ArkUIViewController_onSurfaceShow)(void* controllerRef);
                 libkn_KInt (*_Export_ArkUIViewController_requestSyncRefresh)(void* controllerRef);
+                const char* (*_Export_ArkUIViewController_sendMessage)(void* controllerRef, const char* type, const char* message);
                 void (*_Export_ArkUIViewController_setContext)(void* controllerRef, void* context);
                 void (*_Export_ArkUIViewController_setEnv)(void* controllerRef, void* env);
                 void (*_Export_ArkUIViewController_setId)(void* controllerRef, const char* id);
+                void (*_Export_ArkUIViewController_setMessenger)(void* controllerRef, void* messenger);
                 void (*_Export_ArkUIViewController_setRootView)(void* controllerRef, void* backRootView, void* foreRootView, void* touchableRootView);
                 void (*_Export_ArkUIViewController_setUIContext)(void* controllerRef, void* uiContext);
                 void (*_Export_ArkUIViewController_setXComponentRender)(void* controllerRef, void* render);
+                void (*_Export_ArkUIViewInitializer_init)(void* env, void* exports);
               } arkui;
             } ui;
           } export_;
@@ -794,6 +801,7 @@ typedef struct {
       } com;
       const char* (*toFixed)(libkn_KDouble thiz, libkn_KInt digits);
       void* (*createExamplesArkUIViewController_)(void* env);
+      void* (*createExamplesArkUIViewControllerWrapped_)(void* env);
     } root;
   } kotlin;
 } libkn_ExportedSymbols;

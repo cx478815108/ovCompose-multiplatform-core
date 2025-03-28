@@ -17,6 +17,8 @@
 package androidx.compose.ui.arkui.backhandler
 
 import androidx.annotation.MainThread
+import androidx.compose.ui.arkui.messenger.MessengerOwner
+import androidx.compose.ui.arkui.messenger.send
 import androidx.compose.ui.util.fastForEachReversed
 
 
@@ -87,9 +89,9 @@ interface OnBackPressedDispatcher {
     fun addOnBackPressedCallback(callback: () -> Boolean): Cancel
 }
 
-internal class OnBackPressedDispatcherImpl(
-    private val fallback: (() -> Boolean)?
-) : OnBackPressedDispatcher {
+internal class PlatformOnBackPressedDispatcher(
+    messenger: MessengerOwner
+) : OnBackPressedDispatcher, MessengerOwner by messenger {
 
     private val callbacks: MutableList<() -> Boolean> = ArrayList(INITIAL_CAPACITY)
 
@@ -98,7 +100,7 @@ internal class OnBackPressedDispatcherImpl(
         callbacks.toList().fastForEachReversed { callback ->
             if (callback()) return true
         }
-        return fallback?.invoke() ?: false
+        return onBackPressedFallback()
     }
 
     override fun addOnBackPressedCallback(callback: () -> Boolean): Cancel {
@@ -106,7 +108,12 @@ internal class OnBackPressedDispatcherImpl(
         return { callbacks.remove(callback) }
     }
 
+    private fun onBackPressedFallback(): Boolean {
+        return messenger.send(SEND_ON_BACK_PRESSED) == "true"
+    }
+
     companion object {
         private const val INITIAL_CAPACITY = 2
+        private const val SEND_ON_BACK_PRESSED = "compose.ui.BackHandler:onBackPressed"
     }
 }

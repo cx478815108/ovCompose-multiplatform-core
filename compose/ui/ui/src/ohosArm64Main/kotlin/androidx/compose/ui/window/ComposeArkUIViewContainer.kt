@@ -107,6 +107,14 @@ internal class ComposeArkUIViewContainer(
         return true
     }
 
+    override fun keyboardWillShow(keyboardHeight: Float) {
+        mediator?.keyboardWillShow(keyboardHeight)
+    }
+
+    override fun keyboardWillHide() {
+        mediator?.keyboardWillHide()
+    }
+
     private fun createMediatorIfNeeded() {
         if (mediator == null && !nativeSurfaceHasBeenDestroyed) {
             mediator = createMediator()
@@ -143,7 +151,7 @@ internal class ComposeArkUIViewContainer(
         coroutineContext: CoroutineContext,
     ): ComposeScene = if (configuration.platformLayers) {
         SingleLayerComposeScene(
-            density = configuration.internalGetDensity(),
+            density = Density(density),
             layoutDirection = layoutDirection,
             coroutineContext = coroutineContext,
             composeSceneContext = ComposeSceneContextImpl(platformContext),
@@ -151,7 +159,7 @@ internal class ComposeArkUIViewContainer(
         )
     } else {
         MultiLayerComposeScene(
-            density = configuration.internalGetDensity(),
+            density = Density(density),
             layoutDirection = layoutDirection,
             coroutineContext = coroutineContext,
             composeSceneContext = ComposeSceneContextImpl(platformContext),
