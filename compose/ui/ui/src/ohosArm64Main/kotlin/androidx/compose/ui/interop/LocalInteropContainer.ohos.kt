@@ -24,6 +24,18 @@ val LocalArkUINativeInteropContainer = staticCompositionLocalOf<ArkUINativeInter
     error("CompositionLocal ArkUI Native InteropContainer not provided")
 }
 
+val LocalBackArkUINativeInteropContainer = staticCompositionLocalOf<ArkUINativeInteropContainer> {
+    error("CompositionLocal Back ArkUI Native InteropContainer not provided")
+}
+
+val LocalForeArkUINativeInteropContainer = staticCompositionLocalOf<ArkUINativeInteropContainer> {
+    error("CompositionLocal Fore ArkUI Native InteropContainer not provided")
+}
+
+val LocalTouchableArkUINativeInteropContainer = staticCompositionLocalOf<ArkUINativeInteropContainer> {
+    error("CompositionLocal Touchable ArkUI Native InteropContainer not provided")
+}
+
 val LocalInteropContainer = staticCompositionLocalOf<ArkUIRootView> {
     error("CompositionLocal LayerContainer not provided")
 }

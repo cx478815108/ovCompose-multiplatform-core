@@ -52,11 +52,13 @@ import platform.arkui.NODE_CLIP_SHAPE
 import platform.arkui.NODE_ENABLED
 import platform.arkui.NODE_HEIGHT
 import platform.arkui.NODE_HEIGHT_PERCENT
+import platform.arkui.NODE_ID
 import platform.arkui.NODE_LAYOUT_RECT
 import platform.arkui.NODE_NEED_LAYOUT
 import platform.arkui.NODE_NEED_MEASURE
 import platform.arkui.NODE_NEED_RENDER
 import platform.arkui.NODE_OFFSET
+import platform.arkui.NODE_UNIQUE_ID
 import platform.arkui.NODE_VISIBILITY
 import platform.arkui.NODE_WIDTH
 import platform.arkui.NODE_WIDTH_PERCENT
@@ -122,6 +124,10 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
     val measureNode get() = requireApi(ArkUI_NativeNodeAPI_1::measureNode)
 
     val layoutNode get() = requireApi(ArkUI_NativeNodeAPI_1::layoutNode)
+
+    val setLayoutPosition get() = requireApi(ArkUI_NativeNodeAPI_1::setLayoutPosition)
+
+    val getLayoutPosition get() = requireApi(ArkUI_NativeNodeAPI_1::getLayoutPosition)
 
     val setMeasuredSize get() = requireApi(ArkUI_NativeNodeAPI_1::setMeasuredSize)
 
@@ -279,6 +285,17 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
         }
 }
 
+internal var ArkUI_NodeHandle.id: String
+    set(value) {
+        KArkUINativeNodeAPI.setAttributeString(this, NODE_ID, value)
+    }
+    get() = KArkUINativeNodeAPI.getAttributeString(this, NODE_ID, "")
+
+internal val ArkUI_NodeHandle.uniqueId: Int
+    get() = KArkUINativeNodeAPI.getAttributeValue(this, NODE_UNIQUE_ID, -1) { value ->
+        value[0].i32
+    }
+
 internal var ArkUI_NodeHandle.enabled: Boolean
     set(value) {
         KArkUINativeNodeAPI.setAttributeValue(this, NODE_ENABLED, 1) { values ->
@@ -416,6 +433,12 @@ internal var ArkUI_NodeHandle.measuredSize: IntSize
         KArkUINativeNodeAPI.setMeasuredSize(this, value.width, value.height)
     }
     get() = KArkUINativeNodeAPI.getMeasuredSize(this).useContents { IntSize(width, height) }
+
+internal var ArkUI_NodeHandle.layoutPosition: IntOffset
+    set(value) {
+        KArkUINativeNodeAPI.setLayoutPosition(this, value.x, value.y)
+    }
+    get() = KArkUINativeNodeAPI.getLayoutPosition(this).useContents { IntOffset(x, y) }
 
 internal var ArkUI_NodeHandle.isVisible: Boolean
     set(value) {

@@ -96,6 +96,8 @@ open class ArkUINativeView private constructor(
 
     override var measuredSize: IntSize by handle::measuredSize
 
+    override var layoutPosition: IntOffset by handle::layoutPosition
+
     override var isVisible: Boolean by handle::isVisible
 
     override var isHidden: Boolean by handle::isHidden
@@ -337,6 +339,8 @@ internal interface ArkUIViewComponent {
     var layoutRect: IntRect
 
     var measuredSize: IntSize
+
+    var layoutPosition: IntOffset
 
     var isVisible: Boolean
 

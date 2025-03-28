@@ -17,8 +17,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.interop.ArkUIInteropViewHierarchyChange
+import androidx.compose.ui.interop.InteropContainer
 import androidx.compose.ui.interop.LocalArkUIInteropContext
-import androidx.compose.ui.interop.LocalArkUINativeInteropContainer
+import androidx.compose.ui.interop.LocalBackArkUINativeInteropContainer
+import androidx.compose.ui.interop.LocalForeArkUINativeInteropContainer
+import androidx.compose.ui.interop.LocalTouchableArkUINativeInteropContainer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.findRootCoordinates
@@ -30,13 +33,13 @@ import platform.arkui.ArkUI_NodeHandle
 private val STUB_CALLBACK_WITH_RECEIVER: Any.() -> Unit = {}
 
 @Composable
-fun ArkUINodeHandle(
+fun ForeArkUINodeHandle(
     factory: () -> ArkUI_NodeHandle,
     modifier: Modifier,
     update: (ArkUI_NodeHandle) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     background: Color = Color.Unspecified,
     onRelease: (ArkUI_NodeHandle) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
-    interactive: Boolean = true,
+    interactive: Boolean = true
 ) {
     ArkUINativeView(
         factory = { ArkUINativeView(factory()) },
@@ -44,7 +47,29 @@ fun ArkUINodeHandle(
         update = { update(it.handle) },
         background = background,
         onRelease = { onRelease(it.handle) },
-        interactive = interactive
+        interactive = interactive,
+        container = InteropContainer.FORE
+    )
+}
+
+@Composable
+fun ArkUINodeHandle(
+    factory: () -> ArkUI_NodeHandle,
+    modifier: Modifier,
+    update: (ArkUI_NodeHandle) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    onRelease: (ArkUI_NodeHandle) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    interactive: Boolean = true,
+    container: InteropContainer = InteropContainer.BACK
+) {
+    ArkUINativeView(
+        factory = { ArkUINativeView(factory()) },
+        modifier = modifier,
+        update = { update(it.handle) },
+        background = background,
+        onRelease = { onRelease(it.handle) },
+        interactive = interactive,
+        container = container
     )
 }
 
@@ -67,8 +92,13 @@ internal fun <T : ArkUINativeView> ArkUINativeView(
     background: Color = Color.Unspecified,
     onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     interactive: Boolean = true,
+    container: InteropContainer = InteropContainer.BACK
 ) {
-    val interopContainer: ArkUINativeInteropContainer = LocalArkUINativeInteropContainer.current
+    val interopContainer: ArkUINativeInteropContainer = when (container) {
+        InteropContainer.BACK -> LocalBackArkUINativeInteropContainer.current
+        InteropContainer.FORE -> LocalForeArkUINativeInteropContainer.current
+        InteropContainer.TOUCHABLE -> LocalTouchableArkUINativeInteropContainer.current
+    }
 
     val embeddedInteropComponent = remember {
         EmbeddedInteropView(interopContainer = interopContainer, onRelease)
@@ -104,8 +134,14 @@ internal fun <T : ArkUINativeView> ArkUINativeView(
                 }
             }
         }
-    }.drawBehind {
-        drawRect(Color.Transparent, blendMode = BlendMode.DstAtop) // draw transparent hole
+    }.let {
+        when (container) {
+            InteropContainer.BACK -> it.drawBehind {
+                // draw transparent hole
+                drawRect(Color.Transparent, blendMode = BlendMode.DstAtop)
+            }
+            InteropContainer.FORE, InteropContainer.TOUCHABLE -> it
+        }
     }.trackArkUINativeInterop(view = embeddedInteropComponent.wrappingView).let {
         if (interactive) {
             it.pointerInteropPlaceholderFilter(embeddedInteropComponent.wrappingView)
@@ -121,9 +157,7 @@ internal fun <T : ArkUINativeView> ArkUINativeView(
     })
 
     DisposableEffect(Unit) {
-        embeddedInteropComponent.component = factory().also {
-            embeddedInteropComponent.wrappingView.insertChildAt(it, 0)
-        }
+        embeddedInteropComponent.component = factory()
 
         embeddedInteropComponent.wrappingView.onRequestReMeasure = {
             layoutKey++
@@ -183,6 +217,7 @@ private abstract class EmbeddedInteropComponent<T : Any>(
     abstract fun removeFromHierarchy()
 
     protected fun addViewToHierarchy(view: ArkUINativeView) {
+        wrappingView.insertChildAt(view, 0)
         interopContainer.addInteropView(wrappingView)
     }
 
