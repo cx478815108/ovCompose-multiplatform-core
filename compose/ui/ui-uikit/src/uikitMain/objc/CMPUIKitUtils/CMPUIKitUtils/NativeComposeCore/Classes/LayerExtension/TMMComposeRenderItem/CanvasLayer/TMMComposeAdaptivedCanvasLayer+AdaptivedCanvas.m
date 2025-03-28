@@ -561,8 +561,8 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
                                    TMMNativeColorFilterLayer * _Nonnull layerForDrawing) {
 
         const CGFloat density = TMMComposeCoreDeviceDensity();
-        const CGRect layerFrame = CGRectMake(translateX / density,
-                                             translateY / density,
+        const CGRect layerFrame = CGRectMake((translateX + dstOffsetX) / density,
+                                             (translateY + dstOffsetY) / density,
                                              dstSizeWidth / density,
                                              dstSizeHeight / density);
         CALayerContentsGravity gravity = kCAGravityResize;
@@ -668,9 +668,6 @@ CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat translateX, 
 
 - (void)finishDraw {
     TMMPictureRecorderFinishRecording(self.pictureRecorder, self);
-    if ([self.delegate respondsToSelector:@selector(layerDidFinishDraw)]) {
-        [(TMMComposeAdaptivedCanvasView *)self.delegate layerDidFinishDraw];
-    }
 }
 
 - (void)restore {

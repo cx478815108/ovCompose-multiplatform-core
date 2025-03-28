@@ -1,13 +1,13 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.runtime.ComposeTabService
-import androidx.compose.ui.graphics.asCGImage
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
@@ -15,12 +15,15 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.RenderEffect
+import androidx.compose.ui.graphics.UikitImageBitmap
 import androidx.compose.ui.graphics.Vertices
+import androidx.compose.ui.graphics.asCGImage
 import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.graphics.skBitmapPtr
-import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
+import androidx.compose.ui.uikit.utils.ITMMCanvasViewProxyProtocol
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyDequeFromReusePool
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyEnqueToReusePool
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyV2
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
 import androidx.compose.ui.uikit.utils.TMMNativeComposeHasTextImageCache
 import androidx.compose.ui.uikit.utils.TMMNativeDrawClipOp
@@ -41,16 +44,24 @@ private inline fun CornerRadius.greaterThen(rhs: CornerRadius): Boolean {
     return x > rhs.x && y > rhs.y
 }
 
+/**
+ * 从[canvas]中获取绘制的[UikitImageBitmap]
+ */
+fun getImageBitmapFromCanvas(canvas: Canvas?): ImageBitmap? {
+    if (canvas is AdaptiveCanvas) {
+        return UikitImageBitmap(canvas.viewProxy.getCGImage())
+    }
+    return null
+}
+
 private const val DEBUG = false
 
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
 internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNativeCanvas {
 
-    val viewProxy: TMMCanvasViewProxy =
-        if (ComposeTabService.viewProxyReuseEnable) TMMCanvasViewProxyDequeFromReusePool(
-            nativeReusePool
-        ) else TMMCanvasViewProxy()
+    val viewProxy: ITMMCanvasViewProxyProtocol = TMMCanvasViewProxyV2()
+
     private val nativePaint = viewProxy.paint()
 
     override fun save() {
@@ -503,8 +514,8 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
 
     fun destroy() {
         viewProxy.removeFromSuperView()
-        if (ComposeTabService.viewProxyReuseEnable) {
-            TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
-        }
+//        if (ComposeTabService.viewProxyReuseEnable) {
+//            TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
+//        }
     }
 }

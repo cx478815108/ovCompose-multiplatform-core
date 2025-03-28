@@ -25,22 +25,20 @@ import platform.CoreGraphics.CGImageGetBitmapInfo
 import platform.CoreGraphics.CGImageGetBitsPerComponent
 import platform.CoreGraphics.CGImageGetBitsPerPixel
 import platform.CoreGraphics.CGImageGetColorSpace
+import platform.CoreGraphics.CGImageGetHeight
+import platform.CoreGraphics.CGImageGetWidth
 import platform.CoreGraphics.CGImageRef
 import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
 import platform.UIKit.UIImage
 
-class UikitImageBitmap(internal val uiImage: UIImage) : ImageBitmap {
+class UikitImageBitmap(val uiImage: UIImage) : ImageBitmap {
 
     override val width: Int
-        get() = uiImage.size.useContents {
-            width.toInt()
-        }
+        get() = CGImageGetWidth(uiImage.CGImage).toInt()
     override val height: Int
-        get() = uiImage.size.useContents {
-            height.toInt()
-        }
+        get() = CGImageGetHeight(uiImage.CGImage).toInt()
     override val config: ImageBitmapConfig
         get() = imageFormatFromCGImage(uiImage.CGImage)
 

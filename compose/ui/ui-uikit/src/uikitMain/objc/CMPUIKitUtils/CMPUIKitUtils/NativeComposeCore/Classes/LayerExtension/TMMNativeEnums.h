@@ -9,6 +9,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+#ifdef DEBUG
+#define TMM_ALWAYS_INLINE
+#else
+#define TMM_ALWAYS_INLINE OS_ALWAYS_INLINE
+#endif
+
 // 文本斜体和正常体的宏定义
 #define TEXT_MATRIX_NORMAL CGAffineTransformMake(1, 0, 0, 1, 0, 0)
 #define TEXT_MATRIX_ITALIC CGAffineTransformMake(1, 0, tanf(15 * (CGFloat)M_PI / 180), 1, 0, 0)
@@ -100,6 +106,7 @@ typedef NS_ENUM(NSInteger, TMMNativeDrawFilterQuality) {
     TMMNativeDrawFilterQualityHigh,
 };
 
+// 参见 https://developer.android.com/develop/ui/compose/graphics/draw/brush?hl=zh-cn
 typedef NS_ENUM(NSInteger, TMMNativeTileMode) {
     TMMNativeTileModeClamp,
     TMMNativeTileModeRepeated,
@@ -107,8 +114,8 @@ typedef NS_ENUM(NSInteger, TMMNativeTileMode) {
     TMMNativeTileModeDecal,
 };
 
-/// 注意：新增 TMMNativeDrawingType 需要增加 TMMNativeDrawingTypeCount 
-static const NSInteger TMMNativeDrawingTypeCount = 24;
+/// 注意：新增 TMMNativeDrawingType 需要增加 TMMNativeDrawingTypeCount
+static const NSInteger TMMNativeDrawingTypeCount = 30;
 
 typedef NS_ENUM(NSInteger, TMMNativeDrawingType) {
     TMMNativeDrawingTypeNone,
@@ -135,6 +142,10 @@ typedef NS_ENUM(NSInteger, TMMNativeDrawingType) {
     TMMNativeDrawingTypeRowVertices,
     TMMNativeDrawingTypeShaderRowVertices,
     TMMNativeDrawingTypeDrawLayer,
+    TMMNativeDrawingTypeSave,
+    TMMNativeDrawingTypeRestore,
+    TMMNativeDrawingTypeClip,
+    TMMNativeDrawingTypePop,
 };
 
 typedef NS_ENUM(NSInteger, TMMNativeColorFilterType) {

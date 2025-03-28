@@ -18,6 +18,10 @@
 
 @implementation TMMNativeColorFilterLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)updateColorFilter:(TMMComposeNativeColorFilter *)colorFilter
                blurFilter:(TMMGaussianBlurFilter *)blurFilter
               renderImage:(CGImageRef)renderImage {

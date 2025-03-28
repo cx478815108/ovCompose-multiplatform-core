@@ -19,6 +19,10 @@
 
 @implementation TMMNativeDrawLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)updatePoints:(NSArray <NSNumber *> *)points
           strokeSize:(float) strokeSize
                color:(UIColor *)color

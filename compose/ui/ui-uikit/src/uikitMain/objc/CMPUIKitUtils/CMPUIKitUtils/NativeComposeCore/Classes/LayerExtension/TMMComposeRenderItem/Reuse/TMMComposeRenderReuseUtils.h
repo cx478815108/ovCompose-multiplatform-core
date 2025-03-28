@@ -6,6 +6,7 @@
 //
 
 #import <UIKit/UIKit.h>
+#import "ITMMCanvasViewProxy.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -13,12 +14,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 从复用池中获取一个 proxy
 /// - Parameter reusePoolPtr: 复用池指针
-FOUNDATION_EXTERN TMMCanvasViewProxy * _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t reusePoolPtr);
+FOUNDATION_EXTERN id <ITMMCanvasViewProxy> _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t reusePoolPtr);
 
 /// 将 proxy 放入复用池
 /// - Parameter proxy: TMMCanvasViewProxy
 /// - Parameter reusePoolPtr: 复用池指针
-FOUNDATION_EXTERN void TMMCanvasViewProxyEnqueToReusePool(TMMCanvasViewProxy * _Nonnull proxy, intptr_t reusePoolPtr);
+FOUNDATION_EXTERN void TMMCanvasViewProxyEnqueToReusePool(id <ITMMCanvasViewProxy> _Nonnull proxy, intptr_t reusePoolPtr);
 
 /// 创建一个当前场景下的 ComposeScene 的 Native 对象复用池
 FOUNDATION_EXTERN intptr_t TMMNativeCreateComposeSceneReusePool(void);

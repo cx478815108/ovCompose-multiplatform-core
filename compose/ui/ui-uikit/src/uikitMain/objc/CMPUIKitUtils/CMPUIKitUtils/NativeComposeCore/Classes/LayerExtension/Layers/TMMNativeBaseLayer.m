@@ -14,6 +14,10 @@
 
 @implementation TMMNativeBaseLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 #pragma mark - debug
 - (void)tmmcompose_setDebugTitle:(NSString *)debugTitle {
     self.lookInDebugTitle = debugTitle;
@@ -31,6 +35,24 @@
                     }
             ]
     };
+}
+
+@end
+
+@implementation TMMCANoAnimationLayer
+
+/// 重写去除 CALayer 的隐式动画 性能最好
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
+@end
+
+@implementation TMMCANoAnimationShapeLayer
+
+/// 重写去除 CALayer 的隐式动画 性能最好
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
 }
 
 @end

@@ -13,9 +13,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 图片渐变
 @interface TMMNativeImageShader : TMMNativeBasicShader
 
-- (void)setImage:(id)image;
-- (void)setTileModeX:(TMMNativeTileMode)tileModeX;
-- (void)setTileModeY:(TMMNativeTileMode)tileModeY;
+@property (nonatomic, strong) UIImage *image;
+@property (nonatomic, assign) TMMNativeTileMode tileModeX;
+@property (nonatomic, assign) TMMNativeTileMode tileModeY;
 
 @end
 

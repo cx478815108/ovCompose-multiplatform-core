@@ -93,9 +93,8 @@ static const float TMMComposeNativePathOpTypeOp = 19.0f;
 
 - (void)relativeCubicTo:(float)dx1 dy1:(float)dy1 dx2:(float)dx2 dy2:(float)dy2 dx3:(float)dx3 dy3:(float)dy3 {
     _currentDataHash = TMMComposeCoreHash8Floats(TMMComposeNativePathOpTypeRelativeCubicTo, _currentDataHash, dx1, dy1, dx2, dy2, dx3, dy3);
-    NSLog(@"[NativePath] self:%@ relativeCubicTo", self);
 }
-
+// 目前要求传入的left,top,right, bottom是正方形区域
 - (void)arcTo:(float)left
           top:(float)top
         right:(float)right
@@ -115,7 +114,18 @@ sweepAngleDegrees:(float)sweepAngleDegrees
         forceMoveTo ? 1.0 : 0.0,
     };
     _currentDataHash = TMMFNVHash(floats, sizeof(floats));
-    NSLog(@"[NativePath] self:%@ arcTo", self);
+    /*
+     TODO
+     标记一下，待验证。addArcWithCenter方法的clockwise参数固定为YES，但sweepAngleDegrees可能为负值会导致方向错误。应根据sweepAngleDegrees的正负动态设置clockwise参数。
+     */
+    const float density = TMMComposeCoreDeviceDensity();
+    float centerX = (left + right) / 2 / density;
+    float centerY = (top + bottom) / 2 / density;
+    float width = (right - left) / density;
+    CGPoint center = CGPointMake(centerX, centerY);
+    float startAngle = (startAngleDegrees / 180) * M_PI;
+    float endAngle = ((startAngleDegrees + sweepAngleDegrees) / 180 ) * M_PI;
+    [self.bezierPath addArcWithCenter:center radius:width/2 startAngle:startAngle endAngle:endAngle clockwise:YES];
 }
 
 - (void)addRect:(float)left top:(float)top right:(float)right bottom:(float)bottom {

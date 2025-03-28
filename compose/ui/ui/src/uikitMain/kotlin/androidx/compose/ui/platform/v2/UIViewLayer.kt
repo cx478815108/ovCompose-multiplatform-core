@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.isInOutline
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 import androidx.compose.ui.toCGRect
+import androidx.compose.ui.uikit.utils.ITMMCanvasViewProxyProtocol
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -96,7 +97,7 @@ internal class UIViewLayer(
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
     private val canvas = AdaptiveCanvas(nativeReusePool)
-    val viewProxy: TMMCanvasViewProxy = canvas.viewProxy
+    val viewProxy: ITMMCanvasViewProxyProtocol = canvas.viewProxy
     private var cachedParentLayer: OwnedLayer? = null
 
     private var isInvalidated = true

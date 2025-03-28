@@ -241,6 +241,24 @@ interface ComposeScene {
     @Deprecated("To be removed. Temporary hack for iOS interop")
     fun hitTestInteropView(position: Offset): Boolean
 
+    // region Tencent Code
+    /**
+     * If [position] is inside interop view, then [ComposeScene] skip touches to forward it to
+     * platform interop view.
+     *
+     * @see InteropViewCatchPointerModifier
+     */
+    @Deprecated("To be removed. Temporary hack for iOS interop")
+    fun hitTestInteropView(position: Offset, event: Any?): Boolean
+
+    /**
+     * If [position] is inside interop view, then [ComposeScene] skip touches to forward it to
+     * compose view.
+     *
+     * @see InteropViewCatchPointerModifier
+     */
+    fun hitTestComposeView(position: Offset, event: Any?): Boolean
+    // endregion
     /**
      * Creates a new [ComposeSceneLayer] with the specified parameters.
      * It's used to create a new layer for [Popup] or [Dialog].

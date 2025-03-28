@@ -24,6 +24,10 @@
     return self;
 }
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)drawWithCenterX:(CGFloat)centerX
                 centerY:(CGFloat)centerY
                  radius:(CGFloat)radius

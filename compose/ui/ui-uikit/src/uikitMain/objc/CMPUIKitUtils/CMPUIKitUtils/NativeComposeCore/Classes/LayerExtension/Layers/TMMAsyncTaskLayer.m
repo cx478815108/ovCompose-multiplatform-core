@@ -20,6 +20,10 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
 
 @implementation TMMAsyncTaskLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)commitAsyncTask:(TMMNativeOneResultBlock)asyncTask density:(float)density {
     self.contentsGravity = kCAGravityTop;
     self.contentsScale = density;

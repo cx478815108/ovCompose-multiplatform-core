@@ -40,11 +40,10 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
-import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
 import androidx.compose.ui.uikit.utils.TMMInteropWrapView
-import androidx.compose.ui.uikit.utils.TMMViewAddViewToFront
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -102,6 +101,37 @@ fun <T : UIView> UIKitView(
     }
 }
 
+// region Tencent Code
+/**
+ * @param factory The block creating the [UIView] to be composed.
+ * @param modifier The modifier to be applied to the layout. Size should be specified in modifier.
+ * Modifier may contains crop() modifier with different shapes.
+ * @param update A callback to be invoked after the layout is inflated.
+ * @param background A color of [UIView] background wrapping the view created by [factory].
+ * @param onRelease A callback invoked as a signal that this view instance has exited the
+ * composition hierarchy entirely and will not be reused again. Any additional resources used by the
+ * View should be freed at this time.
+ * @param onResize May be used to custom resize logic.
+ * @param interactive If true, then user touches will be passed to this UIView
+ */
+@Composable
+fun <T : UIView> UIKitView2(
+    factory: () -> T,
+    modifier: Modifier,
+    update: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
+    interactive: Boolean = true,
+) {
+    val renderBackend = LocalRenderBackend.current
+    when(renderBackend) {
+        RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
+        RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, true)
+    }
+}
+// end region
+
 /**
  * @param factory The block creating the [UIView] to be composed.
  * @param modifier The modifier to be applied to the layout. Size should be specified in modifier.
@@ -123,43 +153,52 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
     interactive: Boolean = true,
+    enableNestedScroll: Boolean = false
 ) {
+    val interopContext = LocalUIKitInteropContext.current
     val embeddedInteropComponent = remember {
         EmbeddedInteropForUIViewBackend(onRelease)
     }
+    if (enableNestedScroll) {
+        embeddedInteropComponent.bindComposeInteractionUIView(interopContext.interactionUIView)
+    }
     val density = LocalDensity.current.density
     var size by remember { mutableStateOf(IntSize.Zero) }
-    val interopContext = LocalUIKitInteropContext.current
-
+    embeddedInteropComponent.wrappingView.userInteractionEnabled = interactive
     Place(
-        measurePolicy = {_, constraints ->
+        measurePolicy = { _, constraints ->
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
-        modifier = Modifier.uiViewLayer { view ->
-            TMMComposeMarkViewForVideoReport(view)
-            embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
-                CGRectMake(0.0, 0.0, this.size.width, this.size.height)
-            })
-            TMMViewAddViewToFront(view, embeddedInteropComponent.wrappingView)
-            view.userInteractionEnabled = interactive
-        }.then(modifier).onGloballyPositioned { coordinates ->
-            if (size != coordinates.size) {
-                val newSize = coordinates.size.toSize() / density
-                interopContext.deferAction {
-                    onResize(
-                        embeddedInteropComponent.component,
-                        CGRectMake(0.0, 0.0, newSize.width.toDouble(), newSize.height.toDouble()),
-                    )
+        modifier = Modifier.then(modifier)
+            .uiViewLayer { view ->
+                embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
+                    CGRectMake(0.0,0.0, this.size.width, this.size.height)
+                })
+            }.drawLayer { canvas ->
+                (canvas as AdaptiveCanvas).drawLayer(embeddedInteropComponent.wrappingView.layer)
+            }.onGloballyPositioned { coordinates ->
+                if (size != coordinates.size) {
+                    val newSize = coordinates.size.toSize() / density
+                    interopContext.deferAction {
+                        onResize(
+                            embeddedInteropComponent.component,
+                            CGRectMake(
+                                0.0,
+                                0.0,
+                                newSize.width.toDouble(),
+                                newSize.height.toDouble()
+                            ),
+                        )
+                    }
+                    size = coordinates.size
                 }
-                size = coordinates.size
+            }.let {
+                if (interactive) {
+                    it.pointerInteropFilter(wrappingView = embeddedInteropComponent.wrappingView)
+                } else {
+                    it
+                }
             }
-        }.let {
-            if (interactive) {
-                it.pointerInteropFilter(embeddedInteropComponent.wrappingView)
-            } else {
-                it
-            }
-        }
     )
 
     DisposableEffect(Unit) {
@@ -429,10 +468,14 @@ private fun parseColor(color: Color): UIColor {
     )
 }
 
-private class EmbeddedInteropForUIViewBackend<T: UIView>(val onRelease: (T) -> Unit) {
-    val wrappingView: UIView = UIView()
+private class EmbeddedInteropForUIViewBackend<T : UIView>(val onRelease: (T) -> Unit) {
+    var wrappingView: TMMInteropWrapView = TMMInteropWrapView()
     lateinit var component: T
     lateinit var updater: Updater<T>
+
+    fun bindComposeInteractionUIView(view:UIView) {
+        wrappingView.bindComposeInteropContainer(view)
+    }
 
     fun addToHierarchy() {
         wrappingView.addSubview(component)

@@ -227,7 +227,7 @@ private class MultiLayerComposeSceneImpl(
             content = content
         )
     }
-
+    // region Tencent Code
     @Deprecated("To be removed. Temporary hack for iOS interop")
     override fun hitTestInteropView(position: Offset): Boolean {
         // TODO:
@@ -237,14 +237,41 @@ private class MultiLayerComposeSceneImpl(
         //  instead of using [pointInside].
         forEachLayerReversed { layer ->
             if (layer.isInBounds(position)) {
-                return layer.owner.hitTestInteropView(position)
+                return layer.owner.hitTestInteropView(position, null)
             } else if (layer == focusedLayer) {
                 return false
             }
         }
-        return mainOwner.hitTestInteropView(position)
+        return mainOwner.hitTestInteropView(position, null)
+    }
+    @Deprecated("To be removed. Temporary hack for iOS interop")
+    override fun hitTestInteropView(position: Offset, event: Any?): Boolean {
+        // TODO:
+        //  Temporary solution copying control flow from [processPress].
+        //  A proper solution is to send touches to scene as black box
+        //  and handle only that ones that were received in interop view
+        //  instead of using [pointInside].
+        forEachLayerReversed { layer ->
+            if (layer.isInBounds(position)) {
+                return layer.owner.hitTestInteropView(position, event)
+            } else if (layer == focusedLayer) {
+                return false
+            }
+        }
+        return mainOwner.hitTestInteropView(position, event)
     }
 
+    override fun hitTestComposeView(position: Offset, event: Any?): Boolean {
+        forEachLayerReversed { layer ->
+            if (layer.isInBounds(position)) {
+                return layer.owner.hitTestComposeView(position, event)
+            } else if (layer == focusedLayer) {
+                return false
+            }
+        }
+        return mainOwner.hitTestComposeView(position, event)
+    }
+    //endregion
     override fun processPointerInputEvent(event: PointerInputEvent) {
         when (event.eventType) {
             PointerEventType.Press -> processPress(event)

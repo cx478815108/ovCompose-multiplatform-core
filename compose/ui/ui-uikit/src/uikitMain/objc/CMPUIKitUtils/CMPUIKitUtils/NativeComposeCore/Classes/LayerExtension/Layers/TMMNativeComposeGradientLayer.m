@@ -9,31 +9,76 @@
 #import "TMMNativeLinearGradientShader.h"
 #import "TMMNativeRadialGradientShader.h"
 #import "TMMNativeSweepGradientShader.h"
+#import "TMMNativeImageShader.h"
 #import "CALayer+TMMLookInSupport.h"
 #import "TMMDrawUtils.h"
+#import "TMMCALayerSaveState.h"
 
 @interface TMMNativeComposeGradientLayer()
 @property (nonatomic, strong) TMMNativeBasicShader *shader;
 @property (nonatomic, copy) NSString *lookInDebugTitle;
+@property (nonatomic, strong) UIImage *originImage;
 @end
 
 @implementation TMMNativeComposeGradientLayer
+
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
+- (void)clear {
+    self.backgroundColor = [UIColor clearColor].CGColor;
+    if (self.contents) {
+        self.contents = nil;
+    }
+}
 
 - (void)applyShader:(TMMNativeBasicShader *)shader {
     if (self.shader != shader) {
         self.shader = shader;
         if ([shader isKindOfClass:[TMMNativeLinearGradientShader class]]) {
+            [self clear];
             [self applyLinearGradientShader:(TMMNativeLinearGradientShader *)shader];
         } else if ([shader isKindOfClass:[TMMNativeRadialGradientShader class]]) {
+            [self clear];
             [self applyRadialGradientShader:(TMMNativeRadialGradientShader *)shader];
         } else if ([shader isKindOfClass:[TMMNativeSweepGradientShader class]]) {
+            [self clear];
             [self applySweepGradientShader:(TMMNativeSweepGradientShader *)shader];
+        } else if ([shader isKindOfClass:[TMMNativeImageShader class]]) {
+            TMMNativeImageShader *imageShader = (TMMNativeImageShader *)shader;
+            [self applyRepeatImage:[imageShader image] shader:imageShader];
         }
     }
     
     if (!shader){
         self.colors = nil;
         self.locations = nil;
+    }
+}
+
+- (void)applyRepeatImage:(UIImage *)originImage shader:(TMMNativeImageShader *)shader {
+    TMMNativeTileMode tileModeX = [(TMMNativeImageShader *)shader tileModeX];
+    if (originImage && tileModeX == TMMNativeTileModeRepeated) {
+        if (self.originImage != originImage) {
+            self.originImage = originImage;
+            UIImage *contentImage = [originImage resizableImageWithCapInsets:UIEdgeInsetsZero resizingMode:UIImageResizingModeTile];
+            self.contents = (__bridge id _Nullable)([contentImage CGImage]);
+        }
+        
+        if (self.locations) {
+            self.locations = nil;
+        }
+        if (self.colors) {
+            self.colors = nil;
+        }
+
+        if (!CGPointEqualToPoint(self.startPoint, CGPointZero)) {
+            self.startPoint = CGPointZero;
+        }
+        if (!CGPointEqualToPoint(self.endPoint, CGPointZero)) {
+            self.endPoint = CGPointZero;
+        }
     }
 }
 
@@ -127,8 +172,20 @@
 
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-        @"title" : [self.lookInDebugTitle length] > 0 ? self.lookInDebugTitle : @"Layer",
+        @"title" : @"GradientLayer",
+        @"properties" : @[
+            @{
+                @"title" : @"Layer 信息",
+                @"valueType" : @"string",
+                @"section" : @"Laeyr 详细信息",
+                @"value" : [self lookin_description]
+            }
+        ]
     };
+}
+
+- (NSString *)lookin_description {
+    return [NSString stringWithFormat:@"{<GradientLayer:%@> transform:%@}", self, TMMNSStringFromCATransform3D(self.transform)];
 }
 
 @end

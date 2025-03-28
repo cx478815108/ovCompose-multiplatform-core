@@ -175,9 +175,17 @@ private class SingleLayerComposeSceneImpl(
 
     @Deprecated("To be removed. Temporary hack for iOS interop")
     override fun hitTestInteropView(position: Offset): Boolean {
-        return mainOwner.hitTestInteropView(position)
+        return mainOwner.hitTestInteropView(position, null)
     }
 
+    @Deprecated("To be removed. Temporary hack for iOS interop")
+    override fun hitTestInteropView(position: Offset, event: Any?): Boolean {
+        return mainOwner.hitTestInteropView(position, event)
+    }
+
+    override fun hitTestComposeView(position: Offset, event: Any?): Boolean {
+        return mainOwner.hitTestComposeView(position, event)
+    }
     override fun processPointerInputEvent(event: PointerInputEvent) =
         mainOwner.onPointerInput(event)
 

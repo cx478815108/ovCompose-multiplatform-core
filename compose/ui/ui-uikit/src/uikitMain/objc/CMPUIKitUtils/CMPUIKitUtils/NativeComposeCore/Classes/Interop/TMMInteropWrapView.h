@@ -8,12 +8,13 @@
 
 #import <UIKit/UIKit.h>
 
-/// InteractionViewTag
-FOUNDATION_EXTERN NSInteger const gTMMInteractionViewTag;
-
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TMMInteropWrapView : UIScrollView
+@interface TMMInteropWrapView : UIView
+
+/// 绑定 compose 的拦截事件的容器
+/// - Parameter view: UIView
+- (void)bindComposeInteropContainer:(UIView *)view;
 
 @end
 

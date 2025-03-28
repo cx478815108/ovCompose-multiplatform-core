@@ -17,6 +17,7 @@
 package androidx.compose.ui.node
 
 import androidx.compose.runtime.ComposeTabService
+import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,8 +34,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Matrix
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.toolingGraphicsLayer
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -64,7 +63,6 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformRootForTest
 import androidx.compose.ui.platform.PlatformTextInputSessionScope
 import androidx.compose.ui.platform.RenderNodeLayer
-import androidx.compose.ui.renderComposeScene
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneInputHandler
 import androidx.compose.ui.scene.ComposeScenePointer
@@ -237,11 +235,26 @@ internal class RootNodeOwner(
     /**
      * If pointerPosition is inside UIKitView, then Compose skip touches. And touches goes to UIKit.
      */
-    fun hitTestInteropView(position: Offset): Boolean {
+    fun hitTestInteropView(position: Offset, event: Any?): Boolean {
         val result = HitTestResult()
         owner.root.hitTest(position, result, true)
         val last = result.lastOrNull()
-        return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
+        if (EnableIosRenderLayerV2) {
+            val element = (last as? BackwardsCompatNode)?.element
+            if (element is InteropViewCatchPointerModifier) {
+                return element.onTouchEvent(event)
+            }
+            return false
+        } else {
+            return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
+        }
+    }
+
+    fun hitTestComposeView(position: Offset, event: Any?): Boolean {
+        val result = HitTestResult()
+        owner.root.hitTest(position, result, true)
+        val last = result.lastOrNull()
+        return last != null
     }
 
     // region Tencent Code

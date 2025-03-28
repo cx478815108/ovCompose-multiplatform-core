@@ -12,6 +12,8 @@
 #import "TMMComposeNativePaint.h"
 #import "UIViewUtils.h"
 
+#define NSLog(...)
+
 @interface TMMCanvasViewProxy()
 @property (nonatomic, strong) TMMComposeAdaptivedCanvasLayer *adaptivedCanvas;
 @property (nonatomic, strong) TMMComposeAdaptivedCanvasView *view;
@@ -110,6 +112,7 @@
                 translationX:(float)translationX
                 translationY:(float)translationY
                 transformM34:(double)transformM34 {
+    NSLog(@"[PV1] layer:%p applyTransformMatrix:(%lf, %lf, %lf)", self.adaptivedCanvas, rotationX, rotationY, rotationZ);
     [(TMMComposeAdaptivedCanvasView *)self.view applyTransformMatrix:rotationX
                           rotationY:rotationY
                           rotationZ:rotationZ
@@ -145,14 +148,17 @@
 #pragma mark - TMMNativeComposeAdaptivedCanvas
 - (void)translate:(float)dx dy:(float)dy {
     [self.adaptivedCanvas translate:dx dy:dy];
+    NSLog(@"[PV1] layer:%p translate:(%lf, %lf)", self.adaptivedCanvas, dx, dy);
 }
 
 - (void)scale:(float)sx sy:(float)sy {
     [self.adaptivedCanvas scale:sx sy:sy];
+    NSLog(@"[PV1] layer:%p scale:(%lf, %lf)", self.adaptivedCanvas, sx, sy);
 }
 
 - (void)rotate:(float)degrees {
     [self.adaptivedCanvas rotate:degrees];
+    NSLog(@"[PV1] layer:%p rotate:(%lf)", self.adaptivedCanvas, degrees);
 }
 
 - (void)skew:(float)sx sy:(float)sy {
@@ -175,6 +181,7 @@ bottomLeftCornerRadiusX:(float)bottomLeftCornerRadiusX
 bottomLeftCornerRadiusY:(float)bottomLeftCornerRadiusY
 bottomRightCornerRadiusX:(float)bottomRightCornerRadiusX
 bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
+    NSLog(@"[PV1] layer:%p clipRoundRect:(%lf,%lf, %lf, %lf, %lf)", self.adaptivedCanvas, left, top, right, bottom, topLeftCornerRadiusX);
     [self.adaptivedCanvas clipRoundRect:left
                                     top:top
                                   right:right
@@ -194,11 +201,13 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
            right:(float)right
           bottom:(float)bottom
           clipOp:(TMMNativeDrawClipOp)clipOp {
+    NSLog(@"[PV1] layer:%p clipRoundRect:(left:%lf, top:%lf, right:%lf, bottom:%lf, clipOp:%ld)", self.adaptivedCanvas, left, top, right, bottom, clipOp);
     [self.adaptivedCanvas clipRect:left top:top right:right bottom:bottom clipOp:clipOp];
 }
 
 - (void)clipPath:(TMMComposeNativePath *)path
           clipOp:(TMMNativeDrawClipOp)clipOp {
+    NSLog(@"[PV1] layer:%p clipPath:(path:%@)", self.adaptivedCanvas, path);
     [self.adaptivedCanvas clipPath:path clipOp:clipOp];
 }
 
@@ -221,6 +230,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 #pragma mark - ITMMNativePictureRecorder
 - (void)drawLayer:(CALayer *)layer {
     [self.adaptivedCanvas drawLayer:layer];
+    NSLog(@"[PV1] layer:%p drawLayer:(layer:%p)", self.adaptivedCanvas, layer);
 }
 
 - (void)drawLine:(float)pointX1
@@ -228,6 +238,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
          pointX2:(float)pointX2
          pointY2:(float)pointY2
            paint:(TMMComposeNativePaint *)paint {
+    NSLog(@"[PV1] layer:%p drawLine:(pointX1:%lf,...)", self.adaptivedCanvas, pointX1);
     [self.adaptivedCanvas drawLine:pointX1
                            pointY1:pointY1
                            pointX2:pointX2
@@ -240,6 +251,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
            right:(float)right
           bottom:(float)bottom
            paint:(TMMComposeNativePaint *)paint {
+    NSLog(@"[PV1] layer:%p drawRect:(left:%lf, top:%lf, right:%lf, bottom:%lf)", self.adaptivedCanvas, left, top, right, bottom);
     [self.adaptivedCanvas drawRect:left top:top right:right bottom:bottom paint:paint];
 }
 
@@ -250,6 +262,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
               radiusX:(float)radiusX
               radiusY:(float)radiusY
                 paint:(TMMComposeNativePaint *)paint {
+    NSLog(@"[PV1] layer:%p drawRoundRect:(left:%lf, top:%lf, right:%lf, bottom:%lf, radius:%lf)", self.adaptivedCanvas, left, top, right, bottom, radiusX);
     [self.adaptivedCanvas drawRoundRect:left
                                     top:top
                                   right:right
@@ -294,6 +307,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 
 - (void)drawPath:(TMMComposeNativePath *)path
            paint:(TMMComposeNativePaint *)paint {
+    NSLog(@"[PV1] layer:%p drawPath:(path:%@)", self.adaptivedCanvas, path);
     [self.adaptivedCanvas drawPath:path paint:paint];
 }
 
@@ -350,19 +364,52 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 }
 
 - (void)beginDraw {
+    NSLog(@"[PV1] layer:%p beginDraw---------", self.adaptivedCanvas);
     [self.adaptivedCanvas beginDraw];
 }
 
 - (void)finishDraw {
     [self.adaptivedCanvas finishDraw];
+    NSLog(@"[PV1] layer:%p finishDraw---------", self.adaptivedCanvas);
 }
 
 - (void)restore {
     [self.adaptivedCanvas restore];
+    NSLog(@"[PV1] layer:%p --->restore", self.adaptivedCanvas);
 }
 
 - (void)save {
     [self.adaptivedCanvas save];
+    NSLog(@"[PV1] layer:%p --->save", self.adaptivedCanvas);
+}
+
+- (UIImage *)getCGImage {
+    return [self captureViewToImage:self.view];
+}
+
+- (UIImage *)captureViewToImage:(UIView *)view {
+    // 配置渲染参数
+    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
+    format.scale = view.layer.contentsScale; // 关键：匹配图层缩放因子
+    format.opaque = view.opaque; // 保持透明度一致性
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc]
+                                         initWithBounds:view.bounds
+                                         format:format];
+
+    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        // 坐标系修正（UIKit → CoreGraphics）
+        CGContextRef cgContext = context.CGContext;
+        CGContextSetAllowsAntialiasing(cgContext, YES); // 开启抗锯齿
+        CGContextSetShouldAntialias(cgContext, YES);
+        CGContextSetInterpolationQuality(cgContext, kCGInterpolationHigh);
+        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
+        CGContextScaleCTM(cgContext, 1, -1);
+        // Step 2: 执行X轴镜像变换
+        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
+        CGContextScaleCTM(cgContext, 1.0, -1.0);
+        // 渲染视图层级（包含子视图）
+        [self.adaptivedCanvas renderInContext:cgContext];
+    }];
 }
 
 - (NSString *)description {

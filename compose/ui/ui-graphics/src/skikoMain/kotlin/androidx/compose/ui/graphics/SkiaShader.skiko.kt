@@ -23,36 +23,44 @@ import org.jetbrains.skia.GradientStyle
 actual typealias Shader = PlatformShader
 // actual typealias Shader = org.jetbrains.skia.Shader
 
+// region Tencent Code
 internal actual fun ActualLinearGradientShader(
     from: Offset,
     to: Offset,
     colors: List<Color>,
     colorStops: List<Float>?,
     tileMode: TileMode
+): Shader = ActualLinearGradientShader(from, to, colors, colorStops, tileMode, false)
+
+internal actual fun ActualLinearGradientShader(
+    from: Offset,
+    to: Offset,
+    colors: List<Color>,
+    colorStops: List<Float>?,
+    tileMode: TileMode,
+    forceUseSkia: Boolean
 ): Shader {
     validateColorStops(colors, colorStops)
-    return if (EnableIosRenderLayerV2) {
-        PlatformShader(
-            nativeShader = NativeShaderFactory().makeLinearGradientShader(
-                from,
-                to,
-                colors,
-                colorStops = colorStops?.map {
-                    it.coerceIn(0f, 1f)
-                },
-                tileMode
-            )
-        )
-    } else {
+    return if (!EnableIosRenderLayerV2 || forceUseSkia) {
         PlatformShader(
             skiaShader = org.jetbrains.skia.Shader.makeLinearGradient(
                 from.x, from.y, to.x, to.y, colors.toIntArray(), colorStops?.toFloatArray(),
                 GradientStyle(tileMode.toSkiaTileMode(), true, identityMatrix33())
             )
-
+        )
+    } else {
+        PlatformShader(
+            nativeShader = NativeShaderFactory().makeLinearGradientShader(
+                from,
+                to,
+                colors,
+                colorStops,
+                tileMode
+            )
         )
     }
 }
+// endregion
 
 internal actual fun ActualRadialGradientShader(
     center: Offset,

@@ -34,6 +34,8 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.window.ComposeContainer
 import androidx.compose.ui.window.FocusStack
+import androidx.compose.ui.window.LocalPopupStyle
+import androidx.compose.ui.window.PopupStyle
 import androidx.compose.ui.window.ProvideContainerCompositionLocals
 import androidx.compose.ui.window.RenderingComponent
 import kotlinx.cinterop.CValue
@@ -62,9 +64,17 @@ internal class UIViewComposeSceneLayer(
 
     override var focusable: Boolean = focusStack != null
     private var onOutsidePointerEvent: ((eventType: PointerEventType) -> Unit)? = null
-    private val rootView = composeContainer.view.window ?: composeContainer.view
+    //  private val rootView = composeContainer.view.window ?: composeContainer.view
+    // region Tencent Code
+    private val popupStyle = LocalPopupStyle
+    private val rootView = when(popupStyle) {
+        PopupStyle.InWindow -> composeContainer.view.window ?:composeContainer.view
+        PopupStyle.InView -> composeContainer.view
+        PopupStyle.InViewController -> composeContainer.viewController.view
+    }
+    // endregion
     private val backgroundView: UIView = object : UIView(
-        frame = CGRectZero.readValue()
+        frame = CGRectZero.readValue(),
     ) {
 
         private var previousSuccessHitTestTimestamp: Double? = null

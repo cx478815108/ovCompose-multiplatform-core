@@ -21,6 +21,8 @@ var ForceEnableViewProxyReuse = false
 /* 本地开关强制不优化 updateParentLayer 的频率方便各场景快速回滚 */
 var ForceDisableReduceUpdateParentLayer = false
 
+var ForceEnablePictureRecorderV2 = true
+
 object GlobalSwitch {
     private val observers = mutableListOf<(Boolean) -> Unit>()
 

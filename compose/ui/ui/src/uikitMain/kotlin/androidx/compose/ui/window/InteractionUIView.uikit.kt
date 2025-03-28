@@ -19,7 +19,6 @@ package androidx.compose.ui.window
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.utils.TMMInteropBaseView
-import androidx.compose.ui.uikit.utils.gTMMInteractionViewTag
 import androidx.compose.ui.unit.DpOffset
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.readValue
@@ -69,7 +68,6 @@ internal class InteractionUIView(
     init {
         multipleTouchEnabled = true
         userInteractionEnabled = true
-        this.setTag(gTMMInteractionViewTag)
     }
 
     override fun canBecomeFirstResponder() = becomeFirstResponder
@@ -86,10 +84,12 @@ internal class InteractionUIView(
 
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         if (!pointInside(point, withEvent)) return null
-        if(touchesDelegate.pointInside(point, withEvent)) return this
         // Handle event with uikit view. This is basically useful in UIView backend.
-        val view = super.hitTest(point, withEvent)
-        return view ?: this
+        return if(touchesDelegate.pointInside(point, withEvent)) {
+            super.hitTest(point, withEvent)
+        } else {
+            null
+        }
     }
 
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {

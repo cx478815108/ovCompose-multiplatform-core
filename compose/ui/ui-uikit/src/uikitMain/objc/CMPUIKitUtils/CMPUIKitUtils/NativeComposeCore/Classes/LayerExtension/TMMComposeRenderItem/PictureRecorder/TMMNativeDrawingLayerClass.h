@@ -12,6 +12,8 @@
 /// - Parameter type: TMMNativeDrawingType
 FOUNDATION_EXTERN Class TMMDrawingLayerClassFromType(TMMNativeDrawingType type);
 
+FOUNDATION_EXTERN OS_ALWAYS_INLINE Class TMMDrawingLayerClassFromTypeV2(TMMNativeDrawingType type);
+
 /// 反射一个TMMNativeDrawingType 的字符串，目前仅用于 debug
 /// - Parameter type: TMMNativeDrawingType
 FOUNDATION_EXTERN NSString *NSStringFromTMMNativeDrawingType(TMMNativeDrawingType type);

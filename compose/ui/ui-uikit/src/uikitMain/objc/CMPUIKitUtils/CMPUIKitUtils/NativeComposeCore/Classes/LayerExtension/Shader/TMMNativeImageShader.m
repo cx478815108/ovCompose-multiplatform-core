@@ -9,16 +9,4 @@
 
 @implementation TMMNativeImageShader
 
-- (void)setImage:(id)image {
-    
-}
-
-- (void)setTileModeX:(TMMNativeTileMode)tileModeX {
-    
-}
-
-- (void)setTileModeY:(TMMNativeTileMode)tileModeY {
-    
-}
-
 @end

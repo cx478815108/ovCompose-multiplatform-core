@@ -1,0 +1,165 @@
+//
+//  TMMImageDisplayLayer.m
+//  CMPUIKitUtils
+//
+//  Created by 陈雄 on 2025/3/17.
+//
+
+#import "TMMImageDisplayLayer.h"
+#import "TMMComposeNativeColorFilter.h"
+#import "TMMGaussianBlurFilter.h"
+#import "TMMDrawUtils.h"
+#import "UIImage+TMMBlendMode.h"
+#import "TMMNativeBaseLayer.h"
+#import "TMMImageClipLayer.h"
+
+NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset, const CGSize &srcSize) {
+    // 1. 如果起始点不是图片的左上角，则需要裁剪
+    if (!CGPointEqualToPoint(srcOffset, CGPointZero)) {
+        return YES;
+    }
+    // 2. srcSize 小于原图说明也需要裁剪
+    return srcSize.width < CGImageGetWidth(image) || srcSize.height < CGImageGetHeight(image);
+}
+
+#pragma mark - TMMImageDisplayLayer
+@interface TMMImageDisplayLayer()
+@property (nonatomic, strong) CALayer *maskImageLayer;
+@property (nonatomic, strong) TMMImageClipLayer *imageClipLayer;
+@end
+
+@implementation TMMImageDisplayLayer
+
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
+- (void)clear {
+    if (self.mask) {
+        self.mask = nil;
+    }
+    if (self.contents) {
+        self.contents = nil;
+    }
+    self.backgroundColor = [UIColor clearColor].CGColor;
+}
+
+- (void)renderImageWithNoBlendMode:(CGImageRef)imagePointer
+                         srcOffset:(const CGPoint &)srcOffset
+                           srcSize:(const CGSize &)srcSize
+                         dstOffset:(const CGPoint &)dstOffset
+                           dstSize:(const CGSize &)dstSize
+                         tintColor:(UIColor *)tintColor
+                           density:(CGFloat)density {
+    // 先判断是否需要裁剪，如果需要则走特殊逻辑
+    BOOL shouldClipImage = CALayerShouldClipImage(imagePointer, srcOffset, srcSize);
+    if (!shouldClipImage) {
+        [_imageClipLayer removeFromSuperlayer];
+        [self setImage:imagePointer tintColor:tintColor];
+    } else {
+        [self clear];
+        TMMImageClipLayer *clipLayer = self.imageClipLayer;
+        if (clipLayer.superlayer != self) {
+            [self addSublayer:clipLayer];
+        }
+        [clipLayer setImage:imagePointer
+                  srcOffset:srcOffset
+                    srcSize:srcSize
+                  dstOffset:dstOffset
+                    dstSize:dstSize
+                    density:density
+                  tintColor:tintColor];
+    }
+}
+
+#pragma mark - public
+- (void)setImage:(CGImageRef)imagePointer
+       srcOffset:(CGPoint)srcOffset
+         srcSize:(CGSize)srcSize
+       dstOffset:(CGPoint)dstOffset
+         dstSize:(CGSize)dstSize
+     colorFilter:(TMMComposeNativeColorFilter *)colorFilter
+      blurFilter:(TMMGaussianBlurFilter *)blurFilter
+           paint:(TMMComposeNativePaint *)paint
+         density:(CGFloat)density {
+    
+    // 最常见 case: colorFilter 和 colorFilter 均未设置的，直接使用原图展示
+    if (colorFilter == nil && blurFilter == nil) {
+        UIColor *tinitColor = nil;
+#ifdef DEBUG
+        tinitColor = self.tintColor;
+#endif
+        [self renderImageWithNoBlendMode:imagePointer
+                               srcOffset:srcOffset
+                                 srcSize:srcSize
+                               dstOffset:dstOffset
+                                 dstSize:dstSize
+                               tintColor:tinitColor
+                                 density:density];
+        return;
+    }
+    
+    // 第二常见 case: 一般都是 darkMode 切换会出现
+    if (colorFilter.blendMode == TMMNativeDrawBlendModeSrcIn && blurFilter == nil) {
+        UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
+        [self renderImageWithNoBlendMode:imagePointer
+                               srcOffset:srcOffset
+                                 srcSize:srcSize
+                               dstOffset:dstOffset
+                                 dstSize:dstSize
+                               tintColor:tintColor
+                                 density:density];
+        return;
+    }
+    
+    // 最后处理其他 case 开启异步前需要用生成 UIImage 捕获一下 imagePointer，防止被回收导致 crash
+    UIImage *originImage = [UIImage imageWithCGImage:imagePointer];
+    dispatch_async(dispatch_get_global_queue(0, 0), ^{
+        UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
+        UIImage *finalImage = originImage;
+        if (colorFilter && finalImage) {
+            finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
+        }
+        
+        if (blurFilter && finalImage) {
+            finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
+        }
+        if (!finalImage) {
+            finalImage = originImage;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self renderImageWithNoBlendMode:finalImage.CGImage
+                                   srcOffset:srcOffset
+                                     srcSize:srcSize
+                                   dstOffset:dstOffset
+                                     dstSize:dstSize
+                                   tintColor:tintColor
+                                     density:density];
+        });
+    });
+}
+
+#pragma mark - getters
+- (CALayer *)maskImageLayer {
+    if (_maskImageLayer) {
+        return _maskImageLayer;
+    }
+    _maskImageLayer = [TMMCANoAnimationLayer layer];
+    return _maskImageLayer;
+}
+
+- (TMMImageClipLayer *)imageClipLayer {
+    if (_imageClipLayer) {
+        return _imageClipLayer;
+    }
+    _imageClipLayer = [TMMImageClipLayer layer];
+    return _imageClipLayer;
+}
+
+- (NSDictionary *)lookin_customDebugInfos {
+    return @{
+        @"title" : @"Image",
+    };
+}
+
+@end

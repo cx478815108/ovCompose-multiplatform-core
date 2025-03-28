@@ -19,6 +19,10 @@
 
 @implementation TMMNativeRoundRectLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)updateUIBezierPath:(UIBezierPath *)path
                strokeWidth:(CGFloat)strokeWidth
                      color:(UIColor *)color
@@ -70,7 +74,7 @@
 
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-        @"title" : [self.lookInDebugTitle length] > 0 ? self.lookInDebugTitle : @"RoundRect",
+        @"title" : @"RoundRect",
     };
 }
 

@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.NativeShaderFactory
 import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.UikitImageBitmap
+import androidx.compose.ui.graphics.asCGImage
 import androidx.compose.ui.uikit.utils.TMMNativeImageShader
 import androidx.compose.ui.uikit.utils.TMMNativeLinearGradientShader
 import androidx.compose.ui.uikit.utils.TMMNativeRadialGradientShader
@@ -118,7 +120,9 @@ internal object NativeShaderFactoryImpl : NativeShaderFactory {
         tileModeY: TileMode
     ): Any {
         return TMMNativeImageShader.shader().apply {
-            setImage(image)
+            if (image is UikitImageBitmap) {
+                setImage(image.uiImage)
+            }
             setTileModeX(tileModeX.asNativeEnum())
             setTileModeY(tileModeY.asNativeEnum())
         }

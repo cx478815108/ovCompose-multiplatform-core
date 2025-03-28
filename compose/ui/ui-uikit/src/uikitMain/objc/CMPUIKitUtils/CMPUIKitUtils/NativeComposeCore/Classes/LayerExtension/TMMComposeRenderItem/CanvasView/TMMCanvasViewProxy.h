@@ -7,11 +7,12 @@
 
 #import <UIKit/UIKit.h>
 #import "TMMNativeComposeAdaptivedCanvas.h"
+#import "ITMMCanvasViewProxy.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
 /// 该类的作用是避免 Kt 侧主动直接持有 UIView 或 CALayer，否则会出现不可预料的 crash
-@interface TMMCanvasViewProxy : NSObject <TMMNativeComposeAdaptivedCanvas>
+@interface TMMCanvasViewProxy : NSObject <ITMMCanvasViewProxy>
 
 /// 获取内部的真实视图, kt 侧应该尽可能不去使用该接口
 - (UIView *)view;

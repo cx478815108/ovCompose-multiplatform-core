@@ -13,4 +13,12 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+@interface TMMCANoAnimationLayer : CALayer
+
+@end
+
+@interface TMMCANoAnimationShapeLayer : CAShapeLayer
+
+@end
+
 NS_ASSUME_NONNULL_END

@@ -19,10 +19,13 @@ package androidx.compose.ui.interop
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.LayoutModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.Nodes
@@ -37,7 +40,8 @@ import platform.UIKit.UIView
  */
 @InternalComposeUiApi
 @Stable
-internal fun Modifier.uiViewLayer(viewCallback: (view: UIView) -> Unit) = this then UIViewLayerElement(viewCallback)
+internal fun Modifier.uiViewLayer(viewCallback: (view: UIView) -> Unit) =
+    this then UIViewLayerElement(viewCallback)
 
 private data class UIViewLayerElement(
     val viewCallback: (view: UIView) -> Unit
@@ -59,10 +63,6 @@ private class UIViewLayerModifier(
     var viewCallback: (view: UIView) -> Unit
 ) : LayoutModifierNode, Modifier.Node() {
 
-    /**
-     * We can skip remeasuring as we only need to rerun the placement block. we request it
-     * manually in the update block.
-     */
     override val shouldAutoInvalidate: Boolean get() = false
 
     val layerBlock: GraphicsLayerScope.() -> Unit = {}
@@ -74,17 +74,50 @@ private class UIViewLayerModifier(
         val placeable = measurable.measure(constraints)
         return layout(placeable.width, placeable.height) {
             placeable.placeWithLayer(0, 0, layerBlock = layerBlock)
-            dispatchViewCallback()
+            (requireCoordinator(Nodes.Layout).wrapped?.layer as? UIViewLayer)?.viewProxy?.view()
+                ?.let(viewCallback)
         }
-    }
-
-    private fun dispatchViewCallback() {
-        // 这里增加对 UIViewLayer 的 invalidate,解决 viewCallback 回调时 混排未被添加上的问题
-        (requireCoordinator(Nodes.Layout).wrapped?.layer as? UIViewLayer)?.invalidate()
-        (requireCoordinator(Nodes.Layout).wrapped?.layer as? UIViewLayer)?.viewProxy?.view()?.let(viewCallback)
     }
 
     override fun toString(): String = buildString {
         append("UIViewLayerModifier")
+    }
+}
+
+/**
+ * Designed for internal use only.
+ */
+@InternalComposeUiApi
+@Stable
+internal fun Modifier.drawLayer(canvasCallback: (canvas: Canvas) -> Unit) =
+    this then DrawLayerElement(canvasCallback)
+
+private data class DrawLayerElement(
+    val canvasCallback: (canvas: Canvas) -> Unit
+) : ModifierNodeElement<DrawLayerModifier>() {
+    override fun create(): DrawLayerModifier {
+        return DrawLayerModifier(canvasCallback)
+    }
+
+    override fun update(node: DrawLayerModifier) {
+        node.canvasCallback = canvasCallback
+    }
+
+    override fun InspectorInfo.inspectableProperties() {
+        name = "drawLayer"
+    }
+}
+
+private class DrawLayerModifier(
+    var canvasCallback: (canvas: Canvas) -> Unit
+) : DrawModifierNode, Modifier.Node() {
+
+    override fun ContentDrawScope.draw() {
+        drawContext.canvas.let(canvasCallback)
+        drawContent()
+    }
+
+    override fun toString(): String = buildString {
+        append("DrawLayerModifier")
     }
 }

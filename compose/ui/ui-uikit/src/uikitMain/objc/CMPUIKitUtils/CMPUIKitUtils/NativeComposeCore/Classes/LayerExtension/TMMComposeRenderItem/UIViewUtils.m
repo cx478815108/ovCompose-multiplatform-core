@@ -69,6 +69,6 @@ BOOL TMMCMPUIViewShouldConsumeEvent(_Nullable id touchEvent, UIView *wrappingVie
     if ([touchEvent isKindOfClass:[UIEvent class]] && [nativeView respondsToSelector:@selector(shouldConsumeComposeEvent:)]) {
         return [(id <TMMCMPUIViewMixEvent>)nativeView shouldConsumeComposeEvent:touchEvent];
     }
-    // 默认为消费
-    return YES;
+    // 默认为不消费
+    return NO;
 }

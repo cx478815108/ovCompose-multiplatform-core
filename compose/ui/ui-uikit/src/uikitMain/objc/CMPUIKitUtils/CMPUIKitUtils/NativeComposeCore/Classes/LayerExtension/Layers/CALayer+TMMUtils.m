@@ -59,3 +59,8 @@ CALayer *TMMCALayerCreateWithoutImplicitAnimations(Class layerClass) {
     layer.actions = [CALayer tmm_actionsToDisableAnimations];
     return layer;
 }
+
+CALayer *TMMCALayerCreateWithoutImplicitAnimationsV2(Class layerClass) {
+    CALayer *layer = [[layerClass alloc] init];
+    return layer;
+}

@@ -10,7 +10,7 @@
 #import "UIViewUtils.h"
 
 @interface TMMComposeAdaptivedCanvasView()
-@property (nonatomic, strong, nullable) NSMutableArray <UIView *> *frontViews;
+
 @end
 
 @implementation TMMComposeAdaptivedCanvasView
@@ -67,33 +67,9 @@
     self.layer.transform = transform;
 }
 
-- (void)addViewToFront:(UIView *)view {
-    [self.frontViews addObject:view];
-}
-
-- (void)layerDidFinishDraw {
-    for (UIView *view in _frontViews) {
-        if (view.superview == self) {
-            [self bringSubviewToFront:view];
-        } else {
-            [view removeFromSuperview];
-            [self addSubview:view];
-        }
-    }
-    [_frontViews removeAllObjects];
-}
-
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
     UIView *view = [super hitTest:point withEvent:event];
     return view == self ? nil : view;
-}
-
-- (NSMutableArray<UIView *> *)frontViews {
-    if (_frontViews) {
-        return _frontViews;
-    }
-    _frontViews = @[].mutableCopy;
-    return _frontViews;
 }
 
 - (NSDictionary *)lookin_customDebugInfos {
@@ -103,8 +79,14 @@
             @{
                 @"title" : @"View 信息",
                 @"valueType" : @"string",
-                @"section" : @"View 详细信息",
+                @"section" : @"ClipView 详细信息",
                 @"value" : [NSString stringWithFormat:@"%@", self]
+            },
+            @{
+                @"title" : @"window 信息",
+                @"valueType" : @"string",
+                @"section" : @"View window信息",
+                @"value" : [NSString stringWithFormat:@"%@", self.window]
             }
         ]
     };

@@ -11,6 +11,10 @@
 
 @implementation TMMNativeArcLayer
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)updateArc:(CGFloat)width
             height:(CGFloat)height
         startAngle:(CGFloat)startAngle

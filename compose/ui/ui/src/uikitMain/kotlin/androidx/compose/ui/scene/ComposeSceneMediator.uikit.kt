@@ -199,7 +199,6 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         // forwards touches forward to the children, is never a target for a touch
         val result = super.hitTest(point, withEvent)
-
         return if (result == this) {
             null
         } else {
@@ -290,7 +289,8 @@ internal class ComposeSceneMediator(
 
     private val interopContext: UIKitInteropContext by lazy {
         UIKitInteropContext(
-            requestRedraw = { onComposeSceneInvalidate() }
+            requestRedraw = { onComposeSceneInvalidate() },
+            interactionUIView = interactionView
         )
     }
 
@@ -361,7 +361,9 @@ internal class ComposeSceneMediator(
             override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): Boolean =
                 point.useContents {
                     val position = this.toDpOffset().toOffset(density)
-                    !scene.hitTestInteropView(position)
+                    val hitInteropView = scene.hitTestInteropView(position, event)
+                    val hitComposeView = scene.hitTestComposeView(position, event)
+                    return hitComposeView || hitInteropView
                 }
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {

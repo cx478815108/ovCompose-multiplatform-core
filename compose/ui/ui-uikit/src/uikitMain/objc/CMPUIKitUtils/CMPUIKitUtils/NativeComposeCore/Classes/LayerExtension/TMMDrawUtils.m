@@ -11,6 +11,7 @@
 #import "TMMComposeNativePath.h"
 #import "TMMNativeRoundRect.h"
 #import "TMMComposeAdaptivedCanvasView.h"
+#import "TMMComposeAdaptivedCanvasViewV2.h"
 #import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMNativeBasicShader.h"
 #import "TMMComposeNativeColorFilter.h"
@@ -205,12 +206,6 @@ UIImage *TMMDecodedImageFromPath(NSString *imagePath) {
     CGColorSpaceRelease(colorSpace);
 
     return [UIImage imageWithCGImage:decodedImage];
-}
-
-void TMMViewAddViewToFront(UIView *view, UIView *childView) {
-    if ([view isKindOfClass:[TMMComposeAdaptivedCanvasView class]] && childView) {
-        [(TMMComposeAdaptivedCanvasView *)view addViewToFront:childView];
-    }
 }
 
 #pragma clang diagnostic push

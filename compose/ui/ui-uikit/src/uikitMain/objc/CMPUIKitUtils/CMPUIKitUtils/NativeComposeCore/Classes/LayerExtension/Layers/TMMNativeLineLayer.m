@@ -24,6 +24,10 @@
     return self;
 }
 
+- (id<CAAction>)actionForKey:(NSString *)event {
+    return nil;
+}
+
 - (void)drawWithPointX1:(CGFloat)pointX1
                 pointY1:(CGFloat)pointY1
                 pointX2:(CGFloat)pointX2
