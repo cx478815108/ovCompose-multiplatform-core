@@ -157,7 +157,9 @@ internal fun <T : ArkUINativeView> ArkUINativeView(
     })
 
     DisposableEffect(Unit) {
-        embeddedInteropComponent.component = factory()
+        embeddedInteropComponent.component = factory().also {
+            embeddedInteropComponent.wrappingView.interopView = it
+        }
 
         embeddedInteropComponent.wrappingView.onRequestReMeasure = {
             layoutKey++
@@ -172,6 +174,7 @@ internal fun <T : ArkUINativeView> ArkUINativeView(
         }
 
         onDispose {
+            embeddedInteropComponent.wrappingView.interopView = null
             interopContext.deferAction(ArkUIInteropViewHierarchyChange.VIEW_REMOVED) {
                 embeddedInteropComponent.removeFromHierarchy()
             }

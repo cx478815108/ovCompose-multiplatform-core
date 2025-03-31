@@ -23,6 +23,8 @@ internal class InteropWrapper : ArkUINativeView() {
         onRequestDisallowInterceptTouchEvent?.invoke(it)
     }
 
+    internal var interopView: ArkUINativeView? = null
+
     init {
         enabled = false
         horizontalPanGestureDetector.applyTo(this)
@@ -31,9 +33,9 @@ internal class InteropWrapper : ArkUINativeView() {
         onMeasure = onMeasure@{
             val lastMeasuredSize = measuredSize
             val constraints = lastConstraints ?: return@onMeasure
-            val child = getChildAt(0) ?: return@onMeasure
-            child.measureNode(constraints)
-            val result = child.measuredSize
+            val interopView = interopView ?: return@onMeasure
+            interopView.measureNode(constraints)
+            val result = interopView.measuredSize
             measuredSize = IntSize(result.width, result.height)
             if (result != lastMeasuredSize) {
                 onRequestReMeasure?.invoke()
