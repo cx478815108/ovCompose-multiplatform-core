@@ -22,6 +22,9 @@ pluginManagement {
             it.includeModule("org.jetbrains.kotlin.jvm", "org.jetbrains.kotlin.jvm.gradle.plugin")
         }
         maven {
+            url = "https://mirrors.tencent.com/repository/maven/tencentvideo"
+        }
+        maven {
             url = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
         }
         maven {
@@ -39,7 +42,7 @@ dependencyResolutionManagement {
             it.includeModule("com.gradle", "common-custom-user-data-gradle-plugin")
         }
         maven {
-            url = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
+            url = "https://mirrors.tencent.com/repository/maven/tencentvideo"
         }
         maven {
             url = "https://mirrors.tencent.com/repository/maven/thirdparty-snapshots"

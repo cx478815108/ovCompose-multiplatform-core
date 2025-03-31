@@ -84,7 +84,7 @@ def addMavenRepositories(RepositoryHandler handler) {
             }
         }
         handler.maven {
-            url = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
+            url = "https://mirrors.tencent.com/repository/maven/tencentvideo"
         }
         handler.maven {
             url = "https://mirrors.tencent.com/repository/maven/thirdparty-snapshots"
