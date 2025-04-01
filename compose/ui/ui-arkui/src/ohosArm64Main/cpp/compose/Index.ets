@@ -1,3 +1,3 @@
 export { Compose } from './src/main/ets/compose/Compose'
 
-export { ArkViewController } from 'libcompose_arkui_utils.so'
+export { ArkUIViewController } from 'libcompose_arkui_utils.so'

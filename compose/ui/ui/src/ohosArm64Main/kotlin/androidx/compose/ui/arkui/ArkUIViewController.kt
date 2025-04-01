@@ -15,6 +15,7 @@ import androidx.compose.ui.arkui.extra.ExtraStorageOwner
 import androidx.compose.ui.arkui.messenger.MessengerImpl
 import androidx.compose.ui.arkui.messenger.MessengerOwner
 import androidx.compose.ui.arkui.messenger.RemoteMessengerImpl
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_wrapped
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
 import androidx.compose.ui.interop.OhosTrace
@@ -464,6 +465,9 @@ fun _ArkUIViewController_onFinalize(controllerRef: COpaquePointer) {
 // 创建一个 Stable<DisposableRef<BasicArkUIViewController>> 的不透明指针
 internal inline fun BasicArkUIViewController.createControllerRef(): COpaquePointer =
     StableRef.create(DisposableRef(this)).asCPointer()
+
+internal inline fun BasicArkUIViewController.createControllerNapiValue(env: napi_env): napi_value =
+    androidx_compose_ui_arkui_utils_wrapped(env, createControllerRef()) as napi_value
 
 // 从 Stable<DisposableRef<BasicArkUIViewController>> 取出 Controller
 private inline fun COpaquePointer.getController(): BasicArkUIViewController? =
