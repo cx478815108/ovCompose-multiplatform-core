@@ -1,10 +1,10 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
-import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableLocaleListCachedHashCode
+import androidx.compose.runtime.monitor.ComposeDiagnosticMonitor
 import androidx.compose.ui.graphics.setNativePathFactory
 import androidx.compose.ui.graphics.setNativeShaderFactory
 import androidx.compose.ui.text.AnnotatedString
@@ -18,7 +18,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.PlatformParagraphFactory
 import androidx.compose.ui.text.platform.platformParagraphFactory
-import androidx.compose.ui.uikit.utils.TMMNativeComposeTextSetShouldAsyncDecodeTextImage
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 
@@ -28,6 +27,9 @@ internal fun injectForCompose() {
 
     if (didInject) return
     didInject = true
+
+    /* State 并发冲突修复开关 */
+    ComposeDiagnosticMonitor.fallbackStateError = true
 
     /* iOS 平台去掉多余的文本的 GraphicsLayer  */
     DeleteRedundantGraphicsLayer = true
