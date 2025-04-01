@@ -269,11 +269,10 @@ void TMMCALayerDrawRoundRect(
     } else {
         const float radius = MIN(((radiusX + strokeWidth / 2) / density), maxRadius);
         [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
-
+        if (!FLOAT_EQUAL(layerForDrawing.cornerRadius, radius)) {
+            layerForDrawing.cornerRadius = radius;
+        }
         if (paint.style == TMMNativeDrawPaintingStyleStroke) {
-            if (layerForDrawing.cornerRadius > 0) {
-                layerForDrawing.cornerRadius = 0;
-            }
             UIBezierPath *fullPath = [UIBezierPath bezierPathWithRect:layerForDrawing.bounds];
 
             CGRect innerRect = CGRectMake(
@@ -291,10 +290,6 @@ void TMMCALayerDrawRoundRect(
             maskLayer.path = fullPath.CGPath;
             maskLayer.fillColor = [UIColor blackColor].CGColor;
             maskLayer.fillRule = kCAFillRuleEvenOdd;
-        } else {
-            if (!FLOAT_EQUAL(layerForDrawing.cornerRadius, radius)) {
-                layerForDrawing.cornerRadius = radius;
-            }
         }
     }
 }
