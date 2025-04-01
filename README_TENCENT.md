@@ -20,7 +20,7 @@
 
 2. 发布跨端 Compose 到本地
 
-   ```shell
+   ```bash
    ./gradlew :mpp:publishComposeJbToMavenLocal -Pcompose.platforms=android,ohosArm64,uikit
    ```
 
@@ -28,8 +28,11 @@
 
 3. 发布用于鸿蒙项目的 compose.har
 
-   ```shell
-   # TODO
+   在安装 [DevEco-Studio](https://developer.huawei.com/consumer/cn/deveco-studio/) 的情况下，使用 DevEco-Studio 打开 `compose/ui/ui-arkui/src/ohosArm64Main/cpp/composeApp` 目录下的 composeApp 项目。使用以下命令打包 `compose.har` ，产物位于 `compose/build/outputs/default/compose.har`。
+
+   ```bash
+   # 执行 hvigor 打包 compose.har
+   /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw --mode module -p product -p module=compose assembleHar
    ```
 
 
