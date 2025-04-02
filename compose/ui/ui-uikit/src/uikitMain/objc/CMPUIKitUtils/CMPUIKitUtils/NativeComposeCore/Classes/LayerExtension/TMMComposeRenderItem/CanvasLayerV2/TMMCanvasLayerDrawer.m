@@ -368,23 +368,41 @@ void TMMCALayerDrawArc(
     layerForDrawing.frame = layerFrame;
 }
 
+
 // 路径绘制
 void TMMCALayerDrawPath(
-    UIBezierPath *path, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
+    UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
     float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX / density;;
     const CGFloat originY = saveState->translateY / density;;
     const CGFloat width = CGRectGetWidth(hostingLayer.frame) - originX;
     const CGFloat height = CGRectGetHeight(hostingLayer.frame) - originY;
     const CGRect layerFrame = CGRectMake(originX, originY, width, height);
-    [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:path
-                                                       strokeWidth:[paint strokeWidth] / density
-                                                             color:[paint colorFromColorValue]
-                                                         strokeCap:[paint strokeCap]
-                                                     pathOperation:pathOperation];
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;
+    if (!shader) {
+        [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:path
+                                                           strokeWidth:[paint strokeWidth] / density
+                                                                 color:[paint colorFromColorValue]
+                                                             strokeCap:[paint strokeCap]
+                                                         pathOperation:pathOperation];
+    } else {
+        [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
+        if (paint.style == TMMNativeDrawPaintingStyleFill) {
+            CAShapeLayer *maskLayer = CALayerGetMask(layerForDrawing);
+            if (pathOperation == TMMNativeDrawPathOperationDifference) {
+                // 如果pathOperation为Diffrence，则设置fillRule，对重叠区域进行裁剪
+                maskLayer.fillRule = kCAFillRuleEvenOdd;
+            } else {
+                maskLayer.fillRule = kCAFillRuleNonZero;
+            }
+            maskLayer.path = path.CGPath;
+            maskLayer.fillColor = [UIColor blackColor].CGColor;
+        }
+    }
+
+
 }
 
 // 图像绘制

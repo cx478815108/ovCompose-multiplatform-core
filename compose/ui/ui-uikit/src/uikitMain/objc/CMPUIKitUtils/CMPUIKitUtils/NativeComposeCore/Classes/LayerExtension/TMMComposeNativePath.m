@@ -88,6 +88,10 @@ static const float TMMComposeNativePathOpTypeOp = 19.0f;
 
 - (void)cubicTo:(float)x1 y1:(float)y1 x2:(float)x2 y2:(float)y2 x3:(float)x3 y3:(float)y3 {
     _currentDataHash = TMMComposeCoreHash6Floats(TMMComposeNativePathOpTypeCubicTo, _currentDataHash, x1, y1, x2, y2);
+    const CGFloat denstity = TMMComposeCoreDeviceDensity();
+    [self.bezierPath addCurveToPoint:CGPointMake(x3 / denstity, y3 / denstity)
+                       controlPoint1:CGPointMake(x1 / denstity, y1 / denstity)
+                       controlPoint2:CGPointMake(x2 / denstity, y2 / denstity)];
     NSLog(@"[NativePath] self:%@ cubicTo", self);
 }
 

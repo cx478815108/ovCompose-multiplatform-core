@@ -69,7 +69,7 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawArc(
 
 // 路径绘制
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawPath(
-    UIBezierPath *path, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
+    UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
     float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing);
 
 // 图像绘制

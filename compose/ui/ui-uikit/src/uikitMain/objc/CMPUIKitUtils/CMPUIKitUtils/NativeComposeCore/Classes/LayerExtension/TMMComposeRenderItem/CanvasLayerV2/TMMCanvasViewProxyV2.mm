@@ -458,7 +458,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
 - (void)drawPath:(TMMComposeNativePath *)path
            paint:(TMMComposeNativePaint *)paint {
     TMMNativeBasicShader *shader = [paint shader];
-    const TMMNativeDrawingType drawingType = TMMNativeDrawingTypePath;
+    const TMMNativeDrawingType drawingType = shader ? TMMNativeDrawingTypeShaderPath : TMMNativeDrawingTypePath;
     const uint64_t drawingContentHash = hashMerge([path hash], TMMNativeDataHashFromPaint(paint), drawingType);
     PictureRecorderUpdateInfo updateItem = _pictureRecorder.draw(drawingType, drawingContentHash);
     bool isDirty = updateItem.isDirty;
@@ -466,7 +466,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     if (isDirty) {
         UIBezierPath *bezierPath = [path bezierPath];
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawPath(bezierPath, paint, path.pathOperation,
+        TMMCALayerDrawPath(bezierPath, shader, paint, path.pathOperation,
                            PictureRecorder::density, &(updateItem.saveState),
                            self.adaptivedCanvas, layerForDrawing);
     }
