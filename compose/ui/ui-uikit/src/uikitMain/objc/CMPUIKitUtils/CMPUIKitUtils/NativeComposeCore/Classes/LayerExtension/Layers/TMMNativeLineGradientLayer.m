@@ -39,6 +39,28 @@
     const CGFloat scaledWidth = lineWidth / _density;
     const CGFloat strokeRadius = scaledWidth / 2;
 
+    const CGFloat lineLength = sqrt((pointY2 - pointY1) * (pointY2 - pointY1) + (pointX2 - pointX1) * (pointX2 - pointX1));
+    if (lineLength < 0.0000001) {
+        // Zero-length line. No need to draw.
+        self.mask = nil;
+        self.colors = nil;
+        self.locations = nil;
+        self.startPoint = CGPointMake(0, 0);
+        self.endPoint = CGPointMake(0, 0);
+        return;
+    }
+
+    const CGFloat cosA = fabs(pointX2 - pointX1) / lineLength;
+    const CGFloat sinA = fabs(pointY2 - pointY1) / lineLength;
+
+    const CGFloat offsetY = strokeRadius * cosA;
+    const CGFloat offsetX = strokeRadius * sinA;
+
+    self.bounds = CGRectMake(self.bounds.origin.x - offsetX,
+                             self.bounds.origin.y - offsetY,
+                             self.bounds.size.width + 2 * offsetX,
+                             self.bounds.size.height + 2 * offsetY);
+
     // 计算起始和结束点
     const CGFloat startPointX = (pointX1 - MIN(pointX1, pointX2)) / _density;
     const CGFloat startPointY = (pointY1 - MIN(pointY1, pointY2)) / _density;
@@ -82,55 +104,19 @@
     self.colors = shader.colors;
     self.locations = shader.colorStops;
 
-    CGPoint startPoint = CGPointMake(pointX1, pointY1);
-    CGPoint endPoint = CGPointMake(pointX2, pointY2);
-    
     // 设置渐变层的框架
     CGRect boundingBox = CGRectMake(MIN(startPointX, endPointX),
                                     MIN(startPointY, endPointY),
-                                    fabs(endPointX - startPointX),
-                                    fabs(endPointY - startPointY));
-    if (startPoint.y <=0 && endPoint.y <= 0) {
-        const float fromX = startPoint.x / _density;
-        const float toX = endPoint.x / _density;
-        // horizontalGradient
-        self.startPoint = (CGPoint){
-            .x = MIN(fromX / boundingBox.size.width, 1),
-            .y = 0,
-        };
-        self.endPoint = (CGPoint){
-            .x = MIN(toX / boundingBox.size.width, 1),
-            .y = 0,
-        };
-    } else if (startPoint.x <= 0 && endPoint.x <= 0) {
-        const float fromY = startPoint.y / _density;
-        const float toY = endPoint.y / _density;
-        // verticalGradient
-        self.startPoint = (CGPoint){
-            .x = 0,
-            .y = MIN(fromY / boundingBox.size.height, 1),
-        };
-        self.endPoint = (CGPoint){
-            .x = 0,
-            .y = MIN(toY / boundingBox.size.height, 1),
-        };
-    } else {
-        // linearGradient
-        const float fromX = startPoint.x / _density;
-        const float fromY = startPoint.y / _density;
-        const float toX = endPoint.x / _density;
-        const float toY = endPoint.y / _density;
-        self.startPoint = (CGPoint){
-            .x = MIN(fromX / boundingBox.size.width, 1),
-            .y = MIN(fromY / boundingBox.size.height, 1)
-        };
-        self.endPoint = (CGPoint){
-            .x = MIN(toX / boundingBox.size.width, 1),
-            .y = MIN(toY / boundingBox.size.height, 1)
-        };
-    }
-
+                                    fabs(endPointX - startPointX) + 2 * offsetX,
+                                    fabs(endPointY - startPointY) + 2 * offsetY);
     shapeLayer.frame = boundingBox;
+
+#define NORMALIZE(point, size) CGPointMake(point.x / _density / size.width, point.y / _density / size.height)
+    // 注意，虽然 startPoint 和 endPoint 的 Y 轴方向与 Compose 相反，但由于这里只需要位置的比值来对应 colors，
+    // 因此只要这里的 Y 值始终与 colorStops 一致，效果就完全能对齐 Android
+    self.startPoint = NORMALIZE(shader.from, boundingBox.size);
+    self.endPoint = NORMALIZE(shader.to, boundingBox.size);
+#undef NORMALIZE
 }
 
 #pragma mark - lookin debug

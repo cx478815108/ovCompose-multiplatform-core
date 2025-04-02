@@ -135,10 +135,10 @@ void TMMCALayerDrawLine(
     TMMComposeNativePaint *paint, TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
-    const CGFloat layerWidht = (pointX2 - pointX1) <= 0 ? [paint strokeWidth] : (pointX2 - pointX1);
-    const CGFloat layerHeight = (pointY2 - pointY1) <= 0 ? [paint strokeWidth] : (pointY2 - pointY1);
-    const CGRect layerFrame = CGRectMake((originX + pointX1) / density,
-                                         (originY + pointY1) / density,
+    const CGFloat layerWidht = fabs(pointX2 - pointX1);
+    const CGFloat layerHeight = fabs(pointY2 - pointY1);
+    const CGRect layerFrame = CGRectMake((originX + MIN(pointX1, pointX2)) / density,
+                                         (originY + MIN(pointY1, pointY2)) / density,
                                          layerWidht / density,
                                          layerHeight / density);
     // 注意：transform 需要在 frame 之前设置
