@@ -39,6 +39,7 @@
     if (_contentsLayer) {
         [_contentsLayer removeFromSuperlayer];
     }
+    self.backgroundColor = [UIColor clearColor].CGColor;
 }
 
 - (void)setImage:(CGImageRef)image tintColor:(nullable UIColor *)tintColor {

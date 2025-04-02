@@ -30,6 +30,7 @@ internal fun injectForCompose() {
 
     /* State 并发冲突修复开关 */
     ComposeDiagnosticMonitor.fallbackStateError = true
+    ComposeDiagnosticMonitor.stateMergeConflictFix = true
 
     /* iOS 平台去掉多余的文本的 GraphicsLayer  */
     DeleteRedundantGraphicsLayer = true

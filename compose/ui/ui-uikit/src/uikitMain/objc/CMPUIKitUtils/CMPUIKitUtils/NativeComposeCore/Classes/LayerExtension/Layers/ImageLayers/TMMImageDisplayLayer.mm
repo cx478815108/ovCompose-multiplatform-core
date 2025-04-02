@@ -34,16 +34,6 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
     return nil;
 }
 
-- (void)clear {
-    if (self.mask) {
-        self.mask = nil;
-    }
-    if (self.contents) {
-        self.contents = nil;
-    }
-    self.backgroundColor = [UIColor clearColor].CGColor;
-}
-
 - (void)renderImageWithNoBlendMode:(CGImageRef)imagePointer
                          srcOffset:(const CGPoint &)srcOffset
                            srcSize:(const CGSize &)srcSize
@@ -57,7 +47,6 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
         [_imageClipLayer removeFromSuperlayer];
         [self setImage:imagePointer tintColor:tintColor];
     } else {
-        [self clear];
         TMMImageClipLayer *clipLayer = self.imageClipLayer;
         if (clipLayer.superlayer != self) {
             [self addSublayer:clipLayer];
@@ -82,13 +71,10 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
       blurFilter:(TMMGaussianBlurFilter *)blurFilter
            paint:(TMMComposeNativePaint *)paint
          density:(CGFloat)density {
-    
+    [self clearContents];
     // 最常见 case: colorFilter 和 colorFilter 均未设置的，直接使用原图展示
     if (colorFilter == nil && blurFilter == nil) {
         UIColor *tinitColor = nil;
-#ifdef DEBUG
-        tinitColor = self.tintColor;
-#endif
         [self renderImageWithNoBlendMode:imagePointer
                                srcOffset:srcOffset
                                  srcSize:srcSize
