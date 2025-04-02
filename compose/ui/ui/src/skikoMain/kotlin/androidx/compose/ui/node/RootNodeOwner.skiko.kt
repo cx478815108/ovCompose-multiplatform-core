@@ -232,20 +232,45 @@ internal class RootNodeOwner(
         return focusOwner.dispatchKeyEvent(keyEvent)
     }
 
-    /**
+    private fun hitSiblingInteropView(hitTestResult: HitTestResult): Modifier.Node? {
+        var parentModifierNode: Modifier.Node? = null
+        var topZIndexNode: Modifier.Node ? = hitTestResult.firstOrNull()
+        for (item in hitTestResult) {
+            if (parentModifierNode == null) {
+                parentModifierNode = item
+            } else if (item.requireLayoutNode().parent == parentModifierNode.requireLayoutNode()) {
+                parentModifierNode = item
+                topZIndexNode = item
+            } else if ( item.requireLayoutNode() == parentModifierNode.requireLayoutNode()) {
+                topZIndexNode = item
+            }  else {
+                break
+            }
+        }
+
+        return topZIndexNode
+    }
+
+        /**
      * If pointerPosition is inside UIKitView, then Compose skip touches. And touches goes to UIKit.
      */
     fun hitTestInteropView(position: Offset, event: Any?): Boolean {
         val result = HitTestResult()
         owner.root.hitTest(position, result, true)
-        val last = result.lastOrNull()
-        if (EnableIosRenderLayerV2) {
-            val element = (last as? BackwardsCompatNode)?.element
-            if (element is InteropViewCatchPointerModifier) {
-                return element.onTouchEvent(event)
+            result.forEach {
+                println("[Compose][HitTest] hitTestInteropView hit result: ${it.toString()}")
             }
-            return false
+        if (EnableIosRenderLayerV2) {
+            val last = result.lastOrNull()
+            // TODO: 正式版删除
+            if (last != result.lastOrNull()) {
+                println("[Compose][HitTest] hitTestInteropView finalNode:${last.toString()} lastNode: ${result.lastOrNull()}")
+            }
+
+            val element = (last as? BackwardsCompatNode)?.element
+            return element is InteropViewCatchPointerModifier
         } else {
+            val last = result.lastOrNull()
             return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
         }
     }

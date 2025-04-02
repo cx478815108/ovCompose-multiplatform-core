@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.unit.toOffset
 import androidx.compose.ui.window.FocusStack
+import androidx.compose.ui.window.HitTestViewType
 import androidx.compose.ui.window.InteractionUIView
 import androidx.compose.ui.window.InteropContainer
 import androidx.compose.ui.window.KeyboardEventHandler
@@ -199,6 +200,7 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         // forwards touches forward to the children, is never a target for a touch
         val result = super.hitTest(point, withEvent)
+        println("[Compose][HitTest] ComposeSceneMediatorRootUIView result:${result.toString()}")
         return if (result == this) {
             null
         } else {
@@ -358,12 +360,14 @@ internal class ComposeSceneMediator(
 
     private val touchesDelegate: InteractionUIView.Delegate by lazy {
         object : InteractionUIView.Delegate {
-            override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): Boolean =
+            override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): HitTestViewType =
                 point.useContents {
                     val position = this.toDpOffset().toOffset(density)
                     val hitInteropView = scene.hitTestInteropView(position, event)
+                    if (hitInteropView) return@useContents HitTestViewType.NATIVEVIEW
                     val hitComposeView = scene.hitTestComposeView(position, event)
-                    return hitComposeView || hitInteropView
+                    if (hitComposeView) return@useContents  HitTestViewType.COMPOSEVIEW
+                    return HitTestViewType.NONE
                 }
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {

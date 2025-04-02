@@ -42,6 +42,10 @@ enum class UITouchesEventPhase {
     BEGAN, MOVED, ENDED, CANCELLED,REDIRECTED
 }
 
+enum class HitTestViewType {
+    NONE, NATIVEVIEW, COMPOSEVIEW
+}
+
 internal class InteractionUIView(
     private var keyboardEventHandler: KeyboardEventHandler,
     private var touchesDelegate: Delegate,
@@ -51,7 +55,7 @@ internal class InteractionUIView(
 ) : TMMInteropBaseView(CGRectZero.readValue()) {
 
     interface Delegate {
-        fun pointInside(point: CValue<CGPoint>, event: UIEvent?): Boolean
+        fun pointInside(point: CValue<CGPoint>, event: UIEvent?): HitTestViewType
         fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase)
     }
 
@@ -84,12 +88,15 @@ internal class InteractionUIView(
 
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         if (!pointInside(point, withEvent)) return null
-        // Handle event with uikit view. This is basically useful in UIView backend.
-        return if(touchesDelegate.pointInside(point, withEvent)) {
-            super.hitTest(point, withEvent)
-        } else {
-            null
+        var view: UIView? = null
+        val hitTestViewType = touchesDelegate.pointInside(point, withEvent)
+        view = when (hitTestViewType) {
+            HitTestViewType.NATIVEVIEW -> { super.hitTest(point, withEvent) }
+            HitTestViewType.COMPOSEVIEW -> { this }
+            HitTestViewType.NONE -> null
         }
+
+        return view
     }
 
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {
@@ -177,7 +184,7 @@ internal class InteractionUIView(
      */
     fun dispose() {
         touchesDelegate = object : Delegate {
-            override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): Boolean = false
+            override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): HitTestViewType = HitTestViewType.NONE
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {}
         }
         updateTouchesCount = {}
