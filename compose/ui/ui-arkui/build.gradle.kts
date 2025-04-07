@@ -8,10 +8,9 @@ plugins {
 kotlin {
     ohosArm64 {
         val main by compilations.getting {
-            // Temporarily disable CMake due to pending readiness of Harmony Native SDK dependencies for Kotlin
-            // cmakes.create("compose_arkui_utils") {
-            //     sourceDir = "src/ohosArm64Main/cpp/compose/src/main/cpp"
-            // }
+            cmakes.create("compose_arkui_utils") {
+                sourceDir = "src/ohosArm64Main/cpp/compose/src/main/cpp"
+            }
             cinterops.create("compose_arkui_utils") {
                 defFile("src/nativeInterop/cinterop/compose_arkui_utils.def")
                 includeDirs("src/ohosArm64Main/cpp/compose/src/main/cpp/compose")
@@ -52,12 +51,16 @@ class CMakeSettingsHolder(private val compilation: KotlinNativeCompilation) {
         val sourceDir = file(sourceDirString)
         val buildDir = "${project.buildDir}/cpp/${target.name}/$name"
         val binaryFile = File(buildDir, "lib${name}.a")
-
         val userHomeDir = System.getProperty("user.home")
-        val harmonyNativeDir = "$userHomeDir/.konan/dependencies/native-14-ohos-macos-aarch64"
+        val osArch = System.getProperty("os.arch").lowercase()
+        val suffix : String = when(osArch){
+            "aarch64", "arm64" -> "aarch64"
+            "x86_64", "x64", "amd64" -> "x64"
+            else -> "aarch64"
+        }
+        val harmonyNativeDir = "$userHomeDir/.konan/dependencies/native-15-ohos-macos-${suffix}"
         val cmakePath = File("$harmonyNativeDir/build-tools/cmake/bin/cmake")
         val cmakeToolChainPath = File("$harmonyNativeDir/build/cmake/ohos.toolchain.cmake")
-
         val taskCmakeConfig = "${compileTaskProvider.name}lib${name}CMakeConfig"
         val taskCmakeBuild = "${compileTaskProvider.name}lib${name}CMakeBuild"
         tasks.register<Exec>(taskCmakeConfig) {

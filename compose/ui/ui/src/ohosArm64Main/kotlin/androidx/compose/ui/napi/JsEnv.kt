@@ -50,6 +50,7 @@ import platform.ohos.napi_get_value_double
 import platform.ohos.napi_get_value_int32
 import platform.ohos.napi_get_value_int64
 import platform.ohos.napi_get_value_string_utf8
+import platform.ohos.napi_ok
 import platform.ohos.napi_ref
 import platform.ohos.napi_refVar
 import platform.ohos.napi_set_element
@@ -83,7 +84,7 @@ object JsEnv {
     }
 
     private fun checkStatus(status: napi_status): Boolean {
-        if (status != napi_status.napi_ok) {
+        if (status != napi_ok) {
             if (isDebugLogEnabled) {
                 kLog("napi failed: $status")
             }
