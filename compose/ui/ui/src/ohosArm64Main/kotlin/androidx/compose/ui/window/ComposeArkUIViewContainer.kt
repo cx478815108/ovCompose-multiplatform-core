@@ -11,7 +11,6 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.arkui.BasicArkUIViewController
-import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.interop.ArkUIInteropContext
 import androidx.compose.ui.interop.LocalArkUIInteropContext
 import androidx.compose.ui.interop.LocalBackInteropContainer
@@ -29,6 +28,7 @@ import androidx.compose.ui.platform.LocalUIContext
 import androidx.compose.ui.platform.MainDispatcherFactory
 import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.accessibility.OHNativeXComponent
 import androidx.compose.ui.scene.ComposeScene
 import androidx.compose.ui.scene.ComposeSceneContext
 import androidx.compose.ui.scene.ComposeSceneLayer
@@ -65,9 +65,9 @@ internal class ComposeArkUIViewContainer(
     )
     internal val systemThemeState: MutableState<SystemTheme> = mutableStateOf(SystemTheme.Unknown)
 
-    override fun onSurfaceCreated(width: Int, height: Int) {
+    override fun onSurfaceCreated(component: OHNativeXComponent, width: Int, height: Int) {
         if (!nativeSurfaceHasBeenDestroyed) {
-            createMediatorIfNeeded()
+            createMediatorIfNeeded(component)
             mediator?.setSize(width, height)
             windowContext.setContainerSize(IntSize(width, height))
         }
@@ -115,19 +115,20 @@ internal class ComposeArkUIViewContainer(
         mediator?.keyboardWillHide()
     }
 
-    private fun createMediatorIfNeeded() {
+    private fun createMediatorIfNeeded(component: OHNativeXComponent) {
         if (mediator == null && !nativeSurfaceHasBeenDestroyed) {
-            mediator = createMediator()
+            mediator = createMediator(component)
         }
     }
 
-    private fun createMediator(): ComposeSceneMediator {
+    private fun createMediator(component: OHNativeXComponent): ComposeSceneMediator {
         val mediator = ComposeSceneMediator(
             controller = this,
             configuration = configuration,
             interopContext = interopContext,
             windowContext = windowContext,
             coroutineContext = MainDispatcherFactory.getDispatcher(),
+            component = component,
             composeSceneFactory = ::createComposeScene
         )
         mediator.setContent {

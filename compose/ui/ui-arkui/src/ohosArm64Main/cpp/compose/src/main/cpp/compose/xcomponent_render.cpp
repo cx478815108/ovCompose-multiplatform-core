@@ -1,9 +1,9 @@
 #include "xcomponent_render.h"
-#include "xcomponent_common.h"
 #include "arkui_view_controller.h"
+#include "xcomponent_common.h"
 #include "xcomponent_holder.h"
-#include "xcomponent_utils.h"
 #include "xcomponent_log.h"
+#include "xcomponent_utils.h"
 
 using namespace androidx::compose::ui::arkui::utils::XComponentUtils;
 
@@ -47,7 +47,7 @@ static void OnSurfaceCreatedCB(OH_NativeXComponent *component, void *window) {
         LOGE("XComponentRender: OnSurfaceCreatedCB: unable to get component size");
         return;
     }
-    ArkUIViewController_onSurfaceCreated(controller, width, height);
+    ArkUIViewController_onSurfaceCreated(controller, component, width, height);
 }
 static void OnSurfaceChangedCB(OH_NativeXComponent *component, void *window) {
     LOGI("XComponentRender: OnSurfaceChangedCB");
@@ -123,11 +123,10 @@ static void DispatchHoverEventCB(OH_NativeXComponent *component, bool isHover) {
 }
 
 XComponentRender::XComponentRender(OH_NativeXComponent *nativeXComponent)
-    : id(XComponentUtils::GetXComponentId(nativeXComponent)),
-      component(nativeXComponent), callback{.OnSurfaceCreated = OnSurfaceCreatedCB,
-                                            .OnSurfaceChanged = OnSurfaceChangedCB,
-                                            .OnSurfaceDestroyed = OnSurfaceDestroyedCB,
-                                            .DispatchTouchEvent = DispatchTouchEventCB},
+    : id(XComponentUtils::GetXComponentId(nativeXComponent)), component(nativeXComponent), callback{.OnSurfaceCreated = OnSurfaceCreatedCB,
+                                                                                                    .OnSurfaceChanged = OnSurfaceChangedCB,
+                                                                                                    .OnSurfaceDestroyed = OnSurfaceDestroyedCB,
+                                                                                                    .DispatchTouchEvent = DispatchTouchEventCB},
       mouseCallback{.DispatchMouseEvent = DispatchMouseEventCB, .DispatchHoverEvent = DispatchHoverEventCB} {
 
     OH_NativeXComponent_RegisterCallback(this->component, &callback);
@@ -228,12 +227,8 @@ bool XComponentRender::EglFinishDraw() const {
     return true;
 }
 
-void XComponentRender::RegisterFrameCallback() {
-    OH_NativeXComponent_RegisterOnFrameCallback(component, OnFrameCallbackCB);
-}
+void XComponentRender::RegisterFrameCallback() { OH_NativeXComponent_RegisterOnFrameCallback(component, OnFrameCallbackCB); }
 
-void XComponentRender::UnregisterFrameCallback() {
-    OH_NativeXComponent_UnregisterOnFrameCallback(component);
-}
+void XComponentRender::UnregisterFrameCallback() { OH_NativeXComponent_UnregisterOnFrameCallback(component); }
 
 } // namespace androidx::compose::ui::arkui::utils

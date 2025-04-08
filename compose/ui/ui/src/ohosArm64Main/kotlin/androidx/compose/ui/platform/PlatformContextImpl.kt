@@ -14,6 +14,7 @@ internal class PlatformContextImpl(
     override val windowInfo: WindowInfo,
     override val textInputService: PlatformTextInputService,
     override val textToolbar: TextToolbar,
+    override val semanticsOwnerListener: PlatformContext.SemanticsOwnerListener?,
     densityProvider: () -> Density,
 ) : PlatformContext by PlatformContext.Empty {
 

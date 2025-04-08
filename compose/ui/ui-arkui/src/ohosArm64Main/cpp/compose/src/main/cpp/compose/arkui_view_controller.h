@@ -1,9 +1,10 @@
 #ifndef ANDROIDX_COMPOSE_UI_ARKUI_ARKUIVIEWCONTROLLER_H
 #define ANDROIDX_COMPOSE_UI_ARKUI_ARKUIVIEWCONTROLLER_H
 
+#include "napi/native_api.h"
+#include <ace/xcomponent/native_interface_xcomponent.h>
 #include <cstdint>
 #include <string>
-#include "napi/native_api.h"
 
 namespace androidx::compose::ui::arkui::utils {
 typedef struct ArkUIViewController ArkUIViewController;
@@ -22,7 +23,7 @@ void ArkUIViewController_aboutToDisappear(ArkUIViewController *controller);
 void ArkUIViewController_onPageShow(ArkUIViewController *controller);
 void ArkUIViewController_onPageHide(ArkUIViewController *controller);
 bool ArkUIViewController_onBackPress(ArkUIViewController *controller);
-void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, uint64_t width, uint64_t height);
+void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, OH_NativeXComponent *component, uint64_t width, uint64_t height);
 void ArkUIViewController_onSurfaceChanged(ArkUIViewController *controller, uint64_t width, uint64_t height);
 void ArkUIViewController_onSurfaceShow(ArkUIViewController *controller);
 void ArkUIViewController_onSurfaceHide(ArkUIViewController *controller);

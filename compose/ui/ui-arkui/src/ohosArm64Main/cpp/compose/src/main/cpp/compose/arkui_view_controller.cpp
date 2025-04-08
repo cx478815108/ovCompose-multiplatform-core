@@ -136,14 +136,14 @@ bool ArkUIViewController_onBackPress(ArkUIViewController *controller) {
     return androidx_compose_ui_arkui_ArkUIViewController_onBackPress(controller);
 }
 
-void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, uint64_t width, uint64_t height) {
+void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, OH_NativeXComponent *component, uint64_t width, uint64_t height) {
     if (controller == nullptr) {
         LOGE("ArkUIViewController_onSurfaceCreated: controller is null");
         return;
     }
     int intWidth = static_cast<int>(width);
     int intHeight = static_cast<int>(height);
-    androidx_compose_ui_arkui_ArkUIViewController_onSurfaceCreated(controller, intWidth, intHeight);
+    androidx_compose_ui_arkui_ArkUIViewController_onSurfaceCreated(controller, component, intWidth, intHeight);
 }
 
 void ArkUIViewController_onSurfaceChanged(ArkUIViewController *controller, uint64_t width, uint64_t height) {

@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.Context
 import androidx.compose.ui.platform.ContextImpl
 import androidx.compose.ui.platform.UIContext
 import androidx.compose.ui.platform.UIContextImpl
+import androidx.compose.ui.platform.accessibility.OHNativeXComponent
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -37,6 +38,7 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.StableRef
 import kotlinx.cinterop.asStableRef
+import kotlinx.cinterop.reinterpret
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import platform.ohos.napi_env
@@ -82,7 +84,7 @@ internal sealed interface InternalArkUIViewController : ArkUIViewController, Mes
     fun onPageShow()
     fun onPageHide()
     fun onBackPress(): Boolean = false
-    fun onSurfaceCreated(width: Int, height: Int) {}
+    fun onSurfaceCreated(component: OHNativeXComponent, width: Int, height: Int) {}
     fun onSurfaceChanged(width: Int, height: Int) {}
     fun onSurfaceShow() {}
     fun onSurfaceHide() {}
@@ -263,8 +265,8 @@ internal abstract class BasicArkUIViewController(
         }
     }
 
-    override fun onSurfaceCreated(width: Int, height: Int) {
-        super.onSurfaceCreated(width, height)
+    override fun onSurfaceCreated(component: OHNativeXComponent, width: Int, height: Int) {
+        super.onSurfaceCreated(component, width, height)
     }
 
     override fun onSurfaceChanged(width: Int, height: Int) {
@@ -398,8 +400,13 @@ fun _ArkUIViewController_onBackPress(controllerRef: COpaquePointer): Boolean {
 }
 
 @InternalComposeApi
-fun _ArkUIViewController_onSurfaceCreated(controllerRef: COpaquePointer, width: Int, height: Int) {
-    controllerRef.getController()?.onSurfaceCreated(width, height)
+fun _ArkUIViewController_onSurfaceCreated(
+    controllerRef: COpaquePointer,
+    xcomponentPtr: COpaquePointer,
+    width: Int,
+    height: Int
+) {
+    controllerRef.getController()?.onSurfaceCreated(xcomponentPtr.reinterpret(), width, height)
 }
 
 @InternalComposeApi

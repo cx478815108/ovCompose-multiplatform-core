@@ -119,8 +119,12 @@ fun _Export_ArkUIViewController_onBackPress(controllerRef: COpaquePointer): Bool
 
 @InternalExportApi
 @CName("androidx_compose_ui_arkui_ArkUIViewController_onSurfaceCreated")
-fun _Export_ArkUIViewController_onSurfaceCreated(controllerRef: COpaquePointer, width: Int, height: Int) =
-    _ArkUIViewController_onSurfaceCreated(controllerRef, width, height)
+fun _Export_ArkUIViewController_onSurfaceCreated(
+    controllerRef: COpaquePointer,
+    xcomponentPtr: COpaquePointer,
+    width: Int,
+    height: Int
+) = _ArkUIViewController_onSurfaceCreated(controllerRef, xcomponentPtr, width, height)
 
 @InternalExportApi
 @CName("androidx_compose_ui_arkui_ArkUIViewController_onSurfaceChanged")

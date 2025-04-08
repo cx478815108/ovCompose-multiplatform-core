@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.PlatformContextImpl
 import androidx.compose.ui.platform.PlatformSizeChangeDispatcher
 import androidx.compose.ui.platform.PlatformTextToolbar
 import androidx.compose.ui.platform.PlatformWindowContext
+import androidx.compose.ui.platform.accessibility.OHNativeXComponent
+import androidx.compose.ui.platform.accessibility.SemanticsOwnerListenerImpl
 import androidx.compose.ui.platform.textinput.KeyboardVisibilityListenerImpl
 import androidx.compose.ui.platform.textinput.TextInputService
 import androidx.compose.ui.unit.Density
@@ -45,6 +47,7 @@ internal class ComposeSceneMediator(
     private val windowContext: PlatformWindowContext,
     private val interopContext: ArkUIInteropContext,
     val coroutineContext: CoroutineContext,
+    component: OHNativeXComponent,
     composeSceneFactory: (
         invalidate: () -> Unit,
         platformContext: PlatformContext,
@@ -53,6 +56,7 @@ internal class ComposeSceneMediator(
 ) {
     private val keyboardOverlapHeightState: MutableState<Dp> = mutableStateOf(0.dp)
     private val keyboardAvoidFocusOffsetState: MutableState<Dp> = mutableStateOf(0.dp)
+    private val semanticsOwnerListener = SemanticsOwnerListenerImpl(component)
 
     private var dispose = false
     private var sizeChange = false
@@ -62,6 +66,7 @@ internal class ComposeSceneMediator(
             windowContext.windowInfo,
             TextInputService(),
             PlatformTextToolbar(controller.messenger, PlatformClipboardProxy(controller.messenger)),
+            semanticsOwnerListener,
             densityProvider = { scene.density }
         )
     }
