@@ -10,6 +10,8 @@ import { common } from '@kit.AbilityKit';
 import { KeyboardManager } from './keyboard/KeyboardManager';
 import { BackHandler } from './backhandler/BackHandler';
 import { DensityManager } from './density/DensityManager';
+import { ComponentLifecycleImpl } from './lifecycle/ComponentLifecycle';
+import { WindowStageManager } from './window/WindowStageManager';
 
 let GeneratedIndex = 0;
 
@@ -32,12 +34,14 @@ export struct Compose {
   private refreshId: number | undefined = undefined
   private screenChangeManager = new RotateScreenManager()
   private messenger: MessengerImpl = new MessengerImpl();
+  private lifecycle: ComponentLifecycleImpl = new ComponentLifecycleImpl()
   private textToolbar: TextToolbar | null = null
   private clipboardProxy: ClipboardProxy | null = null
   private keyboardManager: KeyboardManager | null = null
   private backHandler: BackHandler | null = null
   private composeSizeProxy: ComposeSizeProxy | null = null
   private densityMessenger: DensityManager | null = null
+  private windowStateManager: WindowStageManager | null = null
   @State private textToolbarParams: TextToolbarParams = new TextToolbarParams()
 
   aboutToAppear(): void {
@@ -50,6 +54,7 @@ export struct Compose {
     this.registerScreenChange()
     this.keyboardManager = new KeyboardManager(this.getUIAbilityContext(), this.requireController())
     this.keyboardManager.aboutToAppear()
+    this.lifecycle.aboutToAppear()
   }
 
   registerComposeSizeChange() {
@@ -80,6 +85,7 @@ export struct Compose {
     this.composeSizeProxy?.unregisterSizeChange()
     this.screenChangeManager.unregisterScreenChange(this)
     this.keyboardManager?.aboutToDisappear()
+    this.lifecycle.aboutToDisappear()
   }
 
   initMessenger() {
@@ -97,6 +103,7 @@ export struct Compose {
     this.backHandler = new BackHandler(this.messenger, () => this.onBackPressed?.() ?? false)
     this.composeSizeProxy = new ComposeSizeProxy(this.messenger)
     this.densityMessenger = new DensityManager(this.messenger)
+    this.windowStateManager = new WindowStageManager(this.getUIAbilityContext().windowStage, this.messenger, this.lifecycle)
   }
 
   build() {

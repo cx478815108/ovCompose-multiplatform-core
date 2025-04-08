@@ -18,6 +18,9 @@ import androidx.compose.ui.arkui.messenger.RemoteMessengerImpl
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_wrapped
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
+import androidx.compose.ui.arkui.window.WindowStageEvent
+import androidx.compose.ui.arkui.window.WindowStageManager
+import androidx.compose.ui.arkui.window.isForeground
 import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.napi.DisposableRef
 import androidx.compose.ui.napi.JsEnv
@@ -114,6 +117,11 @@ internal abstract class BasicArkUIViewController(
     private val syncRefreshList = ArrayList<Int>()
     private val densityManager by lazy { DensityManager(this) }
 
+    private var isPageShown = false
+    private var lastWindowStageEvent: WindowStageEvent? = null
+    private var onWindowStageEventDisposable: (() -> Unit)? = null
+    private val windowStageManager by lazy { WindowStageManager(this) }
+
     internal var id: String = ""
     internal var env: napi_env? = null
     internal var internalContext: ContextImpl? = null
@@ -181,11 +189,17 @@ internal abstract class BasicArkUIViewController(
     @MainThread
     override fun aboutToAppear() {
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+        onWindowStageEventDisposable = windowStageManager.onWindowStageEvent {
+            lastWindowStageEvent = it
+            notifyLifecycleEvent()
+        }
     }
 
     @CallSuper
     @MainThread
     override fun aboutToDisappear() {
+        onWindowStageEventDisposable?.invoke()
+        onWindowStageEventDisposable = null
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
     }
 
@@ -193,16 +207,18 @@ internal abstract class BasicArkUIViewController(
     @MainThread
     override fun onPageShow() {
         active = true
-        androidx.compose.ui.graphics.kLog("ArkViewController($id) onPageShow active=$active")
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        androidx.compose.ui.graphics.kLog("ArkUIViewController($id) onPageShow active=$active")
+        isPageShown = true
+        notifyLifecycleEvent()
     }
 
     @CallSuper
     @MainThread
     override fun onPageHide() {
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        isPageShown = false
+        notifyLifecycleEvent()
         active = false
-        androidx.compose.ui.graphics.kLog("ArkViewController($id) onPageHide active=$active")
+        androidx.compose.ui.graphics.kLog("ArkUIViewController($id) onPageHide active=$active")
     }
 
     override fun onBackPress(): Boolean {
@@ -279,6 +295,22 @@ internal abstract class BasicArkUIViewController(
 
     private fun finishDraw(): Boolean {
         return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw(render)
+    }
+
+    private fun notifyLifecycleEvent() {
+        val windowStageEvent = lastWindowStageEvent
+        if (isPageShown && (windowStageEvent == null || windowStageEvent.isForeground)) {
+            // 如果页面是显示状态，并且 Window 在前台(或者 Window 信息不可知，默认在前台)，则回调 ON_RESUME 生命周期
+            if (lifecycle.currentState != Lifecycle.Event.ON_RESUME.targetState) {
+                androidx.compose.ui.graphics.kLog("ArkUIViewController($id) notifyLifecycleEvent ON_RESUME")
+                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+            }
+        } else {
+            if (lifecycle.currentState != Lifecycle.Event.ON_STOP.targetState) {
+                androidx.compose.ui.graphics.kLog("ArkUIViewController($id) notifyLifecycleEvent ON_STOP")
+                lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+            }
+        }
     }
 }
 
