@@ -487,7 +487,7 @@ bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
     const TMMNativeDrawingType drawingType = TMMNativeDrawingTypeImageRect;
     const uint64_t preHash = hashMerge(TMMNativeDataHashFromPaint(paint), drawingType);
     const uint64_t drawingContentHash = hashFloats((float)address, srcOffsetX, srcOffsetY, (float)srcSizeWidth, (float)srcSizeHeight,
-                                                   dstOffsetX, dstOffsetY, (float)dstSizeWidth, (float)dstSizeHeight, (float)preHash);
+                                                   dstOffsetX, dstOffsetY, (float)dstSizeWidth, (float)dstSizeHeight, (float)preHash, (float)self.blurRadius);
     PictureRecorderUpdateInfo updateItem = _pictureRecorder.draw(drawingType, drawingContentHash);
     bool isDirty = updateItem.isDirty;
     CALayer *layerForDrawing = nil;

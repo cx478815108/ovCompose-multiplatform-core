@@ -38,7 +38,7 @@ interface IOSNativeCanvas : Canvas {
 
     fun imageFromImageBitmap(paragraphHashCode: Int, imageBitmap: ImageBitmap) : Long
 
-    fun applyRenderEffect(renderEffect: RenderEffect)
+    fun applyRenderEffect(renderEffect: RenderEffect?)
 
     fun clearClip()
 }

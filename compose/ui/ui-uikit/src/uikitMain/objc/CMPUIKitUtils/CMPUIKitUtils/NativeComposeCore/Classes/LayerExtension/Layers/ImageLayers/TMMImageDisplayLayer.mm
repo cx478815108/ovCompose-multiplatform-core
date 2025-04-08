@@ -119,7 +119,7 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
                                      srcSize:srcSize
                                    dstOffset:dstOffset
                                      dstSize:dstSize
-                                   tintColor:tintColor
+                                   tintColor:nil
                                      density:density];
         });
     });

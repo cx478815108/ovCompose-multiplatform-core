@@ -102,6 +102,16 @@ internal class UIViewLayer(
 
     private var isInvalidated = true
 
+    private var superRenderEffect: RenderEffect? = null
+    private var applyRenderEffect: RenderEffect? = null
+        set(value) {
+            if (value != field) {
+                field = value
+                canvas.applyRenderEffect(value)
+                invalidate()
+            }
+        }
+
     init {
         if (clipChildren) {
             this.viewProxy.setClipsToBounds(true)
@@ -425,16 +435,16 @@ internal class UIViewLayer(
             if (cachedParentLayer != parentViewLayer) {
                 cachedParentLayer = parentViewLayer
                 viewProxy.setParent(parentViewLayer.viewProxy)
-                didUpdateParentLayer(parentViewLayer)
             }
+            didUpdateParentLayer(parentViewLayer)
         } else {
             viewProxy.attachToRootView(rootView)
         }
     }
 
     private inline fun didUpdateParentLayer(superLayer: UIViewLayer) {
-        val renderEffect = superLayer.renderEffect ?: return
-        canvas.applyRenderEffect(renderEffect)
+        superRenderEffect = superLayer.renderEffect ?: superLayer.superRenderEffect
+        applyRenderEffect = renderEffect ?: superRenderEffect
     }
 
     override fun toString(): String {

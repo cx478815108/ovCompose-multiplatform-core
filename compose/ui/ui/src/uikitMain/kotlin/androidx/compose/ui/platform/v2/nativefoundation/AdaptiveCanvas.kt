@@ -321,11 +321,11 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
         return viewProxy.imageFromImageBitmap(imageBitmap.skBitmapPtr(), paragraphHashCode)
     }
 
-    override fun applyRenderEffect(renderEffect: RenderEffect) {
-        val blurEffect = renderEffect as? BlurEffect ?: return
+    override fun applyRenderEffect(renderEffect: RenderEffect?) {
+        val blurEffect = renderEffect as? BlurEffect
         viewProxy.blur(
-            radiusX = blurEffect.radiusX,
-            radiusY = blurEffect.radiusY
+            radiusX = blurEffect?.radiusX ?: 0f,
+            radiusY = blurEffect?.radiusY ?: 0f
         )
     }
 
