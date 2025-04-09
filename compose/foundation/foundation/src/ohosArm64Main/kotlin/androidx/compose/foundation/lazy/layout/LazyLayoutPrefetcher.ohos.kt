@@ -108,8 +108,7 @@ internal class LazyLayoutPrefetcher(
         val currentTimeNs = nanoTime()
         val latestFrameVsyncNs = getDrawingTimeNs()
         val nextFrameNs = latestFrameVsyncNs + getFrameIntervalNs()
-        var oneOverTimeTaskAllowed = currentTimeNs > nextFrameNs
-            && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()
+        var oneOverTimeTaskAllowed = currentTimeNs > nextFrameNs && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()
         var scheduleForNextFrame = false
 
         while (prefetchRequests.isNotEmpty() && !scheduleForNextFrame) {
@@ -198,16 +197,12 @@ internal class LazyLayoutPrefetcher(
         }
     }
 
-    private fun nanoTime(): Long {
-        return kotlin.system.getTimeNanos()
-    }
+    private fun nanoTime(): Long = kotlin.system.getTimeNanos()
 
     /**
      * 获取一帧时间间隔,单位ns
      * */
-    private fun getFrameIntervalNs(): Long {
-        return 1000L * 1000000 / 120
-    }
+    private fun getFrameIntervalNs(): Long = 1000L * 1000000 / 120
 
     override fun schedulePrefetch(
         index: Int,

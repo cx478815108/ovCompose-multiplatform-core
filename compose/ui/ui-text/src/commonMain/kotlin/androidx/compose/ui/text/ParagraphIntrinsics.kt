@@ -20,7 +20,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.platform.ActualParagraphIntrinsics
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 
 /**

@@ -25,6 +25,7 @@ import org.jetbrains.skia.PathDirection
 import org.jetbrains.skia.PathFillMode
 import org.jetbrains.skia.PathOp
 
+// region Tencent Code
 actual fun Path(): Path {
     return if (!EnableIosRenderLayerV2) {
         SkiaBackedPath()
@@ -35,12 +36,12 @@ actual fun Path(): Path {
 
 actual fun LocalPath(): Path = SkiaBackedPath()
 
-private var pathFactory : (()->Path)? = null
+private var pathFactory: (() -> Path)? = null
 
-fun setNativePathFactory(factory : ()->Path) {
+fun setNativePathFactory(factory : () -> Path) {
     pathFactory = factory
 }
-
+// endregion
 /**
  * Convert the [org.jetbrains.skia.Path] instance into a Compose-compatible Path
  */

@@ -158,9 +158,7 @@ internal open class SnapshotMutableStateImpl<T>(
         this.sourceFile = sourceFile
     }
 
-    override fun getSourceFile(): String {
-        return sourceFile
-    }
+    override fun getSourceFile(): String = sourceFile
     // endregion
 
     override fun prependStateRecord(value: StateRecord) {

@@ -33,9 +33,7 @@ open class Choreographer {
     /**
      * 获取绘制时间戳,单位ns
      * */
-    open fun getDrawingTimeNs(): Long {
-        return drawingTimeNs
-    }
+    fun getDrawingTimeNs(): Long = drawingTimeNs
 
     /**
      * 触发Draw的时间

@@ -1,5 +1,6 @@
 /*
- * Copyright 2019 The Android Open Source Project
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +19,6 @@ package androidx.compose.ui.graphics
 
 import androidx.compose.ui.graphics.colorspace.ColorSpace
 import androidx.compose.ui.graphics.colorspace.ColorSpaces
-import kotlinx.cinterop.useContents
 import org.jetbrains.skia.impl.getPtr
 import platform.CoreGraphics.CGColorSpaceGetModel
 import platform.CoreGraphics.CGImageGetBitmapInfo
@@ -90,9 +90,7 @@ class UikitImageBitmap(val uiImage: UIImage) : ImageBitmap {
 
 }
 
-fun ImageBitmap.skBitmapPtr() : Long {
-    return if (this is SkiaBackedImageBitmap) getPtr(this.bitmap).toLong() else 0L
-}
+fun ImageBitmap.skBitmapPtr(): Long = if (this is SkiaBackedImageBitmap) getPtr(this.bitmap).toLong() else 0L
 
 fun ImageBitmap.asCGImage(): CGImageRef? =
     when (this) {

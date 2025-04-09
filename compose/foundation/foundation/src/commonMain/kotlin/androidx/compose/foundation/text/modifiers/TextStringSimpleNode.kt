@@ -88,6 +88,7 @@ internal class TextStringSimpleNode(
     private var minLines: Int = DefaultMinLines,
     private var overrideColor: ColorProducer? = null
 ) : Modifier.Node(), LayoutModifierNode, DrawModifierNode, SemanticsModifierNode {
+    // region Tencent Code
     /**
      * 平台文本的代理接口，用于代理原本Paragraph的实现
      */
@@ -95,6 +96,7 @@ internal class TextStringSimpleNode(
         PlatformTextNodeFactory.instance.createPlatformDelegateTextNode()
     private var localBitmap: ImageBitmap? = null
     private var localCanvas: Canvas? = null
+    // endregion
     private var baselineCache: MutableMap<AlignmentLine, Int>? = null
     private var _layoutCache: ParagraphLayoutCache? = null
     private val layoutCache: ParagraphLayoutCache
@@ -397,6 +399,7 @@ internal class TextStringSimpleNode(
         return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
     }
 
+    // region Tencent Code
     private fun ensureTextBitmap() {
         val newBitmap = ImageBitmap(layoutCache.layoutSize.width, layoutCache.layoutSize.height)
         localCanvas = Canvas(newBitmap)
@@ -418,7 +421,7 @@ internal class TextStringSimpleNode(
             val layoutSizeWidth = layoutCache.layoutSize.width
             val layoutSizeHeight = layoutCache.layoutSize.height
 
-            val globalTask : () -> Long = {
+            val globalTask: () -> Long = {
                 val newBitmap = ImageBitmap(layoutSizeWidth, layoutSizeHeight)
                 val renderCanvas = Canvas(newBitmap)
                 if (willClip) {
@@ -475,6 +478,7 @@ internal class TextStringSimpleNode(
             )
         }
     }
+    // endregion
 
     /**
      * Optimized Text draw.
@@ -486,14 +490,15 @@ internal class TextStringSimpleNode(
         }
 
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
-
+        // region Tencent Code
         if (ComposeTabService.textAsyncPaint) {
             asyncDrawIntoCanvas(localParagraph)
             return
         }
-
+        // endregion
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
+            // region Tencent Code
             if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
@@ -507,6 +512,7 @@ internal class TextStringSimpleNode(
                 ) return
                 ensureTextBitmap()
             }
+            // endregion
 
             val renderCanvas = localCanvas!!
             val willClip = layoutCache.didOverflow
@@ -549,6 +555,7 @@ internal class TextStringSimpleNode(
                         textDecoration = textDecoration
                     )
                 }
+                // region Tencent Code
                 if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         imageBitmap = localBitmap,
@@ -560,6 +567,7 @@ internal class TextStringSimpleNode(
                     localBitmap = null
                     localCanvas = null
                 }
+                // endregion
             } finally {
                 if (willClip) {
                     renderCanvas.restore()
@@ -567,7 +575,6 @@ internal class TextStringSimpleNode(
             }
         }
     }
-
     private fun paragraphHashCode(): Int {
         var result = text.hashCode()
         result = 31 * result + style.hashCode()
@@ -589,4 +596,5 @@ internal class TextStringSimpleNode(
         }
         return result
     }
+    // endregion
 }

@@ -74,7 +74,6 @@ internal class SkiaBackedPathMeasure(
         }
     }
 }
-
-actual fun PathMeasure(): PathMeasure {
-    return if (!EnableIosRenderLayerV2) SkiaBackedPathMeasure() else NativePathMeasure()
-}
+// region Tencent Code
+actual fun PathMeasure(): PathMeasure = if (!EnableIosRenderLayerV2) SkiaBackedPathMeasure() else NativePathMeasure()
+// endregion

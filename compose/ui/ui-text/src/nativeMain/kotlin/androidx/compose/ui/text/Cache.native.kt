@@ -27,7 +27,7 @@ internal actual class WeakKeysCache<K : Any, V> : Cache<K, V> {
     private val cache = HashMap<Key<K>, V>()
 
     // region Tencent Code
-    private val lock : Lock? = if (ComposeTabService.textAsyncPaint) platformSynchronizedObject() else null
+    private val lock: Lock? = if (ComposeTabService.textAsyncPaint) platformSynchronizedObject() else null
     // end region
 
     actual override fun get(key: K, loader: (K) -> V): V {

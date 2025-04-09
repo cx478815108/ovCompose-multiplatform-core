@@ -21,10 +21,8 @@ import androidx.compose.ui.input.key.KeyEvent
 // TODO("补API')
 internal actual val platformDefaultKeyMapping: KeyMapping = createKeyMapping()
 
-private fun createKeyMapping() : KeyMapping  {
+private fun createKeyMapping(): KeyMapping  {
     return object : KeyMapping {
-        override fun map(event: KeyEvent): KeyCommand? {
-            return null
-        }
+        override fun map(event: KeyEvent): KeyCommand? = null
     }
 }

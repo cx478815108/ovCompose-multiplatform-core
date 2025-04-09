@@ -157,9 +157,8 @@ fun BasicText(
 }
 
 // region Tencent Code
-private fun Modifier.optimizedGraphicsLayer() : Modifier {
-    return if (DeleteRedundantGraphicsLayer) this else graphicsLayer()
-}
+private fun Modifier.optimizedGraphicsLayer(): Modifier = if (DeleteRedundantGraphicsLayer) this else graphicsLayer()
+
 // endregion
 
 /**

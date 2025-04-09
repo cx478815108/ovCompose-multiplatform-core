@@ -26,15 +26,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 // TODO("补API')
 @ExperimentalFoundationApi
 @Composable
-internal actual fun rememberTextFieldOverscrollEffect(): OverscrollEffect? {
-    return null
-}
+internal actual fun rememberTextFieldOverscrollEffect(): OverscrollEffect? = null
 
 internal actual fun Modifier.textFieldScroll(
     scrollerPosition: TextFieldScrollerPosition,
     textFieldValue: TextFieldValue,
     visualTransformation: VisualTransformation,
     textLayoutResultProvider: () -> TextLayoutResultProxy?
-): Modifier {
-    return Modifier
-}
+): Modifier = Modifier

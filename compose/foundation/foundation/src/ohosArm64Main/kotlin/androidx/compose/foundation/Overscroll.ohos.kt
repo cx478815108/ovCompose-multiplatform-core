@@ -18,7 +18,6 @@ package androidx.compose.foundation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.NoOpOverscrollEffect
 import androidx.compose.foundation.gestures.OHOSScrollConfig
 import androidx.compose.foundation.cupertino.CupertinoOverscrollEffect
 import androidx.compose.ui.platform.LocalDensity

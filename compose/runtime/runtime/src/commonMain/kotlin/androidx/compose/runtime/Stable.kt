@@ -51,7 +51,7 @@ import kotlinx.coroutines.CancellationException
 annotation class Stable
 
 var ComposeEnableCachedThrowable = true
-
+// region Tencent Code
 fun enableCachedThrowable(enable: Boolean) {
     ComposeEnableCachedThrowable = enable
 }
@@ -59,5 +59,6 @@ fun enableCachedThrowable(enable: Boolean) {
 object ThrowableCache {
     private val cachedCancellationException = CancellationException("Global cache jobCancellationException")
 
-    val jobCancellationException : CancellationException? = if (ComposeEnableCachedThrowable) cachedCancellationException else null
+    val jobCancellationException: CancellationException? = if (ComposeEnableCachedThrowable) cachedCancellationException else null
 }
+// endregion

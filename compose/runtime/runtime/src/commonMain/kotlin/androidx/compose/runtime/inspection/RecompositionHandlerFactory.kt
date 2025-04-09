@@ -22,9 +22,7 @@ object RecompositionHandlerFactory {
         object : RecompositionHandler {}
     }
 
-    internal fun create(composer: Any): RecompositionHandler {
-        return handlerProxy(composer)
-    }
+    internal fun create(composer: Any): RecompositionHandler = handlerProxy(composer)
 
     fun setProxy(proxy: (composer: Any) -> RecompositionHandler) {
         handlerProxy = proxy

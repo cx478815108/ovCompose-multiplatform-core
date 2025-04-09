@@ -23,7 +23,6 @@ import androidx.compose.foundation.gestures.DefaultScrollMotionDurationScale
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableDefaultFlingBehavior
 import androidx.compose.runtime.ComposeTabService
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.MotionDurationScale
 import kotlin.math.abs
 import kotlinx.coroutines.CancellationException
@@ -67,7 +66,7 @@ internal class CupertinoFlingBehavior(
                         this.cancelAnimation()
                     }
                     // region Tencent Code
-                    else if(ComposeTabService.composeIOSScrollAnimationFixUpEnable && abs(value) > 0 && abs(delta) < 1) {
+                    else if (ComposeTabService.composeIOSScrollAnimationFixUpEnable && abs(value) > 0 && abs(delta) < 1) {
                         this.forceStopAnimation()
                     }
                     // endregion

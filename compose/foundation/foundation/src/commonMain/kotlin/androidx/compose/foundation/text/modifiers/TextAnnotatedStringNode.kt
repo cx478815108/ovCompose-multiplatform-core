@@ -61,7 +61,6 @@ import androidx.compose.ui.semantics.showTextSubstitution
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.semantics.textSubstitution
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.Paragraph
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.TextLayoutInput
 import androidx.compose.ui.text.TextLayoutResult
@@ -492,7 +491,7 @@ internal class TextAnnotatedStringNode(
     ) {
         return contentDrawScope.draw()
     }
-
+    // region Tencent Code
     private inline fun ContentDrawScope.asyncDrawIntoCanvas(textLayoutResult: TextLayoutResult) {
         selectionController?.draw(this)
         drawIntoCanvas { canvas ->
@@ -505,7 +504,7 @@ internal class TextAnnotatedStringNode(
                 return
             }
 
-            val globalTask : ()->Long = {
+            val globalTask: () -> Long = {
                 val newBitmap = ImageBitmap(width, height)
                 val renderCanvas = Canvas(newBitmap)
 
@@ -565,6 +564,7 @@ internal class TextAnnotatedStringNode(
         }
         drawPlaceHolder()
     }
+    // endregion
 
     override fun ContentDrawScope.draw() {
         if (!isAttached) {
@@ -584,6 +584,7 @@ internal class TextAnnotatedStringNode(
             val layoutCache = getLayoutCache(this)
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
+            // region Tencent Code
             if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
@@ -599,6 +600,7 @@ internal class TextAnnotatedStringNode(
                     return
                 }
             }
+            // endregion
             val renderCanvas = localCanvas!!
 
             val willClip = textLayoutResult.hasVisualOverflow && overflow != TextOverflow.Visible
@@ -641,6 +643,7 @@ internal class TextAnnotatedStringNode(
                         decoration = textDecoration
                     )
                 }
+                // region Tencent Code
                 if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
@@ -650,6 +653,7 @@ internal class TextAnnotatedStringNode(
                         canvas
                     )
                 }
+                // endregion
             } finally {
                 if (willClip) {
                     canvas.restore()
@@ -665,6 +669,7 @@ internal class TextAnnotatedStringNode(
         }
     }
 
+    // region Tencent Code
     private fun paragraphHashCode(density: Density): Int {
         val layoutCache = getLayoutCache(density)
         val textLayoutResult = layoutCache.textLayoutResult
@@ -688,4 +693,5 @@ internal class TextAnnotatedStringNode(
         }
         return result
     }
+    // endregion
 }
