@@ -25,6 +25,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.layout.SubcomposeLayoutState
 import androidx.compose.ui.platform.ChoreographerManager
 import androidx.compose.ui.platform.FrameCallback
+import androidx.compose.ui.platform.LocalArkUIViewController
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.util.trace
 import kotlinx.coroutines.Runnable
@@ -45,12 +46,19 @@ internal actual fun LazyLayoutPreFetcherProxy(
         return
     }
     val choreographer = LocalChoreographer.current
-    remember(subcomposeLayoutState, prefetchState) {
+    val getDrawingTimeNs: () -> Long =
+        if (choreographer === AbsentChoreographer) {
+            val collector = LocalArkUIViewController.current
+            remember(choreographer, collector) { { collector.drawingTime } }
+        } else {
+            remember(choreographer) { choreographer::getDrawingTimeNs }
+        }
+    remember(prefetchState, subcomposeLayoutState, itemContentFactory, getDrawingTimeNs) {
         LazyLayoutPrefetcher(
             prefetchState,
             subcomposeLayoutState,
             itemContentFactory,
-            choreographer
+            getDrawingTimeNs
         )
     }
 }
@@ -63,7 +71,7 @@ internal class LazyLayoutPrefetcher(
     private val prefetchState: LazyLayoutPrefetchState,
     private val subcomposeLayoutState: SubcomposeLayoutState,
     private val itemContentFactory: LazyLayoutItemContentFactory,
-    private val choreographer: Choreographer
+    private val getDrawingTimeNs: () -> Long
 ) : RememberObserver,
     LazyLayoutPrefetchState.Prefetcher,
     Runnable, FrameCallback {
@@ -98,7 +106,7 @@ internal class LazyLayoutPrefetcher(
             return
         }
         val currentTimeNs = nanoTime()
-        val latestFrameVsyncNs = choreographer.getDrawingTimeNs()
+        val latestFrameVsyncNs = getDrawingTimeNs()
         val nextFrameNs = latestFrameVsyncNs + getFrameIntervalNs()
         var oneOverTimeTaskAllowed = currentTimeNs > nextFrameNs
             && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()

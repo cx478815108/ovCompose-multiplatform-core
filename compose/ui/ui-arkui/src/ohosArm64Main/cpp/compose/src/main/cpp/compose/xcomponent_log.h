@@ -1,9 +1,3 @@
-//
-// Created on 2023/12/18.
-//
-// Node APIs are not fully supported. To solve the compilation error of the interface cannot be found,
-// please include "napi/native_api.h".
-
 #ifndef NAPI_COMMON_LOG_H
 #define NAPI_COMMON_LOG_H
 

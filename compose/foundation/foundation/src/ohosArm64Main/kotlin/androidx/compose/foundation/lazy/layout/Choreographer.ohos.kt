@@ -18,15 +18,12 @@ package androidx.compose.foundation.lazy.layout
 
 import androidx.compose.runtime.staticCompositionLocalOf
 
-val LocalChoreographer = staticCompositionLocalOf<Choreographer> {
-    error("CompositionLocal LocalChoreographer not provided")
-}
+val LocalChoreographer = staticCompositionLocalOf<Choreographer> { AbsentChoreographer }
 
 /**
- * todo 还依赖drawingTimeNs 等宝哥迁移完成，这个类就可以删掉了
  * 简单版单线程的Choreographer,只在主线程使用,未实现线程安全
  * */
-class Choreographer {
+open class Choreographer {
 
     /**
      * 绘制时间戳
@@ -36,14 +33,22 @@ class Choreographer {
     /**
      * 获取绘制时间戳,单位ns
      * */
-    fun getDrawingTimeNs(): Long {
+    open fun getDrawingTimeNs(): Long {
         return drawingTimeNs
     }
 
     /**
      * 触发Draw的时间
      * */
-    fun onDraw(timestamp: Long) {
+    open fun onDraw(timestamp: Long) {
         drawingTimeNs = timestamp
     }
+}
+
+internal object AbsentChoreographer : Choreographer() {
+    override fun getDrawingTimeNs(): Long =
+        error("CompositionLocal LocalChoreographer not provided")
+
+    override fun onDraw(timestamp: Long) =
+        error("CompositionLocal LocalChoreographer not provided")
 }

@@ -1,2 +1,2 @@
 package = androidx.compose.ui.arkui.utils
-headers = xcomponent_render_c.h arkui_utils_export.h
+headers = arkui_utils_export.h

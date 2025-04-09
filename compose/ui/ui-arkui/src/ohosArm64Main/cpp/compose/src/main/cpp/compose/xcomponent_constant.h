@@ -1,0 +1,46 @@
+#ifndef ANDROIDX_COMPOSE_UI_ARKUI_UTILS_XCOMPONENT_CONSTANT_H
+#define ANDROIDX_COMPOSE_UI_ARKUI_UTILS_XCOMPONENT_CONSTANT_H
+
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <EGL/eglplatform.h>
+
+/**
+ * Egl red size default.
+ */
+const int EGL_RED_SIZE_DEFAULT = 8;
+
+/**
+ * Egl green size default.
+ */
+const int EGL_GREEN_SIZE_DEFAULT = 8;
+
+/**
+ * Egl blue size default.
+ */
+const int EGL_BLUE_SIZE_DEFAULT = 8;
+
+/**
+ * Egl alpha size default.
+ */
+const int EGL_ALPHA_SIZE_DEFAULT = 8;
+
+/**
+ * Config attribute list.
+ */
+const EGLint ATTRIB_LIST[] = {
+    EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
+    EGL_RED_SIZE, EGL_RED_SIZE_DEFAULT, 
+    EGL_GREEN_SIZE, EGL_GREEN_SIZE_DEFAULT, 
+    EGL_BLUE_SIZE, EGL_BLUE_SIZE_DEFAULT,
+    EGL_ALPHA_SIZE, EGL_ALPHA_SIZE_DEFAULT,
+    EGL_RENDERABLE_TYPE, EGL_OPENGL_ES2_BIT,
+    EGL_NONE
+};
+
+/**
+ * Context attributes.
+ */
+const EGLint CONTEXT_ATTRIBS[] = {EGL_CONTEXT_CLIENT_VERSION, 2, EGL_NONE};
+
+#endif // ANDROIDX_COMPOSE_UI_ARKUI_UTILS_XCOMPONENT_CONSTANT_H

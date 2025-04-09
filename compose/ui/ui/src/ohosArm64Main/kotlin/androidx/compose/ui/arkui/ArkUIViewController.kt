@@ -12,12 +12,13 @@ import androidx.compose.ui.arkui.density.DensityManager
 import androidx.compose.ui.arkui.extra.DefaultExtraStorage
 import androidx.compose.ui.arkui.extra.ExtraStorage
 import androidx.compose.ui.arkui.extra.ExtraStorageOwner
+import androidx.compose.ui.arkui.frame.FrameController
 import androidx.compose.ui.arkui.messenger.MessengerImpl
 import androidx.compose.ui.arkui.messenger.MessengerOwner
 import androidx.compose.ui.arkui.messenger.RemoteMessengerImpl
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_wrapped
-import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw
-import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_finishDraw
+import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_prepareDraw
 import androidx.compose.ui.arkui.window.WindowStageEvent
 import androidx.compose.ui.arkui.window.WindowStageManager
 import androidx.compose.ui.arkui.window.isForeground
@@ -27,6 +28,7 @@ import androidx.compose.ui.napi.JsEnv
 import androidx.compose.ui.platform.ChoreographerManager
 import androidx.compose.ui.platform.Context
 import androidx.compose.ui.platform.ContextImpl
+import androidx.compose.ui.platform.IVsyncProxy
 import androidx.compose.ui.platform.UIContext
 import androidx.compose.ui.platform.UIContextImpl
 import androidx.compose.ui.platform.accessibility.OHNativeXComponent
@@ -77,7 +79,7 @@ sealed interface ArkUIViewController : LifecycleOwner, OnBackPressedDispatcherOw
 /**
  * InternalArkUIViewController，负责桥接 Compose 与鸿蒙 ArkUI 间的交互逻辑，这些 API 被设计为内部的，不可被开发者调用
  */
-internal sealed interface InternalArkUIViewController : ArkUIViewController, MessengerOwner {
+internal sealed interface InternalArkUIViewController : ArkUIViewController, MessengerOwner, IVsyncProxy {
     val density: Float
     fun aboutToAppear() {}
     fun aboutToDisappear() {}
@@ -124,6 +126,9 @@ internal abstract class BasicArkUIViewController(
     private var onWindowStageEventDisposable: (() -> Unit)? = null
     private val windowStageManager by lazy { WindowStageManager(this) }
 
+    // Set frameController to null to disable dynamic frame rate, as current implementations will cause performance cracking
+    private var frameController: FrameController? = null
+
     internal var id: String = ""
     internal var env: napi_env? = null
     internal var internalContext: ContextImpl? = null
@@ -168,6 +173,7 @@ internal abstract class BasicArkUIViewController(
 
     override fun invalidate() {
         invalid = true
+        frameController?.requireFrameCallback()
     }
 
     override fun requestSyncRefresh(): Int {
@@ -175,6 +181,7 @@ internal abstract class BasicArkUIViewController(
         invalid = true
         syncInvalid = true
         syncRefreshList.add(id)
+        frameController?.requireFrameCallback()
         androidx.compose.ui.graphics.kLog("requestSyncRefresh id:" + id + " requestCount:" + syncRefreshList.size)
         return id
     }
@@ -195,6 +202,7 @@ internal abstract class BasicArkUIViewController(
             lastWindowStageEvent = it
             notifyLifecycleEvent()
         }
+        ChoreographerManager.addVsyncProxy(this)
     }
 
     @CallSuper
@@ -203,6 +211,7 @@ internal abstract class BasicArkUIViewController(
         onWindowStageEventDisposable?.invoke()
         onWindowStageEventDisposable = null
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        ChoreographerManager.removeVsyncProxy(this)
     }
 
     @CallSuper
@@ -230,6 +239,7 @@ internal abstract class BasicArkUIViewController(
     @CallSuper
     @MainThread
     override fun onFrame(timestamp: Long, targetTimestamp: Long) {
+        frameController?.releaseFrameCallback()
         if (active) {
             if (syncInvalid) {
                 onComposeVsync(timestamp)
@@ -278,6 +288,12 @@ internal abstract class BasicArkUIViewController(
         disposeAnything()
     }
 
+    override fun requireFrameCallback() {
+        frameController?.requireFrameCallback()
+    }
+
+    override fun isActive(): Boolean = active
+
     private fun disposeAnything() {
         internalContext = null
         internalUiContext = null
@@ -287,16 +303,18 @@ internal abstract class BasicArkUIViewController(
         foreRootView = null
         touchableRootView?.dispose()
         touchableRootView = null
+        frameController?.dispose()
+        frameController = null
         env = null
     }
 
 
     private fun prepareDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_c_prepareDraw(render)
+        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_prepareDraw(render)
     }
 
     private fun finishDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_c_finishDraw(render)
+        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_finishDraw(render)
     }
 
     private fun notifyLifecycleEvent() {

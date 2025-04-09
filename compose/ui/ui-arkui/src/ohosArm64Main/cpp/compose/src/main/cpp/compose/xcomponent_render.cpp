@@ -1,6 +1,6 @@
 #include "xcomponent_render.h"
 #include "arkui_view_controller.h"
-#include "xcomponent_common.h"
+#include "xcomponent_constant.h"
 #include "xcomponent_holder.h"
 #include "xcomponent_log.h"
 #include "xcomponent_utils.h"

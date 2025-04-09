@@ -131,6 +131,7 @@ internal class ComposeSceneMediator(
         dispose = true
         scene.close()
         render.close()
+        semanticsOwnerListener.dispose()
         // After scene is disposed all ArkUI interop actions can't be deferred to be synchronized with rendering
         // Thus they need to be executed now.
         processInteropActions()

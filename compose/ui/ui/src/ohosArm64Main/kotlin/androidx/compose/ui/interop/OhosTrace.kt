@@ -1,7 +1,7 @@
 package androidx.compose.ui.interop
 
-//import androidx.compose.ui.platform.ohos.skikobridge_performance_sync_trace_end
-//import androidx.compose.ui.platform.ohos.skikobridge_performance_sync_trace_start
+import platform.ohos.OH_HiTrace_FinishTrace
+import platform.ohos.OH_HiTrace_StartTrace
 
 /**
  * 统计CMC内部与18255工程内部的核心函数，暂时没有考虑多线程的问题。
@@ -10,11 +10,11 @@ object OhosTrace {
 
     private val DefaultTrace = object : SyncTraceInterface {
         override fun startTrace(scene: String) {
-//            skikobridge_performance_sync_trace_start(scene)
+            OH_HiTrace_StartTrace(scene)
         }
 
         override fun endTrace() {
-//            skikobridge_performance_sync_trace_end()
+            OH_HiTrace_FinishTrace()
         }
     }
 
