@@ -121,9 +121,9 @@ internal class RootNodeOwner(
     val owner: Owner = OwnerImpl(layoutDirection, coroutineContext)
     val semanticsOwner = SemanticsOwner(owner.root)
 
+    // region Tencent Code
     var layerFactory: OwnedLayerFactory? = null
 
-    // region Tencent Code
     /**
      * record outer container's scroll offset
      */
@@ -217,6 +217,7 @@ internal class RootNodeOwner(
             val positionInWindow = owner.calculatePositionInWindow(it.position)
             bounds?.contains(positionInWindow.round()) ?: true
         }
+        // region Tencent Code
         if (ComposeTabService.composeGestureEnable && event.eventType == PointerEventType.Unknown) {
             pointerInputEventProcessor.processCancel()
         } else {
@@ -226,29 +227,11 @@ internal class RootNodeOwner(
                 isInBounds = isInBounds
             )
         }
+        // endregion
     }
 
     fun onKeyEvent(keyEvent: KeyEvent): Boolean {
         return focusOwner.dispatchKeyEvent(keyEvent)
-    }
-
-    private fun hitSiblingInteropView(hitTestResult: HitTestResult): Modifier.Node? {
-        var parentModifierNode: Modifier.Node? = null
-        var topZIndexNode: Modifier.Node ? = hitTestResult.firstOrNull()
-        for (item in hitTestResult) {
-            if (parentModifierNode == null) {
-                parentModifierNode = item
-            } else if (item.requireLayoutNode().parent == parentModifierNode.requireLayoutNode()) {
-                parentModifierNode = item
-                topZIndexNode = item
-            } else if ( item.requireLayoutNode() == parentModifierNode.requireLayoutNode()) {
-                topZIndexNode = item
-            }  else {
-                break
-            }
-        }
-
-        return topZIndexNode
     }
 
         /**
@@ -257,6 +240,7 @@ internal class RootNodeOwner(
     fun hitTestInteropView(position: Offset, event: Any?): Boolean {
         val result = HitTestResult()
         owner.root.hitTest(position, result, true)
+        // region Tencent Code
             result.forEach {
                 println("[Compose][HitTest] hitTestInteropView hit result: ${it.toString()}")
             }
@@ -273,8 +257,9 @@ internal class RootNodeOwner(
             val last = result.lastOrNull()
             return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
         }
+        // endregion
     }
-
+    // region Tencent Code
     fun hitTestComposeView(position: Offset, event: Any?): Boolean {
         val result = HitTestResult()
         owner.root.hitTest(position, result, true)
@@ -282,9 +267,8 @@ internal class RootNodeOwner(
         return last != null
     }
 
-    // region Tencent Code
     fun outerContainerOffsetChange(x: Float, y: Float) {
-        if (outerContainerOffset.y != y || outerContainerOffset.x != x ) {
+        if (outerContainerOffset.y != y || outerContainerOffset.x != x) {
             outerContainerOffset = Offset(x, y)
             owner.root.layoutDelegate.measurePassDelegate.notifyChildrenUsingCoordinatesWhilePlacing()
             measureAndLayoutDelegate.dispatchOnPositionedCallbacks(forceDispatch = true)
@@ -409,12 +393,14 @@ internal class RootNodeOwner(
         override fun createLayer(
             drawBlock: (Canvas) -> Unit,
             invalidateParentLayer: () -> Unit
+        // region Tencent Code
         ) = layerFactory?.createLayer(
             Snapshot.withoutReadObservation { density },
             drawBlock,
             invalidateParentLayer,
             { needClearObservations = true }
         ) ?: RenderNodeLayer(
+        // endregion
             Snapshot.withoutReadObservation {
                 // density is a mutable state that is observed whenever layer is created. the layer
                 // is updated manually on draw, so not observing the density changes here helps with

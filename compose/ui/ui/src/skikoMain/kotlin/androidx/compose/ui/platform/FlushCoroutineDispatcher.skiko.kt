@@ -136,7 +136,9 @@ internal class FlushCoroutineDispatcher(
             }
         }
         continuation.invokeOnCancellation {
+            // region Tencent Code
             job.cancel(ThrowableCache.jobCancellationException)
+            // endregion
         }
     }
 }

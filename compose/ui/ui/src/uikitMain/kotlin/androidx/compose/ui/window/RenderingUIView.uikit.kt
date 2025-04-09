@@ -32,7 +32,7 @@ import platform.QuartzCore.CAMetalLayer
 import platform.UIKit.UIView
 import platform.UIKit.UIViewMeta
 
-
+// region Tencent Code
 internal class RenderingUIView(
     private val component: RenderingComponentForSkia
 ) : UIView(
@@ -121,3 +121,4 @@ internal class RenderingUIView(
     override fun canBecomeFirstResponder() = false
 
 }
+// endregion

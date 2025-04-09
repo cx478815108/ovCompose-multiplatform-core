@@ -350,7 +350,9 @@ internal class SuspendPointerInputElement(
 
 private val EmptyPointerEvent = PointerEvent(emptyList())
 
+// region Tencent Code
 private val CachedPointerInputResetException = PointerInputResetException()
+// end region
 
 /**
  * Supports suspending pointer event handling. This is used by [pointerInput], so in most cases you
@@ -505,7 +507,11 @@ internal class SuspendingPointerInputModifierNodeImpl(
     override fun resetPointerInputHandler() {
         val localJob = pointerInputJob
         if (localJob != null) {
-            localJob.cancel(if (ComposeEnableCachedThrowable) CachedPointerInputResetException else PointerInputResetException())
+            // region Tencent Code
+            localJob.cancel(
+                if (ComposeEnableCachedThrowable) CachedPointerInputResetException else PointerInputResetException()
+            )
+            // endregion
             pointerInputJob = null
         }
     }

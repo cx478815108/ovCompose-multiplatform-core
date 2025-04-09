@@ -17,7 +17,6 @@
 package androidx.compose.ui.uikit
 
 import androidx.compose.runtime.ExperimentalComposeApi
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.AccessibilitySyncOptions
 import androidx.compose.ui.unit.Dp
@@ -64,7 +63,6 @@ abstract class ComposeConfiguration {
     var boundsPositionCalculator: ((bounds: Rect) -> Rect)? = null
 }
 
-// endregion
 class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
     /**
      * Reassign this property with an object implementing [ComposeUIViewControllerDelegate] to receive
@@ -77,6 +75,7 @@ class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
      */
     var clipChildren = true
 }
+// endregion
 
 // region Tencent Code
 /**
@@ -117,15 +116,13 @@ class ComposeUIViewConfiguration : ComposeConfiguration() {
     var clipChildren = true
 
     internal fun effectFrame(): CValue<CGRect> {
-        return when(val frame = this.frame) {
-            null -> {
-                CGRectMake(
-                    position.x.value.toDouble(),
-                    position.y.value.toDouble(),
-                    size.width.value.toDouble(),
-                    size.height.value.toDouble()
-                )
-            }
+        return when (val frame = this.frame) {
+            null -> CGRectMake(
+                position.x.value.toDouble(),
+                position.y.value.toDouble(),
+                size.width.value.toDouble(),
+                size.height.value.toDouble()
+            )
             else -> frame
         }
     }
@@ -145,7 +142,7 @@ interface ComposeUIViewControllerDelegate {
 }
 
 // region Tencent Code
-interface ComposeUIViewDelegate: ComposeUIViewControllerDelegate {
+interface ComposeUIViewDelegate : ComposeUIViewControllerDelegate {
     fun viewSizeDidChange(size: DpSize) = Unit
 }
 // endregion

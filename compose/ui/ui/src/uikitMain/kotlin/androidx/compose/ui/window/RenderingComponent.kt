@@ -11,8 +11,25 @@ import platform.Foundation.NSTimeInterval
 import platform.QuartzCore.CAMetalLayer
 import platform.UIKit.UIView
 
+/*
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 @Suppress("LeakingThis")
-internal sealed class RenderingComponent<T: UIView> {
+internal sealed class RenderingComponent<T : UIView> {
 
     interface Delegate {
         fun retrieveInteropTransaction(): UIKitInteropTransaction
@@ -27,7 +44,7 @@ internal sealed class RenderingComponent<T: UIView> {
     val view: T = createView()
     abstract val redrawer: Redrawer
 
-    var isForcedToPresentWithTransactionEveryFrame : Boolean
+    var isForcedToPresentWithTransactionEveryFrame: Boolean
         get() {
             return redrawer.isForcedToPresentWithTransactionEveryFrame
         }
@@ -57,10 +74,8 @@ internal sealed class RenderingComponent<T: UIView> {
     }
 }
 
-internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingComponent<RenderingUIView>() {
-    override fun createView(): RenderingUIView {
-        return RenderingUIView(this)
-    }
+internal class RenderingComponentForSkia(renderDelegate: Delegate) :
+    RenderingComponent<RenderingUIView>() {
 
     override val redrawer: MetalRedrawer = MetalRedrawer(
         view.layer as CAMetalLayer,
@@ -73,16 +88,14 @@ internal class RenderingComponentForSkia(renderDelegate: Delegate): RenderingCom
                 renderDelegate.retrieveInteropTransaction()
         }
     )
+
+    override fun createView(): RenderingUIView {
+        return RenderingUIView(this)
+    }
 }
 
-internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingComponent<RenderingUIViewForUIViewBackend>() {
-    override fun createView(): RenderingUIViewForUIViewBackend {
-        return RenderingUIViewForUIViewBackend(this)
-    }
-
-    override fun needRedrawSynchronously() {
-        view.drawSynchronouslyOnLayout = true
-    }
+internal class RenderingComponentForUIView(renderDelegate: Delegate) :
+    RenderingComponent<RenderingUIViewForUIViewBackend>() {
 
     override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
         override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
@@ -92,6 +105,14 @@ internal class RenderingComponentForUIView(renderDelegate: Delegate): RenderingC
         override fun retrieveInteropTransaction(): UIKitInteropTransaction =
             renderDelegate.retrieveInteropTransaction()
     })
+
+    override fun createView(): RenderingUIViewForUIViewBackend {
+        return RenderingUIViewForUIViewBackend(this)
+    }
+
+    override fun needRedrawSynchronously() {
+        view.drawSynchronouslyOnLayout = true
+    }
 }
 
 internal fun RenderingComponent(

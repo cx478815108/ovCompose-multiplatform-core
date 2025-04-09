@@ -98,6 +98,7 @@ import platform.UIKit.UIViewControllerTransitionCoordinatorProtocol
 import kotlin.coroutines.CoroutineContext
 import kotlin.math.roundToInt
 
+// region Tencent Code
 internal interface ComposeContainer {
     val view: UIView
 
@@ -119,7 +120,7 @@ internal interface ComposeContainer {
 
 internal class ComposeUIViewControllerContainer(
     private val composeUIViewController: ComposeUIViewController
-): ComposeContainer {
+) : ComposeContainer {
     override val view: UIView
         get() = composeUIViewController.view
     override val viewController: UIViewController
@@ -144,11 +145,13 @@ internal class ComposeUIViewControllerContainer(
         return composeUIViewController.createComposeSceneContext(platformContext)
     }
 }
+// region Tencent Code
 
 private val coroutineDispatcher = Dispatchers.Main
 
 @OptIn(InternalComposeApi::class)
 @ExportObjCClass
+// region Tencent Code
 internal class ComposeUIViewController(
     private val configuration: ComposeUIViewControllerConfiguration,
     private val content: @Composable () -> Unit,
@@ -158,13 +161,15 @@ internal class ComposeUIViewController(
         injectForCompose()
         setRenderBackend(configuration.renderBackend.asNative())
     }
-
+// endregion
     private var isInsideSwiftUI = false
     private var mediator: ComposeSceneMediator? = null
     private val layers: MutableList<UIViewComposeSceneLayer> = mutableListOf()
     private val layoutDirection get() = getLayoutDirection()
 
+    // region Tencent Code
     private var nativeReusePool: Long = 0
+    // endregion
 
     @OptIn(ExperimentalComposeApi::class)
     private val windowContainer: UIView
@@ -172,10 +177,12 @@ internal class ComposeUIViewController(
             view.window ?: view
         } else view
 
+    // region Tencent Code
     val viewController: UIViewController
         get() = this
 
     val container: ComposeContainer = ComposeUIViewControllerContainer(this)
+    // endregion
 
     /*
      * Initial value is arbitrarily chosen to avoid propagating invalid value logic
@@ -209,10 +216,12 @@ internal class ComposeUIViewController(
             }
         }
 
+    // region Tencent Code
     val renderBackend: RenderBackend
         get() = configuration.renderBackend
 
-    private var controllerLifecycle : UIKitLifecycle? = null
+    private var controllerLifecycle: UIKitLifecycle? = null
+    // endregion
 
     @Suppress("unused")
     @ObjCAction
@@ -224,6 +233,7 @@ internal class ComposeUIViewController(
         }
     }
 
+    // region Tencent Code
     @OptIn(ExperimentalComposeApi::class)
     override fun loadView() {
         view = UIView().apply {
@@ -235,13 +245,16 @@ internal class ComposeUIViewController(
         } // rootView needs to interop with UIKit
         TMMComposeMarkViewForVideoReport(view)
     }
+    // endregion
 
     override fun viewDidLoad() {
         super.viewDidLoad()
         PlistSanityCheck.performIfNeeded()
         configuration.delegate.viewDidLoad()
         systemThemeState.value = traitCollection.userInterfaceStyle.asComposeSystemTheme()
+        // region Tencent Code
         controllerLifecycle?.didLoadView()
+        // endregion
     }
 
     override fun traitCollectionDidChange(previousTraitCollection: UITraitCollection?) {
@@ -330,7 +343,9 @@ internal class ComposeUIViewController(
         updateWindowContainer()
 
         configuration.delegate.viewDidAppear(animated)
+        // region Tencent Code
         controllerLifecycle?.viewDidAppear()
+        // endregion
     }
 
     override fun viewWillDisappear(animated: Boolean) {
@@ -345,10 +360,14 @@ internal class ComposeUIViewController(
     override fun viewDidDisappear(animated: Boolean) {
         super.viewDidDisappear(animated)
 
+        // region Tencent Code
         scheduleGCAsync()
+        // endregion
 
         configuration.delegate.viewDidDisappear(animated)
+        // region Tencent Code
         controllerLifecycle?.viewDidDisappear()
+        // endregion
     }
 
     override fun viewControllerDidLeaveWindowHierarchy() {
@@ -356,25 +375,31 @@ internal class ComposeUIViewController(
         dispose()
     }
 
+    // region Tencent Code
     override fun viewControllerPrepareForReuse() {
         super.viewControllerPrepareForReuse()
         createMediatorIfNeeded()
     }
+    // endregion
 
     override fun didReceiveMemoryWarning() {
         println("didReceiveMemoryWarning")
+        // region Tencent Code
         scheduleGCAsync()
+        // endregion
         super.didReceiveMemoryWarning()
     }
 
     fun createComposeSceneContext(platformContext: PlatformContext): ComposeSceneContext =
         ComposeSceneContextImpl(platformContext)
 
+    // region Tencent Code
     @OptIn(ExperimentalComposeApi::class)
     private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
         RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
             view.opaque = configuration.opaque
         }
+    // endregion
 
     @OptIn(ExperimentalComposeApi::class)
     private fun createComposeScene(
@@ -409,6 +434,7 @@ internal class ComposeUIViewController(
         }
     }
 
+    // region Tencent Code
     private fun createMediator(): ComposeSceneMediator {
         if (ComposeTabService.viewProxyReuseEnable) {
             releaseReusePoolIfNeeded()
@@ -458,6 +484,7 @@ internal class ComposeUIViewController(
         }
         releaseReusePoolIfNeeded()
     }
+    // endregion
 
     fun attachLayer(layer: UIViewComposeSceneLayer) {
         layers.add(layer)
@@ -488,27 +515,27 @@ internal class ComposeUIViewController(
     }
 
     // region Tencent Code
-    internal fun accessibilityMediator() : AccessibilityMediator? {
+    internal fun accessibilityMediator(): AccessibilityMediator? {
         return mediator?.accessibilityMediator()
     }
     // endregion
 }
 
 // region Tencent Code
-fun UIViewController.composeAccessibilityElements() : List<UIAccessibilityElement>? {
+fun UIViewController.composeAccessibilityElements(): List<UIAccessibilityElement>? {
     if (this is ComposeUIViewController) {
         return this.accessibilityMediator()?.getAccessibilityElements()
     }
     return null
 }
-// endregion
 
-private inline fun RenderBackend.asNative() : CMPRenderBackend {
+private inline fun RenderBackend.asNative(): CMPRenderBackend {
     return when (this) {
         RenderBackend.UIView -> CMPRenderBackend.CMPRenderBackendUIView
         RenderBackend.Skia  -> CMPRenderBackend.CMPRenderBackendSkia
     }
 }
+// endregion
 
 private fun UIViewController.checkIfInsideSwiftUI(): Boolean {
     var parent = parentViewController
@@ -545,6 +572,7 @@ private fun getLayoutDirection() =
         else -> LayoutDirection.Ltr
     }
 
+// region Tencent Code
 @OptIn(InternalComposeApi::class)
 @Composable
 internal fun ProvideContainerCompositionLocals(
@@ -564,6 +592,7 @@ internal fun ProvideContainerCompositionLocals(
         content = content
     )
 }
+// endregion
 
 internal val uiContentSizeCategoryToFontScaleMap = mapOf(
     UIContentSizeCategoryExtraSmall to 0.8f,

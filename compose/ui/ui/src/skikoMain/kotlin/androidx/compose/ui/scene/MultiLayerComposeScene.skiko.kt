@@ -122,16 +122,6 @@ private class MultiLayerComposeSceneImpl(
         inputHandler = inputHandler,
     )
 
-    override fun setLayerFactory(factory: OwnedLayerFactory) {
-        mainOwner.layerFactory = factory
-    }
-
-    // region Tencent Code
-    override fun outerContainerOffsetChange(x: Float, y: Float) {
-        mainOwner.outerContainerOffsetChange(x, y)
-    }
-    // endregion
-
     override var density: Density = density
         set(value) {
             check(!isClosed) { "ComposeScene is closed" }
@@ -210,6 +200,15 @@ private class MultiLayerComposeSceneImpl(
         return mainOwner.measureInConstraints(Constraints())
     }
 
+    // region Tencent Code
+    override fun setLayerFactory(factory: OwnedLayerFactory) {
+        mainOwner.layerFactory = factory
+    }
+
+    override fun outerContainerOffsetChange(x: Float, y: Float) {
+        mainOwner.outerContainerOffsetChange(x, y)
+    }
+
     override fun getMeasuredContentSize(): IntSize {
         check(!isClosed) { "ComposeScene is closed" }
         // Don't use mainOwner.root.width here, as it strictly coerced by [constraints]
@@ -219,6 +218,7 @@ private class MultiLayerComposeSceneImpl(
             height = children.maxOfOrNull { it.outerCoordinator.measuredHeight } ?: 0,
         )
     }
+    // endregion
 
     override fun createComposition(content: @Composable () -> Unit): Composition {
         return mainOwner.setContent(

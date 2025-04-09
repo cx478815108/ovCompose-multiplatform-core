@@ -1772,9 +1772,7 @@ internal class AndroidComposeView(
     }
 
     // region Tencent Code
-    override fun boundsBoxInContainerWindow(bounds: androidx.compose.ui.geometry.Rect): androidx.compose.ui.geometry.Rect {
-        return bounds
-    }
+    override fun boundsBoxInContainerWindow(bounds: androidx.compose.ui.geometry.Rect) = bounds
     // endregion
 
     override fun calculatePositionInWindow(localPosition: Offset): Offset {

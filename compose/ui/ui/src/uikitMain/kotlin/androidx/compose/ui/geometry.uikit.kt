@@ -42,6 +42,7 @@ fun Rect.toCGRect(density: Double) =
 operator fun IntRect.div(divider: Float) =
     Rect(left / divider, top / divider, right / divider, bottom / divider)
 
+// region Tencent Code
 fun CGSize.toDpSize(): DpSize = DpSize(width.dp, height.dp)
 fun CGPoint.toDpOffset(): DpOffset = DpOffset(x.dp, y.dp)
 fun CGRect.toDpRect(): DpRect = DpRect(origin.toDpOffset(), size.toDpSize())
@@ -55,3 +56,4 @@ fun Float.equalsRelaxed(other: Float): Boolean {
 fun Double.equalsRelaxed(other: Double): Boolean {
     return abs(this - other) < EPSILON
 }
+// endregion

@@ -296,7 +296,10 @@ internal class PathComponent : VNode() {
 
     private var strokeStyle: Stroke? = null
 
+    // region Tencent Code
     private val path = LocalPath()
+    // endregion
+
     private var renderPath = path
 
     private val pathMeasure: PathMeasure by lazy(LazyThreadSafetyMode.NONE) { PathMeasure() }

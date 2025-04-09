@@ -59,7 +59,7 @@ enum class PopupStyle {
 
 internal var LocalPopupStyle = PopupStyle.InWindow
 
-fun resetLocalPopupStyle () {
+fun resetLocalPopupStyle() {
     LocalPopupStyle = PopupStyle.InWindow
 }
 // endregion

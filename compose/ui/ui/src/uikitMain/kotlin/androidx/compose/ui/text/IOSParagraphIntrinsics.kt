@@ -21,6 +21,23 @@ import platform.UIKit.NSLineBreakByTruncatingTail
 import platform.UIKit.NSLineBreakByWordWrapping
 import platform.UIKit.UIFontWeightRegular
 
+/*
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 /**
  * 对齐SkiaParagraphIntrinsics的实现，完成文本测量，返回测量结果给到[maxIntrinsicWidth]以及[minIntrinsicWidth]提供文本最大宽度与最小宽度
  */
@@ -32,11 +49,6 @@ class IOSParagraphIntrinsics(
     val density: Density,
     private val fontFamilyResolver: FontFamily.Resolver,
 ) : ParagraphIntrinsics {
-
-    companion object {
-        // Compose允许的最大宽度与高度
-        private const val MAX_BOUNDS = ((1 shl 24) - 1).toFloat()
-    }
 
     internal val nativeParagraph: ITMMComposeTextProtocol = TMMComposeTextCreate()
 
@@ -56,15 +68,6 @@ class IOSParagraphIntrinsics(
         }
     }
 
-    internal fun relayout(constraints: Constraints, maxLines: Int, ellipsis: Boolean) {
-        nativeParagraph.relayoutWithMaxWidth(
-            constraints.maxWidth.toFloat(),
-            constraints.maxHeight.toFloat(),
-            maxLines,
-            if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
-        )
-    }
-
     override val minIntrinsicWidth: Float
         get() = 0f
 
@@ -73,6 +76,15 @@ class IOSParagraphIntrinsics(
      */
     override val maxIntrinsicWidth: Float
         get() = localSize.x
+
+    internal fun relayout(constraints: Constraints, maxLines: Int, ellipsis: Boolean) {
+        nativeParagraph.relayoutWithMaxWidth(
+            constraints.maxWidth.toFloat(),
+            constraints.maxHeight.toFloat(),
+            maxLines,
+            if (ellipsis) NSLineBreakByTruncatingTail else NSLineBreakByWordWrapping
+        )
+    }
 
     /**
      * 将[TextStyle]转换成IOS上的[TMMComposeTextAttributes]
@@ -94,7 +106,6 @@ class IOSParagraphIntrinsics(
         return textAttributes
     }
 
-
     /**
      * 将富文本信息转换成[TMMComposeTextSpanAttributes]数组
      */
@@ -106,6 +117,7 @@ class IOSParagraphIntrinsics(
             spanStyles[index].toTMMComposeTextSpanStyle()
         }
     }
+
 
     /**
      * 将[Range<SpanStyle>]转换成[TMMComposeTextSpanAttributes]
@@ -127,5 +139,10 @@ class IOSParagraphIntrinsics(
             textDecorator = this.item.textDecoration?.toTMMNativeDecorator()
                 ?: TMMNativeTextDecorator.TMMNativeTextDecoratorNone
         )
+    }
+
+    companion object {
+        // Compose允许的最大宽度与高度
+        private const val MAX_BOUNDS = ((1 shl 24) - 1).toFloat()
     }
 }

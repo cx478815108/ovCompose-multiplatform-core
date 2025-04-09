@@ -1,5 +1,6 @@
 /*
- * Copyright 2023 The Android Open Source Project
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -87,7 +88,7 @@ import kotlin.math.roundToInt
 
 private val coroutineDispatcher = Dispatchers.Main
 
-internal class ComposeUIViewContainer(private val composeUIView: ComposeUIView): ComposeContainer {
+internal class ComposeUIViewContainer(private val composeUIView: ComposeUIView) : ComposeContainer {
     override val view: UIView
         get() = composeUIView
     override val viewController: UIViewController
@@ -256,7 +257,7 @@ class ComposeUIView(
             // In most cases, Compose content will be initialized in safeAreaInsetsDidChange.
             try {
                 initContentIfNot()
-            } catch (throwable : Throwable) {
+            } catch (throwable: Throwable) {
                 CrashReporter.reportThrowable(throwable)
                 throw throwable
             }
@@ -604,13 +605,13 @@ class ComposeUIView(
         }
     }
 
-    internal fun accessibilityMediator() : AccessibilityMediator? {
+    internal fun accessibilityMediator(): AccessibilityMediator? {
         return mediator?.accessibilityMediator()
     }
 }
 
 // region Tencent Code
-fun UIView.composeAccessibilityElements() : List<UIAccessibilityElement>? {
+fun UIView.composeAccessibilityElements(): List<UIAccessibilityElement>? {
     if (this is ComposeUIView) {
         return this.accessibilityMediator()?.getAccessibilityElements()
     }

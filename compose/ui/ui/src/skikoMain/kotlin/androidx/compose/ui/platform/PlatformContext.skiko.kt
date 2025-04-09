@@ -84,12 +84,12 @@ interface PlatformContext {
     /**
      * block of calculating compose bounds in outer scrollable container window
      */
-    val boundsPositionCalculator : ((offset: Rect) -> Rect)? get() = null
+    val boundsPositionCalculator: ((offset: Rect) -> Rect)? get() = null
 
     /*
     * native objects reusePool pointer
     */
-    val nativeReusePool : Long
+    val nativeReusePool: Long
     // endregion
 
     interface RootForTestListener {

@@ -25,6 +25,7 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.HistoricalChange
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -81,7 +82,6 @@ import kotlinx.cinterop.useContents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.launch
 import org.jetbrains.skiko.SkikoKeyboardEvent
 import platform.CoreGraphics.CGAffineTransformIdentity
 import platform.CoreGraphics.CGAffineTransformInvert
@@ -155,14 +155,17 @@ private class RenderingUIViewDelegateImpl(
     private val interopContext: UIKitInteropContext,
     private val getBoundsInPx: () -> IntRect,
     private val scene: ComposeScene,
+// region Tencent Code
     private val onContentSizeChanged: ((IntSize) -> Unit)?
 ) : RenderingComponent.Delegate {
 
     private var contentSize: IntSize? = null
+// endregion
 
     override fun retrieveInteropTransaction(): UIKitInteropTransaction =
         interopContext.retrieve()
 
+    // region Tencent Code
     override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
         val topLeft = getBoundsInPx().topLeft.toOffset()
         canvas.translate(-topLeft.x, -topLeft.y)
@@ -178,6 +181,7 @@ private class RenderingUIViewDelegateImpl(
             }
         }
     }
+    // endregion
 }
 
 private class NativeKeyboardVisibilityListener(
@@ -200,7 +204,9 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         // forwards touches forward to the children, is never a target for a touch
         val result = super.hitTest(point, withEvent)
-        println("[Compose][HitTest] ComposeSceneMediatorRootUIView result:${result.toString()}")
+        // region Tencent Code
+        kLog("[Compose][HitTest] ComposeSceneMediatorRootUIView result:${result.toString()}")
+        // endregion
         return if (result == this) {
             null
         } else {
@@ -209,6 +215,7 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
     }
 }
 
+// region Tencent Code
 internal class ComposeSceneMediator(
     private val container: UIView,
     private val configuration: ComposeConfiguration,
@@ -219,6 +226,7 @@ internal class ComposeSceneMediator(
     private val boundsInWindow: (() -> IntRect)?,
     private val onContentSizeChanged: ((IntSize) -> Unit)?,
     private val nativeReusePool: Long = 0,
+// endregion
     composeSceneFactory: (
         invalidate: () -> Unit,
         platformContext: PlatformContext,
@@ -254,6 +262,7 @@ internal class ComposeSceneMediator(
         }
     private val focusManager get() = scene.focusManager
 
+    // region Tencent Code
     private val renderingComponent by lazy {
         renderingComponentFactory(renderDelegate)
     }
@@ -262,6 +271,7 @@ internal class ComposeSceneMediator(
     private val renderingView by lazy {
         renderingComponent.view.also { it.opaque = configuration.opaque }
     }
+    // endregion
 
     /**
      * view, that contains [interopViewContainer] and [interactionView] and is added to [container]
@@ -279,21 +289,27 @@ internal class ComposeSceneMediator(
             touchesDelegate = touchesDelegate,
             updateTouchesCount = { count ->
                 val needHighFrequencyPolling = count > 0
+                // region Tencent Code
                 renderingComponent.redrawer.needsProactiveDisplayLink = needHighFrequencyPolling
+                // endregion
             },
             checkBounds = { dpPoint: DpOffset ->
                 val point = dpPoint.toOffset(container.systemDensity)
                 getBoundsInPx().contains(point.round())
             },
+            // region Tencent Code
             becomeFirstResponder = configuration.canBecomeFirstResponder
+            // endregion
         )
     }
 
     private val interopContext: UIKitInteropContext by lazy {
+        // region Tencent Code
         UIKitInteropContext(
             requestRedraw = { onComposeSceneInvalidate() },
             interactionUIView = interactionView
         )
+        // endregion
     }
 
     @OptIn(ExperimentalComposeApi::class)
@@ -302,12 +318,6 @@ internal class ComposeSceneMediator(
             configuration.accessibilitySyncOptions
         })
     }
-
-    // region Tencent Code
-    internal fun accessibilityMediator() : AccessibilityMediator? {
-        return semanticsOwnerListener.current?.second
-    }
-    // endregion
 
     private val platformContext: PlatformContext by lazy {
         IOSPlatformContextImpl(
@@ -360,6 +370,7 @@ internal class ComposeSceneMediator(
 
     private val touchesDelegate: InteractionUIView.Delegate by lazy {
         object : InteractionUIView.Delegate {
+            // region Tencent Code
             override fun pointInside(point: CValue<CGPoint>, event: UIEvent?): HitTestViewType =
                 point.useContents {
                     val position = this.toDpOffset().toOffset(density)
@@ -369,6 +380,7 @@ internal class ComposeSceneMediator(
                     if (hitComposeView) return@useContents  HitTestViewType.COMPOSEVIEW
                     return HitTestViewType.NONE
                 }
+            // endregion
 
             override fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase) {
                 // region Tencent Code
@@ -446,17 +458,33 @@ internal class ComposeSceneMediator(
         }
     }
 
+    // region Tencent Code
+    var density: Density
+        get() = scene.density
+        set(value) {
+            scene.density = value
+        }
+    var layoutDirection: LayoutDirection
+        get() = scene.layoutDirection
+        set(value) {
+            scene.layoutDirection = value
+        }
+    // endregion
+
     fun hitTestInteractionView(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? =
         interactionView.hitTest(point, withEvent)
 
     init {
+        // region Tencent Code
         renderingComponent.onAttachedToWindow = {
             renderingComponent.onAttachedToWindow = null
+        // endregion
             viewWillLayoutSubviews()
             this.onAttachedToWindow?.invoke()
             focusStack?.pushAndFocus(interactionView)
         }
 
+        // region Tencent Code
         if (configuration.renderBackend == RenderBackend.UIView) {
             val clipChildren = when (configuration) {
                 is ComposeUIViewControllerConfiguration ->  configuration.clipChildren
@@ -465,6 +493,7 @@ internal class ComposeSceneMediator(
             }
             scene.setLayerFactory(UIViewLayerFactory(renderingView, nativeReusePool, clipChildren))
         }
+        // endregion
 
         rootView.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(rootView)
@@ -485,6 +514,12 @@ internal class ComposeSceneMediator(
         )
         interactionView.addSubview(renderingView)
     }
+
+    // region Tencent Code
+    internal fun accessibilityMediator(): AccessibilityMediator? {
+        return semanticsOwnerListener.current?.second
+    }
+    // endregion
 
     fun setContent(content: @Composable () -> Unit) {
         runOnceViewAttached {
@@ -746,23 +781,14 @@ internal class ComposeSceneMediator(
         size.height
     }
 
+    // region Tencent Code
     /**
      * Keep this for later use of measuring size from outside.
      */
     fun calculateContentSize(): IntSize {
         return scene.calculateContentSize()
     }
-
-    var density: Density
-        get() = scene.density
-        set(value) {
-            scene.density = value
-        }
-    var layoutDirection: LayoutDirection
-        get() = scene.layoutDirection
-        set(value) {
-            scene.layoutDirection = value
-        }
+    // endregion
 
 }
 

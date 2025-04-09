@@ -69,8 +69,10 @@ import kotlin.math.ceil
 private val STUB_CALLBACK_WITH_RECEIVER: Any.() -> Unit = {}
 private val DefaultViewResize: UIView.(CValue<CGRect>) -> Unit = { rect -> this.setFrame(rect) }
 private val DefaultViewControllerResize: UIViewController.(CValue<CGRect>) -> Unit = { rect -> this.view.setFrame(rect) }
-private val DefaultPlacementScope : Placeable.PlacementScope.() -> Unit = {}
+// region Tencent Code
+private val DefaultPlacementScope: Placeable.PlacementScope.() -> Unit = {}
 private val DefaultEmptyComposeContent: @Composable @UiComposable () -> Unit = {}
+// endregion
 
 /**
  * @param factory The block creating the [UIView] to be composed.
@@ -94,11 +96,13 @@ fun <T : UIView> UIKitView(
     onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
     interactive: Boolean = true,
 ) {
+    // region Tencent Code
     val renderBackend = LocalRenderBackend.current
-    when(renderBackend) {
+    when (renderBackend) {
         RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
         RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive)
     }
+    // endregion
 }
 
 // region Tencent Code
@@ -130,7 +134,6 @@ fun <T : UIView> UIKitView2(
         RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, true)
     }
 }
-// end region
 
 /**
  * @param factory The block creating the [UIView] to be composed.
@@ -250,6 +253,7 @@ private fun <T : UIView> UIKitViewForSkiaBackend(
     onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
     interactive: Boolean = true,
+// end region
 ) {
     // TODO: adapt UIKitView to reuse inside LazyColumn like in AndroidView:
     //  https://developer.android.com/reference/kotlin/androidx/compose/ui/viewinterop/package-summary#AndroidView(kotlin.Function1,kotlin.Function1,androidx.compose.ui.Modifier,kotlin.Function1,kotlin.Function1)
@@ -424,17 +428,20 @@ fun <T : UIViewController> UIKitViewController(
     }
 }
 
+// region Tencent Code
 @Composable
 private fun Place(modifier: Modifier, measurePolicy: MeasurePolicy = PlaceMeasurePolicy) {
     Layout(DefaultEmptyComposeContent, modifier, measurePolicy)
 }
+// endregion
 
 private object PlaceMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints) =
         layout(constraints.maxWidth, constraints.maxHeight) {}
 }
 
-private inline fun UIView.measure(density: Float, measureScope: MeasureScope, constraints: Constraints) : MeasureResult {
+// region Tencent Code
+private inline fun UIView.measure(density: Float, measureScope: MeasureScope, constraints: Constraints): MeasureResult {
     val hasFixedWidth = constraints.hasFixedWidth
     val hasFixedHeight = constraints.hasFixedHeight
     return if (hasFixedWidth && hasFixedHeight) {
@@ -458,6 +465,7 @@ private inline fun UIView.measure(density: Float, measureScope: MeasureScope, co
         }
     }
 }
+// endregion
 
 private fun parseColor(color: Color): UIColor {
     return UIColor(
@@ -468,12 +476,13 @@ private fun parseColor(color: Color): UIColor {
     )
 }
 
+// region Tencent Code
 private class EmbeddedInteropForUIViewBackend<T : UIView>(val onRelease: (T) -> Unit) {
     var wrappingView: TMMInteropWrapView = TMMInteropWrapView()
     lateinit var component: T
     lateinit var updater: Updater<T>
 
-    fun bindComposeInteractionUIView(view:UIView) {
+    fun bindComposeInteractionUIView(view: UIView) {
         wrappingView.bindComposeInteropContainer(view)
     }
 
@@ -488,6 +497,7 @@ private class EmbeddedInteropForUIViewBackend<T : UIView>(val onRelease: (T) -> 
         onRelease(component)
     }
 }
+// endregion
 
 private abstract class EmbeddedInteropComponent<T : Any>(
     val rootView: UIView,

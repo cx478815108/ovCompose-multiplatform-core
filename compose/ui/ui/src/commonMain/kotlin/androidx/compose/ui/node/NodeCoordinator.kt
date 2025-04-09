@@ -330,11 +330,13 @@ internal abstract class NodeCoordinator(
                 .notifyChildrenUsingCoordinatesWhilePlacing()
             val layer = layer
             if (layer != null) {
+                // region Tencent Code
                 if (ComposeTabService.reduceUpdateParentLayer) {
                     updateLayerPositionWithNoUpdateParentLayer(layer)
                 } else {
                     updateLayerPosition(layer)
                 }
+                // endregion
             } else {
                 wrappedBy?.invalidateLayer()
             }
@@ -355,6 +357,7 @@ internal abstract class NodeCoordinator(
     /**
      * Draws the content of the LayoutNode
      */
+    // region Tencent Code
     fun draw(canvas: Canvas) {
         val layer = layer
         if (layer != null) {
@@ -375,6 +378,7 @@ internal abstract class NodeCoordinator(
             canvas.translate(-x, -y)
         }
     }
+    // endregion
 
     private fun drawContainedDrawModifiers(canvas: Canvas) {
         val head = head(Nodes.Draw)
@@ -430,11 +434,13 @@ internal abstract class NodeCoordinator(
                     invalidateParentLayer
                 ).apply {
                     resize(measuredSize)
+                    // region Tencent Code
                     if (ComposeTabService.reduceUpdateParentLayer) {
                         updateLayerPositionWithNoUpdateParentLayer(this)
                     } else {
                         updateLayerPosition(this)
                     }
+                    // endregion
                 }
                 updateLayerParameters()
                 layoutNode.innerLayerCoordinatorIsDirty = true
@@ -497,7 +503,8 @@ internal abstract class NodeCoordinator(
     internal var lastLayerDrawingWasSkipped = false
         private set
 
-    val parentLayerNode: NodeCoordinator?
+    // region Tencent Code
+    private val parentLayerNode: NodeCoordinator?
         get() {
             return if (wrappedBy?.layer == null) {
                 wrappedBy?.parentLayerNode
@@ -505,9 +512,7 @@ internal abstract class NodeCoordinator(
                 wrappedBy
             }
         }
-
-    val parentLayer: OwnedLayer?
-        get() = parentLayerNode?.layer
+    // endregion
 
     var layer: OwnedLayer? = null
         private set
@@ -1173,6 +1178,7 @@ internal abstract class NodeCoordinator(
         }
     }
 
+    // region Tencent Code
     private fun updateLayerHierarchy(layer: OwnedLayer) {
         // TODO: parent layer may be changed according to the layer block updates
         //  of layout nodes.
@@ -1221,6 +1227,7 @@ internal abstract class NodeCoordinator(
             layer.move(position)
         }
     }
+    // endregion
 
     /**
      * [LayoutNode.hitTest] and [LayoutNode.hitTestSemantics] are very similar, but the data

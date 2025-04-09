@@ -788,9 +788,6 @@ internal class LayoutNode(
     internal val outerCoordinator: NodeCoordinator
         get() = nodes.outerCoordinator
 
-    val outerLayer: OwnedLayer?
-        get() = nodes.head.requireCoordinator(Nodes.Layout).wrapped?.layer
-
     /**
      * zIndex defines the drawing order of the LayoutNode. Children with larger zIndex are drawn
      * on top of others (the original order is used for the nodes with the same zIndex).
@@ -859,7 +856,6 @@ internal class LayoutNode(
             }
             field = value
             nodes.updateFrom(value)
-
             layoutDelegate.updateParentData()
             if (nodes.has(Nodes.IntermediateMeasure)) {
                 if (lookaheadRoot == null) {

@@ -138,10 +138,12 @@ interface ComposeScene {
      */
     fun calculateContentSize(): IntSize
 
+    // region Tencent Code
     /**
      * Returns the current content size measured in last draw.
      */
     fun getMeasuredContentSize(): IntSize
+    // endregion
 
     /**
      * Returns true if there are pending recompositions, renders or dispatched tasks.
@@ -278,9 +280,9 @@ interface ComposeScene {
         compositionContext: CompositionContext,
     ): ComposeSceneLayer
 
+    // region Tencent Code
     fun setLayerFactory(factory: OwnedLayerFactory)
 
-    // region Tencent Code
     /**
      * notify outer container scroll offset changed
      */

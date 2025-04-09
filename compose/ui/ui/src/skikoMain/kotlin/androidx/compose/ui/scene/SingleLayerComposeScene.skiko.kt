@@ -102,16 +102,6 @@ private class SingleLayerComposeSceneImpl(
         )
     }
 
-    override fun setLayerFactory(factory: OwnedLayerFactory) {
-        mainOwner.layerFactory = factory
-    }
-
-    // region Tencent Code
-    override fun outerContainerOffsetChange(x: Float, y: Float) {
-        mainOwner.outerContainerOffsetChange(x, y)
-    }
-    // endregion
-
     override var density: Density = density
         set(value) {
             check(!isClosed) { "ComposeScene is closed" }
@@ -155,6 +145,16 @@ private class SingleLayerComposeSceneImpl(
         return mainOwner.measureInConstraints(Constraints())
     }
 
+
+    // region Tencent Code
+    override fun setLayerFactory(factory: OwnedLayerFactory) {
+        mainOwner.layerFactory = factory
+    }
+
+    override fun outerContainerOffsetChange(x: Float, y: Float) {
+        mainOwner.outerContainerOffsetChange(x, y)
+    }
+
     override fun getMeasuredContentSize(): IntSize {
         check(!isClosed) { "ComposeScene is closed" }
         // Don't use mainOwner.root.width here, as it strictly coerced by [constraints]
@@ -164,6 +164,7 @@ private class SingleLayerComposeSceneImpl(
             height = children.maxOfOrNull { it.outerCoordinator.measuredHeight } ?: 0,
         )
     }
+    // endregion
 
     override fun createComposition(content: @Composable () -> Unit): Composition {
         return mainOwner.setContent(
@@ -173,6 +174,7 @@ private class SingleLayerComposeSceneImpl(
         )
     }
 
+    // region Tencent Code
     @Deprecated("To be removed. Temporary hack for iOS interop")
     override fun hitTestInteropView(position: Offset): Boolean {
         return mainOwner.hitTestInteropView(position, null)
@@ -186,6 +188,8 @@ private class SingleLayerComposeSceneImpl(
     override fun hitTestComposeView(position: Offset, event: Any?): Boolean {
         return mainOwner.hitTestComposeView(position, event)
     }
+    // endregion
+
     override fun processPointerInputEvent(event: PointerInputEvent) =
         mainOwner.onPointerInput(event)
 

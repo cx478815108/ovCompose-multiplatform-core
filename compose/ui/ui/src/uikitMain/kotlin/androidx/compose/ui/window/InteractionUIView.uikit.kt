@@ -17,19 +17,16 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.ComposeTabService
-import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.utils.TMMInteropBaseView
 import androidx.compose.ui.unit.DpOffset
 import kotlinx.cinterop.CValue
 import kotlinx.cinterop.readValue
-import kotlinx.cinterop.useContents
 import org.jetbrains.skiko.SkikoInputModifiers
 import org.jetbrains.skiko.SkikoKey
 import org.jetbrains.skiko.SkikoKeyboardEvent
 import org.jetbrains.skiko.SkikoKeyboardEventKind
 import platform.CoreGraphics.CGPoint
 import platform.CoreGraphics.CGRectZero
-import platform.Foundation.NSLog
 import platform.UIKit.UIEvent
 import platform.UIKit.UIKeyModifierAlternate
 import platform.UIKit.UIKeyModifierCommand
@@ -38,6 +35,8 @@ import platform.UIKit.UIKeyModifierShift
 import platform.UIKit.UIPress
 import platform.UIKit.UIPressesEvent
 import platform.UIKit.UIView
+
+// region Tencent Code
 enum class UITouchesEventPhase {
     BEGAN, MOVED, ENDED, CANCELLED,REDIRECTED
 }
@@ -58,6 +57,7 @@ internal class InteractionUIView(
         fun pointInside(point: CValue<CGPoint>, event: UIEvent?): HitTestViewType
         fun onTouchesEvent(view: UIView, event: UIEvent, phase: UITouchesEventPhase)
     }
+// endregion
 
     /**
      * When there at least one tracked touch, we need notify redrawer about it. It should schedule CADisplayLink which
@@ -74,7 +74,9 @@ internal class InteractionUIView(
         userInteractionEnabled = true
     }
 
+    // region Tencent Code
     override fun canBecomeFirstResponder() = becomeFirstResponder
+    // endregion
 
     override fun pressesBegan(presses: Set<*>, withEvent: UIPressesEvent?) {
         handleUIViewPressesBegan(keyboardEventHandler, presses, withEvent)
@@ -86,13 +88,14 @@ internal class InteractionUIView(
         super.pressesEnded(presses, withEvent)
     }
 
+    // region Tencent Code
     override fun hitTest(point: CValue<CGPoint>, withEvent: UIEvent?): UIView? {
         if (!pointInside(point, withEvent)) return null
         var view: UIView? = null
         val hitTestViewType = touchesDelegate.pointInside(point, withEvent)
         view = when (hitTestViewType) {
-            HitTestViewType.NATIVEVIEW -> { super.hitTest(point, withEvent) }
-            HitTestViewType.COMPOSEVIEW -> { this }
+            HitTestViewType.NATIVEVIEW -> super.hitTest(point, withEvent)
+            HitTestViewType.COMPOSEVIEW -> this
             HitTestViewType.NONE -> null
         }
 
@@ -193,6 +196,7 @@ internal class InteractionUIView(
             override fun onKeyboardEvent(event: SkikoKeyboardEvent) {}
         }
     }
+    // endregion
 }
 
 internal fun handleUIViewPressesBegan(

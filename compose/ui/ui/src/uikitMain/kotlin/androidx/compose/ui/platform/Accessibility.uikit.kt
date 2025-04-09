@@ -873,9 +873,11 @@ internal class AccessibilityMediator constructor(
      */
     private val accessibilityElementsMap = mutableMapOf<Int, AccessibilityElement>()
 
-    internal fun getAccessibilityElements() : List<UIAccessibilityElement> {
+    // region Tencent Code
+    internal fun getAccessibilityElements(): List<UIAccessibilityElement> {
         return accessibilityElementsMap.values.toList()
     }
+    // endregion
 
     init {
         val updateIntervalMillis = 50L

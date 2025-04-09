@@ -75,7 +75,9 @@ internal class InflightCommandBuffers(
 internal class MetalRedrawer(
     private val metalLayer: CAMetalLayer,
     callbacks: RedrawerCallbacks
-): Redrawer(callbacks) {
+// region Tencent Code
+) : Redrawer(callbacks) {
+// endregion
     // Workaround for KN compiler bug
     // Type mismatch: inferred type is objcnames.protocols.MTLDeviceProtocol but platform.Metal.MTLDeviceProtocol was expected
     @Suppress("USELESS_CAST")
@@ -92,12 +94,14 @@ internal class MetalRedrawer(
     private val inflightCommandBuffers =
         InflightCommandBuffers(metalLayer.maximumDrawableCount.toInt())
 
+    // region Tencent Code
     override var opaque: Boolean = true
         set(value) {
             field = value
 
             updateLayerOpacity()
         }
+    // endregion
 
     /**
      * `true` if Metal rendering is synchronized with changes of UIKit interop views, `false` otherwise
@@ -116,6 +120,7 @@ internal class MetalRedrawer(
         metalLayer.setOpaque(!isInteropActive && opaque)
     }
 
+    // region Tencent Code
     init {
         updateLayerOpacity()
     }
@@ -138,6 +143,7 @@ internal class MetalRedrawer(
     }
 
     override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
+    // endregion
         check(NSThread.isMainThread)
 
         lastRenderTimestamp = maxOf(targetTimestamp, lastRenderTimestamp)
@@ -161,7 +167,9 @@ internal class MetalRedrawer(
                 )
             ).also { canvas ->
                 canvas.clear(if (metalLayer.opaque) Color.WHITE else Color.TRANSPARENT)
+                // region Tencent Code
                 callbacks.render(canvas.asComposeCanvas(), lastRenderTimestamp)
+                // endregion
             }
 
             val picture = pictureRecorder.finishRecordingAsPicture()

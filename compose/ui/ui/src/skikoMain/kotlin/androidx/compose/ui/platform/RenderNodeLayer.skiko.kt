@@ -271,6 +271,7 @@ internal class RenderNodeLayer(
             } else {
                 canvas.save()
             }
+            // region Tencent Code
             if (!EnableIosRenderLayerV2) {
                 canvas.alphaMultiplier = if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
                     alpha
@@ -278,6 +279,7 @@ internal class RenderNodeLayer(
                     1.0f
                 }
             }
+            // endregion
 
             drawBlock(canvas)
             canvas.restore()

@@ -56,7 +56,9 @@ internal class UIViewComposeSceneLayer(
     private val composeContainer: ComposeContainer,
     private val initDensity: Density,
     private val initLayoutDirection: LayoutDirection,
+    // region Tencent Code
     private val configuration: ComposeConfiguration,
+    // endregion
     focusStack: FocusStack<UIView>?,
     windowContext: PlatformWindowContext,
     compositionContext: CompositionContext,
@@ -67,14 +69,16 @@ internal class UIViewComposeSceneLayer(
     //  private val rootView = composeContainer.view.window ?: composeContainer.view
     // region Tencent Code
     private val popupStyle = LocalPopupStyle
-    private val rootView = when(popupStyle) {
-        PopupStyle.InWindow -> composeContainer.view.window ?:composeContainer.view
+    private val rootView = when (popupStyle) {
+        PopupStyle.InWindow -> composeContainer.view.window ?: composeContainer.view
         PopupStyle.InView -> composeContainer.view
         PopupStyle.InViewController -> composeContainer.viewController.view
     }
     // endregion
     private val backgroundView: UIView = object : UIView(
+        // region Tencent Code
         frame = CGRectZero.readValue(),
+        // endregion
     ) {
 
         private var previousSuccessHitTestTimestamp: Double? = null
@@ -124,9 +128,11 @@ internal class UIViewComposeSceneLayer(
             focusStack = focusStack,
             windowContext = windowContext,
             coroutineContext = compositionContext.effectCoroutineContext,
+            // region Tencent Code
             renderingComponentFactory = ::createRenderingComponent,
             boundsInWindow = null,
             onContentSizeChanged = null,
+            // endregion
             composeSceneFactory = ::createComposeScene
         )
     }
@@ -140,10 +146,12 @@ internal class UIViewComposeSceneLayer(
         composeContainer.attachLayer(this)
     }
 
+    // region Tencent Code
     private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
         RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
             view.opaque = false
         }
+    // endregion
 
     private fun createComposeScene(
         invalidate: () -> Unit,

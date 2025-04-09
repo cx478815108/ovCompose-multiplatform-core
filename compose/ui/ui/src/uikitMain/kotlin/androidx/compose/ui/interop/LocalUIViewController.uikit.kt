@@ -28,18 +28,20 @@ import platform.UIKit.UIViewController
  * Maybe useful for features, like VideoPlayer and Bottom menus.
  * Please use it careful and don't remove another views.
  */
+// region Tencent Code
 object LocalUIViewController {
-    infix fun providesLazy(value: Lazy<UIViewController>) = LocalLazyUIViewController.provides(value)
-    infix fun provides(value: UIViewController) = LocalLazyUIViewController.provides(lazy { value })
-
     @OptIn(InternalComposeApi::class)
     inline val current: UIViewController
         @ReadOnlyComposable
         @Composable
         get() = currentComposer.consume(LocalLazyUIViewController).value
+
+    infix fun providesLazy(value: Lazy<UIViewController>) = LocalLazyUIViewController.provides(value)
+    infix fun provides(value: UIViewController) = LocalLazyUIViewController.provides(lazy { value })
 }
 
 val LocalLazyUIViewController = staticCompositionLocalOf<Lazy<UIViewController>> {
     error("CompositionLocal UIViewController not provided")
 }
+// endregion
 

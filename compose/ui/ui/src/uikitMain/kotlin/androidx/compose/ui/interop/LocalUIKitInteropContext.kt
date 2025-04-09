@@ -82,7 +82,9 @@ private class UIKitInteropMutableTransaction: UIKitInteropTransaction {
  */
 internal class UIKitInteropContext(
     val requestRedraw: () -> Unit,
-    val interactionUIView:InteractionUIView
+    // region Tencent Code
+    val interactionUIView: InteractionUIView
+    // endregion
 ) {
     private val lock: NSLock = NSLock()
     private var transaction = UIKitInteropMutableTransaction()
