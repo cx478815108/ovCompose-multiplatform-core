@@ -35,9 +35,7 @@ actual open class Lock {
         pthread_mutex_unlock(nativeLock.ptr)
     }
 
-    fun tryLock(): Boolean {
-        return pthread_mutex_trylock(nativeLock.ptr) == 0
-    }
+    fun tryLock(): Boolean = pthread_mutex_trylock(nativeLock.ptr) == 0
 }
 
 private class NativeLockImpl : Lock() {
@@ -62,13 +60,9 @@ private class NativeReentrantLockImpl : Lock() {
     }
 }
 
-actual fun platformSynchronizedObject(): Lock {
-    return NativeLockImpl()
-}
+actual fun platformSynchronizedObject(): Lock = NativeLockImpl()
 
-actual fun platformReentrantLockObject(): Lock {
-    return NativeReentrantLockImpl()
-}
+actual fun platformReentrantLockObject(): Lock = NativeReentrantLockImpl()
 
 actual inline fun <R> synchronized(lock: Lock, block: () -> R): R {
     lock.lock()

@@ -29,9 +29,7 @@ import platform.ohos.napi_ref
 import platform.ohos.napi_value
 import kotlin.math.abs
 
-private inline fun Float.precisionNotEqual(rhs: Float) : Boolean {
-    return abs(this - rhs) > 0.0000001
-}
+private inline fun Float.precisionNotEqual(rhs: Float): Boolean = abs(this - rhs) > 0.0000001
 
 /**
  * Bridge of an ArkUIView in ArkTs part which contains a RenderNode.
@@ -49,8 +47,8 @@ class ArkUIView internal constructor(
     private var jsOnRequestDisallowInterceptTouchEvent: JsFunction<ArkUIView, Unit>? = null
 
     // Use `UNDEFINED` instead of 0 as initial value.
-    private var translationX : Float = UNDEFINED
-    private var translationY : Float = UNDEFINED
+    private var translationX: Float = UNDEFINED
+    private var translationY: Float = UNDEFINED
     private var positionX: Float = UNDEFINED
     private var positionY: Float = UNDEFINED
     private var sizeWidth: Float = UNDEFINED
@@ -190,9 +188,8 @@ class ArkUIView internal constructor(
         jsArkUIViewRef.call("customProperty", key.nApiValue(), value)
     }
 
-    fun getCustomProperty(key: String): napi_value? {
-        return jsArkUIViewRef.call("getCustomProperty", key.nApiValue())
-    }
+    fun getCustomProperty(key: String): napi_value? =
+        jsArkUIViewRef.call("getCustomProperty", key.nApiValue())
 
     fun dispose() {
         if (isDebugLogEnabled) {

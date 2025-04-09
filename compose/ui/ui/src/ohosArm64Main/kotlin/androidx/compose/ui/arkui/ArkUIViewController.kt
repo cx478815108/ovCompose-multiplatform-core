@@ -232,9 +232,8 @@ internal abstract class BasicArkUIViewController(
         androidx.compose.ui.graphics.kLog("ArkUIViewController($id) onPageHide active=$active")
     }
 
-    override fun onBackPress(): Boolean {
-        return onBackPressedDispatcher.onBackPressed()
-    }
+    override fun onBackPress(): Boolean =
+        onBackPressedDispatcher.onBackPressed()
 
     @CallSuper
     @MainThread
@@ -309,13 +308,11 @@ internal abstract class BasicArkUIViewController(
     }
 
 
-    private fun prepareDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_prepareDraw(render)
-    }
+    private fun prepareDraw(): Boolean =
+        if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_prepareDraw(render)
 
-    private fun finishDraw(): Boolean {
-        return if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_finishDraw(render)
-    }
+    private fun finishDraw(): Boolean =
+        if (render == null) false else androidx_compose_ui_arkui_utils_xcomponent_finishDraw(render)
 
     private fun notifyLifecycleEvent() {
         val windowStageEvent = lastWindowStageEvent
@@ -340,9 +337,8 @@ fun _ArkUIViewController_setId(controllerRef: COpaquePointer, id: String) {
 }
 
 @InternalComposeApi
-fun _ArkUIViewController_getId(controllerRef: COpaquePointer): String? {
-    return controllerRef.getController()?.id
-}
+fun _ArkUIViewController_getId(controllerRef: COpaquePointer): String? =
+    controllerRef.getController()?.id
 
 @InternalComposeApi
 fun _ArkUIViewController_setEnv(controllerRef: COpaquePointer, env: napi_env) {
@@ -366,9 +362,8 @@ fun _ArkUIViewController_setMessenger(controllerRef: COpaquePointer, messenger: 
 }
 
 @InternalComposeApi
-fun _ArkUIViewController_sendMessage(controllerRef: COpaquePointer, type: String, message: String): String? {
-    return controllerRef.getController()?.messenger?.handle(type, message)
-}
+fun _ArkUIViewController_sendMessage(controllerRef: COpaquePointer, type: String, message: String): String? =
+    controllerRef.getController()?.messenger?.handle(type, message)
 
 @InternalComposeApi
 fun _ArkUIViewController_setXComponentRender(controllerRef: COpaquePointer, render: COpaquePointer) {
@@ -376,9 +371,8 @@ fun _ArkUIViewController_setXComponentRender(controllerRef: COpaquePointer, rend
 }
 
 @InternalComposeApi
-fun _ArkUIViewController_getXComponentRender(controllerRef: COpaquePointer): COpaquePointer? {
-    return controllerRef.getController()?.render
-}
+fun _ArkUIViewController_getXComponentRender(controllerRef: COpaquePointer): COpaquePointer? =
+    controllerRef.getController()?.render
 
 @InternalComposeApi
 fun _ArkUIViewController_setRootView(
@@ -413,9 +407,8 @@ fun _ArkUIViewController_onPageHide(controllerRef: COpaquePointer) {
 }
 
 @InternalComposeApi
-fun _ArkUIViewController_onBackPress(controllerRef: COpaquePointer): Boolean {
-    return controllerRef.getController()?.onBackPress() ?: false
-}
+fun _ArkUIViewController_onBackPress(controllerRef: COpaquePointer): Boolean =
+    controllerRef.getController()?.onBackPress() ?: false
 
 @InternalComposeApi
 fun _ArkUIViewController_onSurfaceCreated(
@@ -472,9 +465,8 @@ fun _ArkUIViewController_dispatchTouchEvent(
     controllerRef: COpaquePointer,
     nativeTouchEvent: napi_value,
     ignoreInteropView: Boolean
-): Boolean {
-    return controllerRef.getController()?.dispatchTouchEvent(nativeTouchEvent, ignoreInteropView) ?: false
-}
+): Boolean =
+    controllerRef.getController()?.dispatchTouchEvent(nativeTouchEvent, ignoreInteropView) ?: false
 
 @InternalComposeApi
 fun _ArkUIViewController_dispatchMouseEvent(controllerRef: COpaquePointer) {

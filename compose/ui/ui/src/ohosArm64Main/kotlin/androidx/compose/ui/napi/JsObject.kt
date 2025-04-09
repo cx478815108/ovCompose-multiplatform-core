@@ -24,9 +24,8 @@ open class JsObject(value: napi_value?) {
 
     val jsValue: napi_value? get() = JsEnv.getReferenceValue(jsValueRef)
 
-    operator fun get(key: String): napi_value? {
-        return JsEnv.getProperty(jsValue, key.nApiValue())
-    }
+    operator fun get(key: String): napi_value? =
+        JsEnv.getProperty(jsValue, key.nApiValue())
 
     operator fun set(key: String, value: napi_value?) {
         JsEnv.setProperty(jsValue, key.nApiValue(), value)
@@ -42,9 +41,8 @@ open class JsObject(value: napi_value?) {
         return JsEnv.callFunction(jsValue, func, *args)
     }
 
-    fun call(name: String, vararg args: JsObject?): napi_value? {
-        return call(name, *args.map { it?.jsValue }.toTypedArray())
-    }
+    fun call(name: String, vararg args: JsObject?): napi_value? =
+        call(name, *args.map { it?.jsValue }.toTypedArray())
 
     operator fun String.invoke(value: napi_value?) {
         set(this, value)

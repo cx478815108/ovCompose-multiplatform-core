@@ -191,18 +191,14 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
         type: ArkUI_NodeAttributeType,
         default: () -> R,
         block: (values: CPointer<ArkUI_NumberValue>) -> R
-    ): R {
-        return getAttribute(handle, type)?.pointed?.value?.let(block) ?: default()
-    }
+    ): R = getAttribute(handle, type)?.pointed?.value?.let(block) ?: default()
 
     fun <R> getAttributeValue(
         handle: ArkUI_NodeHandle,
         type: ArkUI_NodeAttributeType,
         default: R,
         block: (values: CPointer<ArkUI_NumberValue>) -> R
-    ): R {
-        return getAttribute(handle, type)?.pointed?.value?.let(block) ?: default
-    }
+    ): R = getAttribute(handle, type)?.pointed?.value?.let(block) ?: default
 
     fun setAttributeString(
         handle: ArkUI_NodeHandle,
@@ -217,25 +213,13 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
         }
     }
 
-    fun getAttributeString(
-        handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType, default: () -> String,
-    ): String {
-        return KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.string?.toKString()
-            ?: default()
-    }
+    fun getAttributeString(handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType, default: () -> String): String =
+        KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.string?.toKString() ?: default()
 
-    fun getAttributeString(
-        handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType, default: String,
-    ): String {
-        return KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.string?.toKString()
-            ?: default
-    }
+    fun getAttributeString(handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType, default: String): String =
+        KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.string?.toKString() ?: default
 
-    fun setAttributeObject(
-        handle: ArkUI_NodeHandle,
-        type: ArkUI_NodeAttributeType,
-        value: COpaquePointer
-    ) {
+    fun setAttributeObject(handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType, value: COpaquePointer) {
         memScoped {
             val attr = alloc<ArkUI_AttributeItem> {
                 `object` = value
@@ -244,11 +228,8 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
         }
     }
 
-    fun getAttributeObject(
-        handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType,
-    ): COpaquePointer? {
-        return KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.`object`
-    }
+    fun getAttributeObject(handle: ArkUI_NodeHandle, type: ArkUI_NodeAttributeType): COpaquePointer? =
+        KArkUINativeNodeAPI.getAttribute(handle, type)?.pointed?.`object`
 
     inline fun setAttribute(
         handle: ArkUI_NodeHandle,

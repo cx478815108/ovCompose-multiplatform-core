@@ -160,7 +160,7 @@ internal fun InternalArkUIView(
                     if (isDebugLogEnabled) {
                         kLog(
                             "ArkUIView setSize tag=${tag}, id=${embeddedInteropComponent.component.id}" +
-                                    "newSize=${newSize}, adaptiveParams=$adaptiveParams, measureHeight=$measureHeight"
+                                "newSize=${newSize}, adaptiveParams=$adaptiveParams, measureHeight=$measureHeight"
                         )
                     }
                     embeddedInteropComponent.component.setSize(
@@ -199,6 +199,7 @@ internal fun InternalArkUIView(
                     // draw transparent hole
                     drawRect(Color.Transparent, blendMode = BlendMode.DstAtop)
                 }
+
                 InteropContainer.FORE, InteropContainer.TOUCHABLE -> it
             }
         }.let {
@@ -216,21 +217,21 @@ internal fun InternalArkUIView(
         },
         measurePolicy = { _, constraints ->
 //            interopContext.deferAction {
-                val localConstraints = Constraints(
-                    minWidth = constraints.minWidth,
-                    maxWidth = constraints.maxWidth,
-                    minHeight = constraints.minHeight,
-                    maxHeight = adaptiveParams?.maxHeight?.toPx(density) ?: constraints.maxHeight
+            val localConstraints = Constraints(
+                minWidth = constraints.minWidth,
+                maxWidth = constraints.maxWidth,
+                minHeight = constraints.minHeight,
+                maxHeight = adaptiveParams?.maxHeight?.toPx(density) ?: constraints.maxHeight
+            )
+            if (isDebugLogEnabled) {
+                kLog(
+                    "ArkUIView measure, tag=$tag, id=${embeddedInteropComponent.component.id}" +
+                        ", constraints=$constraints, localConstraints=$localConstraints"
                 )
-                if (isDebugLogEnabled) {
-                    kLog(
-                        "ArkUIView measure, tag=$tag, id=${embeddedInteropComponent.component.id}"
-                                + ", constraints=$constraints, localConstraints=$localConstraints"
-                    )
-                }
-                OhosTrace.traceSync("ArkUIViewMeasure") {
-                    embeddedInteropComponent.component.measure(localConstraints, density)
-                }
+            }
+            OhosTrace.traceSync("ArkUIViewMeasure") {
+                embeddedInteropComponent.component.measure(localConstraints, density)
+            }
 
 //            }
 
@@ -260,12 +261,12 @@ internal fun InternalArkUIView(
 
             if (isDebugLogEnabled) {
                 kLog(
-                    "ArkUIView measurePolicy, tag=$tag, id=${embeddedInteropComponent.component.id}"
-                            + ", width=$width, height=$height"
-                            + ", layoutWidth=$layoutWidth, layoutHeight=$layoutHeight"
-                            + ", intrinsicMeasuredWidth=$intrinsicMeasuredWidth, intrinsicMeasuredHeight=$intrinsicMeasuredHeight"
-                            + ", constraints.maxWidth=$constraints"
-                            + ", adaptiveParams=$adaptiveParams"
+                    "ArkUIView measurePolicy, tag=$tag, id=${embeddedInteropComponent.component.id}" +
+                        ", width=$width, height=$height" +
+                        ", layoutWidth=$layoutWidth, layoutHeight=$layoutHeight" +
+                        ", intrinsicMeasuredWidth=$intrinsicMeasuredWidth, intrinsicMeasuredHeight=$intrinsicMeasuredHeight" +
+                        ", constraints.maxWidth=$constraints" +
+                        ", adaptiveParams=$adaptiveParams"
                 )
             }
 
@@ -284,9 +285,9 @@ internal fun InternalArkUIView(
             onMeasured = { width, height ->
                 if (isDebugLogEnabled) {
                     kLog(
-                        "ArkUIView onMeasured tag=$tag, id=${embeddedInteropComponent.component.id}"
-                                + ", width=$width, height=$height, "
-                                + ", old.width=${componentSize.width}, old.height=${componentSize.height}"
+                        "ArkUIView onMeasured tag=$tag, id=${embeddedInteropComponent.component.id}" +
+                            ", width=$width, height=$height, " +
+                            ", old.width=${componentSize.width}, old.height=${componentSize.height}"
                     )
                 }
                 if (width != componentSize.width || height != componentSize.height) {
@@ -590,17 +591,17 @@ private class Updater<T : Any>(
             }
         }
 
+    init {
+        snapshotObserver.start()
+        performUpdate()
+    }
+
     private fun performUpdate() {
         // don't replace scheduleUpdate by lambda reference,
         // scheduleUpdate should always be the same instance
         snapshotObserver.observeReads(component, scheduleUpdate) {
             update(component)
         }
-    }
-
-    init {
-        snapshotObserver.start()
-        performUpdate()
     }
 
     fun dispose() {
@@ -610,10 +611,7 @@ private class Updater<T : Any>(
     }
 }
 
-private fun Int.limitSizeWhenExceeds(limit: Int, target: Int?): Int {
-    return if (this < limit) this else (target ?: limit)
-}
+private fun Int.limitSizeWhenExceeds(limit: Int, target: Int?): Int =
+    if (this < limit) this else (target ?: limit)
 
-fun Dp.toPx(density: Float): Int {
-    return (this.value * density).toInt()
-}
+fun Dp.toPx(density: Float): Int = (this.value * density).toInt()

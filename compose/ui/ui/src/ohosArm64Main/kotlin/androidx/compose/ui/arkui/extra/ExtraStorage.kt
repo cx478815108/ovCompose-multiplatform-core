@@ -60,9 +60,8 @@ interface ExtraStorage {
  *
  * Note that the operation is not guaranteed to be atomic if the storage is being modified concurrently.
  */
-fun <T> ExtraStorage.getOrPut(key: Key<T>, defaultValue: () -> T): T {
-    return get(key) ?: defaultValue().also { set(key, it) }
-}
+fun <T> ExtraStorage.getOrPut(key: Key<T>, defaultValue: () -> T): T =
+    get(key) ?: defaultValue().also { set(key, it) }
 
 internal class DefaultExtraStorage : ExtraStorage {
 
@@ -73,14 +72,10 @@ internal class DefaultExtraStorage : ExtraStorage {
     }
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T> get(key: Key<T>): T? {
-        // Returns null on type mismatch caused by improper cast key usage
-        return map[key] as? T
-    }
+    override fun <T> get(key: Key<T>): T? =
+        map[key] as? T // Returns null on type mismatch caused by improper cast key usage
 
-    override fun toString(): String {
-        return "DefaultExtraStorage(map=$map)"
-    }
+    override fun toString(): String = "DefaultExtraStorage(map=$map)"
 
     companion object {
         // Reference Android View KeyedTags Initial Capacity
@@ -147,23 +142,20 @@ inline fun <reified T> Key(): Key<T> = TypedKey(T::class.simpleName.orEmpty())
 inline fun <reified T> key(): ReadOnlyProperty<Any?, Key<T>> =
     object : ReadOnlyProperty<Any?, Key<T>> {
         private var key: Key<T>? = null
-        override fun getValue(thisRef: Any?, property: KProperty<*>): Key<T> {
-            return key ?: NamedKey<T>(property.name, T::class.simpleName.orEmpty()).also { key = it }
-        }
+        override fun getValue(thisRef: Any?, property: KProperty<*>): Key<T> =
+            key ?: NamedKey<T>(property.name, T::class.simpleName.orEmpty()).also { key = it }
     }
 
 @PublishedApi
 internal class TypedKey<T>(private val type: String) : Key<T> {
     @OptIn(ExperimentalStdlibApi::class)
-    override fun toString(): String {
-        return "Key(hash=${hashCode().toHexString(HexFormat.UpperCase)}, type='$type')"
-    }
+    override fun toString(): String =
+        "Key(hash=${hashCode().toHexString(HexFormat.UpperCase)}, type='$type')"
 }
 
 @PublishedApi
 internal class NamedKey<T>(private val name: String, private val type: String) : Key<T> {
     @OptIn(ExperimentalStdlibApi::class)
-    override fun toString(): String {
-        return "Key(hash=${hashCode().toHexString(HexFormat.UpperCase)}, name='$name', type='$type')"
-    }
+    override fun toString(): String =
+        "Key(hash=${hashCode().toHexString(HexFormat.UpperCase)}, name='$name', type='$type')"
 }

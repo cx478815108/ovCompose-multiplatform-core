@@ -20,6 +20,6 @@ interface IVsyncProxy {
 
     fun requireFrameCallback()
 
-    fun isActive():Boolean
+    fun isActive(): Boolean
 
 }

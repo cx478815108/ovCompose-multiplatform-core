@@ -79,9 +79,7 @@ object JsEnv {
         globalNApiEnv = env
     }
 
-    fun env(): napi_env {
-        return globalNApiEnv ?: error("napi_env is not initialized. Call JsEnv.init(env) first.")
-    }
+    fun env(): napi_env = globalNApiEnv ?: error("napi_env is not initialized. Call JsEnv.init(env) first.")
 
     private fun checkStatus(status: napi_status): Boolean {
         if (status != napi_ok) {
@@ -240,9 +238,7 @@ object JsEnv {
         }
     }
 
-    fun createFloat(value: Float): napi_value? {
-        return createDouble(value.toDouble())
-    }
+    fun createFloat(value: Float): napi_value? = createDouble(value.toDouble())
 
     fun createObjectWithWrap(value: Any): napi_value? {
         return memScoped {
@@ -350,9 +346,7 @@ object JsEnv {
         }
     }
 
-    fun getValueFloat(value: napi_value?): Float? {
-        return getValueDouble(value)?.toFloat()
-    }
+    fun getValueFloat(value: napi_value?): Float? = getValueDouble(value)?.toFloat()
 
     fun getValueStringUtf8(value: napi_value?): String? {
         value ?: return null
@@ -402,9 +396,8 @@ object JsEnv {
         }
     }
 
-    fun isUndefined(value: napi_value?): Boolean {
-        return getType(value) == napi_valuetype.napi_undefined
-    }
+    fun isUndefined(value: napi_value?): Boolean =
+        getType(value) == napi_valuetype.napi_undefined
 
     private fun getNull(): napi_value? {
         return memScoped {

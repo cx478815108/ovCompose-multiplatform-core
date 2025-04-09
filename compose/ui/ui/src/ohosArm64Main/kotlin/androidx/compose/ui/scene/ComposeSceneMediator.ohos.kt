@@ -97,6 +97,8 @@ internal class ComposeSceneMediator(
         PlatformSizeChangeDispatcher(controller.messenger)
     }
 
+    private val activeChangedPointers = mutableMapOf<PointerId, ComposeScenePointer>()
+
     fun setSize(width: Int, height: Int) {
         scene.density = Density(controller.density)
         val bounds = scene.boundsInWindow
@@ -150,15 +152,6 @@ internal class ComposeSceneMediator(
     }
 
     // The set of the changed and active pointers.
-    private val activeChangedPointers = mutableMapOf<PointerId, ComposeScenePointer>()
-    private fun <K, V> MutableMap<K, V>.removeIf(predicate: (Map.Entry<K, V>) -> Boolean) {
-        val iterator = iterator()
-        while (iterator.hasNext()) {
-            if (predicate(iterator.next())) {
-                iterator.remove()
-            }
-        }
-    }
 
     @OptIn(InternalComposeApi::class, ExperimentalComposeApi::class)
     fun sendPointerEvent(env: napi_env, event: napi_value): Boolean {
@@ -193,13 +186,9 @@ internal class ComposeSceneMediator(
                 // Do nothing when move.
             }
 
-            PointerEventType.Press -> {
-                configuration.internalStartGCSuppressor()
-            }
+            PointerEventType.Press -> configuration.internalStartGCSuppressor()
 
-            else -> {
-                configuration.internalStopGCSuppressor()
-            }
+            else -> configuration.internalStopGCSuppressor()
         }
     }
 
@@ -221,6 +210,13 @@ internal class ComposeSceneMediator(
         private val napi_value.pointerEventType: PointerEventType
             get() = JsEnv.getValueInt32(JsEnv.getNamedProperty(this, TYPE), -1).asPointerEventType()
 
+        private val napi_value.timestamp: Long
+            get() {
+                val nanoTime =
+                    JsEnv.getValueInt64(JsEnv.getNamedProperty(this, TIMESTAMP), currentNanoTime())
+                return (nanoTime / 1E6).toLong()
+            }
+
         private fun Int.asPointerEventType(): PointerEventType = when (this) {
             0 -> PointerEventType.Press // TouchType.Down
             1 -> PointerEventType.Release // Up
@@ -232,12 +228,14 @@ internal class ComposeSceneMediator(
         private fun PointerEventType.isPressed(): Boolean =
             this == PointerEventType.Press || this == PointerEventType.Move
 
-        private val napi_value.timestamp: Long
-            get() {
-                val nanoTime =
-                    JsEnv.getValueInt64(JsEnv.getNamedProperty(this, TIMESTAMP), currentNanoTime())
-                return (nanoTime / 1E6).toLong()
+        private fun <K, V> MutableMap<K, V>.removeIf(predicate: (Map.Entry<K, V>) -> Boolean) {
+            val iterator = iterator()
+            while (iterator.hasNext()) {
+                if (predicate(iterator.next())) {
+                    iterator.remove()
+                }
             }
+        }
 
         private fun napi_value.getChangedPointers(density: Float): List<ComposeScenePointer> {
 

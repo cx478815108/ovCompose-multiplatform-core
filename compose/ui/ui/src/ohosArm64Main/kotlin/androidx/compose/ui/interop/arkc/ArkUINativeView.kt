@@ -64,12 +64,6 @@ open class ArkUINativeView private constructor(
 
     private val children = mutableListOf<ArkUINativeView>()
 
-    operator fun invoke() = handle
-
-    inline operator fun <T> invoke(block: ArkUI_NodeHandle.() -> T): T = handle(block)
-
-    inline fun <T> handle(block: ArkUI_NodeHandle.() -> T): T = handle.run(block)
-
     override var enabled: Boolean by handle::enabled
 
     override var alignment: ArkUI_Alignment by handle::alignment
@@ -105,6 +99,12 @@ open class ArkUINativeView private constructor(
     override var isNone: Boolean by handle::isNone
 
     override var visibility: ArkUI_Visibility by handle::visibility
+
+    operator fun invoke() = handle
+
+    inline operator fun <T> invoke(block: ArkUI_NodeHandle.() -> T): T = handle(block)
+
+    inline fun <T> handle(block: ArkUI_NodeHandle.() -> T): T = handle.run(block)
 
     override fun clipSize(size: Size) = handle.clipSize(size)
 
@@ -176,23 +176,6 @@ private class ArkUIViewEventManager(private val handle: ArkUI_NodeHandle) : ArkU
         KArkUINativeNodeAPI.addNodeCustomEventReceiver(handle, CustomEventReceiver)
     }
 
-    fun dispose() {
-        onClick = null
-        onAppear = null
-        onDisAppear = null
-        onAttach = null
-        onDetach = null
-
-        onMeasure = null
-        onLayout = null
-        onDraw = null
-        KArkUINativeNodeAPI.removeNodeEventReceiver(handle, EventReceiver)
-        KArkUINativeNodeAPI.removeNodeCustomEventReceiver(handle, CustomEventReceiver)
-        if (lazyRef.isInitialized()) {
-            lazyRef.value.dispose()
-        }
-    }
-
     // events
     override var onClick: Function0<Unit>? by Event(NODE_ON_CLICK, null)
 
@@ -216,6 +199,23 @@ private class ArkUIViewEventManager(private val handle: ArkUI_NodeHandle) : ArkU
 
     override var onDraw: Function1<ArkUIDrawContext, Unit>?
         by CustomEvent(ARKUI_NODE_CUSTOM_EVENT_ON_DRAW, null)
+
+    fun dispose() {
+        onClick = null
+        onAppear = null
+        onDisAppear = null
+        onAttach = null
+        onDetach = null
+
+        onMeasure = null
+        onLayout = null
+        onDraw = null
+        KArkUINativeNodeAPI.removeNodeEventReceiver(handle, EventReceiver)
+        KArkUINativeNodeAPI.removeNodeCustomEventReceiver(handle, CustomEventReceiver)
+        if (lazyRef.isInitialized()) {
+            lazyRef.value.dispose()
+        }
+    }
 
     private fun processEvent(event: ArkUINodeEvent) {
         val type = OH_ArkUI_NodeEvent_GetEventType(event)

@@ -56,13 +56,11 @@ internal class MessengerImpl : Messenger, RemoteMessenger {
         this.remote = remote
     }
 
-    override fun send(type: String, message: String): String? {
-        return remote?.handle(type, message)
-    }
+    override fun send(type: String, message: String): String? =
+        remote?.handle(type, message)
 
-    override fun handle(type: String, message: String): String? {
-        return receivers[type]?.invoke(message)
-    }
+    override fun handle(type: String, message: String): String? =
+        receivers[type]?.invoke(message)
 
     override fun onReceive(type: String, receiver: (message: String) -> String) {
         receivers[type] = receiver

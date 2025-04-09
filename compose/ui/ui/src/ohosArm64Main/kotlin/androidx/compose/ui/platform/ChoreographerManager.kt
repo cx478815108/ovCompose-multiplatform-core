@@ -88,7 +88,5 @@ object ChoreographerManager {
     /**
      * 获取当前帧时间戳,单位ns
      * */
-    fun getCurFrameTimeNs(): Long {
-        return curFrameTimeNs
-    }
+    fun getCurFrameTimeNs(): Long = curFrameTimeNs
 }

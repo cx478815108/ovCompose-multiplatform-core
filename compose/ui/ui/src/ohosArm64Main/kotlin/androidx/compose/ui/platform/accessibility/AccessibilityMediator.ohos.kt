@@ -1,4 +1,3 @@
-
 package androidx.compose.ui.platform.accessibility
 
 import androidx.compose.ui.semantics.Role
@@ -21,13 +20,6 @@ import platform.arkui.ArkUI_Accessibility_ActionType
 import platform.arkui.OH_ArkUI_AddAndGetAccessibilityElementInfo
 
 internal class AccessibilityMediator(private val semanticsOwner: SemanticsOwner) {
-    companion object {
-        private const val HOST_VIEW_PARENT_ID = -2100000
-
-        private const val ComponentName = "CustomFrameNode"
-        private const val TextFieldComponentName = "TextInput"
-        private const val TextComponentName = "Text"
-    }
 
     private var currentSemanticsNodesInvalidated = true
 
@@ -89,8 +81,9 @@ internal class AccessibilityMediator(private val semanticsOwner: SemanticsOwner)
         val unmergedConfig = unmergedConfig
         val replacedChildren = replacedChildren
         val type = when {
-            SemanticsProperties.EditableText in unmergedConfig
-                || SemanticsActions.SetText in unmergedConfig -> TextFieldComponentName
+            SemanticsProperties.EditableText in unmergedConfig ||
+                SemanticsActions.SetText in unmergedConfig -> TextFieldComponentName
+
             SemanticsProperties.Text in unmergedConfig -> TextComponentName
             else -> ComponentName
         }
@@ -102,9 +95,7 @@ internal class AccessibilityMediator(private val semanticsOwner: SemanticsOwner)
                 val componentName = role.toString()
                 // Images are often minor children of larger widgets, so we only want to
                 // announce the Image role when the image itself is focusable.
-                if (role != Role.Image || isUnmergedLeafNode ||
-                    unmergedConfig.isMergingSemanticsOfDescendants
-                ) {
+                if (role != Role.Image || isUnmergedLeafNode || unmergedConfig.isMergingSemanticsOfDescendants) {
                     info.setComponentType(componentName)
                 }
             }
@@ -207,24 +198,32 @@ internal class AccessibilityMediator(private val semanticsOwner: SemanticsOwner)
         currentSemanticsNodesInvalidated = true
     }
 
-    private val SemanticsNode.isEnabled get() = !config.contains(SemanticsProperties.Disabled)
+    companion object {
+        private const val HOST_VIEW_PARENT_ID = -2100000
 
-    private val SemanticsNode.isVisible: Boolean
-        get() = !isTransparent && !unmergedConfig.contains(SemanticsProperties.InvisibleToUser)
+        private const val ComponentName = "CustomFrameNode"
+        private const val TextFieldComponentName = "TextInput"
+        private const val TextComponentName = "Text"
 
-    private val SemanticsNode.isCheckable: Boolean
-        get() {
-            var isCheckable = false
-            val toggleState = unmergedConfig.getOrNull(SemanticsProperties.ToggleableState)
-            val role = unmergedConfig.getOrNull(SemanticsProperties.Role)
-            toggleState?.let { isCheckable = true }
-            unmergedConfig.getOrNull(SemanticsProperties.Selected)?.let {
-                if (role != Role.Tab) isCheckable = true
+        private val SemanticsNode.isEnabled get() = !config.contains(SemanticsProperties.Disabled)
+
+        private val SemanticsNode.isVisible: Boolean
+            get() = !isTransparent && !unmergedConfig.contains(SemanticsProperties.InvisibleToUser)
+
+        private val SemanticsNode.isCheckable: Boolean
+            get() {
+                var isCheckable = false
+                val toggleState = unmergedConfig.getOrNull(SemanticsProperties.ToggleableState)
+                val role = unmergedConfig.getOrNull(SemanticsProperties.Role)
+                toggleState?.let { isCheckable = true }
+                unmergedConfig.getOrNull(SemanticsProperties.Selected)?.let {
+                    if (role != Role.Tab) isCheckable = true
+                }
+                return isCheckable
             }
-            return isCheckable
-        }
 
-    private val SemanticsNode.text: String?
-        get() = unmergedConfig.getOrNull(SemanticsProperties.EditableText)?.text
-            ?: unmergedConfig.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+        private val SemanticsNode.text: String?
+            get() = unmergedConfig.getOrNull(SemanticsProperties.EditableText)?.text
+                ?: unmergedConfig.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text
+    }
 }

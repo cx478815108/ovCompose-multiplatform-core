@@ -51,25 +51,22 @@ interface ArkUIInteropTransaction {
 internal fun ArkUIInteropTransaction.isEmpty() = actions.isEmpty() && state == ArkUIInteropState.UNCHANGED
 internal fun ArkUIInteropTransaction.isNotEmpty() = !isEmpty()
 
-private class ArkUIInteropMutableTransaction: ArkUIInteropTransaction {
+private class ArkUIInteropMutableTransaction : ArkUIInteropTransaction {
     override val actions = mutableListOf<ArkUIInteropAction>()
     override var state = ArkUIInteropState.UNCHANGED
         set(value) {
             field = when (value) {
                 ArkUIInteropState.UNCHANGED -> error("Can't assign UNCHANGED value explicitly")
-                ArkUIInteropState.BEGAN -> {
-                    when (field) {
-                        ArkUIInteropState.BEGAN -> error("Can't assign BEGAN twice in the same transaction")
-                        ArkUIInteropState.UNCHANGED -> value
-                        ArkUIInteropState.ENDED -> ArkUIInteropState.UNCHANGED
-                    }
+                ArkUIInteropState.BEGAN -> when (field) {
+                    ArkUIInteropState.BEGAN -> error("Can't assign BEGAN twice in the same transaction")
+                    ArkUIInteropState.UNCHANGED -> value
+                    ArkUIInteropState.ENDED -> ArkUIInteropState.UNCHANGED
                 }
-                ArkUIInteropState.ENDED -> {
-                    when (field) {
-                        ArkUIInteropState.BEGAN -> ArkUIInteropState.UNCHANGED
-                        ArkUIInteropState.UNCHANGED -> value
-                        ArkUIInteropState.ENDED -> error("Can't assign ENDED twice in the same transaction")
-                    }
+
+                ArkUIInteropState.ENDED -> when (field) {
+                    ArkUIInteropState.BEGAN -> ArkUIInteropState.UNCHANGED
+                    ArkUIInteropState.UNCHANGED -> value
+                    ArkUIInteropState.ENDED -> error("Can't assign ENDED twice in the same transaction")
                 }
             }
         }

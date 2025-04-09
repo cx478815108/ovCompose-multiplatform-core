@@ -21,10 +21,6 @@ internal class KeyboardVisibilityListenerImpl(
     private val focusManagerProvider: () -> ComposeSceneFocusManager,
 ) : KeyboardVisibilityListener {
 
-    companion object {
-        const val TAG = "KeyboardVisibilityListener"
-    }
-
     override fun keyboardWillShow(keyboardHeight: Float) {
         log(TAG, "keyboardWillShow - keyboardHeight: $keyboardHeight")
 
@@ -70,5 +66,9 @@ internal class KeyboardVisibilityListenerImpl(
             // Focused element is not hidden by the keyboard.
             0
         }
+    }
+
+    companion object {
+        const val TAG = "KeyboardVisibilityListener"
     }
 }

@@ -108,9 +108,8 @@ internal class PlatformOnBackPressedDispatcher(
         return { callbacks.remove(callback) }
     }
 
-    private fun onBackPressedFallback(): Boolean {
-        return messenger.send(SEND_ON_BACK_PRESSED) == "true"
-    }
+    private inline fun onBackPressedFallback(): Boolean =
+        messenger.send(SEND_ON_BACK_PRESSED) == "true"
 
     companion object {
         private const val INITIAL_CAPACITY = 2

@@ -7,7 +7,10 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.textinput.TextInputService.TextInputCommand.*
+import androidx.compose.ui.platform.textinput.TextInputService.TextInputCommand.HideKeyboard
+import androidx.compose.ui.platform.textinput.TextInputService.TextInputCommand.ShowKeyboard
+import androidx.compose.ui.platform.textinput.TextInputService.TextInputCommand.StartInput
+import androidx.compose.ui.platform.textinput.TextInputService.TextInputCommand.StopInput
 import androidx.compose.ui.text.input.BackspaceCommand
 import androidx.compose.ui.text.input.CommitTextCommand
 import androidx.compose.ui.text.input.EditCommand
@@ -324,10 +327,9 @@ internal class TextInputService : PlatformTextInputService {
         }
     }
 
-    private fun handleBackspace(event: KeyEvent): Boolean {
+    private fun handleBackspace(event: KeyEvent): Boolean =
         // This prevents two characters from being removed for one hardware backspace key press.
-        return event.type == KeyEventType.KeyDown
-    }
+        event.type == KeyEventType.KeyDown
 
     private fun sendEditCommand(vararg commands: EditCommand) {
         val commandList = commands.toList()

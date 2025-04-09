@@ -280,17 +280,17 @@ private class Updater<T : Any>(
             }
         }
 
+    init {
+        snapshotObserver.start()
+        performUpdate()
+    }
+
     private fun performUpdate() {
         // don't replace scheduleUpdate by lambda reference,
         // scheduleUpdate should always be the same instance
         snapshotObserver.observeReads(component, scheduleUpdate) {
             update(component)
         }
-    }
-
-    init {
-        snapshotObserver.start()
-        performUpdate()
     }
 
     fun dispose() {

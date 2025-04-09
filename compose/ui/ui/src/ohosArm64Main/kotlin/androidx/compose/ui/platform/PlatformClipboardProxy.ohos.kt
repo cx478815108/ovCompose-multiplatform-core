@@ -32,13 +32,11 @@ internal class PlatformClipboardProxy(private val messenger: Messenger) : IClipb
         messenger.send(SEND_SET_TEXT, text)
     }
 
-    override fun getText(): String? {
-        return messenger.send(SEND_GET_TEXT)
-    }
+    override fun getText(): String? =
+        messenger.send(SEND_GET_TEXT)
 
-    override fun hasText(): Boolean {
-        return messenger.send(SEND_HAS_TEXT) == TRUE
-    }
+    override fun hasText(): Boolean =
+        messenger.send(SEND_HAS_TEXT) == TRUE
 
     companion object {
         const val TRUE = "true"

@@ -1,8 +1,8 @@
 package androidx.compose.ui.napi
 
 import kotlinx.cinterop.CPointer
-import platform.ohos.napi_value
 import platform.ohos.napi_ref
+import platform.ohos.napi_value
 
 fun napi_value?.asJsArray() = JsArray(this)
 
@@ -51,10 +51,12 @@ inline fun napi_ref?.call(name: String): napi_value? {
 @Suppress("IMPLICIT_CAST_TO_ANY")
 inline fun <reified R> napi_value?.asTypeOf(): R {
     return when (R::class) {
-        CPointer::class -> {
+        CPointer::class ->
             (this as? R)
-                ?: throw IllegalArgumentException("Unsupported type: ${R::class}. Can not convert napi_value to any other CPointer types.")
-        }
+                ?: throw IllegalArgumentException(
+                    "Unsupported type: ${R::class}. " +
+                        "Can not convert napi_value to any other CPointer types."
+                )
 
         Unit::class -> Unit
         Int::class -> asInt()
@@ -64,8 +66,6 @@ inline fun <reified R> napi_value?.asTypeOf(): R {
         Boolean::class -> asBoolean()
         JsObject::class -> asJsObject()
         JsArray::class -> asJsArray()
-        else -> {
-            throw IllegalArgumentException("Unsupported type: ${R::class}")
-        }
+        else -> throw IllegalArgumentException("Unsupported type: ${R::class}")
     } as R
 }
