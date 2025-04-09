@@ -47,20 +47,33 @@ FOUNDATION_EXTERN inline uint64_t TMMFNVHashFloatArray(NSArray<NSNumber *> *arra
 #pragma mark - Hash 计算
 /// 计算 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMFNVHash(const void *data, size_t len);
+
+/// 计算 4 和 float 的 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash4Floats(float a, float b, float c, float d);
+
+/// 计算 6 个 float 的 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash6Floats(float a, float b, float c, float d, float e, float f);
+
+/// 计算 8 个 float 的 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash8Floats(float a, float b, float c, float d, float e, float f, float g, float h);
 
-FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHashNSArray(NSArray *array);
+/// 将数组内的所有元素计算出一个最终 hash
+/// - Parameter array: NSArray <id <NSObject>>
+FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHashNSArray(NSArray <id <NSObject>> *array);
 
 #pragma mark - Native 对象创建
 
+/// 快速创建一个 TMMComposeNativePath
 FOUNDATION_EXTERN TMMComposeNativePath *TMMComposeCoreNativeCreateNativePath(void);
 
+/// 快速创建一个 TMMNativeRoundRect
 FOUNDATION_EXTERN TMMNativeRoundRect *TMMComposeCoreNativeCreateDefaultRoundRect(void);
 
+/// 根据路径将图片进行解码
+/// - Parameter imagePath: NSString
 FOUNDATION_EXTERN UIImage *_Nullable TMMDecodedImageFromPath(NSString *imagePath);
 
+/// 创建一个 TMMComposeTextLayer
 FOUNDATION_EXTERN TMMComposeTextLayer *TMMComposeTextCreate(void);
 
 NS_ASSUME_NONNULL_END

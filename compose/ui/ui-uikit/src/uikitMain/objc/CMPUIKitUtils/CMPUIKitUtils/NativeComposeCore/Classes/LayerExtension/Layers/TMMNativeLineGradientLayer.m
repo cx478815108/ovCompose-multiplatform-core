@@ -21,7 +21,10 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeLineGradientLayer ()
+
+/// 像素密度
 @property (nonatomic, assign, readonly) CGFloat density;
+
 @end
 
 @implementation TMMNativeLineGradientLayer

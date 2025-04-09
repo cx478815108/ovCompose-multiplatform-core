@@ -21,7 +21,10 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeRoundRectLayer ()
+
+/// 当前的 mask layer
 @property (nonatomic, strong) CAShapeLayer *maskLayer;
+
 @end
 
 @implementation TMMNativeRoundRectLayer

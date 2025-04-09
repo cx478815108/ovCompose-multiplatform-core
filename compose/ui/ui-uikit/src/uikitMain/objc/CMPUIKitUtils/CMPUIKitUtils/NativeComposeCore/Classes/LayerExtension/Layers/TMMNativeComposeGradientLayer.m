@@ -24,9 +24,13 @@
 #import "TMMNativeSweepGradientShader.h"
 
 @interface TMMNativeComposeGradientLayer ()
+
+/// 当前的 shader
 @property (nonatomic, strong) TMMNativeBasicShader *shader;
-@property (nonatomic, copy) NSString *lookInDebugTitle;
+
+/// 原始图
 @property (nonatomic, strong) UIImage *originImage;
+
 @end
 
 @implementation TMMNativeComposeGradientLayer

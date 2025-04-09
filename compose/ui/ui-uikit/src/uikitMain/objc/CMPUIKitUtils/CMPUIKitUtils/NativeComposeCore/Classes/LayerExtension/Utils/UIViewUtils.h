@@ -19,12 +19,6 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@protocol TMMCMPUIViewMixEvent <NSObject>
-
-- (BOOL)shouldConsumeComposeEvent:(UIEvent *)event;
-
-@end
-
 /// UIView 添加子视图，该方法用于避免其他库 Hook 了 UIView 的 addSubview 作过多的逻辑导致卡顿
 /// - Parameters:
 ///   - superview: 父视图

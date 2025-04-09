@@ -37,13 +37,25 @@ static float const gBlurMinimumRadius = 0.001;
 using namespace TMM;
 
 @interface TMMCanvasViewProxyV2 ()
+
+/// 自身的 CanvasLayer
 @property (nonatomic, strong) TMMUIKitCanvasLayer *adaptivedCanvas;
+
+/// 自身的 CanvasView
 @property (nonatomic, strong) TMMComposeAdaptivedCanvasViewV2 *canvasView;
+
+/// 当前 canvas 上的高斯模糊的 filter
 @property (nonatomic, strong) TMMGaussianBlurFilter *blurFilter;
+
 /// 用来存储ColorFilter的信息，三种类型的ColorFilter都存储在这里了，目前看还没必要用三个类来表示。
 @property (nonatomic, strong, nullable) TMMComposeNativeColorFilter *colorFilter;
+
+/// 当前 Canvas 上的 Paint，注意会进行复用
 @property (nonatomic, strong) TMMComposeNativePaint *paint;
+
+/// 当前 Canvas 上的 BlurFilter 的 模糊参数
 @property (nonatomic, assign) CGFloat blurRadius;
+
 @end
 
 @implementation TMMCanvasViewProxyV2 {

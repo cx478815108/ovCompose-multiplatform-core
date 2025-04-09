@@ -22,13 +22,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 typedef void (^TMMImageProvideBlock)(UIImage *_Nullable image);
 
-/// 设置是否异步转换文本图片进行渲染
-/// - Parameter async: bool
-FOUNDATION_EXTERN void TMMNativeComposeTextSetShouldAsyncDecodeTextImage(bool async);
-
-/// 获取是否异步进行文本图片渲染
-FOUNDATION_EXTERN bool TMMNativeComposeGetShouldAsyncDecodeTextImage(void);
-
 /// 从 SkBitmap 获取 Image 的 size
 /// - Parameter skBitmapPtrAddress: 地址值
 FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitmapPtrAddress);

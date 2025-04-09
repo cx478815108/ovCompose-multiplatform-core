@@ -1,7 +1,6 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose
- * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
- * reserved.
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,14 +15,16 @@
  * limitations under the License.
  */
 
-#import "TMMReportUtil.h"
+#import <UIKit/UIKit.h>
 
-@interface UIView (VideoReport)
-@property (nonatomic, assign) BOOL vr_isCompose;
+NS_ASSUME_NONNULL_BEGIN
+
+@interface UIView (TMMDispatchEvent)
+
+/// 返回当前的 UIView 是否消费某个事件
+/// - Parameter event: UIEvent
+- (BOOL)tmm_consumeComposeEvent:(UIEvent *)event;
+
 @end
 
-void TMMComposeMarkViewForVideoReport(UIView *view) {
-    if ([view respondsToSelector:@selector(setVr_isCompose:)]) {
-        view.vr_isCompose = YES;
-    }
-}
+NS_ASSUME_NONNULL_END

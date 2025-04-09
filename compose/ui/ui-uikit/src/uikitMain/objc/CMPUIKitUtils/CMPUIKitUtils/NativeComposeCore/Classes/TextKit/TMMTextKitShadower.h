@@ -20,6 +20,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMTextKitShadower : NSObject
+
+/// 初始化一个 TMMTextKitShadower
 - (instancetype)initWithShadowOffset:(CGSize)shadowOffset
                          shadowColor:(UIColor *)shadowColor
                        shadowOpacity:(CGFloat)shadowOpacity

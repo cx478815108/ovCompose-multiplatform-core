@@ -15,14 +15,16 @@
  * limitations under the License.
  */
 
-#import "TMMNativeEnums.h"
-#import <UIKit/UIKit.h>
+
+#import <QuartzCore/QuartzCore.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface UIImage (TMMBlendMode)
+/// CALayer 的扩展，用于记录当前 layer 的 hash 值，用于判断是否该被从视图树中移除
+@interface CALayer (TMMPictureRecorder)
 
-- (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode;
+/// 当前 layer 的 canvas Layer 的 hash
+@property (nonatomic, assign) NSInteger tmmComposeHostingLayerHash;
 
 @end
 

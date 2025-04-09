@@ -457,11 +457,6 @@ void PictureRecorder::rebuildLayerHierarchy(CALayer *rootLayer) {
 }
 
 static TMM_ALWAYS_INLINE void disposeLayer(CALayer *layerForDrawing, NSInteger rootLayerHash) {
-    /**
-     历史注释迁移
-     即使 hidden 要快于 removeFromSuperlayer 但是会导致 crash ... 详细过程参见
-     https://doc.weixin.qq.com/doc/w3_AP4A4QYkACkxKlHmXN2QpCTt7ZpSd?scode=AJEAIQdfAAojV6TBrvAP4A4QYkACk&isEnterEdit=1
-     */
     if (!layerForDrawing.superlayer) {
         // 此种情况是 AdaptiveCanvas 的 destory() 调用 removeFromSuperlayer
         return;

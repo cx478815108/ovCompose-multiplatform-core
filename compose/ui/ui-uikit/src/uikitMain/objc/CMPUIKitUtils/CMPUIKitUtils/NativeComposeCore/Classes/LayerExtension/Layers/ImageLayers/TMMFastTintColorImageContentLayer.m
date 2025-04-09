@@ -19,7 +19,10 @@
 #import "TMMNativeBaseLayer.h"
 
 @interface TMMFastTintColorImageContentLayer ()
+
+/// 内部承载 Image 的 layer
 @property (nonatomic, strong) TMMCANoAnimationLayer *contentsLayer;
+
 @end
 
 @implementation TMMFastTintColorImageContentLayer

@@ -16,6 +16,7 @@
  */
 
 #import <UIKit/UIKit.h>
+
 @class TMMComposeTextAttributes;
 @class TMMTextKitContext;
 @class TMMTextKitShadower;
@@ -33,16 +34,22 @@ NS_ASSUME_NONNULL_BEGIN
                           constrainedSize:(const CGSize)constrainedSize
                              textHashCode:(NSNumber *)textHashCode;
 
+/// 当前的 context
 @property (nonatomic, strong, readonly) TMMTextKitContext *context;
 
+/// TextKit 的 truncater
 @property (nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
-//
+
+/// 阴影处理器
 @property (nonatomic, strong, readonly) TMMTextKitShadower *shadower;
 
+/// 约束 size
 @property (nonatomic, assign, readonly) CGSize constrainedSize;
 
+/// Text 的 hashCode
 @property (nonatomic, strong, readonly) NSNumber *textHashCode;
 
+/// 文本的属性
 @property (nonatomic, nonnull, readonly) TMMComposeTextAttributes *textAttributes;
 
 #pragma mark - Drawing
@@ -53,6 +60,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (void)drawInContext:(CGContextRef)context bounds:(CGRect)bounds;
 
+/// update the TextAttribute for value
+/// - Parameters:
+///   - key: NSString
+///   - value: id
 - (void)updateTextAttribute:(NSString *)key value:(id)value;
 
 #pragma mark - Layout
@@ -80,8 +91,10 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (NSUInteger)lineCount;
 
+/// 返回 Glyph 数量
 - (NSUInteger)numberOfGlyphs;
 
+/// 获取第index个字符的宽度
 - (CGFloat)getBaselineByIndex:(NSInteger)index;
 
 /// 获取坐标对应的字符所在索引位置

@@ -22,8 +22,13 @@
 #pragma mark - TMMImageClipLayer
 ///   图片裁剪 Layer
 @interface TMMImageClipLayer ()
+
+/// 染色的 layer
 @property (nonatomic, strong) TMMFastTintColorImageContentLayer *tintContentLayer;
+
+/// 用于裁剪的 mask
 @property (nonatomic, strong) TMMCANoAnimationShapeLayer *maskLayer;
+
 @end
 
 @implementation TMMImageClipLayer

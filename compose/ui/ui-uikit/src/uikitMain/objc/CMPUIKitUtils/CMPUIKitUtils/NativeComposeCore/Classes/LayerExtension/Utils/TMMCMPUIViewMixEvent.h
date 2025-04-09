@@ -15,17 +15,17 @@
  * limitations under the License.
  */
 
-#import "CALayer+PictureRecorder.h"
-#import <objc/runtime.h>
 
-@implementation CALayer (TMMPictureRecorder)
+#import <Foundation/Foundation.h>
 
-- (NSInteger)tmmComposeHostingLayerHash {
-    return [objc_getAssociatedObject(self, _cmd) integerValue];
-}
+NS_ASSUME_NONNULL_BEGIN
 
-- (void)setTmmComposeHostingLayerHash:(NSInteger)tmmComposeHostingLayerHash {
-    objc_setAssociatedObject(self, @selector(tmmComposeHostingLayerHash), @(tmmComposeHostingLayerHash), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-}
+@protocol TMMCMPUIViewMixEvent <NSObject>
+
+/// 返回 UIView 是否消费某个触摸事件
+/// - Parameter event: UIEvent
+- (BOOL)shouldConsumeComposeEvent:(UIEvent *)event;
 
 @end
+
+NS_ASSUME_NONNULL_END

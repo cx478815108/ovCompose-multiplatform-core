@@ -20,7 +20,10 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeCircleLayer ()
+
+/// 像素密度
 @property (nonatomic, assign, readonly) CGFloat density;
+
 @end
 
 @implementation TMMNativeCircleLayer

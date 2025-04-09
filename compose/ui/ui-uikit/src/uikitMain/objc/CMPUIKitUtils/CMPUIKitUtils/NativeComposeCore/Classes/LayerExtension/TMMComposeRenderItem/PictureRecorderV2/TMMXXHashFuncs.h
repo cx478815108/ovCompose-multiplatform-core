@@ -32,7 +32,11 @@ OS_ALWAYS_INLINE auto hashFloats(Floats... floats)
     return XXH64(data, sizeof(data), 0);
 }
 
+
+/// 合并两个 NSUInteger 生成一个 hash
 OS_ALWAYS_INLINE uint64_t hashMerge(NSUInteger a, NSUInteger b) noexcept;
+
+/// 合并三个 NSUInteger 生成一个 hash
 OS_ALWAYS_INLINE uint64_t hashMerge(NSUInteger a, NSUInteger b, NSUInteger c) noexcept;
 
 }

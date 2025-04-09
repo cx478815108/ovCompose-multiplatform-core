@@ -20,12 +20,16 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// 高斯模糊滤镜
 @interface TMMGaussianBlurFilter : NSObject
 
+/// 模糊半径
 @property (nonatomic, assign) CGFloat blurRadius;
 
+/// 对应的 CIFilter
 - (CIFilter *)filter;
 
+/// 返回对应的高斯模糊图片
 - (nullable UIImage *)filterImageWithImageRef:(CGImageRef)imageRef;
 
 @end

@@ -20,10 +20,6 @@
 #import "TMMUIKitPictureRecorder.h"
 #import "UIViewUtils.h"
 
-@interface TMMComposeAdaptivedCanvasViewV2 ()
-@property (nonatomic, strong, nullable) NSMutableArray<UIView *> *frontViews;
-@end
-
 @implementation TMMComposeAdaptivedCanvasViewV2
 
 + (Class)layerClass {

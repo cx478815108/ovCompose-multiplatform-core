@@ -15,21 +15,17 @@
  * limitations under the License.
  */
 
-#import <UIKit/UIKit.h>
-#import "ITMMNativePictureRecorder.h"
+#import "CALayer+TMMPictureRecorder.h"
+#import <objc/runtime.h>
 
-NS_ASSUME_NONNULL_BEGIN
+@implementation CALayer (TMMPictureRecorder)
 
-/// 目前应用于 Compose Skia 绘制文本过程中异步 paint
-/// 异步 paint 过程中会设置fontFamily 等参数首帧渲染非常耗时，此外能接触 TMMComposeMemoryCache 淘汰频率高导致的重新阻塞式渲染
-@interface TMMAsyncTaskLayer : CALayer
+- (NSInteger)tmmComposeHostingLayerHash {
+    return [objc_getAssociatedObject(self, _cmd) integerValue];
+}
 
-/// 提交异步 Paint 的任务
-/// - Parameters:
-///   - asyncTask: 异步 Paint 的任务
-///   - density: density
-- (void)commitAsyncTask:(TMMNativeOneResultBlock)asyncTask density:(float)density;
+- (void)setTmmComposeHostingLayerHash:(NSInteger)tmmComposeHostingLayerHash {
+    objc_setAssociatedObject(self, @selector(tmmComposeHostingLayerHash), @(tmmComposeHostingLayerHash), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+}
 
 @end
-
-NS_ASSUME_NONNULL_END

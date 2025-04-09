@@ -22,7 +22,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol TMMTextKitTruncating <NSObject>
 
+/// visibleRanges of  the string to fit the constraints of the TextKit components.
 @property (nonatomic, assign, readonly) NSArray *visibleRanges;
+
+/// truncation string rect
 @property (nonatomic, assign, readonly) CGRect truncationStringRect;
 
 /**

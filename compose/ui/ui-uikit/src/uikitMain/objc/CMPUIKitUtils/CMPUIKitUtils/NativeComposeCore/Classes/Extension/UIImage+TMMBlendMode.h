@@ -15,8 +15,19 @@
  * limitations under the License.
  */
 
-#import "TMMTextKitRender+Positioning.h"
+#import "TMMNativeEnums.h"
+#import <UIKit/UIKit.h>
 
-@implementation TMMTextKitRender (Positioning)
+NS_ASSUME_NONNULL_BEGIN
+
+@interface UIImage (TMMBlendMode)
+
+/// 根据染色的颜色和混合模式生成新的图片
+/// - Parameters:
+///   - tintColor: 染色的颜色
+///   - blendMode: 混合模式
+- (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode;
 
 @end
+
+NS_ASSUME_NONNULL_END

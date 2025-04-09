@@ -22,7 +22,6 @@
 		B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */ = {isa = PBXBuildFile; fileRef = B2F0F0A22C7F4011004B7684 /* TMMInteropWrapView.m */; };
 		EA70A7EB2B27106100300068 /* CMPAccessibilityElement.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */; };
 		EA70A7EC2B27106100300068 /* CMPAccessibilityContainer.m in Sources */ = {isa = PBXBuildFile; fileRef = EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */; };
-		F10EC0382C88046200E86940 /* TMMTextKitRender+Positioning.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */; };
 		F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */; };
 		F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */; };
 		F14C32962D939F020085F1FE /* TMMNativeInteractiveView.m in Sources */ = {isa = PBXBuildFile; fileRef = F14C32952D939F020085F1FE /* TMMNativeInteractiveView.m */; };
@@ -61,7 +60,7 @@
 		F8C73E932D939BAB003A6CDE /* TMMComposeAspects.m in Sources */ = {isa = PBXBuildFile; fileRef = F8C73E8F2D939BAB003A6CDE /* TMMComposeAspects.m */; };
 		F8C73E942D939BAB003A6CDE /* TMMInteropScrollView.m in Sources */ = {isa = PBXBuildFile; fileRef = F8C73E912D939BAB003A6CDE /* TMMInteropScrollView.m */; };
 		F8DE706A2DA65DDE006BB0D5 /* TVComposePointLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F8DE70692DA65DDE006BB0D5 /* TVComposePointLayer.m */; };
-		F8E1E5052D78550D0003C334 /* CALayer+PictureRecorder.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E4F62D78550D0003C334 /* CALayer+PictureRecorder.m */; };
+		F8E1E5052D78550D0003C334 /* CALayer+TMMPictureRecorder.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E4F62D78550D0003C334 /* CALayer+TMMPictureRecorder.m */; };
 		F8E1E5062D78550D0003C334 /* TMMPictureRecorderDrawingItem.mm in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E4FC2D78550D0003C334 /* TMMPictureRecorderDrawingItem.mm */; };
 		F8E1E5072D78550D0003C334 /* TMMUIKitPictureRecorder.mm in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E4FF2D78550D0003C334 /* TMMUIKitPictureRecorder.mm */; };
 		F8E1E5082D78550D0003C334 /* xxhash.c in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E5032D78550D0003C334 /* xxhash.c */; };
@@ -136,8 +135,6 @@
 		EA70A7E82B27106100300068 /* CMPAccessibilityElement.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CMPAccessibilityElement.m; sourceTree = "<group>"; };
 		EA70A7E92B27106100300068 /* CMPAccessibilityContainer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = CMPAccessibilityContainer.m; sourceTree = "<group>"; };
 		EA70A7EA2B27106100300068 /* CMPAccessibilityContainer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = CMPAccessibilityContainer.h; sourceTree = "<group>"; };
-		F10EC0362C88046200E86940 /* TMMTextKitRender+Positioning.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "TMMTextKitRender+Positioning.h"; sourceTree = "<group>"; };
-		F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "TMMTextKitRender+Positioning.m"; sourceTree = "<group>"; };
 		F10EC0392C88048700E86940 /* TMMTextKitShadower.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitShadower.h; sourceTree = "<group>"; };
 		F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitShadower.m; sourceTree = "<group>"; };
 		F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMTextKitTailTruncater.h; sourceTree = "<group>"; };
@@ -218,8 +215,9 @@
 		F8C73E912D939BAB003A6CDE /* TMMInteropScrollView.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMInteropScrollView.m; sourceTree = "<group>"; };
 		F8DE70682DA65DDE006BB0D5 /* TVComposePointLayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TVComposePointLayer.h; sourceTree = "<group>"; };
 		F8DE70692DA65DDE006BB0D5 /* TVComposePointLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TVComposePointLayer.m; sourceTree = "<group>"; };
-		F8E1E4F52D78550D0003C334 /* CALayer+PictureRecorder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CALayer+PictureRecorder.h"; sourceTree = "<group>"; };
-		F8E1E4F62D78550D0003C334 /* CALayer+PictureRecorder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "CALayer+PictureRecorder.m"; sourceTree = "<group>"; };
+		F8DE70BD2DA6736B006BB0D5 /* TMMCMPUIViewMixEvent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCMPUIViewMixEvent.h; sourceTree = "<group>"; };
+		F8E1E4F52D78550D0003C334 /* CALayer+TMMPictureRecorder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "CALayer+TMMPictureRecorder.h"; sourceTree = "<group>"; };
+		F8E1E4F62D78550D0003C334 /* CALayer+TMMPictureRecorder.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "CALayer+TMMPictureRecorder.m"; sourceTree = "<group>"; };
 		F8E1E4F72D78550D0003C334 /* TMMCALayerSaveState.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCALayerSaveState.h; sourceTree = "<group>"; };
 		F8E1E4F82D78550D0003C334 /* TMMCALayerSaveState.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMCALayerSaveState.m; sourceTree = "<group>"; };
 		F8E1E4F92D78550D0003C334 /* TMMPictureRecorderDiffer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMPictureRecorderDiffer.h; sourceTree = "<group>"; };
@@ -356,31 +354,17 @@
 			path = Interop;
 			sourceTree = "<group>";
 		};
-		F1B658832D9C1305008FA0D4 /* UIView */ = {
+		F85774FA2CEDDB4100C9150C /* Extension */ = {
 			isa = PBXGroup;
 			children = (
 				F1B658812D9C1305008FA0D4 /* UIView+TMMDispatchEvent.h */,
 				F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */,
-			);
-			path = UIView;
-			sourceTree = "<group>";
-		};
-		F85774FA2CEDDB4100C9150C /* Extension */ = {
-			isa = PBXGroup;
-			children = (
-				F1B658832D9C1305008FA0D4 /* UIView */,
-				F85774FB2CEDDB4800C9150C /* UIImage */,
-			);
-			path = Extension;
-			sourceTree = "<group>";
-		};
-		F85774FB2CEDDB4800C9150C /* UIImage */ = {
-			isa = PBXGroup;
-			children = (
+				F8E1E4F52D78550D0003C334 /* CALayer+TMMPictureRecorder.h */,
+				F8E1E4F62D78550D0003C334 /* CALayer+TMMPictureRecorder.m */,
 				F85774FC2CEDDB6D00C9150C /* UIImage+TMMBlendMode.h */,
 				F85774FD2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m */,
 			);
-			path = UIImage;
+			path = Extension;
 			sourceTree = "<group>";
 		};
 		F85FA0E12D8990C0001F40DD /* ImageLayers */ = {
@@ -415,6 +399,7 @@
 		F86816AA2C7CB50500310F5E /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				F8DE70932DA67004006BB0D5 /* TextKit */,
 				F85774FA2CEDDB4100C9150C /* Extension */,
 				B2F0F0932C7F3E60004B7684 /* Interop */,
 				F86816AB2C7CB50500310F5E /* Cache */,
@@ -435,11 +420,9 @@
 		F86816AE2C7CB50500310F5E /* LayerExtension */ = {
 			isa = PBXGroup;
 			children = (
-				0D3439742C7F212B0000ED34 /* TMMComposeNativeColorFilter.h */,
-				0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */,
 				F86816AF2C7CB50500310F5E /* Filters */,
 				F86816B22C7CB50500310F5E /* Layers */,
-				F86816C42C7CB50500310F5E /* Path */,
+				F86816C42C7CB50500310F5E /* Utils */,
 				F86816CC2C7CB50500310F5E /* Shader */,
 				F86816CB2C7CB50500310F5E /* TMMComposeNativePaint.h */,
 				F86816C32C7CB50500310F5E /* TMMComposeNativePaint.m */,
@@ -448,15 +431,9 @@
 				F86816E02C7CB50500310F5E /* TMMComposeRenderItem */,
 				F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */,
 				F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */,
-				F86816DF2C7CB50500310F5E /* TMMDrawUtils.h */,
-				F86816CA2C7CB50500310F5E /* TMMDrawUtils.m */,
 				F86816D72C7CB50500310F5E /* TMMNativeEnums.h */,
 				F86816FA2C7CB50500310F5E /* TMMNativeRoundRect.h */,
 				F86816C92C7CB50500310F5E /* TMMNativeRoundRect.m */,
-				F8FDB7D92CA2612E006E7930 /* TMMReportUtil.h */,
-				F8FDB7DA2CA2612E006E7930 /* TMMReportUtil.m */,
-				F8AD99332D0AFB540093716A /* TMMImageBitmapUtil.h */,
-				F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */,
 			);
 			path = LayerExtension;
 			sourceTree = "<group>";
@@ -464,6 +441,8 @@
 		F86816AF2C7CB50500310F5E /* Filters */ = {
 			isa = PBXGroup;
 			children = (
+				0D3439742C7F212B0000ED34 /* TMMComposeNativeColorFilter.h */,
+				0D59BEDD2C7F391E002528A4 /* TMMComposeNativeColorFilter.m */,
 				F86816B02C7CB50500310F5E /* TMMGaussianBlurFilter.h */,
 				F86816B12C7CB50500310F5E /* TMMGaussianBlurFilter.m */,
 			);
@@ -473,28 +452,12 @@
 		F86816B22C7CB50500310F5E /* Layers */ = {
 			isa = PBXGroup;
 			children = (
+				F8DE70942DA67032006BB0D5 /* TextLayers */,
 				F8DE70682DA65DDE006BB0D5 /* TVComposePointLayer.h */,
 				F8DE70692DA65DDE006BB0D5 /* TVComposePointLayer.m */,
 				F85FA0E12D8990C0001F40DD /* ImageLayers */,
 				F8E1E5192D78569F0003C334 /* TMMNativeClipLayer.h */,
 				F8E1E51A2D78569F0003C334 /* TMMNativeClipLayer.m */,
-				F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */,
-				F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */,
-				F10EC0362C88046200E86940 /* TMMTextKitRender+Positioning.h */,
-				F10EC0372C88046200E86940 /* TMMTextKitRender+Positioning.m */,
-				F10EC0392C88048700E86940 /* TMMTextKitShadower.h */,
-				F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */,
-				F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */,
-				F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */,
-				F10EC03F2C8805FA00E86940 /* TMMTextKitTruncating.h */,
-				F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */,
-				F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */,
-				20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */,
-				20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */,
-				F86816EE2C7CB50500310F5E /* TMMComposeTextLayer.h */,
-				F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */,
-				201640322C85BE6700FA4FCE /* TMMComposeTextSpanAttributes.h */,
-				201640332C85BE8200FA4FCE /* TMMComposeTextSpanAttributes.m */,
 				F86816B82C7CB50500310F5E /* TMMNativeBaseLayer.h */,
 				F86816C02C7CB50500310F5E /* TMMNativeBaseLayer.m */,
 				F86816BD2C7CB50500310F5E /* TMMNativeCircleLayer.h */,
@@ -507,21 +470,30 @@
 				F86816B52C7CB50500310F5E /* TMMNativeRoundRectLayer.m */,
 				0D39C7D72CC27652009946F8 /* TMMNativeArcLayer.h */,
 				0D39C7D52CC27628009946F8 /* TMMNativeArcLayer.m */,
-				F89161612D2D514200EB3EAB /* TMMAsyncTaskLayer.h */,
-				F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */,
 				B2F02D5D2D881F3500D229EE /* TMMNativeLineGradientLayer.h */,
 				B2F02D5E2D881F3500D229EE /* TMMNativeLineGradientLayer.m */,
 			);
 			path = Layers;
 			sourceTree = "<group>";
 		};
-		F86816C42C7CB50500310F5E /* Path */ = {
+		F86816C42C7CB50500310F5E /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				F86816DF2C7CB50500310F5E /* TMMDrawUtils.h */,
+				F86816CA2C7CB50500310F5E /* TMMDrawUtils.m */,
 				F86816C52C7CB50500310F5E /* TMMNativeBezierPathUtil.h */,
 				F86816C62C7CB50500310F5E /* TMMNativeBezierPathUtil.m */,
+				F8FDB7D92CA2612E006E7930 /* TMMReportUtil.h */,
+				F8FDB7DA2CA2612E006E7930 /* TMMReportUtil.m */,
+				F8AD99332D0AFB540093716A /* TMMImageBitmapUtil.h */,
+				F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */,
+				F8BBF48E2D191769003ACD11 /* UIViewUtils.h */,
+				F8BBF48F2D191769003ACD11 /* UIViewUtils.m */,
+				F8EF41E22D1BC04D00AC170D /* TMMComposeRenderReuseUtils.h */,
+				F8EF41E32D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m */,
+				F8DE70BD2DA6736B006BB0D5 /* TMMCMPUIViewMixEvent.h */,
 			);
-			path = Path;
+			path = Utils;
 			sourceTree = "<group>";
 		};
 		F86816CC2C7CB50500310F5E /* Shader */ = {
@@ -547,8 +519,6 @@
 				F8E1E5142D7855160003C334 /* CanvasLayerV2 */,
 				F8E1E5042D78550D0003C334 /* PictureRecorderV2 */,
 				F8EF41E12D1BC00400AC170D /* Reuse */,
-				F8BBF48E2D191769003ACD11 /* UIViewUtils.h */,
-				F8BBF48F2D191769003ACD11 /* UIViewUtils.m */,
 				F86816EA2C7CB50500310F5E /* TMMNativeComposeAdaptivedCanvas.h */,
 				F86816EB2C7CB50500310F5E /* ITMMNativePictureRecorder.h */,
 			);
@@ -566,11 +536,40 @@
 			path = NestedScroll;
 			sourceTree = "<group>";
 		};
+		F8DE70932DA67004006BB0D5 /* TextKit */ = {
+			isa = PBXGroup;
+			children = (
+				F1AD65212C85DAD2000C57E9 /* TMMTextKitRender.h */,
+				F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */,
+				F10EC0392C88048700E86940 /* TMMTextKitShadower.h */,
+				F10EC03A2C88048700E86940 /* TMMTextKitShadower.m */,
+				F10EC03C2C88049B00E86940 /* TMMTextKitTailTruncater.h */,
+				F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */,
+				F10EC03F2C8805FA00E86940 /* TMMTextKitTruncating.h */,
+				F1AD65242C85DAE8000C57E9 /* TMMTextKitContext.h */,
+				F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */,
+				20163FB92C81CDDF00FA4FCE /* TMMComposeTextAttributes.h */,
+				20163FB82C81CDDF00FA4FCE /* TMMComposeTextAttributes.m */,
+			);
+			path = TextKit;
+			sourceTree = "<group>";
+		};
+		F8DE70942DA67032006BB0D5 /* TextLayers */ = {
+			isa = PBXGroup;
+			children = (
+				F86816EE2C7CB50500310F5E /* TMMComposeTextLayer.h */,
+				F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */,
+				201640322C85BE6700FA4FCE /* TMMComposeTextSpanAttributes.h */,
+				201640332C85BE8200FA4FCE /* TMMComposeTextSpanAttributes.m */,
+				F89161612D2D514200EB3EAB /* TMMAsyncTaskLayer.h */,
+				F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */,
+			);
+			path = TextLayers;
+			sourceTree = "<group>";
+		};
 		F8E1E5042D78550D0003C334 /* PictureRecorderV2 */ = {
 			isa = PBXGroup;
 			children = (
-				F8E1E4F52D78550D0003C334 /* CALayer+PictureRecorder.h */,
-				F8E1E4F62D78550D0003C334 /* CALayer+PictureRecorder.m */,
 				F8E1E4F72D78550D0003C334 /* TMMCALayerSaveState.h */,
 				F8E1E4F82D78550D0003C334 /* TMMCALayerSaveState.m */,
 				F8E1E4F92D78550D0003C334 /* TMMPictureRecorderDiffer.h */,
@@ -609,8 +608,6 @@
 		F8EF41E12D1BC00400AC170D /* Reuse */ = {
 			isa = PBXGroup;
 			children = (
-				F8EF41E22D1BC04D00AC170D /* TMMComposeRenderReuseUtils.h */,
-				F8EF41E32D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m */,
 				F8A852402D1BF84600E58B40 /* TMMRenderReuseCache.h */,
 				F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */,
 			);
@@ -743,7 +740,6 @@
 				F85FA0E52D8990C0001F40DD /* TMMImageClipLayer.mm in Sources */,
 				B2F0F0A52C7F40D7004B7684 /* TMMInteropWrapView.m in Sources */,
 				F868170C2C7CB50500310F5E /* TMMNativeImageShader.m in Sources */,
-				F10EC0382C88046200E86940 /* TMMTextKitRender+Positioning.m in Sources */,
 				F868170E2C7CB50500310F5E /* TMMComposeNativePath.m in Sources */,
 				F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */,
 				997DFCDE2B18D135000B56B5 /* CMPViewController.m in Sources */,
@@ -786,7 +782,7 @@
 				B2F02D5F2D881F3500D229EE /* TMMNativeLineGradientLayer.m in Sources */,
 				F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */,
 				F8E1E51B2D78569F0003C334 /* TMMNativeClipLayer.m in Sources */,
-				F8E1E5052D78550D0003C334 /* CALayer+PictureRecorder.m in Sources */,
+				F8E1E5052D78550D0003C334 /* CALayer+TMMPictureRecorder.m in Sources */,
 				F8E1E5062D78550D0003C334 /* TMMPictureRecorderDrawingItem.mm in Sources */,
 				F8E1E5072D78550D0003C334 /* TMMUIKitPictureRecorder.mm in Sources */,
 				F8E1E5082D78550D0003C334 /* xxhash.c in Sources */,

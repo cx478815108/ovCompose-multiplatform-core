@@ -22,8 +22,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @class TMMNativeRoundRect;
 
+/// 根据 TMMNativeRoundRect 生成 UIBezierPath
 FOUNDATION_EXTERN UIBezierPath *TMMCreatRoundedRectPathWithComposeRoundRect(TMMNativeRoundRect *roundRect);
 
+/// 根据参数构建一个圆角矩形的 UIBezierPath
 FOUNDATION_EXTERN UIBezierPath *TMMCreatRoundedRectPathWithRoundRectParams(float left, float top, float right, float bottom,
                                                                            float topLeftCornerRadiusX, float topLeftCornerRadiusY,
                                                                            float topRightCornerRadiusX, float topRightCornerRadiusY,

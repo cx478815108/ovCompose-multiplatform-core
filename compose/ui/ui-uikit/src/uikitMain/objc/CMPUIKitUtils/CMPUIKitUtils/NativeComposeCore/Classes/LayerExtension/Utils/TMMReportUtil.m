@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,12 +16,17 @@
  * limitations under the License.
  */
 
-#import "TMMTextKitTruncating.h"
+#import "TMMReportUtil.h"
 
-NS_ASSUME_NONNULL_BEGIN
+@interface UIView (VideoReport)
 
-@interface TMMTextKitTailTruncater : NSObject <TMMTextKitTruncating>
+/// 是否是 VR 上报的视图
+@property (nonatomic, assign) BOOL vr_isCompose;
 
 @end
 
-NS_ASSUME_NONNULL_END
+void TMMComposeMarkViewForVideoReport(UIView *view) {
+    if ([view respondsToSelector:@selector(setVr_isCompose:)]) {
+        view.vr_isCompose = YES;
+    }
+}

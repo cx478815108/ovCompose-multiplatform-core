@@ -19,7 +19,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-/// 一个同种类型的对象复用池，常见的是对 TMMCanvasViewProxy 的复用，注意这是非线程安全的，目前都是在 Compose 主线程运行
+/// 一个同种类型的简单的对象复用池，常见的是对 TMMCanvasViewProxy 的复用，注意这是非线程安全的，目前都是在 Compose 主线程运行
 @interface TMMRenderReuseCache<ObjectType> : NSObject
 
 /// 对象复用的最大数量

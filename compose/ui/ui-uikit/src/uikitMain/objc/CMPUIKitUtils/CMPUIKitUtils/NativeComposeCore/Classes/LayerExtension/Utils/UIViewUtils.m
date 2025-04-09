@@ -17,6 +17,7 @@
 
 #import "UIViewUtils.h"
 #import <objc/runtime.h>
+#import "TMMCMPUIViewMixEvent.h"
 
 static void (*originAddSubviewIMP)(__unsafe_unretained id, SEL, id);
 static void (*removeFromSuperViewIMP)(__unsafe_unretained id, SEL);

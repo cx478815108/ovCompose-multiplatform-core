@@ -21,10 +21,19 @@ static NSString *const gCIGaussianBlurFilterName = @"CIGaussianBlur";
 static CGFloat const gBlurRadiusMinimumDiff = 0.01;
 
 @interface TMMGaussianBlurFilter ()
+
+/// blur filter
 @property (nonatomic, strong) CIFilter *blurFilter;
+
+/// 输出的图像
 @property (nonatomic, strong) UIImage *outputImage;
+
+/// 图像缓存
 @property (nonatomic, assign) CGImageRef imageRefCache;
+
+/// CIContext
 @property (nonatomic, strong) CIContext *ciContext;
+
 @end
 
 @implementation TMMGaussianBlurFilter

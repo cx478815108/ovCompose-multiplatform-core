@@ -20,9 +20,6 @@
 #import "TMMComposeMemoryCache.h"
 #import "TMMDrawUtils.h"
 
-/// 文本 Image 异步 decode 开关
-static bool gShouldAsyncDecodeTextImage = true;
-
 typedef int8_t KBoolean;
 typedef int8_t KByte;
 typedef int16_t KChar;
@@ -315,13 +312,6 @@ static UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer 
 }
 
 #pragma mark - public
-void TMMNativeComposeTextSetShouldAsyncDecodeTextImage(bool async) {
-    gShouldAsyncDecodeTextImage = async;
-}
-
-bool TMMNativeComposeGetShouldAsyncDecodeTextImage(void) {
-    return gShouldAsyncDecodeTextImage;
-}
 
 FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitmapPtrAddress) {
     KNativePointer skBitmapPtr = (KNativePointer)skBitmapPtrAddress;

@@ -21,7 +21,7 @@
 #import <Foundation/Foundation.h>
 
 /// Kotlin侧Color.Unspecified对应的值
-static const NSUInteger UnspecifiedColor = 1 << 4;
+static const NSUInteger gUnspecifiedColor = 1 << 4;
 
 @implementation TMMComposeTextSpanAttributes
 
@@ -101,12 +101,12 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
 }
 
 - (void)processSpanTextColor:(NSTextStorage *_Nonnull)storage {
-    if (_foregroundColor != UnspecifiedColor) {
+    if (_foregroundColor != gUnspecifiedColor) {
         // 更新文本颜色
         UIColor *uiColor = TMMComposeCoreMakeUIColorFromULong(_foregroundColor);
         [storage addAttribute:NSForegroundColorAttributeName value:uiColor range:NSMakeRange(_start, (_end - _start))];
     }
-    if (_backgroundColor != UnspecifiedColor) {
+    if (_backgroundColor != gUnspecifiedColor) {
         // 更新背景颜色
         UIColor *uiColor = TMMComposeCoreMakeUIColorFromULong(_backgroundColor);
         [storage addAttribute:NSBackgroundColorAttributeName value:uiColor range:NSMakeRange(_start, (_end - _start))];

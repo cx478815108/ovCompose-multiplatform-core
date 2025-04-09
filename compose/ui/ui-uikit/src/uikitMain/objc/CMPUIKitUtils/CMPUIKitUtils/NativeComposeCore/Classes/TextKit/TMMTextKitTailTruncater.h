@@ -15,13 +15,12 @@
  * limitations under the License.
  */
 
-#import <UIKit/UIKit.h>
+#import "TMMTextKitTruncating.h"
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface UIView (TMMDispatchEvent)
-
-- (BOOL)tmm_consumeComposeEvent:(UIEvent *)event;
+/// 截断处理器
+@interface TMMTextKitTailTruncater : NSObject <TMMTextKitTruncating>
 
 @end
 

@@ -84,8 +84,13 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 @interface TMMComposeTextLayer ()
+
+/// 背景色
 @property (nonatomic, strong) UIColor *bgColor;
+
+/// 当前的 TMMTextKitRender
 @property (nonatomic, strong) TMMTextKitRender *textRender;
+
 @end
 
 @implementation TMMComposeTextLayer : CALayer

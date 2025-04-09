@@ -34,8 +34,10 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 
 #pragma mark - TMMImageDisplayLayer
 @interface TMMImageDisplayLayer ()
-@property (nonatomic, strong) CALayer *maskImageLayer;
+
+/// 图片裁剪的 layer
 @property (nonatomic, strong) TMMImageClipLayer *imageClipLayer;
+
 @end
 
 @implementation TMMImageDisplayLayer
@@ -130,14 +132,6 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 }
 
 #pragma mark - getters
-- (CALayer *)maskImageLayer {
-    if (_maskImageLayer) {
-        return _maskImageLayer;
-    }
-    _maskImageLayer = [TMMCANoAnimationLayer layer];
-    return _maskImageLayer;
-}
-
 - (TMMImageClipLayer *)imageClipLayer {
     if (_imageClipLayer) {
         return _imageClipLayer;

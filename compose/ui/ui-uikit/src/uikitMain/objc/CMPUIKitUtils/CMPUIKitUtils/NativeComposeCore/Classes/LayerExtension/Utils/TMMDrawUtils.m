@@ -103,7 +103,7 @@ inline uint64_t TMMComposeCoreHash8Floats(float a, float b, float c, float d, fl
     return TMMFNVHash(floats, sizeof(floats));
 }
 
-inline uint64_t TMMComposeCoreHashNSArray(NSArray *array) {
+inline uint64_t TMMComposeCoreHashNSArray(NSArray <id <NSObject>> *array) {
     CGFloat floats[array.count];
     for (int i = 0; i < array.count; ++i) {
         floats[i] = ((NSObject *)array[i]).hash;

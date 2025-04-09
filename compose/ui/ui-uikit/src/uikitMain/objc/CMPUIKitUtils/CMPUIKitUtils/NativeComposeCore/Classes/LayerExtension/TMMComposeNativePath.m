@@ -46,9 +46,16 @@ static const float TMMComposeNativePathOpTypeTranslate = 18.0f;
 static const float TMMComposeNativePathOpTypeOp = 19.0f;
 
 @interface TMMComposeNativePath ()
+
+/// 内部的 UIBezierPath
 @property (nonatomic, strong) UIBezierPath *bezierPath;
+
+/// 当前的数据增量哈希
 @property (nonatomic, assign) NSInteger currentDataHash;
+
+/// PathOperation
 @property (nonatomic, assign) TMMNativeDrawPathOperation pathOperation;
+
 @end
 
 @implementation TMMComposeNativePath
