@@ -15,11 +15,10 @@
  * limitations under the License.
  */
 
-
-#import <UIKit/UIKit.h>
 #import "TMMComposeTextAttributes.h"
 #import "TMMDrawUtils.h"
 #import "TMMNativeEnums.h"
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -43,8 +42,8 @@ NS_ASSUME_NONNULL_BEGIN
         return [UIFont systemFontOfSize:(_fontSize) weight:_fontWeight];
     }
     UIFontDescriptor *fontDesc = [UIFontDescriptor fontDescriptorWithFontAttributes:@{
-            UIFontDescriptorFamilyAttribute: _fontFamily,
-            UIFontDescriptorTraitsAttribute: @{UIFontWeightTrait: @(_fontWeight)}
+        UIFontDescriptorFamilyAttribute : _fontFamily,
+        UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}
     }];
     UIFont *font = [UIFont fontWithDescriptor:fontDesc size:_fontSize];
     if (font) {
@@ -53,8 +52,8 @@ NS_ASSUME_NONNULL_BEGIN
     NSString *fontName = [UIFont fontNamesForFamilyName:_fontFamily].firstObject;
     if (fontName) {
         UIFontDescriptor *fontDesc = [UIFontDescriptor fontDescriptorWithFontAttributes:@{
-                UIFontDescriptorFamilyAttribute: fontName,
-                UIFontDescriptorTraitsAttribute: @{UIFontWeightTrait: @(_fontWeight)}
+            UIFontDescriptorFamilyAttribute : fontName,
+            UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}
         }];
         font = [UIFont fontWithDescriptor:fontDesc size:_fontSize];
     } else {
@@ -76,7 +75,7 @@ NS_ASSUME_NONNULL_BEGIN
     NSMutableParagraphStyle *style = [[NSMutableParagraphStyle alloc] init];
     style.alignment = _align;
     if (_lineHeight != NAN) {
-//        style.maximumLineHeight = _lineHeight;
+        //        style.maximumLineHeight = _lineHeight;
         style.minimumLineHeight = _lineHeight;
     }
     return style;
@@ -85,17 +84,19 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSAttributedString *)attributeString {
     UIFont *uiFont = [self createUIFont];
     NSMutableDictionary *attributes = @{
-        NSFontAttributeName: uiFont,
-        NSParagraphStyleAttributeName: [self createParagraphStyle],
-        NSKernAttributeName: @([self letterSpace]),
-        NSUnderlineStyleAttributeName: (_textDecorator == TMMNativeTextDecoratorUnderLine) ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone),
-        NSStrikethroughStyleAttributeName: (_textDecorator == TMMNativeTextDecoratorLineThrough) ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone),
-    }.mutableCopy;
-    
-    NSMutableAttributedString *attributedString =  [[NSMutableAttributedString alloc] initWithString:_content attributes:attributes];
+        NSFontAttributeName : uiFont,
+        NSParagraphStyleAttributeName : [self createParagraphStyle],
+        NSKernAttributeName : @([self letterSpace]),
+        NSUnderlineStyleAttributeName : (_textDecorator == TMMNativeTextDecoratorUnderLine) ? @(NSUnderlineStyleSingle) : @(NSUnderlineStyleNone),
+        NSStrikethroughStyleAttributeName : (_textDecorator == TMMNativeTextDecoratorLineThrough) ? @(NSUnderlineStyleSingle)
+                                                                                                  : @(NSUnderlineStyleNone),
+    }
+                                          .mutableCopy;
+
+    NSMutableAttributedString *attributedString = [[NSMutableAttributedString alloc] initWithString:_content attributes:attributes];
     // 使用spanStyles中的属性覆盖掉部分属性，实现富文本
     for (TMMComposeTextSpanAttributes *spanStyle in _spanStyles) {
-         [spanStyle processSpanTextAttributes:attributedString uiFont:uiFont italic:_italicType];
+        [spanStyle processSpanTextAttributes:attributedString uiFont:uiFont italic:_italicType];
     }
     return attributedString;
 }

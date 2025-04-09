@@ -20,11 +20,11 @@
 static NSString *const gCIGaussianBlurFilterName = @"CIGaussianBlur";
 static CGFloat const gBlurRadiusMinimumDiff = 0.01;
 
-@interface TMMGaussianBlurFilter()
-@property (nonatomic, strong) CIFilter *blurFilter;
-@property (nonatomic, strong) UIImage *outputImage;
-@property (nonatomic, assign) CGImageRef imageRefCache;
-@property (nonatomic, strong) CIContext *ciContext;
+@interface TMMGaussianBlurFilter ()
+@property(nonatomic, strong) CIFilter *blurFilter;
+@property(nonatomic, strong) UIImage *outputImage;
+@property(nonatomic, assign) CGImageRef imageRefCache;
+@property(nonatomic, strong) CIContext *ciContext;
 @end
 
 @implementation TMMGaussianBlurFilter
@@ -47,10 +47,10 @@ static CGFloat const gBlurRadiusMinimumDiff = 0.01;
 - (UIImage *)filterImageWithImageRef:(CGImageRef)imageRef {
     if (self.imageRefCache != imageRef && imageRef != NULL) {
         self.imageRefCache = imageRef;
-        
+
         CIImage *ciImage = [CIImage imageWithCGImage:imageRef];
         [self.blurFilter setValue:ciImage forKey:kCIInputImageKey];
-        
+
         // 获取处理后的图像
         CIImage *outputCIImage = [self.blurFilter outputImage];
         size_t width = CGImageGetWidth(imageRef);

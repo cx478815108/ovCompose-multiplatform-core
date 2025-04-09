@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 @class TMMComposeTextAttributes;
 @class TMMTextKitContext;
@@ -34,17 +33,17 @@ NS_ASSUME_NONNULL_BEGIN
                           constrainedSize:(const CGSize)constrainedSize
                              textHashCode:(NSNumber *)textHashCode;
 
-@property (nonatomic, strong, readonly) TMMTextKitContext *context;
+@property(nonatomic, strong, readonly) TMMTextKitContext *context;
 
-@property (nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
+@property(nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
 //
-@property (nonatomic, strong, readonly) TMMTextKitShadower *shadower;
+@property(nonatomic, strong, readonly) TMMTextKitShadower *shadower;
 
-@property (nonatomic, assign, readonly) CGSize constrainedSize;
+@property(nonatomic, assign, readonly) CGSize constrainedSize;
 
-@property (nonatomic, strong, readonly) NSNumber *textHashCode;
+@property(nonatomic, strong, readonly) NSNumber *textHashCode;
 
-@property (nonatomic, nonnull, readonly) TMMComposeTextAttributes* textAttributes;
+@property(nonatomic, nonnull, readonly) TMMComposeTextAttributes *textAttributes;
 
 #pragma mark - Drawing
 /*
@@ -66,10 +65,7 @@ NS_ASSUME_NONNULL_BEGIN
 /*
  relayout textcontainer with new constraints and maxline、linebreakMode
  */
-- (void)relayoutWithMaxWidth:(float)maxWidth
-                   maxHeight:(float)maxHeight
-                     maxLine:(int)maxLines
-               lineBreakMode:(NSLineBreakMode)lineBreakMode;
+- (void)relayoutWithMaxWidth:(float)maxWidth maxHeight:(float)maxHeight maxLine:(int)maxLines lineBreakMode:(NSLineBreakMode)lineBreakMode;
 
 #pragma mark - Text Ranges
 
@@ -89,8 +85,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGFloat)getBaselineByIndex:(NSInteger)index;
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x
-                                 Y:(float)y;
+- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y;
 
 /// 判断第lineIndex行是否被截断
 - (BOOL)isLineEllipsized:(int)lineIndex;
@@ -123,15 +118,13 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSUInteger)getLineStart:(int)lineIndex;
 
 /// 返回lineIndex所在行的最后一个光标所在的Index
-- (NSUInteger)getLineEnd:(int)lineIndex
-              visibleEnd:(BOOL)visibleEnd;
+- (NSUInteger)getLineEnd:(int)lineIndex visibleEnd:(BOOL)visibleEnd;
 
 /// 根据字符所在的offset偏移找到该字符单词的范围
 - (NSRange)getWordBoundary:(int)offset;
 
 ///  根据字符所在的start和end，返回所占行的Rect数组
-- (NSArray<NSValue*>*)getRectsForRange:(int)start
-                                   end:(int)end;
+- (NSArray<NSValue *> *)getRectsForRange:(int)start end:(int)end;
 
 @end
 

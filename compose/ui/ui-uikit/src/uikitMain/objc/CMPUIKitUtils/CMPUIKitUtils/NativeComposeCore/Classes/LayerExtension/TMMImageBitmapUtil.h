@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +20,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-typedef void(^TMMImageProvideBlock)(UIImage * _Nullable image);
+typedef void (^TMMImageProvideBlock)(UIImage *_Nullable image);
 
 /// 设置是否异步转换文本图片进行渲染
 /// - Parameter async: bool
@@ -35,7 +36,7 @@ FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitm
 /// 根据 skBitmap 的地址同步创建一个 UIImage，cacheKey，如果存在缓存则直接返回
 /// - Parameter skBitmapPtrAddress: 地址值
 /// - Parameter cacheKey: 缓存 key
-FOUNDATION_EXTERN UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey);
+FOUNDATION_EXTERN UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int32_t cacheKey);
 
 /// 获取缓存的文本，文本不存在则返回 0，否则返回文本的 ptr 地址
 /// - Parameter cacheKey: 缓存 key

@@ -20,6 +20,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// CALayer 的扩展，用于记录当前 layer 的 hash 值，用于判断是否该被从视图树中移除
 @interface CALayer (TMMPictureRecorder)
 
 @property (nonatomic, assign) NSInteger tmmComposeHostingLayerHash;

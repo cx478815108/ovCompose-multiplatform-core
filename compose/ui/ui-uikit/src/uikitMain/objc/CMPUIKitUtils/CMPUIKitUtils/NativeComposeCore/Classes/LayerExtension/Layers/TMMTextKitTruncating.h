@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import <Foundation/Foundation.h>
 
 @class TMMTextKitContext;
@@ -23,8 +22,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol TMMTextKitTruncating <NSObject>
 
-@property (nonatomic, assign, readonly) NSArray* visibleRanges;
-@property (nonatomic, assign, readonly) CGRect truncationStringRect;
+@property(nonatomic, assign, readonly) NSArray *visibleRanges;
+@property(nonatomic, assign, readonly) CGRect truncationStringRect;
 
 /**
  A truncater object is initialized with the full state of the text.  It is a Single Responsibility Object that is

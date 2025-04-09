@@ -15,15 +15,14 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 typedef NS_ENUM(NSInteger, CALayerSaveStateMakeType) {
     CALayerSaveStateMakeTypeSafeGuard, // 安全守卫
-    CALayerSaveStateMakeTypeSave, // 纯 save 操作
-    CALayerSaveStateMakeTypeClip, // clip 产生的
+    CALayerSaveStateMakeTypeSave,      // 纯 save 操作
+    CALayerSaveStateMakeTypeClip,      // clip 产生的
 };
 
 typedef struct CALayerSaveState {
@@ -31,11 +30,14 @@ typedef struct CALayerSaveState {
     CGFloat translateX;
     CGFloat translateY;
     int clipCount;
-    CALayerSaveStateMakeType makeType;// 该次 save 产生的类型
+    CALayerSaveStateMakeType makeType; // 该次 save 产生的类型
 } CALayerSaveState;
 
+/// 创建一个 作为守卫标志的 CALayerSaveState
 FOUNDATION_EXTERN OS_ALWAYS_INLINE CALayerSaveState CALayerSaveStateCreateSafeGuard(void);
 
+/// 根据 CATransform3D 生成一个 NSString
+/// - Parameter transForm: CATransform3D
 FOUNDATION_EXTERN NSString *TMMNSStringFromCATransform3D(CATransform3D transForm);
 
 NS_ASSUME_NONNULL_END

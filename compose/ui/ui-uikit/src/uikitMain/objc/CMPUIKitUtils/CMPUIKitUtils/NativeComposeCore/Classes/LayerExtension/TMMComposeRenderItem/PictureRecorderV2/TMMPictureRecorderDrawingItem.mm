@@ -15,15 +15,11 @@
  * limitations under the License.
  */
 
-
 #import "TMMPictureRecorderDrawingItem.h"
 
 namespace TMM {
 
-const DrawingItem DrawingItem::DrawingPopItem = DrawingItem{
-    .drawingType = TMMNativeDrawingTypePop,
-    .contentsHash = TMMNativeDrawingTypePop,
-    .itemHash = TMMNativeDrawingTypePop
-};
+const DrawingItem DrawingItem::DrawingPopItem =
+    DrawingItem{.drawingType = TMMNativeDrawingTypePop, .contentsHash = TMMNativeDrawingTypePop, .itemHash = TMMNativeDrawingTypePop};
 
 }

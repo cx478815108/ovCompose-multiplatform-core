@@ -15,10 +15,10 @@
  * limitations under the License.
  */
 
-#import <Foundation/Foundation.h>
 #import "TMMComposeTextSpanAttributes.h"
 #import "TMMDrawUtils.h"
 #import "TMMNativeEnums.h"
+#import <Foundation/Foundation.h>
 
 /// Kotlin侧Color.Unspecified对应的值
 static const NSUInteger UnspecifiedColor = 1 << 4;
@@ -51,8 +51,8 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
     return self;
 }
 
-- (void)processSpanTextAttributes:(NSMutableAttributedString *_Nonnull) attributeString
-                           uiFont:(UIFont *_Nonnull) uiFont
+- (void)processSpanTextAttributes:(NSMutableAttributedString *_Nonnull)attributeString
+                           uiFont:(UIFont *_Nonnull)uiFont
                            italic:(TMMNativeItalicType)parentItalic {
     if (_end <= _start) {
         return;
@@ -63,23 +63,21 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
         UIFontDescriptor *descriptor = [uiFont fontDescriptor];
         // 更新富文本的Weight
         if (_fontWeight > 0) {
-            NSDictionary<UIFontDescriptorAttributeName, id> *additional = @{
-                UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}
-            };
-            descriptor = [descriptor fontDescriptorByAddingAttributes: additional];
+            NSDictionary<UIFontDescriptorAttributeName, id> *additional = @{UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}};
+            descriptor = [descriptor fontDescriptorByAddingAttributes:additional];
         }
         // 更新富文本的UIFont
         UIFont *otherFont = [UIFont fontWithDescriptor:descriptor size:_fontSize];
         if (_italicType != parentItalic) {
             // 如果这段文本的斜体与整体的文本斜体不同，则转换矩阵
-            if ( _italicType == TMMNativeItalicNormal) {
+            if (_italicType == TMMNativeItalicNormal) {
                 CGAffineTransform matrix = TEXT_MATRIX_NORMAL;
                 UIFontDescriptor *desc = [otherFont.fontDescriptor fontDescriptorWithMatrix:matrix];
                 otherFont = [UIFont fontWithDescriptor:desc size:_fontSize];
-            } else if(_italicType == TMMNativeItalicSpecific) {
+            } else if (_italicType == TMMNativeItalicSpecific) {
                 CGAffineTransform matrix = TEXT_MATRIX_ITALIC;
                 UIFontDescriptor *desc = [otherFont.fontDescriptor fontDescriptorWithMatrix:matrix];
-                otherFont =  [UIFont fontWithDescriptor:desc size:_fontSize];
+                otherFont = [UIFont fontWithDescriptor:desc size:_fontSize];
             }
         }
         [attributeString addAttribute:NSFontAttributeName value:otherFont range:range];
@@ -92,11 +90,11 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
         // 更新下划线与删除线
         bool isUnderLine = (_textDecorator == TMMNativeTextDecoratorUnderLine);
         [attributeString addAttribute:NSUnderlineStyleAttributeName
-                                value:isUnderLine ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone)
+                                value:isUnderLine ? @(NSUnderlineStyleSingle) : @(NSUnderlineStyleNone)
                                 range:range];
         bool isLineThrougn = (_textDecorator == TMMNativeTextDecoratorLineThrough);
         [attributeString addAttribute:NSStrikethroughStyleAttributeName
-                                value:isLineThrougn ? @(NSUnderlineStyleSingle): @(NSUnderlineStyleNone)
+                                value:isLineThrougn ? @(NSUnderlineStyleSingle) : @(NSUnderlineStyleNone)
                                 range:range];
     }
 }
@@ -114,18 +112,9 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
     }
 }
 
-- (NSUInteger) hash {
+- (NSUInteger)hash {
     const float floats[12] = {
-        _start,
-        _end,
-        _fontSize,
-        _fontWeight,
-        _letterSpace,
-        _fontFamily.hash,
-        _foregroundColor,
-        _backgroundColor,
-        _italicType,
-        _textDecorator,
+        _start, _end, _fontSize, _fontWeight, _letterSpace, _fontFamily.hash, _foregroundColor, _backgroundColor, _italicType, _textDecorator,
     };
     return TMMFNVHash(floats, sizeof(floats));
 }

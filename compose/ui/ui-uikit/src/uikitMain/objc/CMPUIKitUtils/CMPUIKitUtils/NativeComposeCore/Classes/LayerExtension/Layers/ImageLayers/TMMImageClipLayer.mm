@@ -15,16 +15,15 @@
  * limitations under the License.
  */
 
-
 #import "TMMImageClipLayer.h"
 #import "TMMFastTintColorImageContentLayer.h"
 #import "TMMNativeBaseLayer.h"
 
 #pragma mark - TMMImageClipLayer
 ///   图片裁剪 Layer
-@interface TMMImageClipLayer()
-@property (nonatomic, strong) TMMFastTintColorImageContentLayer *tintContentLayer;
-@property (nonatomic, strong) TMMCANoAnimationShapeLayer *maskLayer;
+@interface TMMImageClipLayer ()
+@property(nonatomic, strong) TMMFastTintColorImageContentLayer *tintContentLayer;
+@property(nonatomic, strong) TMMCANoAnimationShapeLayer *maskLayer;
 @end
 
 @implementation TMMImageClipLayer
@@ -65,22 +64,17 @@
         [self clearContents];
         return;
     }
-    
+
     if (!tintColor) {
         [self removeTintContentLayerIfNeeded];
-        [self setImage:imagePointer
-             srcOffset:srcOffset
-               srcSize:srcSize
-             dstOffset:dstOffset
-               dstSize:dstSize
-               density:density];
+        [self setImage:imagePointer srcOffset:srcOffset srcSize:srcSize dstOffset:dstOffset dstSize:dstSize density:density];
     } else {
         [self setImageWillBeClipWithDensity:density
-                                      dstSize:dstSize
-                                 imagePointer:imagePointer
-                                    srcOffset:srcOffset
-                                      srcSize:srcSize
-                                    tintColor:tintColor];
+                                    dstSize:dstSize
+                               imagePointer:imagePointer
+                                  srcOffset:srcOffset
+                                    srcSize:srcSize
+                                  tintColor:tintColor];
     }
 }
 
@@ -91,13 +85,7 @@
        dstOffset:(const CGPoint &)dstOffset
          dstSize:(const CGSize &)dstSize
          density:(CGFloat)density {
-    [self targetLayerSetImage:self
-                      density:density
-                      dstSize:dstSize
-                 imagePointer:imagePointer
-                    srcOffset:srcOffset
-                      srcSize:srcSize
-                    tintColor:nil];
+    [self targetLayerSetImage:self density:density dstSize:dstSize imagePointer:imagePointer srcOffset:srcOffset srcSize:srcSize tintColor:nil];
 }
 
 - (void)setImageWillBeClipWithDensity:(CGFloat)density
@@ -105,12 +93,12 @@
                          imagePointer:(CGImageRef)imagePointer
                             srcOffset:(const CGPoint &)srcOffset
                               srcSize:(const CGSize &)srcSize
-                            tintColor:(UIColor * _Nonnull)tintColor {
+                            tintColor:(UIColor *_Nonnull)tintColor {
     TMMFastTintColorImageContentLayer *tintContentLayer = self.tintContentLayer;
     if (tintContentLayer.superlayer != self) {
         [self addSublayer:tintContentLayer];
     }
-    
+
     [self targetLayerSetImage:tintContentLayer
                       density:density
                       dstSize:dstSize
@@ -120,7 +108,6 @@
                     tintColor:tintColor];
 }
 
-
 /// 对 targetLayer 进行图片设置，会根据传入的参数进行缩放
 - (void)targetLayerSetImage:(TMMFastTintColorImageContentLayer *)targetLayer
                     density:(CGFloat)density
@@ -128,19 +115,19 @@
                imagePointer:(CGImageRef)imagePointer
                   srcOffset:(const CGPoint &)srcOffset
                     srcSize:(const CGSize &)srcSize
-                  tintColor:(UIColor * _Nullable)tintColor {
+                  tintColor:(UIColor *_Nullable)tintColor {
     // 1. 设置图片
     const size_t imageWidth = CGImageGetWidth(imagePointer);
     const size_t imageHeight = CGImageGetHeight(imagePointer);
     [targetLayer setImage:imagePointer tintColor:tintColor];
-    
+
     // 2. 根据 srcOffset 和 srcSize 从原图上进行 clip，也就是将自己根据 maskLayer 进行裁剪
     UIBezierPath *path = [UIBezierPath bezierPathWithRect:CGRectMake(srcOffset.x, srcOffset.y, srcSize.width, srcSize.height)];
     self.maskLayer.path = [path CGPath];
     if (!self.mask) {
         self.mask = self.maskLayer;
     }
-    
+
     // 3. 先设置自身大小为图片大小
     const CGRect frame = CGRectMake(0, 0, imageWidth, imageHeight);
     if (!CGRectEqualToRect(self.frame, frame)) {
@@ -148,7 +135,7 @@
         targetLayer.frame = frame;
         self.maskLayer.frame = frame;
     }
-    
+
     // 4. 再缩放到 dst 的大小
     const float sx = (dstSize.width / srcSize.width) / density;
     const float sy = (dstSize.height / srcSize.height) / density;

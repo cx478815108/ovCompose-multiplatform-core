@@ -15,11 +15,11 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// 用于充当 Compose Canvas 的 View，在 kt 侧是每一个 UIViewLayer 持有当前对象
 @interface TMMComposeAdaptivedCanvasViewV2 : UIView
 
 /// 准备复用

@@ -15,9 +15,8 @@
  * limitations under the License.
  */
 
-
-#import "TMMNativeComposeAdaptivedCanvas.h"
 #import "ITMMCanvasViewProxy.h"
+#import "TMMNativeComposeAdaptivedCanvas.h"
 
 NS_ASSUME_NONNULL_BEGIN
 

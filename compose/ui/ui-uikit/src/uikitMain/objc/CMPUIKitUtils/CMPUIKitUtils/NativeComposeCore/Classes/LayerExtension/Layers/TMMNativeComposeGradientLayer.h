@@ -15,15 +15,17 @@
  * limitations under the License.
  */
 
-
 #import <QuartzCore/QuartzCore.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @class TMMNativeBasicShader;
 
+/// Compose 渐变图层 Layer
 @interface TMMNativeComposeGradientLayer : CAGradientLayer
 
+/// 应用 Shader
+/// - Parameter shader: TMMNativeBasicShader
 - (void)applyShader:(TMMNativeBasicShader *)shader;
 
 @end

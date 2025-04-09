@@ -15,30 +15,31 @@
  * limitations under the License.
  */
 
-
-#import <UIKit/UIKit.h>
 #import "TMMNativeEnums.h"
+#import <UIKit/UIKit.h>
 
 #ifdef __cplusplus
 
 namespace TMM {
 
+/// 描述一个绘制指令
 struct DrawingItem {
     /// 相同类型且、同一类型下的指令顺序一致 item hash 一致
     uint64_t itemHash = 0;
-    
+
     /// 指令绘制内容的 hash
     uint64_t contentsHash = 0;
-    
+
     /// 一次 save 和 restore 中 clip 的出现的次序
     int clipIndex = 0;
-    
+
     /// 当前指令的类型
     TMMNativeDrawingType drawingType = TMMNativeDrawingTypeNone;
-    
+
+    /// 固定的 用于 Pop 的指令
     static const DrawingItem DrawingPopItem;
 };
 
-}
+} // namespace TMM
 
 #endif

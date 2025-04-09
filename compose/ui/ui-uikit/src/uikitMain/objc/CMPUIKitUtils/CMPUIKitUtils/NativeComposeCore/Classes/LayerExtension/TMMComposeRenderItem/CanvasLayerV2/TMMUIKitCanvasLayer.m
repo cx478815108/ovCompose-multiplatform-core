@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMUIKitCanvasLayer.h"
 
 @implementation TMMUIKitCanvasLayer
@@ -28,11 +27,11 @@
     if (self.shadowRadius > 0) {
         self.shadowRadius = 0;
     }
-    
+
     if (self.shadowOpacity > 0) {
         self.shadowOpacity = 0;
     }
-    
+
     if (self.shadowPath) {
         self.shadowPath = NULL;
     }
@@ -49,7 +48,7 @@
     if (self.mask) {
         self.mask = nil;
     }
-    NSArray <CALayer *> *sublayers = self.sublayers;
+    NSArray<CALayer *> *sublayers = self.sublayers;
     for (NSInteger i = sublayers.count - 1; i >= 0; i--) {
         [sublayers[i] removeFromSuperlayer];
     }
@@ -59,14 +58,12 @@
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
         @"title" : @"ViewLayer",
-        @"properties" : @[
-            @{
-                @"title" : @"ViewLayer",
-                @"valueType" : @"string", // 固定为这个就行
-                @"section" : @"Layer 信息",
-                @"value" : [NSString stringWithFormat:@"%@", self]
-            }
-        ]
+        @"properties" : @[ @{
+            @"title" : @"ViewLayer",
+            @"valueType" : @"string", // 固定为这个就行
+            @"section" : @"Layer 信息",
+            @"value" : [NSString stringWithFormat:@"%@", self]
+        } ]
     };
 }
 

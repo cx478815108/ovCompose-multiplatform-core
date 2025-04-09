@@ -15,8 +15,8 @@
  * limitations under the License.
  */
 
-#import <Foundation/Foundation.h>
 #import "TMMNativeArcLayer.h"
+#import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
 @implementation TMMNativeArcLayer
@@ -26,12 +26,12 @@
 }
 
 - (void)updateArc:(CGFloat)width
-            height:(CGFloat)height
-        startAngle:(CGFloat)startAngle
-        sweepAngle:(CGFloat)sweepAngle
-         useCenter:(BOOL)useCenter
-             color:(UIColor *)color
-       strokeWidth:(CGFloat)strokeWidth {
+           height:(CGFloat)height
+       startAngle:(CGFloat)startAngle
+       sweepAngle:(CGFloat)sweepAngle
+        useCenter:(BOOL)useCenter
+            color:(UIColor *)color
+      strokeWidth:(CGFloat)strokeWidth {
     self.width = width;
     self.height = height;
     self.startAngle = startAngle;
@@ -69,6 +69,5 @@
 
     CGContextRestoreGState(ctx);
 }
-
 
 @end

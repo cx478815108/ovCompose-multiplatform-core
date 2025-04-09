@@ -15,14 +15,13 @@
  * limitations under the License.
  */
 
-
 #import "TMMComposeAdaptivedCanvasViewV2.h"
 #import "TMMUIKitCanvasLayer.h"
 #import "TMMUIKitPictureRecorder.h"
 #import "UIViewUtils.h"
 
-@interface TMMComposeAdaptivedCanvasViewV2()
-@property (nonatomic, strong, nullable) NSMutableArray <UIView *> *frontViews;
+@interface TMMComposeAdaptivedCanvasViewV2 ()
+@property(nonatomic, strong, nullable) NSMutableArray<UIView *> *frontViews;
 @end
 
 @implementation TMMComposeAdaptivedCanvasViewV2
@@ -40,7 +39,7 @@
     }
     TMMCMPUIViewFastRemoveFromSuperview(self);
     NSArray<UIView *> *subviews = self.subviews;
-    for (NSInteger i = subviews.count - 1; i >=0; i--) {
+    for (NSInteger i = subviews.count - 1; i >= 0; i--) {
         TMMCMPUIViewFastRemoveFromSuperview(subviews[i]);
     }
     [(TMMUIKitCanvasLayer *)self.layer prepareForReuse];

@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -31,16 +30,16 @@ NS_ASSUME_NONNULL_BEGIN
  * @discussion A positive width will move the shadow to the right.
  *             A positive height will move the shadow downwards.
  */
-@property (nonatomic, readonly, assign) CGSize shadowOffset;
+@property(nonatomic, readonly, assign) CGSize shadowOffset;
 
 //! CGColor in which the shadow is drawn
-@property (nonatomic, readonly, strong) UIColor *shadowColor;
+@property(nonatomic, readonly, strong) UIColor *shadowColor;
 
 //! Alpha of the shadow
-@property (nonatomic, readonly, assign) CGFloat shadowOpacity;
+@property(nonatomic, readonly, assign) CGFloat shadowOpacity;
 
 //! Radius, in pixels
-@property (nonatomic, readonly, assign) CGFloat shadowRadius;
+@property(nonatomic, readonly, assign) CGFloat shadowRadius;
 
 /**
  * @abstract The edge insets which represent shadow padding

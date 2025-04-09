@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,8 +17,8 @@
  */
 
 #import "TMMImageBitmapUtil.h"
-#import "TMMDrawUtils.h"
 #import "TMMComposeMemoryCache.h"
+#import "TMMDrawUtils.h"
 
 /// 文本 Image 异步 decode 开关
 static bool gShouldAsyncDecodeTextImage = true;
@@ -69,17 +70,17 @@ typedef NS_ENUM(int, TMMSkiaColorAlphaType) {
     TMMSkiaColorAlphaTypeUNPREMUL,
 };
 
-
 #pragma mark - Skiko defines
 #define SKIKO_EXPORT extern
 
-SKIKO_EXPORT void org_jetbrains_skia_Bitmap__1nGetImageInfo(KNativePointer ptr, KInt* imageInfoResult, KNativePointer _Nullable * _Nullable colorSpacePtrsArray);
+SKIKO_EXPORT void org_jetbrains_skia_Bitmap__1nGetImageInfo(KNativePointer ptr, KInt *imageInfoResult,
+                                                            KNativePointer _Nullable *_Nullable colorSpacePtrsArray);
 
 SKIKO_EXPORT KInt org_jetbrains_skia_Bitmap__1nGetRowBytes(KNativePointer ptr);
 SKIKO_EXPORT KInt org_jetbrains_skia_Bitmap__1nComputeByteSize(KNativePointer ptr);
 
-SKIKO_EXPORT KBoolean org_jetbrains_skia_Bitmap__1nReadPixels(KNativePointer ptr, KInt width, KInt height, KInt colorType,
-KInt alphaType, KNativePointer colorSpacePtr, KInt rowBytes, KInt srcX, KInt srcY, KByte* resultBytes);
+SKIKO_EXPORT KBoolean org_jetbrains_skia_Bitmap__1nReadPixels(KNativePointer ptr, KInt width, KInt height, KInt colorType, KInt alphaType,
+                                                              KNativePointer colorSpacePtr, KInt rowBytes, KInt srcX, KInt srcY, KByte *resultBytes);
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Bitmap__1nGetPixels(KNativePointer ptr);
 
@@ -161,9 +162,11 @@ NS_INLINE int bytesPerPixelFromColorType(TMMSkiaColorType colorType) {
      val info: CGBitmapInfo = kCGBitmapByteOrder32Big
      return when (at) {
          ColorAlphaType.UNKNOWN -> info
-         ColorAlphaType.OPAQUE -> info or CGImageAlphaInfo.kCGImageAlphaNoneSkipLast.value
-         ColorAlphaType.PREMUL -> info or CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value
-         ColorAlphaType.UNPREMUL -> info or CGImageAlphaInfo.kCGImageAlphaLast.value
+         ColorAlphaType.OPAQUE -> info or
+ CGImageAlphaInfo.kCGImageAlphaNoneSkipLast.value ColorAlphaType.PREMUL -> info
+ or CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value
+         ColorAlphaType.UNPREMUL -> info or
+ CGImageAlphaInfo.kCGImageAlphaLast.value
      }
  }
  */
@@ -185,9 +188,11 @@ NS_INLINE uint32_t computeCgAlphaInfoRgba(TMMSkiaColorAlphaType alphaType) {
      val info: CGBitmapInfo = kCGBitmapByteOrder32Little
      return when (at) {
          ColorAlphaType.UNKNOWN -> info
-         ColorAlphaType.OPAQUE -> info or CGImageAlphaInfo.kCGImageAlphaNoneSkipFirst.value
-         ColorAlphaType.PREMUL -> info or CGImageAlphaInfo.kCGImageAlphaPremultipliedFirst.value
-         ColorAlphaType.UNPREMUL -> info or CGImageAlphaInfo.kCGImageAlphaFirst.value
+         ColorAlphaType.OPAQUE -> info or
+ CGImageAlphaInfo.kCGImageAlphaNoneSkipFirst.value ColorAlphaType.PREMUL -> info
+ or CGImageAlphaInfo.kCGImageAlphaPremultipliedFirst.value
+         ColorAlphaType.UNPREMUL -> info or
+ CGImageAlphaInfo.kCGImageAlphaFirst.value
      }
  }
  */
@@ -208,8 +213,9 @@ NS_INLINE uint32_t computeCgAlphaInfoBgra(TMMSkiaColorAlphaType alphaType) {
  private fun computeCgAlphaInfo4444(at: ColorAlphaType): CGBitmapInfo {
      val info: CGBitmapInfo = kCGBitmapByteOrder16Little
      return when (at) {
-         ColorAlphaType.OPAQUE -> info or CGImageAlphaInfo.kCGImageAlphaNoneSkipLast.value
-         else -> info or CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value
+         ColorAlphaType.OPAQUE -> info or
+ CGImageAlphaInfo.kCGImageAlphaNoneSkipLast.value else -> info or
+ CGImageAlphaInfo.kCGImageAlphaPremultipliedLast.value
      }
  }
  */
@@ -246,44 +252,38 @@ NS_INLINE CGBitmapInfo CGBitmapInfoIntValueFromColorTypeAndAlphaType(TMMSkiaColo
     return (CGBitmapInfo)bitmapInfo;
 }
 
-static UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer clonedSkBitmapPtr) {
+static UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer clonedSkBitmapPtr) {
     KNativePointer skBitmapPtr = (KNativePointer)clonedSkBitmapPtr;
     if (skBitmapPtr == NULL) {
         return nil;
     }
-    
+
     /*
      step1: 从 skBitmapPtr 中获取 imageInfo
      */
-    KInt imageInfoArray[4] = {0};
-    intptr_t *colorSpaceArray[1] = {0};
+    KInt imageInfoArray[4] = { 0 };
+    intptr_t *colorSpaceArray[1] = { 0 };
     void *colorSpace = &colorSpaceArray[0];
     org_jetbrains_skia_Bitmap__1nGetImageInfo(skBitmapPtr, imageInfoArray, &colorSpace);
     const KInt imageWidth = imageInfoArray[0];
     const KInt imageHeight = imageInfoArray[1];
     const TMMSkiaColorType colorType = imageInfoArray[2];
     const TMMSkiaColorAlphaType alphaType = imageInfoArray[3];
-    
+
     /*
      step2: 从 skBitmapPtr 中拷贝出 Pixels
-     想过使用更高效的方式：通过 org_jetbrains_skia_Bitmap__1nGetPixels 拿到 pixels 直接传入 [[NSData alloc] initWithBytesNoCopy:pixels ...]
-     绘制出来的图像异常，必须通过 org_jetbrains_skia_Bitmap__1nReadPixels 以指定格式进行 copy 后才可以正常渲染。
-     此外考虑到 skBitmap 可能从 Kt 侧释放，因此此处 copy 一次也没有问题，且 copy 的 byteArray 不占 GC 的内存了
+     想过使用更高效的方式：通过 org_jetbrains_skia_Bitmap__1nGetPixels 拿到 pixels
+     直接传入 [[NSData alloc] initWithBytesNoCopy:pixels ...]
+     绘制出来的图像异常，必须通过 org_jetbrains_skia_Bitmap__1nReadPixels
+     以指定格式进行 copy 后才可以正常渲染。 此外考虑到 skBitmap 可能从 Kt
+     侧释放，因此此处 copy 一次也没有问题，且 copy 的 byteArray 不占 GC 的内存了
      */
     const KInt rowBytes = org_jetbrains_skia_Bitmap__1nGetRowBytes(skBitmapPtr);
     const int32_t byteArraySize = readPixelsArraySize(imageHeight, 0, rowBytes);
     KByte *byteArray = (KByte *)malloc(byteArraySize * sizeof(KByte));
     UIImage *image = nil;
     if (byteArray != NULL) {
-        bool result = org_jetbrains_skia_Bitmap__1nReadPixels(skBitmapPtr,
-                                                              imageWidth,
-                                                              imageHeight,
-                                                              colorType,
-                                                              alphaType,
-                                                              colorSpace,
-                                                              rowBytes,
-                                                              0,
-                                                              0,
+        bool result = org_jetbrains_skia_Bitmap__1nReadPixels(skBitmapPtr, imageWidth, imageHeight, colorType, alphaType, colorSpace, rowBytes, 0, 0,
                                                               byteArray);
         if (result) {
             /*
@@ -292,10 +292,11 @@ static UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer
             const int bytesPerPixel = bytesPerPixelFromColorType(colorType) * CHAR_BIT;
             const int bitsPerComponent = colorType == TMMSkiaColorTypeARGB_4444 ? 4 : 8;
             const CGBitmapInfo bitmapInfo = CGBitmapInfoIntValueFromColorTypeAndAlphaType(colorType, alphaType);
-            NSData *dataObject = [[NSData alloc] initWithBytesNoCopy:byteArray length:byteArraySize deallocator:^(void * _Nonnull bytes,
-                                                                                                                  NSUInteger length) {
-                free(byteArray);
-            }];
+            NSData *dataObject = [[NSData alloc] initWithBytesNoCopy:byteArray
+                                                              length:byteArraySize
+                                                         deallocator:^(void *_Nonnull bytes, NSUInteger length) {
+                                                             free(byteArray);
+                                                         }];
             CFDataRef cfData = (__bridge CFDataRef)dataObject;
             CGDataProviderRef dataRef = CGDataProviderCreateWithCFData(cfData);
             static CGColorSpaceRef colorSpace;
@@ -303,17 +304,8 @@ static UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer
             dispatch_once(&onceToken, ^{
                 colorSpace = CGColorSpaceCreateDeviceRGB();
             });
-            CGImageRef imageRef = CGImageCreate(imageWidth,
-                                                imageHeight,
-                                                bitsPerComponent,
-                                                bytesPerPixel,
-                                                rowBytes,
-                                                colorSpace,
-                                                bitmapInfo,
-                                                dataRef,
-                                                NULL,
-                                                false,
-                                                kCGRenderingIntentDefault);
+            CGImageRef imageRef = CGImageCreate(imageWidth, imageHeight, bitsPerComponent, bytesPerPixel, rowBytes, colorSpace, bitmapInfo, dataRef,
+                                                NULL, false, kCGRenderingIntentDefault);
             image = [UIImage imageWithCGImage:imageRef];
             CGImageRelease(imageRef);
             CGDataProviderRelease(dataRef);
@@ -339,8 +331,8 @@ FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitm
     /*
      step1: 从 skBitmapPtr 中获取 imageInfo
      */
-    KInt imageInfoArray[4] = {0};
-    intptr_t *colorSpaceArray[1] = {0};
+    KInt imageInfoArray[4] = { 0 };
+    intptr_t *colorSpaceArray[1] = { 0 };
     void *colorSpace = &colorSpaceArray[0];
     org_jetbrains_skia_Bitmap__1nGetImageInfo(skBitmapPtr, imageInfoArray, &colorSpace);
     const KInt imageWidth = imageInfoArray[0];
@@ -348,7 +340,7 @@ FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitm
     return CGSizeMake(imageWidth, imageHeight);
 }
 
-UIImage * _Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int cacheKey) {
+UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int cacheKey) {
     KNativePointer skBitmapPtr = (KNativePointer)skBitmapPtrAddress;
     if (skBitmapPtr == NULL) {
         return nil;

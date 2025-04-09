@@ -15,17 +15,17 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TMMNativeClipView : UIView
+/// Compose Canvas 裁剪子视图的 Layer
+@interface TMMNativeClipLayer : CALayer
 
 @end
 
-
-@interface TMMNativeClipLayer : CALayer
+/// Compose Canvas 裁剪子视图的 view
+@interface TMMNativeClipView : UIView
 
 @end
 

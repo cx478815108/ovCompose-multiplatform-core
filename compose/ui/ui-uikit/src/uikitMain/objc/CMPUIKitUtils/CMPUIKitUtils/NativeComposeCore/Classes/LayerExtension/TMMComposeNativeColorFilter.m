@@ -32,15 +32,13 @@
 
 - (CIImage *)getColorImage:(CGSize)size;
 
-- (CIImage *)blendImage:(CIImage *)srcImage
-               dstImage:(CIImage *)dstImage;
+- (CIImage *)blendImage:(CIImage *)srcImage dstImage:(CIImage *)dstImage;
 
 + (unsigned char *)requestImagePixelData:(UIImage *)inImage;
 
 + (CGContextRef)createRGBABitmapContext:(CGImageRef)inImage;
 
-+ (void)printMatrix:(const CGFloat *)matrix
-               size:(int)size;
++ (void)printMatrix:(const CGFloat *)matrix size:(int)size;
 
 + (void)changeRGBA:(int *)red green:(int *)green blue:(int *)blue alpha:(int *)alpha withFloatArray:(const CGFloat *)f;
 
@@ -51,15 +49,14 @@
 @implementation TMMComposeNativeColorFilter
 
 - (instancetype)init {
-    
     self = [super init];
     if (self) {
         // 初始化颜色矩阵
         static CGFloat initialMatrix[20] = {
-            1.f, 0.f, 0.f, 0.f, 0.f,  // Red
-            0.f, 1.f, 0.f, 0.f, 0.f,  // Green
-            0.f, 0.f, 1.f, 0.f, 0.f,  // Blue
-            0.f, 0.f, 0.f, 1.f, 0.f   // Alpha
+            1.f, 0.f, 0.f, 0.f, 0.f, // Red
+            0.f, 1.f, 0.f, 0.f, 0.f, // Green
+            0.f, 0.f, 1.f, 0.f, 0.f, // Blue
+            0.f, 0.f, 0.f, 1.f, 0.f  // Alpha
         };
 
         // 不能随意改动大小，需要与compose框架匹配
@@ -110,18 +107,16 @@
     UIImage *origin = [UIImage imageWithCGImage:imageRef];
     CIImage *inImage = [CIImage imageWithCGImage:imageRef];
 
-    CIVector *biasVector = [CIVector vectorWithX:_matrix[4] / 255
-                                               Y:_matrix[9] / 255
-                                               Z:_matrix[14] / 255
-                                               W:_matrix[19] / 255];
-    CIFilter *filter = [CIFilter filterWithName:@"CIColorMatrix" withInputParameters:@{
-            kCIInputImageKey: inImage,
-            @"inputRVector": [CIVector vectorWithValues:_matrix count:4],
-            @"inputGVector": [CIVector vectorWithValues:_matrix + 5 count:4],
-            @"inputBVector": [CIVector vectorWithValues:_matrix + 10 count:4],
-            @"inputAVector": [CIVector vectorWithValues:_matrix + 15 count:4],
-            @"inputBiasVector": biasVector
-    }];
+    CIVector *biasVector = [CIVector vectorWithX:_matrix[4] / 255 Y:_matrix[9] / 255 Z:_matrix[14] / 255 W:_matrix[19] / 255];
+    CIFilter *filter = [CIFilter filterWithName:@"CIColorMatrix"
+                            withInputParameters:@{
+                                kCIInputImageKey : inImage,
+                                @"inputRVector" : [CIVector vectorWithValues:_matrix count:4],
+                                @"inputGVector" : [CIVector vectorWithValues:_matrix + 5 count:4],
+                                @"inputBVector" : [CIVector vectorWithValues:_matrix + 10 count:4],
+                                @"inputAVector" : [CIVector vectorWithValues:_matrix + 15 count:4],
+                                @"inputBiasVector" : biasVector
+                            }];
 
     CIImage *output = [filter outputImage];
     if (output != nil) {
@@ -139,7 +134,6 @@
 }
 
 - (nullable UIImage *)filterMatrixModeFor12AndBelow:(CGImageRef)imageRef {
-
     UIImage *inImage = [UIImage imageWithCGImage:imageRef];
     unsigned char *imgPixel = [TMMComposeNativeColorFilter requestImagePixelData:inImage];
     if (imgPixel == NULL) {
@@ -152,17 +146,17 @@
     int wOff = 0;
     int pixOff = 0;
     // 双层循环按照长宽的像素个数迭代每个像素点
-    for(GLuint y = 0; y < h; y++) {
+    for (GLuint y = 0; y < h; y++) {
         pixOff = wOff;
 
         for (GLuint x = 0; x < w; x++) {
-            int red = (unsigned char) imgPixel[pixOff];
-            int green = (unsigned char) imgPixel[pixOff + 1];
-            int blue = (unsigned char) imgPixel[pixOff + 2];
-            int alpha = (unsigned char) imgPixel[pixOff + 3];
+            int red = (unsigned char)imgPixel[pixOff];
+            int green = (unsigned char)imgPixel[pixOff + 1];
+            int blue = (unsigned char)imgPixel[pixOff + 2];
+            int alpha = (unsigned char)imgPixel[pixOff + 3];
             [TMMComposeNativeColorFilter changeRGBA:&red green:&green blue:&blue alpha:&alpha withFloatArray:_matrix];
 
-            //回写数据
+            // 回写数据
             imgPixel[pixOff] = red;
             imgPixel[pixOff + 1] = green;
             imgPixel[pixOff + 2] = blue;
@@ -191,9 +185,8 @@
     CGBitmapInfo bitmapInfo = kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big;
 
     // 创建要输出的图像
-    CGImageRef imageRefOut = CGImageCreate(w, h, bitsPerComponent, bitsPerPixel, bytesPerRow,
-                                           colorSpaceRef, bitmapInfo, provider, NULL, NO,
-                                           kCGRenderingIntentDefault);
+    CGImageRef imageRefOut
+        = CGImageCreate(w, h, bitsPerComponent, bitsPerPixel, bytesPerRow, colorSpaceRef, bitmapInfo, provider, NULL, NO, kCGRenderingIntentDefault);
 
     UIImage *outImage = nil;
     if (imageRefOut) {
@@ -218,7 +211,7 @@
         return origin;
     }
 
-    CIImage *srcImage =  [self getColorImage:origin.size];
+    CIImage *srcImage = [self getColorImage:origin.size];
     if (_blendMode == TMMNativeDrawBlendModeSrc) {
         return [UIImage imageWithCGImage:srcImage.CGImage];
     }
@@ -232,7 +225,7 @@
         NSLog(@"filterBlendMode outputImage nil, src=%p, dst=%p", srcImage, dstImage);
         return origin;
     }
-    
+
     // 将输出CIImage转换回CGImage
     CIContext *ciContext = [CIContext contextWithOptions:nil];
     CGImageRef processedImageRef = [ciContext createCGImage:outputImage fromRect:[outputImage extent]];
@@ -247,8 +240,7 @@
     }
 }
 
-- (CIImage *)blendImage:(CIImage *)srcImage
-               dstImage:(CIImage *)dstImage {
+- (CIImage *)blendImage:(CIImage *)srcImage dstImage:(CIImage *)dstImage {
     // 创建一个滤镜
     CIFilter *blendFilter = [CIFilter filterWithName:[self filterNameForOpenGLBlendMode:_blendMode]];
     if (blendFilter == nil) {
@@ -270,19 +262,16 @@
     // 设置填充颜色
     CGContextSetFillColorWithColor(context, TMMComposeCoreMakeUIColorFromULong(_colorValue).CGColor);
     // 填充矩形
-    CGContextFillRect(context, CGRectMake(0,
-                                          0,
-                                          pointSize.width,
-                                          pointSize.height));
+    CGContextFillRect(context, CGRectMake(0, 0, pointSize.width, pointSize.height));
     // 从位图上下文创建一个 CGImageRef
     CGImageRef colorImageRef = CGBitmapContextCreateImage(context);
-    
+
     // 结束图形上下文
     UIGraphicsEndImageContext();
     return [CIImage imageWithCGImage:colorImageRef];
 }
 
-- (void)setColorFilterInfo:(TMMComposeNativeColorFilter * _Nonnull)colorFilter {
+- (void)setColorFilterInfo:(TMMComposeNativeColorFilter *_Nonnull)colorFilter {
     _type = colorFilter.type;
     _blendMode = colorFilter.blendMode;
     _colorValue = colorFilter.colorValue;
@@ -388,15 +377,14 @@
 
 // 返回一个指针，该指针指向一个数组，数组中的每四个元素都是图像上的一个像素点的RGBA的数值(0-255)，用无符号的char是因为它正好的取值范围就是0-255
 + (unsigned char *)requestImagePixelData:(UIImage *)inImage {
-    
     CGImageRef imageRef = [inImage CGImage];
     CGSize size = [inImage size];
 
-    CGContextRef context = [self createRGBABitmapContext:imageRef]; //使用上面的函数创建上下文
+    CGContextRef context = [self createRGBABitmapContext:imageRef]; // 使用上面的函数创建上下文
 
     CGRect rect = CGRectMake(0, 0, size.width, size.height);
 
-    //将目标图像绘制到指定的上下文，实际为上下文内的bitmapData。
+    // 将目标图像绘制到指定的上下文，实际为上下文内的bitmapData。
     CGContextDrawImage(context, rect, imageRef);
     unsigned char *data = CGBitmapContextGetData(context);
 
@@ -415,12 +403,12 @@
 
     // 获取横向的像素点的个数
     size_t pixelsWide = CGImageGetWidth(inImage);
-    //纵向
+    // 纵向
     size_t pixelsHigh = CGImageGetHeight(inImage);
 
     // 每一行的像素点占用的字节数，每个像素点的ARGB四个通道各占8个bit(0-255)的空间
     bitmapBytesPerRow = (pixelsWide * 4);
-    //计算整张图占用的字节数
+    // 计算整张图占用的字节数
     bitmapByteCount = (bitmapBytesPerRow * pixelsHigh);
 
     // 创建依赖于设备的RGB通道
@@ -431,8 +419,7 @@
 
     // 创建CoreGraphic的图形上下文，该上下文描述了bitmaData指向的内存空间需要绘制的图像的一些绘制参数
     if (bitmapData != NULL) {
-        context = CGBitmapContextCreate(bitmapData, pixelsWide, pixelsHigh, 8, bitmapBytesPerRow,
-                                        colorSpace, kCGImageAlphaPremultipliedLast);
+        context = CGBitmapContextCreate(bitmapData, pixelsWide, pixelsHigh, 8, bitmapBytesPerRow, colorSpace, kCGImageAlphaPremultipliedLast);
     } else {
         NSLog(@"createRGBABitmapContext malloc null");
     }
@@ -443,9 +430,7 @@
     return context;
 }
 
-+ (void)printMatrix:(const CGFloat *)matrix 
-               size:(int)size {
-    
++ (void)printMatrix:(const CGFloat *)matrix size:(int)size {
     // 初始化可变字符串
     NSMutableString *outputString = [NSMutableString string];
     // 遍历数组并将值添加到字符串中
@@ -463,19 +448,12 @@
 }
 
 // 修改RGB的值
-+ (void)changeRGBA:(int *)red 
-             green:(int *)green
-              blue:(int *)blue
-             alpha:(int *)alpha
-    withFloatArray:(const CGFloat *)f {
-    
-    int values[4] = {*red, *green, *blue, *alpha};
-    int result[4] = {0, 0, 0, 0};
++ (void)changeRGBA:(int *)red green:(int *)green blue:(int *)blue alpha:(int *)alpha withFloatArray:(const CGFloat *)f {
+    int values[4] = { *red, *green, *blue, *alpha };
+    int result[4] = { 0, 0, 0, 0 };
 
     for (int i = 0; i < 4; i++) {
-        result[i] = f[i * 5] * values[0] + f[i * 5 + 1] * values[1]
-                     + f[i * 5 + 2] * values[2] + f[i * 5 + 3] * values[3]
-                     + f[i * 5 + 4];
+        result[i] = f[i * 5] * values[0] + f[i * 5 + 1] * values[1] + f[i * 5 + 2] * values[2] + f[i * 5 + 3] * values[3] + f[i * 5 + 4];
         // 限制在0到255之间
         result[i] = MIN(MAX(result[i], 0), 255);
     }
@@ -488,23 +466,13 @@
 
 + (CGSize)sizeInPoints:(CGSize)size {
     const CGFloat density = TMMComposeCoreDeviceDensity();
-    return CGSizeMake(
-            size.width / density,
-            size.height / density
-    );
+    return CGSizeMake(size.width / density, size.height / density);
 }
 
 - (NSUInteger)hash {
-    static CGFloat matrix[20] = {0};
+    static CGFloat matrix[20] = { 0 };
     const uint64_t hashMatrix = TMMFNVHash(_matrix, sizeof(matrix));
-    const float floats[6] = {
-        (float)_type,
-        (float)_colorValue,
-        (float)_blendMode,
-        (float)_multiply,
-        (float)_add,
-        (float)hashMatrix
-    };
+    const float floats[6] = { (float)_type, (float)_colorValue, (float)_blendMode, (float)_multiply, (float)_add, (float)hashMatrix };
     return TMMFNVHash(floats, sizeof(floats));
 }
 

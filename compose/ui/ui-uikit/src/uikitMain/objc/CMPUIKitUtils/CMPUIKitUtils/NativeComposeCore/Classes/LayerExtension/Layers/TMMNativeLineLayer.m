@@ -15,24 +15,11 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeLineLayer.h"
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
 
-@interface TMMNativeLineLayer()
-@property (nonatomic, assign, readonly) CGFloat density;
-@end
-
 @implementation TMMNativeLineLayer
-
-- (instancetype)init {
-    self = [super init];
-    if (self) {
-        _density = TMMComposeCoreDeviceDensity();
-    }
-    return self;
-}
 
 - (id<CAAction>)actionForKey:(NSString *)event {
     return nil;
@@ -44,14 +31,14 @@
                 pointY2:(CGFloat)pointY2
               lineWidth:(CGFloat)lineWidth
               lineColor:(UIColor *)lineColor
-              strokeCap:(TMMNativeDrawStrokeCap)strokeCap {
-    const CGFloat scaledWidth = lineWidth / _density;
-    const CGFloat strokeRadius = scaledWidth / 2;
+              strokeCap:(TMMNativeDrawStrokeCap)strokeCap
+                density:(float)density {
+    const CGFloat scaledWidth = lineWidth / density;
     // 起始和终点位置也需要计算相对于x/y的值
-    const CGFloat startPointX = (pointX1 - MIN(pointX1, pointX2)) / _density;
-    const CGFloat startPointY = (pointY1 - MIN(pointY1, pointY2)) / _density;
-    const CGFloat endPointX = (pointX2 - MIN(pointX1, pointX2)) / _density;
-    const CGFloat endPointY = (pointY2 - MIN(pointY1, pointY2)) / _density;
+    const CGFloat startPointX = (pointX1 - MIN(pointX1, pointX2)) / density;
+    const CGFloat startPointY = (pointY1 - MIN(pointY1, pointY2)) / density;
+    const CGFloat endPointX = (pointX2 - MIN(pointX1, pointX2)) / density;
+    const CGFloat endPointY = (pointY2 - MIN(pointY1, pointY2)) / density;
 
     UIBezierPath *path = [UIBezierPath bezierPath];
     [path moveToPoint:CGPointMake(startPointX, startPointY)];
@@ -60,17 +47,17 @@
     self.strokeColor = lineColor.CGColor;
     self.lineWidth = scaledWidth;
     switch (strokeCap) {
-        case TMMNativeDrawStrokeCapRound:
-            self.lineCap = kCALineCapRound;
-            break;
-        case TMMNativeDrawStrokeCapButt:
-            self.lineCap = kCALineCapButt;
-            break;
-        case TMMNativeDrawStrokeCapSquare:
-            self.lineCap = kCALineCapSquare;
-        default:
-            self.lineCap = kCALineCapButt;
-            break;
+    case TMMNativeDrawStrokeCapRound:
+        self.lineCap = kCALineCapRound;
+        break;
+    case TMMNativeDrawStrokeCapButt:
+        self.lineCap = kCALineCapButt;
+        break;
+    case TMMNativeDrawStrokeCapSquare:
+        self.lineCap = kCALineCapSquare;
+    default:
+        self.lineCap = kCALineCapButt;
+        break;
     }
 }
 

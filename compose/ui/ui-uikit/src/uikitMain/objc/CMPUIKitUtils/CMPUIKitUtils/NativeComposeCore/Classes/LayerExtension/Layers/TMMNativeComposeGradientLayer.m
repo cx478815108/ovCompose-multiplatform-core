@@ -15,19 +15,18 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeComposeGradientLayer.h"
+#import "TMMCALayerSaveState.h"
+#import "TMMDrawUtils.h"
+#import "TMMNativeImageShader.h"
 #import "TMMNativeLinearGradientShader.h"
 #import "TMMNativeRadialGradientShader.h"
 #import "TMMNativeSweepGradientShader.h"
-#import "TMMNativeImageShader.h"
-#import "TMMDrawUtils.h"
-#import "TMMCALayerSaveState.h"
 
-@interface TMMNativeComposeGradientLayer()
-@property (nonatomic, strong) TMMNativeBasicShader *shader;
-@property (nonatomic, copy) NSString *lookInDebugTitle;
-@property (nonatomic, strong) UIImage *originImage;
+@interface TMMNativeComposeGradientLayer ()
+@property(nonatomic, strong) TMMNativeBasicShader *shader;
+@property(nonatomic, copy) NSString *lookInDebugTitle;
+@property(nonatomic, strong) UIImage *originImage;
 @end
 
 @implementation TMMNativeComposeGradientLayer
@@ -60,8 +59,8 @@
             [self applyRepeatImage:[imageShader image] shader:imageShader];
         }
     }
-    
-    if (!shader){
+
+    if (!shader) {
         self.colors = nil;
         self.locations = nil;
     }
@@ -75,7 +74,7 @@
             UIImage *contentImage = [originImage resizableImageWithCapInsets:UIEdgeInsetsZero resizingMode:UIImageResizingModeTile];
             self.contents = (__bridge id _Nullable)([contentImage CGImage]);
         }
-        
+
         if (self.locations) {
             self.locations = nil;
         }
@@ -101,7 +100,7 @@
     self.type = kCAGradientLayerAxial;
     self.colors = shader.colors;
     self.locations = shader.colorStops;
-    if (from.y <=0 && to.y <= 0) {
+    if (from.y <= 0 && to.y <= 0) {
         const float fromX = from.x / denstity;
         const float toX = to.x / denstity;
         // horizontalGradient
@@ -131,14 +130,8 @@
         const float fromY = from.y / denstity;
         const float toX = to.x / denstity;
         const float toY = to.y / denstity;
-        self.startPoint = (CGPoint){
-            .x = MIN(fromX / layerSize.width, 1),
-            .y = MIN(fromY / layerSize.height, 1)
-        };
-        self.endPoint = (CGPoint){
-            .x = MIN(toX / layerSize.width, 1),
-            .y = MIN(toY / layerSize.height, 1)
-        };
+        self.startPoint = (CGPoint){.x = MIN(fromX / layerSize.width, 1), .y = MIN(fromY / layerSize.height, 1)};
+        self.endPoint = (CGPoint){.x = MIN(toX / layerSize.width, 1), .y = MIN(toY / layerSize.height, 1)};
     }
 }
 
@@ -179,14 +172,8 @@
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
         @"title" : @"GradientLayer",
-        @"properties" : @[
-            @{
-                @"title" : @"Layer 信息",
-                @"valueType" : @"string",
-                @"section" : @"Laeyr 详细信息",
-                @"value" : [self lookin_description]
-            }
-        ]
+        @"properties" :
+            @[ @{@"title" : @"Layer 信息", @"valueType" : @"string", @"section" : @"Laeyr 详细信息", @"value" : [self lookin_description]} ]
     };
 }
 

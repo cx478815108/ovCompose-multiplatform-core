@@ -24,22 +24,33 @@ NS_ASSUME_NONNULL_BEGIN
 /// 后续拆分为三个子类来做
 @interface TMMComposeNativeColorFilter : NSObject
 
+/// filter 类型
 @property (nonatomic, assign) TMMNativeColorFilterType type;
 
-// TMMNativeColorFilterTypeBlend
+/// kt 侧 设置 paintColor
 @property (nonatomic, assign) uint64_t colorValue;
+
+/// kt 侧 设置的 blendMode
 @property (nonatomic, assign) TMMNativeDrawBlendMode blendMode;
 
 // TMMNativeColorFilterTypeMatrix
 @property (nonatomic, assign) CGFloat *matrix;
+
+/// 矩阵 size
 @property (nonatomic) NSUInteger matrixSize;
 
-// TMMNativeColorFilterTypeLighting
+/// TMMNativeColorFilterTypeLighting
 @property (nonatomic, assign) uint64_t multiply;
+
+/// kt 侧 设置的 add
 @property (nonatomic, assign) uint64_t add;
 
-- (void)setColorFilterInfo:(TMMComposeNativeColorFilter * _Nonnull)colorFilter;
+/// 设置 colorFilter
+/// - Parameter colorFilter: TMMComposeNativeColorFilter
+- (void)setColorFilterInfo:(TMMComposeNativeColorFilter *_Nonnull)colorFilter;
 
+/// 根据 imageRef 获取一个处理后的 UIImage
+/// - Parameter imageRef: CGImageRef
 - (nullable UIImage *)filterImageWithImageRef:(CGImageRef)imageRef;
 
 @end

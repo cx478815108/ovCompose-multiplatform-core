@@ -15,18 +15,16 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeInteractiveView.h"
 #import "TMMInteropBaseView.h"
 
-@interface TMMNativeInteractiveView()
-@property (nonatomic, strong) UIGestureRecognizer *panGestureRecognizer;
+@interface TMMNativeInteractiveView ()
+@property(nonatomic, strong) UIGestureRecognizer *panGestureRecognizer;
 @end
 
 @implementation TMMNativeInteractiveView
 
-- (instancetype)init
-{
+- (instancetype)init {
     self = [super init];
     if (self) {
         [self setup];
@@ -34,8 +32,7 @@
     return self;
 }
 
-- (instancetype)initWithFrame:(CGRect)frame
-{
+- (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
         [self setup];
@@ -44,13 +41,12 @@
 }
 
 - (void)setup {
-//    _panGestureRecognizer = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePanGesture:)];
-//    [self addGestureRecognizer:_panGestureRecognizer];
+    //    _panGestureRecognizer = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(handlePanGesture:)];
+    //    [self addGestureRecognizer:_panGestureRecognizer];
 }
 
 - (void)handlePanGesture:(UIPanGestureRecognizer *)panGestureRecognizer {
-    //Compose的drag识别成功，需要将次view的pan手势屏蔽掉
-    
+    // Compose的drag识别成功，需要将次view的pan手势屏蔽掉
 }
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
@@ -62,18 +58,17 @@
 }
 
 - (void)touchesBegan:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    //转发给InteractiveUIView Box.click
+    // 转发给InteractiveUIView Box.click
     [self.interactiveUIView touchesBegan:touches withEvent:event];
 }
 
 - (void)touchesMoved:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    //转发给InteractiveUIView
+    // 转发给InteractiveUIView
     [self.interactiveUIView touchesMoved:touches withEvent:event];
-
 }
 
 - (void)touchesEnded:(NSSet<UITouch *> *)touches withEvent:(UIEvent *)event {
-    //转发给InteractiveUIView
+    // 转发给InteractiveUIView
     [self.interactiveUIView touchesEnded:touches withEvent:event];
 }
 

@@ -24,10 +24,19 @@ NS_ASSUME_NONNULL_BEGIN
 /// 线性渐变的 shader，从 Kotlin 侧直接初始化
 @interface TMMNativeLinearGradientShader : TMMNativeBasicShader
 
+/// 渐变模式
 @property (nonatomic, assign) TMMNativeTileMode tileMode;
+
+/// 渐变颜色的起始点
 @property (nonatomic, assign, readonly) CGPoint from;
+
+/// 渐变颜色的终止点
 @property (nonatomic, assign, readonly) CGPoint to;
+
+/// 渐变颜色数组
 @property (nonatomic, strong, readonly) NSMutableArray <id> *colors;
+
+/// 渐变颜色的 stop 值数组
 @property (nonatomic, strong, readonly, nullable) NSArray <NSNumber *> *colorStops;
 
 /// 设置渐变颜色的终止点, x、y 分开传值，可避免在 kotlin 侧创建小对象

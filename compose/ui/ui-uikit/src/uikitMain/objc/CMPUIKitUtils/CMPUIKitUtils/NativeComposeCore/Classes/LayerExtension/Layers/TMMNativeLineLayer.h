@@ -15,8 +15,8 @@
  * limitations under the License.
  */
 
-#import <UIKit/UIKit.h>
 #import "TMMNativeEnums.h"
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -32,13 +32,15 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - lineWidth: 线的宽度
 ///   - lineColor: 线的颜色
 ///   - strokeCap: strokeCap 类型
+///   - density: 屏幕像素密度
 - (void)drawWithPointX1:(CGFloat)pointX1
                 pointY1:(CGFloat)pointY1
                 pointX2:(CGFloat)pointX2
                 pointY2:(CGFloat)pointY2
               lineWidth:(CGFloat)lineWidth
               lineColor:(UIColor *)lineColor
-              strokeCap:(TMMNativeDrawStrokeCap)strokeCap;
+              strokeCap:(TMMNativeDrawStrokeCap)strokeCap
+                density:(float)density;
 
 @end
 

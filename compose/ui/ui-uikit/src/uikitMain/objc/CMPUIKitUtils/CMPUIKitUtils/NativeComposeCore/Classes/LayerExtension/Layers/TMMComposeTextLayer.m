@@ -16,35 +16,35 @@
  */
 
 #import "TMMComposeTextLayer.h"
-#import "TMMNativeComposeAdaptivedCanvas.h"
-#import "TMMDrawUtils.h"
-#import "TMMComposeTextSpanAttributes.h"
-#import "TMMComposeTextAttributes.h"
-#import "TMMTextKitRender.h"
 #import "TMMComposeMemoryCache.h"
+#import "TMMComposeTextAttributes.h"
+#import "TMMComposeTextSpanAttributes.h"
+#import "TMMDrawUtils.h"
+#import "TMMNativeComposeAdaptivedCanvas.h"
+#import "TMMTextKitRender.h"
 #import <UIKit/UIKit.h>
 
 TMMComposeMemoryCache *sharedTMMTextKitRendererCache(void) {
     static TMMComposeMemoryCache *memeoryCache;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        memeoryCache = [[TMMComposeMemoryCache alloc] init];
-        memeoryCache.name = @"__TMMTextKitRendererCache";
-        memeoryCache.countLimit = 500;
-        memeoryCache.costLimit = 6 * 1024 * 1025;
+      memeoryCache = [[TMMComposeMemoryCache alloc] init];
+      memeoryCache.name = @"__TMMTextKitRendererCache";
+      memeoryCache.countLimit = 500;
+      memeoryCache.costLimit = 6 * 1024 * 1025;
     });
-    
+
     return memeoryCache;
 }
 
-static NSNumber *tmmCreateSpanCacheKey(NSArray<TMMComposeTextSpanAttributes*> *attributes){
+static NSNumber *tmmCreateSpanCacheKey(NSArray<TMMComposeTextSpanAttributes *> *attributes) {
     if (attributes == nil || attributes.count <= 0) {
         return @(0);
     }
     // 根据 attributes 的大小创建一个相同大小的 NSNumber 数组
     NSMutableArray<NSNumber *> *floatArray = [NSMutableArray arrayWithCapacity:attributes.count];
     // 遍历 attributes 数组，为 floatArray 赋值
-    for (TMMComposeTextSpanAttributes* spanAttribute in attributes) {
+    for (TMMComposeTextSpanAttributes *spanAttribute in attributes) {
         NSUInteger hash = (spanAttribute != nil) ? spanAttribute.hash : 0;
         [floatArray addObject:@(hash)];
     }
@@ -52,35 +52,25 @@ static NSNumber *tmmCreateSpanCacheKey(NSArray<TMMComposeTextSpanAttributes*> *a
 }
 
 static NSNumber *tmmCreateTextCacheKey(TMMComposeTextAttributes *attributes, CGSize constraintSize) {
-    NSArray *hashArray = @[@(attributes.fontSize),
-                           @(attributes.align),
-                           @(attributes.fontWeight),
-                           @(attributes.lineHeight),
-                           @(attributes.letterSpace),
-                           @(attributes.backgroundColor),
-                           @(attributes.fontFamily.hash),
-                           @(attributes.content.hash),
-                           @(constraintSize.width),
-                           @(constraintSize.height),
-                           tmmCreateSpanCacheKey(attributes.spanStyles)
+    NSArray *hashArray = @[
+        @(attributes.fontSize), @(attributes.align), @(attributes.fontWeight), @(attributes.lineHeight), @(attributes.letterSpace),
+        @(attributes.backgroundColor), @(attributes.fontFamily.hash), @(attributes.content.hash), @(constraintSize.width), @(constraintSize.height),
+        tmmCreateSpanCacheKey(attributes.spanStyles)
     ];
     return @(TMMFNVHashFloatArray(hashArray));
 }
 
-TMMTextKitRender *rendererForAttributes(TMMComposeTextAttributes *attributes, const CGSize constrainedSize)
-{
+TMMTextKitRender *rendererForAttributes(TMMComposeTextAttributes *attributes, const CGSize constrainedSize) {
     CGSize cacheSize = CGSizeMake(roundf(constrainedSize.width), roundf(constrainedSize.height));
-    
+
     TMMComposeMemoryCache *cache = sharedTMMTextKitRendererCache();
 
     NSNumber *hashCode = tmmCreateTextCacheKey(attributes, cacheSize);
-    
+
     TMMTextKitRender *renderer = [cache objectForKey:hashCode];
-    
+
     if (!renderer) {
-        renderer = [[TMMTextKitRender alloc] initWithTextKitAttributes:attributes 
-                                                       constrainedSize:constrainedSize
-                                                          textHashCode:hashCode];
+        renderer = [[TMMTextKitRender alloc] initWithTextKitAttributes:attributes constrainedSize:constrainedSize textHashCode:hashCode];
         [cache setObject:renderer forKey:hashCode];
     }
     return renderer;
@@ -93,16 +83,14 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
     [cache setObject:render forKey:hashCode];
 }
 
-@interface TMMComposeTextLayer()
-@property (nonatomic, strong) UIColor *bgColor;
-@property (nonatomic, strong) TMMTextKitRender *textRender;
+@interface TMMComposeTextLayer ()
+@property(nonatomic, strong) UIColor *bgColor;
+@property(nonatomic, strong) TMMTextKitRender *textRender;
 @end
 
 @implementation TMMComposeTextLayer : CALayer
 
-- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes
-                   maxWidth:(float)maxWidth
-                  maxHeight:(float)maxHeight {
+- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes maxWidth:(float)maxWidth maxHeight:(float)maxHeight {
     CGFloat density = TMMComposeCoreDeviceDensity();
     self.contentsScale = density;
     if (attributes.backgroundColor != 0) {
@@ -116,22 +104,15 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 /// 根据重新计算后的约束更新Text的布局
-- (void)relayoutWithMaxWidth:(float)maxWidth
-                   maxHeight:(float)maxHeight
-                     maxLine:(int)maxLines
-               lineBreakMode:(NSLineBreakMode)lineBreakMode {
+- (void)relayoutWithMaxWidth:(float)maxWidth maxHeight:(float)maxHeight maxLine:(int)maxLines lineBreakMode:(NSLineBreakMode)lineBreakMode {
     CGFloat density = TMMComposeCoreDeviceDensity();
-    [_textRender relayoutWithMaxWidth:(maxWidth / density)
-                            maxHeight:(maxHeight / density)
-                              maxLine:maxLines
-                        lineBreakMode:lineBreakMode];
+    [_textRender relayoutWithMaxWidth:(maxWidth / density) maxHeight:(maxHeight / density) maxLine:maxLines lineBreakMode:lineBreakMode];
     // 设置Layer的宽高
     CGSize size = [_textRender size];
     self.frame = CGRectMake(0, 0, size.width, size.height);
 }
 
-- (void)paint:(TMMComposeAdaptivedCanvasView *)view
-        color:(uint64_t)color {
+- (void)paint:(TMMComposeAdaptivedCanvasView *)view color:(uint64_t)color {
     UIColor *foregroundColor = TMMComposeCoreMakeUIColorFromULong(color);
     [_textRender updateTextAttribute:NSForegroundColorAttributeName value:foregroundColor];
 
@@ -168,7 +149,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 
 - (void)drawInContext:(CGContextRef)ctx {
     CGRect boundsRect = CGContextGetClipBoundingBox(ctx);
-    if(_bgColor) {
+    if (_bgColor) {
         CGContextSetFillColorWithColor(ctx, _bgColor.CGColor);
         CGContextFillRect(ctx, boundsRect);
     }
@@ -176,8 +157,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x
-                                 Y:(float)y {
+- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y {
     return [_textRender getOffsetForPositionX:x Y:y];
 }
 
@@ -232,8 +212,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 /// 返回lineIndex所在行的最后一个光标所在的Index
-- (NSUInteger)getLineEnd:(int)lineIndex
-              visibleEnd:(BOOL)visibleEnd {
+- (NSUInteger)getLineEnd:(int)lineIndex visibleEnd:(BOOL)visibleEnd {
     return [_textRender getLineEnd:lineIndex visibleEnd:visibleEnd];
 }
 
@@ -243,8 +222,7 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 ///  根据字符所在的start和end，返回所占行的Rect数组
-- (NSArray<NSValue*>*)getRectsForRange:(int)start
-                                   end:(int)end {
+- (NSArray<NSValue *> *)getRectsForRange:(int)start end:(int)end {
     return [_textRender getRectsForRange:start end:end];
 }
 

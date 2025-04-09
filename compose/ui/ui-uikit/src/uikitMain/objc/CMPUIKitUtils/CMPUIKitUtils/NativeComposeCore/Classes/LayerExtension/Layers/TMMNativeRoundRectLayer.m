@@ -15,15 +15,13 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeRoundRectLayer.h"
+#import "TMMComposeNativePaint.h"
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
-#import "TMMComposeNativePaint.h"
-#import "TMMComposeNativePaint.h"
 
-@interface TMMNativeRoundRectLayer()
-@property (nonatomic, strong) CAShapeLayer *maskLayer;
+@interface TMMNativeRoundRectLayer ()
+@property(nonatomic, strong) CAShapeLayer *maskLayer;
 @end
 
 @implementation TMMNativeRoundRectLayer
@@ -36,7 +34,7 @@
                strokeWidth:(CGFloat)strokeWidth
                      color:(UIColor *)color
                  strokeCap:(TMMNativeDrawStrokeCap)strokeCap
-             pathOperation:(TMMNativeDrawPathOperation)pathOperation{
+             pathOperation:(TMMNativeDrawPathOperation)pathOperation {
     self.backgroundColor = color.CGColor;
     self.maskLayer.path = path.CGPath;
     if (pathOperation == TMMNativeDrawPathOperationDifference) {
@@ -51,17 +49,17 @@
         self.maskLayer.strokeColor = color.CGColor;
         // 处理两端的样式
         switch (strokeCap) {
-            case TMMNativeDrawStrokeCapRound:
-                self.maskLayer.lineCap = kCALineCapRound;
-                break;
-            case TMMNativeDrawStrokeCapButt:
-                self.maskLayer.lineCap = kCALineCapButt;
-                break;
-            case TMMNativeDrawStrokeCapSquare:
-                self.maskLayer.lineCap = kCALineCapSquare;
-            default:
-                self.maskLayer.lineCap = kCALineCapButt;
-                break;
+        case TMMNativeDrawStrokeCapRound:
+            self.maskLayer.lineCap = kCALineCapRound;
+            break;
+        case TMMNativeDrawStrokeCapButt:
+            self.maskLayer.lineCap = kCALineCapButt;
+            break;
+        case TMMNativeDrawStrokeCapSquare:
+            self.maskLayer.lineCap = kCALineCapSquare;
+        default:
+            self.maskLayer.lineCap = kCALineCapButt;
+            break;
         }
     }
 }

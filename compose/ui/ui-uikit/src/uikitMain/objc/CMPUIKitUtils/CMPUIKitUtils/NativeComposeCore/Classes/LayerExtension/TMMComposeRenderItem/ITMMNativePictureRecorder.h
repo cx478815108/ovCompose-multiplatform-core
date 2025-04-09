@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 #import "TMMComposeNativePaint.h"
 #import "TMMNativeEnums.h"
@@ -25,23 +24,15 @@ NS_ASSUME_NONNULL_BEGIN
 @class TMMComposeNativePath;
 @class TMMNativeComposeMatrix;
 
-typedef intptr_t(^TMMNativeOneResultBlock)(void);
+typedef intptr_t (^TMMNativeOneResultBlock)(void);
 
 @protocol ITMMNativePictureRecorder <NSObject>
 
 - (void)drawLayer:(CALayer *)layer;
 
-- (void)drawLine:(float)pointX1
-         pointY1:(float)pointY1
-         pointX2:(float)pointX2
-         pointY2:(float)pointY2
-           paint:(TMMComposeNativePaint *)paint;
+- (void)drawLine:(float)pointX1 pointY1:(float)pointY1 pointX2:(float)pointX2 pointY2:(float)pointY2 paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawRect:(float)left
-             top:(float)top
-           right:(float)right
-          bottom:(float)bottom
-           paint:(TMMComposeNativePaint *)paint;
+- (void)drawRect:(float)left top:(float)top right:(float)right bottom:(float)bottom paint:(TMMComposeNativePaint *)paint;
 
 - (void)drawRoundRect:(float)left
                   top:(float)top
@@ -51,16 +42,9 @@ typedef intptr_t(^TMMNativeOneResultBlock)(void);
               radiusY:(float)radiusY
                 paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawOval:(float)left
-             top:(float)top
-           right:(float)right
-          bottom:(float)bottom
-           paint:(TMMComposeNativePaint *)paint;
+- (void)drawOval:(float)left top:(float)top right:(float)right bottom:(float)bottom paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawCircle:(float)centerX
-           centerY:(float)centerY
-            radius:(float)radius
-             paint:(TMMComposeNativePaint *)paint;
+- (void)drawCircle:(float)centerX centerY:(float)centerY radius:(float)radius paint:(TMMComposeNativePaint *)paint;
 
 - (void)drawArc:(float)left
             top:(float)top
@@ -71,8 +55,7 @@ typedef intptr_t(^TMMNativeOneResultBlock)(void);
       useCenter:(BOOL)useCenter
           paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawPath:(TMMComposeNativePath *)path
-           paint:(TMMComposeNativePaint *)paint;
+- (void)drawPath:(TMMComposeNativePath *)path paint:(TMMComposeNativePaint *)paint;
 
 - (void)drawImageRect:(void *)imagePointer
            srcOffsetX:(float)srcOffsetX
@@ -91,19 +74,14 @@ typedef intptr_t(^TMMNativeOneResultBlock)(void);
 ///   - cacheKey: 缓存 key
 ///   - width: 图片的宽度
 ///   - height: 图片的高度
-- (void)drawTextSkBitmap:(intptr_t)skBitmap
-                cacheKey:(int32_t)cacheKey
-                   width:(int)width
-                  height:(int)height;
+- (void)drawTextSkBitmap:(intptr_t)skBitmap cacheKey:(int32_t)cacheKey width:(int)width height:(int)height;
 
 /// 根据缓存 key 对文本进行绘制
 /// - Parameters:
 ///   - cacheKey: 缓存 key
 ///   - width: 图片的宽度
 ///   - height: 图片的高度
-- (void)drawTextSkBitmapWithUIImagePtr:(intptr_t)imagePtr
-                                 width:(int)width
-                                height:(int)height;
+- (void)drawTextSkBitmapWithUIImagePtr:(intptr_t)imagePtr width:(int)width height:(int)height;
 
 /// 异步执行文本的绘制任务
 /// - Parameters:
@@ -111,10 +89,7 @@ typedef intptr_t(^TMMNativeOneResultBlock)(void);
 ///   - cacheKey: 文本的缓存 cache
 ///   - width: 文本图片的宽度
 ///   - height: 文本图片的高度
-- (void)asyncDrawIntoCanvas:(TMMNativeOneResultBlock)globalTask
-                   cacheKey:(int32_t)cacheKey
-                      width:(int)width
-                     height:(int)height;
+- (void)asyncDrawIntoCanvas:(TMMNativeOneResultBlock)globalTask cacheKey:(int32_t)cacheKey width:(int)width height:(int)height;
 
 /// 根据 Skia 的 bitmap 的 ptr 获取一个 UIImage
 /// - Parameters:
@@ -122,12 +97,9 @@ typedef intptr_t(^TMMNativeOneResultBlock)(void);
 ///   - cacheKey: 文本的缓存 cache
 - (intptr_t)imageFromImageBitmap:(intptr_t)imageBitmap cacheKey:(int32_t)cacheKey;
 
-- (void)drawRawPoints:(NSArray <NSNumber *> *)points
-        paint:(TMMComposeNativePaint *)paint;
+- (void)drawRawPoints:(NSArray<NSNumber *> *)points paint:(TMMComposeNativePaint *)paint;
 
-- (void)drawVertices:(id)vertices
-           blendMode:(TMMNativeDrawBlendMode)blendMode
-               paint:(TMMComposeNativePaint *)paint;
+- (void)drawVertices:(id)vertices blendMode:(TMMNativeDrawBlendMode)blendMode paint:(TMMComposeNativePaint *)paint;
 
 - (void)beginDraw;
 

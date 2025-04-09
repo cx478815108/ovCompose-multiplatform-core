@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +16,6 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -23,18 +23,11 @@ NS_ASSUME_NONNULL_BEGIN
 @class TMMNativeRoundRect;
 
 FOUNDATION_EXTERN UIBezierPath *TMMCreatRoundedRectPathWithComposeRoundRect(TMMNativeRoundRect *roundRect);
-FOUNDATION_EXTERN UIBezierPath *TMMCreatRoundedRectPathWithRoundRectParams(float left,
-                                                                           float top,
-                                                                           float right,
-                                                                           float bottom,
-                                                                           float topLeftCornerRadiusX,
-                                                                           float topLeftCornerRadiusY,
-                                                                           float topRightCornerRadiusX,
-                                                                           float topRightCornerRadiusY,
-                                                                           float bottomLeftCornerRadiusX,
-                                                                           float bottomLeftCornerRadiusY,
-                                                                           float bottomRightCornerRadiusX,
-                                                                           float bottomRightCornerRadiusY);
 
+FOUNDATION_EXTERN UIBezierPath *TMMCreatRoundedRectPathWithRoundRectParams(float left, float top, float right, float bottom,
+                                                                           float topLeftCornerRadiusX, float topLeftCornerRadiusY,
+                                                                           float topRightCornerRadiusX, float topRightCornerRadiusY,
+                                                                           float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
+                                                                           float bottomRightCornerRadiusX, float bottomRightCornerRadiusY);
 
 NS_ASSUME_NONNULL_END

@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,14 +16,13 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMGaussianBlurFilter : NSObject
 
-@property (nonatomic, assign) CGFloat blurRadius;
+@property(nonatomic, assign) CGFloat blurRadius;
 
 - (CIFilter *)filter;
 

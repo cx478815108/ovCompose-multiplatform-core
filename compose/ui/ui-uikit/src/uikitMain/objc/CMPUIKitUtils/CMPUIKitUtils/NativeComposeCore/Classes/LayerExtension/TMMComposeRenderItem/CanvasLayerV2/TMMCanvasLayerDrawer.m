@@ -15,30 +15,27 @@
  * limitations under the License.
  */
 
-
 #import "TMMCanvasLayerDrawer.h"
+#import "TMMAsyncTaskLayer.h"
 #import "TMMCALayerSaveState.h"
-#import "TMMNativeComposeMatrix.h"
-#import "TMMDrawUtils.h"
+#import "TMMCanvasDrawerUitls.h"
+#import "TMMComposeMemoryCache.h"
+#import "TMMComposeNativeColorFilter.h"
 #import "TMMComposeNativePaint.h"
 #import "TMMComposeNativePath.h"
-#import "TMMNativeBezierPathUtil.h"
-#import "TMMNativeBasicShader.h"
-#import "TMMNativeComposeGradientLayer.h"
-#import "TMMNativeRoundRectLayer.h"
-#import "TMMComposeMemoryCache.h"
-#import "TMMNativeDrawLayer.h"
+#import "TMMDrawUtils.h"
 #import "TMMGaussianBlurFilter.h"
-#import "TMMNativeLineLayer.h"
-#import "TMMNativeCircleLayer.h"
-#import "TMMParamsHashUtil.h"
-#import "TMMComposeNativeColorFilter.h"
-#import "TMMNativeArcLayer.h"
 #import "TMMImageBitmapUtil.h"
-#import "TMMAsyncTaskLayer.h"
-#import "TMMCanvasDrawerUitls.h"
-#import "TMMNativeLineGradientLayer.h"
 #import "TMMImageDisplayLayer.h"
+#import "TMMNativeArcLayer.h"
+#import "TMMNativeBasicShader.h"
+#import "TMMNativeBezierPathUtil.h"
+#import "TMMNativeCircleLayer.h"
+#import "TMMNativeComposeGradientLayer.h"
+#import "TMMNativeLineGradientLayer.h"
+#import "TMMNativeLineLayer.h"
+#import "TMMNativeRoundRectLayer.h"
+#import "TVComposePointLayer.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
@@ -51,29 +48,23 @@ NS_INLINE CAShapeLayer *CALayerGetMask(CALayer *layerForDrawing) {
     return maskLayer;
 }
 
-void TMMCALayerDrawClipLayer(
-    float left, float top, float right, float bottom,
-    float topLeftCornerRadiusX, float topLeftCornerRadiusY,
-    float topRightCornerRadiusX, float topRightCornerRadiusY,
-    float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
-    float bottomRightCornerRadiusX, float bottomRightCornerRadiusY,
-    float density, const CALayerSaveState *saveState, CALayer *clipLayer) {
-    
+void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, float topLeftCornerRadiusX, float topLeftCornerRadiusY,
+                             float topRightCornerRadiusX, float topRightCornerRadiusY, float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
+                             float bottomRightCornerRadiusX, float bottomRightCornerRadiusY, float density, const CALayerSaveState *saveState,
+                             CALayer *clipLayer) {
+
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
-    const CGRect layerFrame = CGRectMake((translateX + left) / density,
-                                         (translateY + top)/ density,
-                                         (right - left) / density,
-                                         (bottom - top)  / density);
+    const CGRect layerFrame =
+        CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
     // 注意：transform 需要在 frame 之前设置
     clipLayer.transform = saveState->transform;
     clipLayer.frame = layerFrame;
-    
+
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     UIBezierPath *path = nil;
-    
-    if (FLOAT_EQUAL(topLeftCornerRadiusX, topRightCornerRadiusX) &&
-        FLOAT_EQUAL(topRightCornerRadiusX, bottomLeftCornerRadiusX) &&
+
+    if (FLOAT_EQUAL(topLeftCornerRadiusX, topRightCornerRadiusX) && FLOAT_EQUAL(topRightCornerRadiusX, bottomLeftCornerRadiusX) &&
         FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
         const float radius = topLeftCornerRadiusX / density;
         /*
@@ -83,32 +74,24 @@ void TMMCALayerDrawClipLayer(
          */
         path = [UIBezierPath bezierPathWithRoundedRect:layerFrame cornerRadius:radius];
     } else {
-        path = TMMCreatRoundedRectPathWithRoundRectParamsV2(layerFrame,
-                                                            topLeftCornerRadiusX / density,
-                                                            topLeftCornerRadiusY / density,
-                                                            topRightCornerRadiusX / density,
-                                                            topRightCornerRadiusY / density,
-                                                            bottomLeftCornerRadiusX / density,
-                                                            bottomLeftCornerRadiusY / density,
-                                                            bottomRightCornerRadiusX / density,
-                                                            bottomRightCornerRadiusY / density);
+        path = TMMCreatRoundedRectPathWithRoundRectParamsV2(layerFrame, topLeftCornerRadiusX / density, topLeftCornerRadiusY / density,
+                                                            topRightCornerRadiusX / density, topRightCornerRadiusY / density,
+                                                            bottomLeftCornerRadiusX / density, bottomLeftCornerRadiusY / density,
+                                                            bottomRightCornerRadiusX / density, bottomRightCornerRadiusY / density);
     }
     shapeLayer.path = [path CGPath];
 }
 
-void TMMCALayerDrawClipLayerWithRect(
-    float left, float top, float right, float bottom, float density,
-    TMMNativeDrawClipOp clipOp, const CALayerSaveState *saveState, CALayer *clipLayer) {
+void TMMCALayerDrawClipLayerWithRect(float left, float top, float right, float bottom, float density, TMMNativeDrawClipOp clipOp,
+                                     const CALayerSaveState *saveState, CALayer *clipLayer) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
-    const CGRect layerFrame = CGRectMake((translateX + left) / density,
-                                         (translateY + top)/ density,
-                                         (right - left) / density,
-                                         (bottom - top)  / density);
+    const CGRect layerFrame =
+        CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
     // 注意：transform 需要在 frame 之前设置
     clipLayer.transform = saveState->transform;
     clipLayer.frame = layerFrame;
-    
+
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     /*
      注意所有的 clipLayer 均是以 hostingLayer 为绝对坐标开始计算的，为了不影响 clipLayer 的孩子节点在 hostingLayer
@@ -119,12 +102,12 @@ void TMMCALayerDrawClipLayerWithRect(
     shapeLayer.path = [path CGPath];
 }
 
-void TMMCALayerDrawClipLayerWithPath(
-    UIBezierPath *path, TMMNativeDrawClipOp clipOp, float density, const CALayerSaveState *saveState, CALayer *clipLayer) {
+void TMMCALayerDrawClipLayerWithPath(UIBezierPath *path, TMMNativeDrawClipOp clipOp, float density, const CALayerSaveState *saveState,
+                                     CALayer *clipLayer) {
     // 目前只支持 TMMNativeDrawClipOpIntersect
     //  先设置 transform，再设置 frame
     clipLayer.transform = saveState->transform;
-    
+
     const CGRect bounds = [path bounds];
     const CGFloat originX = (saveState->translateX + bounds.origin.x) / density;
     const CGFloat originY = (saveState->translateY + bounds.origin.y) / density;
@@ -137,18 +120,14 @@ void TMMCALayerDrawClipLayerWithPath(
 }
 
 // 线条绘制
-void TMMCALayerDrawLine(
-    CGFloat pointX1, CGFloat pointY1,
-    CGFloat pointX2, CGFloat pointY2, float density,
-    TMMComposeNativePaint *paint, TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawLine(CGFloat pointX1, CGFloat pointY1, CGFloat pointX2, CGFloat pointY2, float density, TMMComposeNativePaint *paint,
+                        TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
     const CGFloat layerWidht = fabs(pointX2 - pointX1);
     const CGFloat layerHeight = fabs(pointY2 - pointY1);
-    const CGRect layerFrame = CGRectMake((originX + MIN(pointX1, pointX2)) / density,
-                                         (originY + MIN(pointY1, pointY2)) / density,
-                                         layerWidht / density,
-                                         layerHeight / density);
+    const CGRect layerFrame = CGRectMake((originX + MIN(pointX1, pointX2)) / density, (originY + MIN(pointY1, pointY2)) / density,
+                                         layerWidht / density, layerHeight / density);
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;
@@ -157,32 +136,30 @@ void TMMCALayerDrawLine(
                                                        pointY1:pointY1
                                                        pointX2:pointX2
                                                        pointY2:pointY2
-                                                     lineWidth:[paint strokeWidth] // TODO 这里不应该处理 density ?
+                                                     lineWidth:[paint strokeWidth]
                                                      lineColor:[paint colorFromColorValue]
-                                                     strokeCap:[paint strokeCap]];
+                                                     strokeCap:[paint strokeCap]
+                                                       density:density];
     } else {
         [(TMMNativeLineGradientLayer *)layerForDrawing drawWithPointX1:pointX1
-                                                       pointY1:pointY1
-                                                       pointX2:pointX2
-                                                       pointY2:pointY2
-                                                     lineWidth:[paint strokeWidth]
-                                                        shader:(TMMNativeLinearGradientShader *)shader
-                                                     strokeCap:[paint strokeCap]];
+                                                               pointY1:pointY1
+                                                               pointX2:pointX2
+                                                               pointY2:pointY2
+                                                             lineWidth:[paint strokeWidth]
+                                                                shader:(TMMNativeLinearGradientShader *)shader
+                                                             strokeCap:[paint strokeCap]];
     }
 }
 
 // 矩形绘制
-void TMMCALayerDrawRect(
-    float left, float top, float right, float bottom, float density, TMMComposeNativePaint *paint,
-    TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawRect(float left, float top, float right, float bottom, float density, TMMComposeNativePaint *paint, TMMNativeBasicShader *shader,
+                        const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
-    
+
     const float strokeWidth = paint.strokeWidth;
-    const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density,
-                                         (translateY + top - strokeWidth / 2)/ density,
-                                         (right - left + strokeWidth) / density,
-                                         (bottom - top + strokeWidth)  / density);
+    const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density, (translateY + top - strokeWidth / 2) / density,
+                                         (right - left + strokeWidth) / density, (bottom - top + strokeWidth) / density);
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;
@@ -208,18 +185,14 @@ void TMMCALayerDrawRect(
         }
     } else {
         [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
-        
+
         if (paint.style == TMMNativeDrawPaintingStyleStroke) {
 
             UIBezierPath *fullPath = [UIBezierPath bezierPathWithRect:layerForDrawing.bounds];
 
-            CGRect innerRect = CGRectMake(
-                    (left + strokeWidth / 2) / density,
-                    (top + strokeWidth / 2) / density,
-                    (right - left - strokeWidth) / density,
-                    (bottom - top - strokeWidth) / density
-            );
-            UIBezierPath * innerRectPath = [UIBezierPath bezierPathWithRect:innerRect];
+            CGRect innerRect = CGRectMake((left + strokeWidth / 2) / density, (top + strokeWidth / 2) / density,
+                                          (right - left - strokeWidth) / density, (bottom - top - strokeWidth) / density);
+            UIBezierPath *innerRectPath = [UIBezierPath bezierPathWithRect:innerRect];
 
             [fullPath appendPath:innerRectPath];
             fullPath.usesEvenOddFillRule = YES;
@@ -233,27 +206,24 @@ void TMMCALayerDrawRect(
 }
 
 // 圆角矩形
-void TMMCALayerDrawRoundRect(
-    float left, float top, float right, float bottom,
-    float radiusX, float radiusY, float density, TMMComposeNativePaint *paint,
-    TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY, float density,
+                             TMMComposeNativePaint *paint, TMMNativeBasicShader *shader, const CALayerSaveState *saveState,
+                             CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
     const float strokeWidth = paint.strokeWidth;
     const UIColor *paintColor = [paint colorFromColorValue];
-    const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density,
-                                         (translateY + top - strokeWidth / 2) / density,
-                                         (right - left + strokeWidth) / density,
-                                         (bottom - top + strokeWidth) / density);
+    const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density, (translateY + top - strokeWidth / 2) / density,
+                                         (right - left + strokeWidth) / density, (bottom - top + strokeWidth) / density);
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;
     // 对比宽高，找到允许的最大半径  圆角计算最大半径应该加上strokeWidth
-    float maxRadius = MIN(((bottom - top + strokeWidth) / 2 / density),(right - left + strokeWidth) / 2 / density);
+    float maxRadius = MIN(((bottom - top + strokeWidth) / 2 / density), (right - left + strokeWidth) / 2 / density);
     // 对比Radius和maxRadius，找到最小的Radius，避免Radius比宽高一半还大，导致样式与Skia不同的问题
     // radiusX在 Compose 侧已经收缩了边框的一半，CALayer在切圆角时是需要加上边框的，所以使用的应该是 radiusX + strokeWidth / 2
     // 注：会收缩一半的前提是 原 corner.x >= strokeWidth / 2,否则是Fill绘制
-    
+
     if (!shader) {
         const float radius = MIN(((radiusX + strokeWidth / 2) / density), maxRadius);
         if (!FLOAT_EQUAL(layerForDrawing.cornerRadius, radius)) {
@@ -283,12 +253,8 @@ void TMMCALayerDrawRoundRect(
         if (paint.style == TMMNativeDrawPaintingStyleStroke) {
             UIBezierPath *fullPath = [UIBezierPath bezierPathWithRect:layerForDrawing.bounds];
 
-            CGRect innerRect = CGRectMake(
-                    (left + strokeWidth / 2) / density,
-                    (top + strokeWidth / 2) / density,
-                    (right - left - strokeWidth) / density,
-                    (bottom - top - strokeWidth) / density
-            );
+            CGRect innerRect = CGRectMake((left + strokeWidth / 2) / density, (top + strokeWidth / 2) / density,
+                                          (right - left - strokeWidth) / density, (bottom - top - strokeWidth) / density);
             UIBezierPath *innerRoundedPath = [UIBezierPath bezierPathWithRoundedRect:innerRect cornerRadius:radius];
 
             [fullPath appendPath:innerRoundedPath];
@@ -303,17 +269,14 @@ void TMMCALayerDrawRoundRect(
 }
 
 // 椭圆绘制
-void TMMCALayerDrawOval(
-    float left, float top, float right, float bottom, float density,
-    TMMComposeNativePaint *paint,const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawOval(float left, float top, float right, float bottom, float density, TMMComposeNativePaint *paint,
+                        const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     // 之前也为空
 }
 
 // 圆形绘制
-void TMMCALayerDrawCircle(
-    float centerX, float centerY, float radius, float density,
-    TMMNativeBasicShader *shader, TMMComposeNativePaint *paint,
-    const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
+void TMMCALayerDrawCircle(float centerX, float centerY, float radius, float density, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint,
+                          const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
     // TODO review 这里的  circle 的 originWidth 应该是有问题的
@@ -322,27 +285,24 @@ void TMMCALayerDrawCircle(
 
     const CGFloat x = originX / density;
     const CGFloat y = originY / density;
-    const CGRect layerFrame = CGRectMake(x,
-                                         y,
-                                         originWidth - x,
-                                         originHeight - y);
+    const CGRect layerFrame = CGRectMake(x, y, originWidth - x, originHeight - y);
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;
     if (!shader) {
         [(TMMNativeCircleLayer *)layerForDrawing drawWithCenterX:centerX
-                                 centerY:centerY
-                                  radius:radius
-                              paintColor:[paint colorFromColorValue]
-                              paintStyle:[paint style]
-                             strokeWidth:[paint strokeWidth]];
+                                                         centerY:centerY
+                                                          radius:radius
+                                                      paintColor:[paint colorFromColorValue]
+                                                      paintStyle:[paint style]
+                                                     strokeWidth:[paint strokeWidth]];
     } else {
         [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
         // 初始化圆形遮罩
         CAShapeLayer *circleMask = CALayerGetMask(layerForDrawing);
 
         // 创建一个圆形路径
-        UIBezierPath * circlePath = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(0, 0, radius * 2 / density, radius * 2 / density)];
+        UIBezierPath *circlePath = [UIBezierPath bezierPathWithOvalInRect:CGRectMake(0, 0, radius * 2 / density, radius * 2 / density)];
 
         // 设置 mask 的路径
         circleMask.path = circlePath.CGPath;
@@ -353,17 +313,13 @@ void TMMCALayerDrawCircle(
 }
 
 // 圆弧绘制
-void TMMCALayerDrawArc(
-    float left, float top, float right, float bottom, float density,
-    float startAngle, float sweepAngle, bool useCenter,
-    TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawArc(float left, float top, float right, float bottom, float density, float startAngle, float sweepAngle, bool useCenter,
+                       TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
-    const float strokeWidth = [paint strokeWidth]  / density;
-    const CGRect layerFrame = CGRectMake((originX + left - strokeWidth / 2) / density,
-                                         (originY + top - strokeWidth / 2) / density,
-                                         (right - left + strokeWidth) / density,
-                                         (bottom - top + strokeWidth)  / density);
+    const float strokeWidth = [paint strokeWidth] / density;
+    const CGRect layerFrame = CGRectMake((originX + left - strokeWidth / 2) / density, (originY + top - strokeWidth / 2) / density,
+                                         (right - left + strokeWidth) / density, (bottom - top + strokeWidth) / density);
     [(TMMNativeArcLayer *)layerForDrawing updateArc:layerFrame.size.width
                                              height:layerFrame.size.height
                                          startAngle:startAngle
@@ -376,13 +332,13 @@ void TMMCALayerDrawArc(
     layerForDrawing.frame = layerFrame;
 }
 
-
 // 路径绘制
-void TMMCALayerDrawPath(
-    UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
-    float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
-    const CGFloat originX = saveState->translateX / density;;
-    const CGFloat originY = saveState->translateY / density;;
+void TMMCALayerDrawPath(UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
+                        float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
+    const CGFloat originX = saveState->translateX / density;
+    ;
+    const CGFloat originY = saveState->translateY / density;
+    ;
     const CGFloat width = CGRectGetWidth(hostingLayer.frame) - originX;
     const CGFloat height = CGRectGetHeight(hostingLayer.frame) - originY;
     const CGRect layerFrame = CGRectMake(originX, originY, width, height);
@@ -409,30 +365,23 @@ void TMMCALayerDrawPath(
             maskLayer.fillColor = [UIColor blackColor].CGColor;
         }
     }
-
-
 }
 
 // 图像绘制
-void TMMCALayerDrawImage(
-    intptr_t imagePointer, float topLeftOffsetX, float topLeftOffsetY,
-    float density, TMMComposeNativePaint *paint,
-    const CALayerSaveState *saveState, CALayer *layerForDrawing) {
-    
-}
+void TMMCALayerDrawImage(intptr_t imagePointer, float topLeftOffsetX, float topLeftOffsetY, float density, TMMComposeNativePaint *paint,
+                         const CALayerSaveState *saveState, CALayer *layerForDrawing) {}
 
 // 文字位图绘制
-void TMMCALayerDrawTextSkBitmap(
-    intptr_t skBitmap, int32_t cacheKey, int width, int height,
-    float density, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawTextSkBitmap(intptr_t skBitmap, int32_t cacheKey, int width, int height, float density, const CALayerSaveState *saveState,
+                                CALayer *layerForDrawing) {
     const float originX = saveState->translateX / density;
     const float originY = saveState->translateY / density;
     const float layerWidth = ceil(width / density);
     const float layerHeight = ceil(height / density);
-    
+
     UIImage *image = TMMNativeComposeUIImageFromSkBitmap(skBitmap, cacheKey);
     CGRect layerForDrawingFrame = CGRectMake(originX, originY, layerWidth, layerHeight);
-    
+
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerForDrawingFrame;
     layerForDrawing.contentsGravity = kCAGravityTop;
@@ -440,11 +389,11 @@ void TMMCALayerDrawTextSkBitmap(
     layerForDrawing.contents = (__bridge id)image.CGImage;
 }
 
-void TMMCALayerDrawTextSkBitmapWithUIImagePtr(
-    intptr_t imagePtr, int width, int height, float density, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawTextSkBitmapWithUIImagePtr(intptr_t imagePtr, int width, int height, float density, const CALayerSaveState *saveState,
+                                              CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX / density;
     const CGFloat translateY = saveState->translateY / density;
-    
+
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
@@ -462,16 +411,14 @@ void TMMCALayerDrawTextSkBitmapWithUIImagePtr(
 }
 
 // 图像矩形绘制
-void TMMCALayerDrawImageRect(
-    intptr_t imagePointer,
-    float srcOffsetX, float srcOffsetY, int srcSizeWidth, int srcSizeHeight,
-    float dstOffsetX, float dstOffsetY, int dstSizeWidth, int dstSizeHeight, float density,
-    TMMComposeNativeColorFilter *colorFilter, TMMGaussianBlurFilter *blurFilter,
-    TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawImageRect(intptr_t imagePointer, float srcOffsetX, float srcOffsetY, int srcSizeWidth, int srcSizeHeight, float dstOffsetX,
+                             float dstOffsetY, int dstSizeWidth, int dstSizeHeight, float density, TMMComposeNativeColorFilter *colorFilter,
+                             TMMGaussianBlurFilter *blurFilter, TMMComposeNativePaint *paint, const CALayerSaveState *saveState,
+                             CALayer *layerForDrawing) {
     const CGFloat originX = (saveState->translateX + dstOffsetX) / density;
     const CGFloat originY = (saveState->translateY + dstOffsetY) / density;
     const CGRect layerFrame = CGRectMake(originX, originY, dstSizeWidth / density, dstSizeHeight / density);
-    
+
     TMMImageDisplayLayer *imageDisplayLayer = (TMMImageDisplayLayer *)layerForDrawing;
     CGImageRef image = (CGImageRef)imagePointer;
     [imageDisplayLayer setImage:image
@@ -489,9 +436,8 @@ void TMMCALayerDrawImageRect(
     layerForDrawing.frame = layerFrame;
 }
 
-void TMMCALayerDrawTextAsyncTask(
-    TMMNativeOneResultBlock globalTask, int32_t cacheKey, int width, int height,
-    float density, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawTextAsyncTask(TMMNativeOneResultBlock globalTask, int32_t cacheKey, int width, int height, float density,
+                                 const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
     // 注意：transform 需要在 frame 之前设置
@@ -500,8 +446,8 @@ void TMMCALayerDrawTextAsyncTask(
     [(TMMAsyncTaskLayer *)layerForDrawing commitAsyncTask:globalTask density:density];
 }
 
-static CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat translateX, CGFloat translateY, CGFloat strokeWidth) {
-    
+static CGRect getLayerFrameFromArray(NSArray<NSNumber *> *points, CGFloat translateX, CGFloat translateY, CGFloat strokeWidth) {
+
     if (points.count < 2) {
         return CGRectMake(0, 0, 0, 0);
     }
@@ -512,13 +458,13 @@ static CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat trans
     for (NSUInteger i = 0; i < points.count && i + 1 < points.count; i += 2) {
         CGFloat x = points[i].floatValue;
         CGFloat y = points[i + 1].floatValue;
-        
+
         if (x < minX) {
             minX = x;
         } else if (x > maxX) {
             maxX = x;
         }
-        
+
         if (y < minY) {
             minY = y;
         } else if (y > maxY) {
@@ -526,28 +472,20 @@ static CGRect getLayerFrameFromArray(NSArray <NSNumber *> *points, CGFloat trans
         }
     }
 
-    return CGRectMake(
-            (translateX - strokeWidth / 2) / density,
-            (translateY - strokeWidth / 2) / density,
-            (maxX - minX + strokeWidth) / density,
-            (maxY - minY + strokeWidth) / density
-    );
+    return CGRectMake((translateX - strokeWidth / 2) / density, (translateY - strokeWidth / 2) / density, (maxX - minX + strokeWidth) / density,
+                      (maxY - minY + strokeWidth) / density);
 }
 
 // 原始layerForDrawing.transform = saveState->transform;点绘制
-void TMMCALayerDrawRawPoints(
-    NSArray<NSNumber*> *points, TMMComposeNativePaint *paint, float density,
-    const CALayerSaveState *saveState, CALayer *layerForDrawing) {
+void TMMCALayerDrawRawPoints(NSArray<NSNumber *> *points, TMMComposeNativePaint *paint, float density, const CALayerSaveState *saveState,
+                             CALayer *layerForDrawing) {
     float strokeSize = paint.strokeWidth;
     UIColor *color = [paint colorFromColorValue];
     TMMNativeDrawStrokeCap strokeCap = paint.strokeCap;
-    const CGRect layerFrame = getLayerFrameFromArray(points,
-                                                     saveState->translateX,
-                                                     saveState->translateY,
-                                                     paint.strokeWidth);
-    
-    [(TMMNativeDrawLayer *) layerForDrawing updatePoints:points strokeSize:strokeSize color:color strokeCap:strokeCap];
-    
+    const CGRect layerFrame = getLayerFrameFromArray(points, saveState->translateX, saveState->translateY, paint.strokeWidth);
+
+    [(TVComposePointLayer *)layerForDrawing updatePoints:points strokeSize:strokeSize color:color strokeCap:strokeCap];
+
     layerForDrawing.frame = layerFrame;
     layerForDrawing.drawsAsynchronously = NO;
     [layerForDrawing setNeedsDisplay];

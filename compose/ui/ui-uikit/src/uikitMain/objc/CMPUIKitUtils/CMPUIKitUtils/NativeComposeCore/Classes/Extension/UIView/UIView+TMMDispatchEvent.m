@@ -15,10 +15,9 @@
  * limitations under the License.
  */
 
-
 #import "UIView+TMMDispatchEvent.h"
 
-@implementation UIView(TMMDispatchEvent)
+@implementation UIView (TMMDispatchEvent)
 
 - (BOOL)tmm_consumeComposeEvent:(UIEvent *)event {
     NSSet *touches = [event allTouches];
@@ -26,7 +25,7 @@
     if (touch) {
         CGPoint touchPoint = [touch locationInView:self];
 
-        NSLog(@"shouldConsumeComposeEvent touchPoint %ld", (long) touch.phase);
+        NSLog(@"shouldConsumeComposeEvent touchPoint %ld", (long)touch.phase);
         if (CGRectContainsPoint(self.bounds, touchPoint)) {
             UIView *target = [self hitTest:touchPoint withEvent:event];
             if (!target) {
@@ -37,7 +36,7 @@
                 for (UIGestureRecognizer *gesture in target.gestureRecognizers) {
                     [gesture touchesBegan:touches withEvent:event];
                 }
-                
+
             } else if (touch.phase == UITouchPhaseMoved) {
                 [target touchesMoved:touches withEvent:event];
                 for (UIGestureRecognizer *gesture in target.gestureRecognizers) {
@@ -48,7 +47,7 @@
                 for (UIGestureRecognizer *gesture in target.gestureRecognizers) {
                     [gesture touchesEnded:touches withEvent:event];
                 }
-                
+
                 if ([target isKindOfClass:UIControl.class]) {
                     [((UIControl *)target) sendActionsForControlEvents:UIControlEventTouchUpInside];
                 }

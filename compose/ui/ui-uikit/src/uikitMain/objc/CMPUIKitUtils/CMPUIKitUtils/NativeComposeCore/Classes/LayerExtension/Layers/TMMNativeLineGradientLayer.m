@@ -15,14 +15,13 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeLineGradientLayer.h"
 
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
 
-@interface TMMNativeLineGradientLayer()
-@property (nonatomic, assign, readonly) CGFloat density;
+@interface TMMNativeLineGradientLayer ()
+@property(nonatomic, assign, readonly) CGFloat density;
 @end
 
 @implementation TMMNativeLineGradientLayer
@@ -66,9 +65,7 @@
     const CGFloat offsetY = strokeRadius * cosA;
     const CGFloat offsetX = strokeRadius * sinA;
 
-    self.bounds = CGRectMake(self.bounds.origin.x - offsetX,
-                             self.bounds.origin.y - offsetY,
-                             self.bounds.size.width + 2 * offsetX,
+    self.bounds = CGRectMake(self.bounds.origin.x - offsetX, self.bounds.origin.y - offsetY, self.bounds.size.width + 2 * offsetX,
                              self.bounds.size.height + 2 * offsetY);
 
     // 计算起始和结束点
@@ -96,18 +93,18 @@
 
     // 设置线条的端点样式
     switch (strokeCap) {
-        case TMMNativeDrawStrokeCapRound:
-            shapeLayer.lineCap = kCALineCapRound;
-            break;
-        case TMMNativeDrawStrokeCapButt:
-            shapeLayer.lineCap = kCALineCapButt;
-            break;
-        case TMMNativeDrawStrokeCapSquare:
-            shapeLayer.lineCap = kCALineCapSquare;
-            break;
-        default:
-            shapeLayer.lineCap = kCALineCapButt;
-            break;
+    case TMMNativeDrawStrokeCapRound:
+        shapeLayer.lineCap = kCALineCapRound;
+        break;
+    case TMMNativeDrawStrokeCapButt:
+        shapeLayer.lineCap = kCALineCapButt;
+        break;
+    case TMMNativeDrawStrokeCapSquare:
+        shapeLayer.lineCap = kCALineCapSquare;
+        break;
+    default:
+        shapeLayer.lineCap = kCALineCapButt;
+        break;
     }
 
     // 设置渐变层
@@ -115,9 +112,7 @@
     self.locations = shader.colorStops;
 
     // 设置渐变层的框架
-    CGRect boundingBox = CGRectMake(MIN(startPointX, endPointX),
-                                    MIN(startPointY, endPointY),
-                                    fabs(endPointX - startPointX) + 2 * offsetX,
+    CGRect boundingBox = CGRectMake(MIN(startPointX, endPointX), MIN(startPointY, endPointY), fabs(endPointX - startPointX) + 2 * offsetX,
                                     fabs(endPointY - startPointY) + 2 * offsetY);
     shapeLayer.frame = boundingBox;
 

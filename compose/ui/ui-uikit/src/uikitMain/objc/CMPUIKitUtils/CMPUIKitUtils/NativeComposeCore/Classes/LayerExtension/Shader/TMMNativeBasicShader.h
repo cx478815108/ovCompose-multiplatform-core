@@ -15,16 +15,19 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// 定义一个 Shader 基类，由子类实现，并在 kt 侧初始化
 @interface TMMNativeBasicShader : NSObject
 
+/// 初始化方法
 + (instancetype)shader;
 
+/// 计算所有属性的 hash 值
 - (uint64_t)propertyHash;
+
 @end
 
 NS_ASSUME_NONNULL_END

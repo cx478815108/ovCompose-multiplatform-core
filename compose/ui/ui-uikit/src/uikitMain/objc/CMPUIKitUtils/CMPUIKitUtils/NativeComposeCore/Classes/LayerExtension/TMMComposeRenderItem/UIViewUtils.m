@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "UIViewUtils.h"
 #import <objc/runtime.h>
 
@@ -43,7 +42,6 @@ static void (*originSetHiddenIMP)(__unsafe_unretained id, SEL, BOOL);
 }
 
 @end
-
 
 #pragma mark - UIView
 @interface UIView (CMP)
@@ -75,10 +73,10 @@ BOOL TMMCMPUIViewShouldConsumeEvent(_Nullable id touchEvent, UIView *wrappingVie
         // 默认为消费
         return YES;
     }
-    
+
     UIView *nativeView = subviews[0];
     if ([touchEvent isKindOfClass:[UIEvent class]] && [nativeView respondsToSelector:@selector(shouldConsumeComposeEvent:)]) {
-        return [(id <TMMCMPUIViewMixEvent>)nativeView shouldConsumeComposeEvent:touchEvent];
+        return [(id<TMMCMPUIViewMixEvent>)nativeView shouldConsumeComposeEvent:touchEvent];
     }
     // 默认为不消费
     return NO;

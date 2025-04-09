@@ -15,14 +15,13 @@
  * limitations under the License.
  */
 
-
 #import <Foundation/Foundation.h>
 
 typedef NS_OPTIONS(NSUInteger, TMMComposeAspectOptions) {
-    TMMComposeAspectPositionAfter   = 0,            /// Called after the original implementation (default)
-    TMMComposeAspectPositionInstead = 1,            /// Will replace the original implementation.
-    TMMComposeAspectPositionBefore  = 2,            /// Called before the original implementation.
-    
+    TMMComposeAspectPositionAfter = 0,   /// Called after the original implementation (default)
+    TMMComposeAspectPositionInstead = 1, /// Will replace the original implementation.
+    TMMComposeAspectPositionBefore = 2,  /// Called before the original implementation.
+
     TMMComposeAspectOptionAutomaticRemoval = 1 << 3 /// Will remove the hook after the first execution.
 };
 
@@ -50,7 +49,8 @@ typedef NS_OPTIONS(NSUInteger, TMMComposeAspectOptions) {
 @end
 
 /**
- Aspects uses Objective-C message forwarding to hook into messages. This will create some overhead. Don't add aspects to methods that are called a lot. Aspects is meant for view/controller code that is not called a 1000 times per second.
+ Aspects uses Objective-C message forwarding to hook into messages. This will create some overhead. Don't add aspects to methods that are called a
+ lot. Aspects is meant for view/controller code that is not called a 1000 times per second.
 
  Adding aspects returns an opaque token which can be used to deregister again. All calls are thread safe.
  */
@@ -78,7 +78,6 @@ typedef NS_OPTIONS(NSUInteger, TMMComposeAspectOptions) {
 
 @end
 
-
 typedef NS_ENUM(NSUInteger, TMMComposeAspectErrorCode) {
     TMMComposeAspectErrorSelectorBlacklisted,                   /// Selectors like release, retain, autorelease are blacklisted.
     TMMComposeAspectErrorDoesNotRespondToSelector,              /// Selector could not be found.
@@ -88,7 +87,7 @@ typedef NS_ENUM(NSUInteger, TMMComposeAspectErrorCode) {
     TMMComposeAspectErrorMissingBlockSignature,                 /// The block misses compile time signature info and can't be called.
     TMMComposeAspectErrorIncompatibleBlockSignature,            /// The block signature does not match the method or is too large.
 
-    TMMComposeAspectErrorRemoveObjectAlreadyDeallocated = 100   /// (for removing) The object hooked is already deallocated.
+    TMMComposeAspectErrorRemoveObjectAlreadyDeallocated = 100 /// (for removing) The object hooked is already deallocated.
 };
 
 extern NSString *const TMMComposeAspectErrorDomain;

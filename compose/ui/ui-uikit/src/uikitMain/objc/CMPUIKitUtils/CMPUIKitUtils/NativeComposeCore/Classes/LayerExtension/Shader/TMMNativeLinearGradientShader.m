@@ -15,14 +15,13 @@
  * limitations under the License.
  */
 
-
-#import <UIKit/UIKit.h>
 #import "TMMNativeLinearGradientShader.h"
 #import "TMMDrawUtils.h"
+#import <UIKit/UIKit.h>
 
-@interface TMMNativeLinearGradientShader()
-@property (nonatomic, strong, readwrite) NSMutableArray <id> *colors;
-@property (nonatomic, strong) NSMutableArray <NSNumber *> *privateColorStops;
+@interface TMMNativeLinearGradientShader ()
+@property(nonatomic, strong, readwrite) NSMutableArray<id> *colors;
+@property(nonatomic, strong) NSMutableArray<NSNumber *> *privateColorStops;
 @end
 
 @implementation TMMNativeLinearGradientShader
@@ -67,14 +66,7 @@
 
 - (uint64_t)propertyHash {
     CGFloat floats[7] = {
-        (CGFloat)_tileMode,
-        _from.x,
-        _from.y,
-        _to.x,
-        _to.y,
-        TMMComposeCoreHashNSArray(_colors),
-        TMMComposeCoreHashNSArray(_privateColorStops)
-    };
+        (CGFloat)_tileMode, _from.x, _from.y, _to.x, _to.y, TMMComposeCoreHashNSArray(_colors), TMMComposeCoreHashNSArray(_privateColorStops)};
     return TMMFNVHash(floats, sizeof(floats));
 }
 

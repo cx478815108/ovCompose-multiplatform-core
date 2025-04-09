@@ -15,12 +15,11 @@
  * limitations under the License.
  */
 
-
 #import "TMMFastTintColorImageContentLayer.h"
 #import "TMMNativeBaseLayer.h"
 
-@interface TMMFastTintColorImageContentLayer()
-@property (nonatomic, strong) TMMCANoAnimationLayer *contentsLayer;
+@interface TMMFastTintColorImageContentLayer ()
+@property(nonatomic, strong) TMMCANoAnimationLayer *contentsLayer;
 @end
 
 @implementation TMMFastTintColorImageContentLayer
@@ -58,7 +57,7 @@
         [self clearContents];
         return;
     }
-    
+
     if (!tintColor) {
         self.contents = (__bridge id _Nullable)(image);
         _contentsLayer.contents = nil;

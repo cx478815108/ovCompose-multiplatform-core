@@ -15,12 +15,26 @@
  * limitations under the License.
  */
 
-
-#import <Foundation/Foundation.h>
+#import "TMMComposeNativePaint.h"
+#import "TMMNativeBaseLayer.h"
 #import "TMMNativeEnums.h"
+#import <UIKit/UIKit.h>
 
-FOUNDATION_EXTERN OS_ALWAYS_INLINE Class TMMDrawingLayerClassFromTypeV2(TMMNativeDrawingType type);
+NS_ASSUME_NONNULL_BEGIN
 
-/// 反射一个TMMNativeDrawingType 的字符串，目前仅用于 debug
-/// - Parameter type: TMMNativeDrawingType
-FOUNDATION_EXTERN NSString *NSStringFromTMMNativeDrawingType(TMMNativeDrawingType type);
+@class TMMComposeNativePath;
+
+/// Compose Canvas  绘制 Point 的 Layer
+@interface TVComposePointLayer : TMMNativeBaseLayer
+
+/// 绘制一系列点
+/// - Parameters:
+///   - points: 点的数组
+///   - strokeSize: 描边宽度
+///   - color: 填充/描边色
+///   - strokeCap: 线段端点类型
+- (void)updatePoints:(NSArray<NSNumber *> *)points strokeSize:(float)strokeSize color:(UIColor *)color strokeCap:(TMMNativeDrawStrokeCap)strokeCap;
+
+@end
+
+NS_ASSUME_NONNULL_END

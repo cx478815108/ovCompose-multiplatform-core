@@ -19,14 +19,17 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// 无隐式动画的 BaseLayer
 @interface TMMNativeBaseLayer : CALayer
 
 @end
 
+/// 无隐式动画的 CALayer
 @interface TMMCANoAnimationLayer : CALayer
 
 @end
 
+/// 无隐式动画的 CAShapeLayer
 @interface TMMCANoAnimationShapeLayer : CAShapeLayer
 
 @end

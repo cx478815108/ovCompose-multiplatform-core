@@ -17,11 +17,11 @@
 
 #import "TMMImageDisplayLayer.h"
 #import "TMMComposeNativeColorFilter.h"
-#import "TMMGaussianBlurFilter.h"
 #import "TMMDrawUtils.h"
-#import "UIImage+TMMBlendMode.h"
-#import "TMMNativeBaseLayer.h"
+#import "TMMGaussianBlurFilter.h"
 #import "TMMImageClipLayer.h"
+#import "TMMNativeBaseLayer.h"
+#import "UIImage+TMMBlendMode.h"
 
 NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset, const CGSize &srcSize) {
     // 1. 如果起始点不是图片的左上角，则需要裁剪
@@ -33,9 +33,9 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 }
 
 #pragma mark - TMMImageDisplayLayer
-@interface TMMImageDisplayLayer()
-@property (nonatomic, strong) CALayer *maskImageLayer;
-@property (nonatomic, strong) TMMImageClipLayer *imageClipLayer;
+@interface TMMImageDisplayLayer ()
+@property(nonatomic, strong) CALayer *maskImageLayer;
+@property(nonatomic, strong) TMMImageClipLayer *imageClipLayer;
 @end
 
 @implementation TMMImageDisplayLayer
@@ -61,13 +61,7 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
         if (clipLayer.superlayer != self) {
             [self addSublayer:clipLayer];
         }
-        [clipLayer setImage:imagePointer
-                  srcOffset:srcOffset
-                    srcSize:srcSize
-                  dstOffset:dstOffset
-                    dstSize:dstSize
-                    density:density
-                  tintColor:tintColor];
+        [clipLayer setImage:imagePointer srcOffset:srcOffset srcSize:srcSize dstOffset:dstOffset dstSize:dstSize density:density tintColor:tintColor];
     }
 }
 
@@ -94,7 +88,7 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
                                  density:density];
         return;
     }
-    
+
     // 第二常见 case: 一般都是 darkMode 切换会出现
     if (colorFilter.blendMode == TMMNativeDrawBlendModeSrcIn && blurFilter == nil) {
         UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
@@ -107,31 +101,31 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
                                  density:density];
         return;
     }
-    
+
     // 最后处理其他 case 开启异步前需要用生成 UIImage 捕获一下 imagePointer，防止被回收导致 crash
     UIImage *originImage = [UIImage imageWithCGImage:imagePointer];
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
-        UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
-        UIImage *finalImage = originImage;
-        if (colorFilter && finalImage) {
-            finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
-        }
-        
-        if (blurFilter && finalImage) {
-            finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
-        }
-        if (!finalImage) {
-            finalImage = originImage;
-        }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [self renderImageWithNoBlendMode:finalImage.CGImage
-                                   srcOffset:srcOffset
-                                     srcSize:srcSize
-                                   dstOffset:dstOffset
-                                     dstSize:dstSize
-                                   tintColor:nil
-                                     density:density];
-        });
+      UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
+      UIImage *finalImage = originImage;
+      if (colorFilter && finalImage) {
+          finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
+      }
+
+      if (blurFilter && finalImage) {
+          finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
+      }
+      if (!finalImage) {
+          finalImage = originImage;
+      }
+      dispatch_async(dispatch_get_main_queue(), ^{
+        [self renderImageWithNoBlendMode:finalImage.CGImage
+                               srcOffset:srcOffset
+                                 srcSize:srcSize
+                               dstOffset:dstOffset
+                                 dstSize:dstSize
+                               tintColor:nil
+                                 density:density];
+      });
     });
 }
 

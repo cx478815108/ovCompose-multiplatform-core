@@ -16,22 +16,84 @@ NS_ASSUME_NONNULL_BEGIN
 /// 直接对接 Native 侧的贝塞尔曲线
 @interface TMMComposeNativePath : NSObject
 
+/// path 填充类型
 @property (nonatomic, assign) TMMNativeDrawPathFillType pathFillType;
+
+/// path 是否为凸的
 @property (nonatomic, assign, readonly) BOOL isConvex;
+
+/// path 是否为空
 @property (nonatomic, assign, readonly) BOOL isEmpty;
 
+/// path 的起始点
+/// - Parameters:
+///   - x: x 坐标
+///   - y: y 坐标
 - (void)moveTo:(float)x y:(float)y;
+
+/// 相对移动到指定点
+/// - Parameters:
+///   - dx: x 变化量
+///   - dy: y 变化量
 - (void)relativeMoveTo:(float)dx dy:(float)dy;
 
+/// 添加一条线段
+/// - Parameters:
+///   - x: x 坐标
+///   - y: y 坐标
 - (void)lineTo:(float)x y:(float)y;
+
+/// 从当前点出发相对绘制直线
+/// - Parameters:
+///   - dx: x 变化量
+///   - dy: y 变化量
 - (void)relativeLineTo:(float)dx dy:(float)dy;
 
+/// 添加一条二次贝塞尔曲线
+/// - Parameters:
+///   - x1: x1 坐标
+///   - y1: y1 坐标
+///   - x2: x2 坐标
+///   - y2: y2 坐标
 - (void)quadraticBezierTo:(float)x1 y1:(float)y1 x2:(float)x2 y2:(float)y2;
+
+/// 相对添加一条二次贝塞尔曲线
+/// - Parameters:
+///   - dx1: x1 变化量
+///   - dy1: y1 变化量
+///   - dx2: x2 变化量
+///   - dy2: y2 变化量
 - (void)relativeQuadraticBezierTo:(float)dx1 dy1:(float)dy1 dx2:(float)dx2 dy2:(float)dy2;
 
+/// 添加一条三次贝塞尔曲线
+/// - Parameters:
+///   - x1: x1 坐标
+///   - y1: y1 坐标
+///   - x2: x2 坐标
+///   - y2: y2 坐标
+///   - x3: x3 坐标
+///   - y3: y3 坐标
 - (void)cubicTo:(float)x1 y1:(float)y1 x2:(float)x2 y2:(float)y2 x3:(float)x3 y3:(float)y3;;
+
+/// 相对当前点位添加一条三次贝塞尔曲线
+/// - Parameters:
+///   - dx1: x1 变化量
+///   - dy1: y1 变化量
+///   - dx2: x2 变化量
+///   - dy2: y2 变化量
+///   - dx3: x3 变化量
+///   - dy3: y3 变化量
 - (void)relativeCubicTo:(float)dx1 dy1:(float)dy1 dx2:(float)dx2 dy2:(float)dy2 dx3:(float)dx3 dy3:(float)dy3;
 
+/// 添加一个圆弧
+/// - Parameters:
+///   - left: 左上角 x 坐标
+///   - top: 左上角 y 坐标
+///   - right: 右上角 x 坐标
+///   - bottom: 右下角 y 坐标
+///   - startAngleDegrees: 弧线起始角度的参数
+///   - sweepAngleDegrees: 弧线扫描的弧度角度
+///   - forceMoveTo: YES=断开前一路径，NO=尝试连接
 - (void)arcTo:(float)left
           top:(float)top
         right:(float)right
@@ -40,10 +102,30 @@ startAngleDegrees:(float)startAngleDegrees
 sweepAngleDegrees:(float)sweepAngleDegrees
      forceMoveTo:(BOOL)forceMoveTo;
 
+/// 添加一个矩形
+/// - Parameters:
+///   - left:左上角 x 坐标
+///   - top: 左上角 y 坐标
+///   - right: 右上角 x 坐标
+///   - bottom: 右下角 y 坐标
 - (void)addRect:(float)left top:(float)top right:(float)right bottom:(float)bottom;
 
+/// 添加一个椭圆
+/// - Parameters:
+///   - left: 左上角 x 坐标
+///   - top: 左上角 y 坐标
+///   - right: 右上角 x 坐标
+///   - bottom: 右下角 y 坐标
 - (void)addOval:(float)left top:(float)top right:(float)right bottom:(float)bottom;
 
+/// 添加一个弧度的椭圆弧线
+/// - Parameters:
+///   - left: 左上角 x 坐标
+///   - top: 左上角 y 坐标
+///   - right: 右上角 x 坐标
+///   - bottom: 右下角 y 坐标
+///   - startAngleRadians: 弧线起始角度
+///   - sweepAngleRadians: 弧线扫描的弧度
 - (void)addArcRad:(float)left
               top:(float)top
             right:(float)right
@@ -51,13 +133,14 @@ sweepAngleDegrees:(float)sweepAngleDegrees
 startAngleRadians:(float)startAngleRadians
 sweepAngleRadians:(float)sweepAngleRadians;
 
-/// Adds a new subpath with one arc segment that consists of the arc
-/// that follows the edge of the oval bounded by the given
-/// rectangle, from startAngle radians around the oval up to
-/// startAngle + sweepAngle radians around the oval, with zero
-/// radians being the point on the right hand side of the oval that
-/// crosses the horizontal line that intersects the center of the
-/// rectangle and with positive angles going clockwise around the oval.
+/// 添加一个圆弧
+/// - Parameters:
+///   - left: 左上角 x 坐标
+///   - top: 左上角 y 坐标
+///   - right: 右上角 x 坐标
+///   - bottom: 右下角 y 坐标
+///   - startAngleDegrees: 弧线起始角度
+///   - sweepAngleDegrees: 弧线扫描的弧度角度
 - (void)addArc:(float)left
            top:(float)top
          right:(float)right
@@ -65,10 +148,16 @@ sweepAngleRadians:(float)sweepAngleRadians;
 startAngleDegrees:(float)startAngleDegrees
 sweepAngleDegrees:(float)sweepAngleDegrees;
 
-/// Add a round rectangle shape to the path from the given [RoundRect]
+/// 添加一个圆角矩形
+/// - Parameter roundRect: TMMNativeRoundRect
 - (void)addRoundRect:(TMMNativeRoundRect *)roundRect;
 
-/// Adds a new subpath that consists of the given `path` offset by the given `offset`.
+
+///
+/// - Parameters:
+///   - path: <#path description#>
+///   - offsetX: <#offsetX description#>
+///   - offsetY: <#offsetY description#>
 - (void)addPath:(TMMComposeNativePath *)path offsetX:(float)offsetX offsetY:(float)offsetY;
 
 /// Closes the last subpath, as if a straight line had been drawn

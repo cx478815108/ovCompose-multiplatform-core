@@ -1,6 +1,7 @@
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
- * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ * Tencent is pleased to support the open source community by making tvCompose
+ * available. Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights
+ * reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,36 +16,37 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeRoundRect.h"
 #import "TMMDrawUtils.h"
 
 @implementation TMMNativeRoundRect
 
 - (NSUInteger)dataHash {
-    const float floats[12] = {
-        _left,
-        _top,
-        _right,
-        _bottom,
-        _topLeftCornerRadiusX,
-        _topLeftCornerRadiusY,
-        _topRightCornerRadiusX,
-        _topRightCornerRadiusY,
-        _bottomRightCornerRadiusX,
-        _bottomRightCornerRadiusY,
-        _bottomLeftCornerRadiusX,
-        _bottomLeftCornerRadiusY,
-    };
-    return TMMFNVHash(floats, sizeof(floats));
+  const float floats[12] = {
+      _left,
+      _top,
+      _right,
+      _bottom,
+      _topLeftCornerRadiusX,
+      _topLeftCornerRadiusY,
+      _topRightCornerRadiusX,
+      _topRightCornerRadiusY,
+      _bottomRightCornerRadiusX,
+      _bottomRightCornerRadiusY,
+      _bottomLeftCornerRadiusX,
+      _bottomLeftCornerRadiusY,
+  };
+  return TMMFNVHash(floats, sizeof(floats));
 }
 
 - (BOOL)containsWithPointX:(float)pointX pointY:(float)pointY {
-    return NO;
+  return NO;
 }
 
 - (NSString *)description {
-    return [NSString stringWithFormat:@"<RoundRect:%p left:%f right:%f top:%f bottom:%f ...>", self, self.left, self.right, self.top, self.bottom];
+  return [NSString
+      stringWithFormat:@"<RoundRect:%p left:%f right:%f top:%f bottom:%f ...>",
+                       self, self.left, self.right, self.top, self.bottom];
 }
 
 @end

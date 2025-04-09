@@ -24,18 +24,43 @@ NS_ASSUME_NONNULL_BEGIN
 /// 该类将会在 Kotlin 侧进行初始化，并携带 Kotlin 侧的 Paint 信息，最终传递给 Native 侧使用
 @interface TMMComposeNativePaint : NSObject
 
+/// kt 侧 设置的 alpha，透明度
 @property (nonatomic, assign) float alpha;
+
+/// kt 侧 设置的 color
 @property (nonatomic, assign) uint64_t colorValue;
+
+/// kt 侧 设置的 blendMode
 @property (nonatomic, assign) TMMNativeDrawBlendMode blendMode;
+
+/// kt 侧 设置的 paintingStyle
 @property (nonatomic, assign) TMMNativeDrawPaintingStyle style;
+
+/// kt 侧 设置的 strokeWidth strokeWidth
 @property (nonatomic, assign) float strokeWidth;
+
+/// kt 侧 设置的 strokeCap
 @property (nonatomic, assign) TMMNativeDrawStrokeCap strokeCap;
+
+/// kt 侧 设置的 strokeJoin
 @property (nonatomic, assign) TMMNativeDrawStrokeJoin strokeJoin;
+
+/// kt 侧 设置的 strokeMiterLimit
 @property (nonatomic, assign) float strokeMiterLimit;
+
+/// kt 侧设置的 filterQuality
 @property (nonatomic, assign) TMMNativeDrawFilterQuality filterQuality;
+
+/// kt 侧设置的，是否开启抗锯齿
 @property (nonatomic, assign) BOOL isAntiAlias;
+
+/// kt 侧 设置的 shader，通常是 TMMNativeBasicShader 子类
 @property (nonatomic, strong, nullable) id shader;
+
+/// kt 侧 设置的 pathEffect
 @property (nonatomic, strong, nullable) id pathEffect;
+
+/// kt 侧设置的 颜色 filter，通常是 TMMGaussianBlurFilter
 @property (nonatomic, strong, nullable) id colorFilter;
 
 /// 从 colorValue 中获取一个 UIColor

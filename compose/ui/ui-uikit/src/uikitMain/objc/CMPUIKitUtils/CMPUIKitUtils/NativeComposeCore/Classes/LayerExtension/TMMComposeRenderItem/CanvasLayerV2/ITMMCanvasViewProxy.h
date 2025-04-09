@@ -15,9 +15,8 @@
  * limitations under the License.
  */
 
-
-#import <UIKit/UIKit.h>
 #import "TMMNativeComposeAdaptivedCanvas.h"
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -44,10 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - originY: originY
 ///   - boundsWidth: boundsWidth
 ///   - boundsHeight: boundsHeight
-- (void)setBounds:(float)originX
-          originY:(float)originY
-      boundsWidth:(float)boundsWidth
-     boundsHeight:(float)boundsHeight;
+- (void)setBounds:(float)originX originY:(float)originY boundsWidth:(float)boundsWidth boundsHeight:(float)boundsHeight;
 
 /// 设置 center
 /// - Parameters:
@@ -78,10 +74,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// 将传入的 proxy 的 layer 放入自身的 view 的 layer 中展示
 /// - Parameter subproxy: TMMCanvasViewProxy
-- (void)drawLayerWithSubproxy:(nullable id <ITMMCanvasViewProxy>)subproxy;
+- (void)drawLayerWithSubproxy:(nullable id<ITMMCanvasViewProxy>)subproxy;
 
 /// 设置父节点
-- (void)setParent:(nullable id <ITMMCanvasViewProxy>)parentProxy;
+- (void)setParent:(nullable id<ITMMCanvasViewProxy>)parentProxy;
 
 /// 将自身添加到 rootView 上
 /// - Parameter rootView: UIView
@@ -96,7 +92,6 @@ NS_ASSUME_NONNULL_BEGIN
                 translationX:(float)translationX
                 translationY:(float)translationY
                 transformM34:(double)transformM34;
-
 
 /// 设置阴影信息
 - (void)setShadow:(float)shadowOpacity

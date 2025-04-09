@@ -24,8 +24,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// 图片渐变
 @interface TMMNativeImageShader : TMMNativeBasicShader
 
+/// 原始图片
 @property (nonatomic, strong) UIImage *image;
+
+/// x 方向的 tileMode
 @property (nonatomic, assign) TMMNativeTileMode tileModeX;
+
+/// y 方向的 tileMode
 @property (nonatomic, assign) TMMNativeTileMode tileModeY;
 
 @end

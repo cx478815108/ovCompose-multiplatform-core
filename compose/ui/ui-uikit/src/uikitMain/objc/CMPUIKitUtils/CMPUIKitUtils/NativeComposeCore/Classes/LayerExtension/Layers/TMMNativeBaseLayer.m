@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeBaseLayer.h"
 
 @implementation TMMNativeBaseLayer
@@ -27,15 +26,10 @@
 #pragma mark - debug
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-            @"title": @"Layer",
-            @"properties": @[
-                    @{
-                            @"title": @"Layer 信息",
-                            @"valueType": @"string",
-                            @"section": @"Layer 详细信息",
-                            @"value": [NSString stringWithFormat:@"%@", self]
-                    }
-            ]
+        @"title" : @"Layer",
+        @"properties" : @[
+            @{@"title" : @"Layer 信息", @"valueType" : @"string", @"section" : @"Layer 详细信息", @"value" : [NSString stringWithFormat:@"%@", self]}
+        ]
     };
 }
 

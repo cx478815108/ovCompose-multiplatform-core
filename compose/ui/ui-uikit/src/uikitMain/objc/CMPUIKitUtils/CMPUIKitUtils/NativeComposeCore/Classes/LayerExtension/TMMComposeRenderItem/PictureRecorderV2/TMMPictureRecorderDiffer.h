@@ -15,9 +15,8 @@
  * limitations under the License.
  */
 
-
-#import <Foundation/Foundation.h>
 #import "TMMPictureRecorderDrawingItem.h"
+#import <Foundation/Foundation.h>
 
 #ifdef __cplusplus
 
@@ -28,11 +27,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 namespace TMM {
 
+/// 用于记录图片绘制命令的 diff Range
 struct RangeIndexs {
     NSInteger from;
     NSInteger to;
 };
 
+/// 用于记录图片绘制命令的 diff 结果
 struct DiffResult {
     std::vector<NSInteger> deletsItems;
     std::vector<NSInteger> updatedItems;
@@ -40,9 +41,13 @@ struct DiffResult {
     std::vector<RangeIndexs> movedItems;
 };
 
+/// 对新旧数组进行 diff
+/// - Parameters:
+///   - oldArray: 老数组
+///   - newArray: 新数组
 DiffResult diffDrawCommands(const std::vector<DrawingItem> &oldArray, const std::vector<DrawingItem> &newArray);
 
-};
+}; // namespace TMM
 
 NS_ASSUME_NONNULL_END
 

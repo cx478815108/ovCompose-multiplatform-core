@@ -39,26 +39,21 @@ NS_ASSUME_NONNULL_BEGIN
 - (void)concat:(nullable TMMNativeComposeMatrix *)matrix;
 
 - (void)clipRoundRect:(float)left
-                  top:(float)top
-                right:(float)right
-               bottom:(float)bottom
- topLeftCornerRadiusX:(float)topLeftCornerRadiusX
- topLeftCornerRadiusY:(float)topLeftCornerRadiusY
-topRightCornerRadiusX:(float)topRightCornerRadiusX
-topRightCornerRadiusY:(float)topRightCornerRadiusY
-bottomLeftCornerRadiusX:(float)bottomLeftCornerRadiusX
-bottomLeftCornerRadiusY:(float)bottomLeftCornerRadiusY 
-bottomRightCornerRadiusX:(float)bottomRightCornerRadiusX
-bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY;
+                         top:(float)top
+                       right:(float)right
+                      bottom:(float)bottom
+        topLeftCornerRadiusX:(float)topLeftCornerRadiusX
+        topLeftCornerRadiusY:(float)topLeftCornerRadiusY
+       topRightCornerRadiusX:(float)topRightCornerRadiusX
+       topRightCornerRadiusY:(float)topRightCornerRadiusY
+     bottomLeftCornerRadiusX:(float)bottomLeftCornerRadiusX
+     bottomLeftCornerRadiusY:(float)bottomLeftCornerRadiusY
+    bottomRightCornerRadiusX:(float)bottomRightCornerRadiusX
+    bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY;
 
-- (void)clipRect:(float)left
-             top:(float)top
-           right:(float)right
-          bottom:(float)bottom
-          clipOp:(TMMNativeDrawClipOp)clipOp;
+- (void)clipRect:(float)left top:(float)top right:(float)right bottom:(float)bottom clipOp:(TMMNativeDrawClipOp)clipOp;
 
-- (void)clipPath:(TMMComposeNativePath *)path
-          clipOp:(TMMNativeDrawClipOp)clipOp;
+- (void)clipPath:(TMMComposeNativePath *)path clipOp:(TMMNativeDrawClipOp)clipOp;
 
 - (void)blur:(float)radiusX radiusY:(float)radiusY;
 

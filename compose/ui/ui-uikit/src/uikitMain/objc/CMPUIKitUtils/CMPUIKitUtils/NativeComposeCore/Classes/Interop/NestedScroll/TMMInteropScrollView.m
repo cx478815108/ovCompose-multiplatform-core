@@ -15,11 +15,11 @@
  * limitations under the License.
  */
 
-#import "TMMComposeAspects.h"
 #import "TMMInteropScrollView.h"
+#import "TMMComposeAspects.h"
 
-@interface TMMInteropScrollView()
-@property (nonatomic, weak) UIView *composeInteropContainer;
+@interface TMMInteropScrollView ()
+@property(nonatomic, weak) UIView *composeInteropContainer;
 @end
 
 @implementation TMMInteropScrollView
@@ -45,53 +45,58 @@
 }
 
 #pragma mark - super overwrite
-- (void)setContentOffset:(CGPoint)contentOffset {}
+- (void)setContentOffset:(CGPoint)contentOffset {
+}
 
 #pragma mark - private
 - (void)processPanGestureRecognizer {
     NSError *error = nil;
     __weak TMMInteropScrollView *weakSelf = self;
     UIPanGestureRecognizer *panGesture = self.panGestureRecognizer;
-    [panGesture tmm_compose_aspect_hookSelector:@selector(touchesBegan:withEvent:)
-                                    withOptions:(TMMComposeAspectPositionAfter)
-                                     usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
-        __strong TMMInteropScrollView *strongSelf = weakSelf;
-        UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-        if (strongSelf.superview && composeInteropContainer) {
-            [composeInteropContainer touchesBegan:touches withEvent:event];
-        }
-    } error:&error];
-    
-    [panGesture tmm_compose_aspect_hookSelector:@selector(touchesMoved:withEvent:)
-                                    withOptions:(TMMComposeAspectPositionAfter)
-                                     usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
-        __strong TMMInteropScrollView *strongSelf = weakSelf;
-        UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-        if (strongSelf.superview && composeInteropContainer) {
-            [composeInteropContainer touchesMoved:touches withEvent:event];
-        }
-    } error:&error];
-    
-    [panGesture tmm_compose_aspect_hookSelector:@selector(touchesCancelled:withEvent:)
-                                    withOptions:(TMMComposeAspectPositionAfter)
-                                     usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
-        __strong TMMInteropScrollView *strongSelf = weakSelf;
-        UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-        if (strongSelf.superview && composeInteropContainer) {
-            UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-            [composeInteropContainer touchesCancelled:touches withEvent:event];
-        }
-    } error:&error];
-    
-    [panGesture tmm_compose_aspect_hookSelector:@selector(touchesEnded:withEvent:)
-                                    withOptions:(TMMComposeAspectPositionAfter)
-                                     usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
-        __strong TMMInteropScrollView *strongSelf = weakSelf;
-        UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-        if (strongSelf.superview && composeInteropContainer) {
-            [composeInteropContainer touchesEnded:touches withEvent:event];
-        }
-    } error:&error];
+    [panGesture
+        tmm_compose_aspect_hookSelector:@selector(touchesBegan:withEvent:)
+                            withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
+                              __strong TMMInteropScrollView *strongSelf = weakSelf;
+                              UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                              if (strongSelf.superview && composeInteropContainer) {
+                                  [composeInteropContainer touchesBegan:touches withEvent:event];
+                              }
+                            }
+                                  error:&error];
+
+    [panGesture
+        tmm_compose_aspect_hookSelector:@selector(touchesMoved:withEvent:)
+                            withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
+                              __strong TMMInteropScrollView *strongSelf = weakSelf;
+                              UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                              if (strongSelf.superview && composeInteropContainer) {
+                                  [composeInteropContainer touchesMoved:touches withEvent:event];
+                              }
+                            }
+                                  error:&error];
+
+    [panGesture
+        tmm_compose_aspect_hookSelector:@selector(touchesCancelled:withEvent:)
+                            withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
+                              __strong TMMInteropScrollView *strongSelf = weakSelf;
+                              UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                              if (strongSelf.superview && composeInteropContainer) {
+                                  UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                                  [composeInteropContainer touchesCancelled:touches withEvent:event];
+                              }
+                            }
+                                  error:&error];
+
+    [panGesture
+        tmm_compose_aspect_hookSelector:@selector(touchesEnded:withEvent:)
+                            withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
+                              __strong TMMInteropScrollView *strongSelf = weakSelf;
+                              UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                              if (strongSelf.superview && composeInteropContainer) {
+                                  [composeInteropContainer touchesEnded:touches withEvent:event];
+                              }
+                            }
+                                  error:&error];
 }
 
 #pragma mark - public

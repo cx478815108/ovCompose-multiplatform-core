@@ -15,11 +15,11 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// CanvasView 的 View 的 Layer
 @interface TMMUIKitCanvasLayer : CALayer
 
 /// 准备被复用上屏了，应该在此处初始化一相关属性

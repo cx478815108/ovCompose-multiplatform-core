@@ -15,12 +15,12 @@
  * limitations under the License.
  */
 
-
-#import <QuartzCore/QuartzCore.h>
 #import "TMMNativeLinearGradientShader.h"
+#import <QuartzCore/QuartzCore.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Compose Canvas 绘制直接渐变色的 Layer
 @interface TMMNativeLineGradientLayer : CAGradientLayer
 
 /// 绘制渐变色 Line

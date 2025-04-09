@@ -15,10 +15,9 @@
  * limitations under the License.
  */
 
-
-#import <UIKit/UIKit.h>
-#import "TMMComposeTextSpanAttributes.h"
 #import "TMMComposeTextAttributes.h"
+#import "TMMComposeTextSpanAttributes.h"
+#import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
 
@@ -27,19 +26,13 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol ITMMComposeText <NSObject>
 
-- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes
-                   maxWidth:(float)maxWidth
-                  maxHeight:(float)maxHeight;
+- (CGPoint)measureAndLayout:(TMMComposeTextAttributes *)attributes maxWidth:(float)maxWidth maxHeight:(float)maxHeight;
 
 /// 根据重新计算后的约束更新Text的布局
-- (void)relayoutWithMaxWidth:(float)maxWidth
-                   maxHeight:(float)maxHeight
-                     maxLine:(int)maxLines
-               lineBreakMode:(NSLineBreakMode)lineBreakMode;
+- (void)relayoutWithMaxWidth:(float)maxWidth maxHeight:(float)maxHeight maxLine:(int)maxLines lineBreakMode:(NSLineBreakMode)lineBreakMode;
 
 /// 将文本绘制到TMMComposeText上
-- (void)paint:(TMMComposeAdaptivedCanvasView *)view
-        color:(uint64_t)color;
+- (void)paint:(TMMComposeAdaptivedCanvasView *)view color:(uint64_t)color;
 
 - (void)paintWithColor:(uint64_t)color;
 
@@ -53,8 +46,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSInteger)lineCount;
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x
-                                 Y:(float)y;
+- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y;
 
 /// 判断第lineIndex行是否被截断
 - (BOOL)isLineEllipsized:(int)lineIndex;
@@ -87,18 +79,15 @@ NS_ASSUME_NONNULL_BEGIN
 - (NSUInteger)getLineStart:(int)lineIndex;
 
 /// 返回lineIndex所在行的最后一个光标所在的Index
-- (NSUInteger)getLineEnd:(int)lineIndex
-              visibleEnd:(BOOL)visibleEnd;
+- (NSUInteger)getLineEnd:(int)lineIndex visibleEnd:(BOOL)visibleEnd;
 
 /// 根据字符所在的offset偏移找到该字符单词的范围
 - (NSRange)getWordBoundary:(int)offset;
 
 ///  根据字符所在的start和end，返回所占行的Rect数组
-- (NSArray<NSValue*>*)getRectsForRange:(int)start
-                                   end:(int)end;
+- (NSArray<NSValue *> *)getRectsForRange:(int)start end:(int)end;
 
 @end
-
 
 @interface TMMComposeTextLayer : CALayer <ITMMComposeText>
 

@@ -15,24 +15,20 @@
  * limitations under the License.
  */
 
-
 #import "TMMComposeMemoryCache.h"
-#import <UIKit/UIKit.h>
 #import <CoreFoundation/CoreFoundation.h>
 #import <QuartzCore/QuartzCore.h>
+#import <UIKit/UIKit.h>
 #import <pthread.h>
 
-
-static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
-    return dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0);
-}
+static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { return dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0); }
 
 /**
  A node in linked map.
  Typically, you should not use this class directly.
  */
 @interface _TMMComposeLinkedMapNode : NSObject {
-    @package
+  @package
     __unsafe_unretained _TMMComposeLinkedMapNode *_prev; // retained by dic
     __unsafe_unretained _TMMComposeLinkedMapNode *_next; // retained by dic
     id _key;
@@ -45,15 +41,14 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 @implementation _TMMComposeLinkedMapNode
 @end
 
-
 /**
  A linked map used by TMMComposeMemoryCache.
  It's not thread-safe and does not validate the parameters.
- 
+
  Typically, you should not use this class directly.
  */
 @interface _TMMComposeLinkedMap : NSObject {
-    @package
+  @package
     CFMutableDictionaryRef _dic; // do not set object directly
     NSUInteger _totalCost;
     NSUInteger _totalCount;
@@ -111,8 +106,9 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (void)bringNodeToHead:(_TMMComposeLinkedMapNode *)node {
-    if (_head == node) return;
-    
+    if (_head == node)
+        return;
+
     if (_tail == node) {
         _tail = node->_prev;
         _tail->_next = nil;
@@ -130,14 +126,19 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
     CFDictionaryRemoveValue(_dic, (__bridge const void *)(node->_key));
     _totalCost -= node->_cost;
     _totalCount--;
-    if (node->_next) node->_next->_prev = node->_prev;
-    if (node->_prev) node->_prev->_next = node->_next;
-    if (_head == node) _head = node->_next;
-    if (_tail == node) _tail = node->_prev;
+    if (node->_next)
+        node->_next->_prev = node->_prev;
+    if (node->_prev)
+        node->_prev->_next = node->_next;
+    if (_head == node)
+        _head = node->_next;
+    if (_tail == node)
+        _tail = node->_prev;
 }
 
 - (_TMMComposeLinkedMapNode *)removeTailNode {
-    if (!_tail) return nil;
+    if (!_tail)
+        return nil;
     _TMMComposeLinkedMapNode *tail = _tail;
     CFDictionaryRemoveValue(_dic, (__bridge const void *)(_tail->_key));
     _totalCost -= _tail->_cost;
@@ -159,15 +160,15 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
     if (CFDictionaryGetCount(_dic) > 0) {
         CFMutableDictionaryRef holder = _dic;
         _dic = CFDictionaryCreateMutable(CFAllocatorGetDefault(), 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
-        
+
         if (_releaseAsynchronously) {
             dispatch_queue_t queue = _releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-                CFRelease(holder); // hold and release in specified queue
+              CFRelease(holder); // hold and release in specified queue
             });
         } else if (_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                CFRelease(holder); // hold and release in specified queue
+              CFRelease(holder); // hold and release in specified queue
             });
         } else {
             CFRelease(holder);
@@ -176,8 +177,6 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 @end
-
-
 
 @implementation TMMComposeMemoryCache {
     pthread_mutex_t _lock;
@@ -189,29 +188,31 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
     static TMMComposeMemoryCache *memeoryCache;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        memeoryCache = [[TMMComposeMemoryCache alloc] init];
-        memeoryCache.name = @"__TMMComposeMemoryCache";
-        memeoryCache.countLimit = 30;
-        memeoryCache.costLimit = 6 * 1024 * 1025;
+      memeoryCache = [[TMMComposeMemoryCache alloc] init];
+      memeoryCache.name = @"__TMMComposeMemoryCache";
+      memeoryCache.countLimit = 30;
+      memeoryCache.costLimit = 6 * 1024 * 1025;
     });
     return memeoryCache;
 }
 
 - (void)_trimRecursively {
     __weak typeof(self) _self = self;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(_autoTrimInterval * NSEC_PER_SEC)), dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
-        __strong typeof(_self) self = _self;
-        if (!self) return;
-        [self _trimInBackground];
-        [self _trimRecursively];
-    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(_autoTrimInterval * NSEC_PER_SEC)),
+                   dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
+                     __strong typeof(_self) self = _self;
+                     if (!self)
+                         return;
+                     [self _trimInBackground];
+                     [self _trimRecursively];
+                   });
 }
 
 - (void)_trimInBackground {
     dispatch_async(_queue, ^{
-        [self _trimToCost:self->_costLimit];
-        [self _trimToCount:self->_countLimit];
-        [self _trimToAge:self->_ageLimit];
+      [self _trimToCost:self->_costLimit];
+      [self _trimToCount:self->_countLimit];
+      [self _trimToAge:self->_ageLimit];
     });
 }
 
@@ -225,26 +226,28 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
         finish = YES;
     }
     pthread_mutex_unlock(&_lock);
-    if (finish) return;
-    
+    if (finish)
+        return;
+
     NSMutableArray *holder = [NSMutableArray new];
     while (!finish) {
         if (pthread_mutex_trylock(&_lock) == 0) {
             if (_lru->_totalCost > costLimit) {
                 _TMMComposeLinkedMapNode *node = [_lru removeTailNode];
-                if (node) [holder addObject:node];
+                if (node)
+                    [holder addObject:node];
             } else {
                 finish = YES;
             }
             pthread_mutex_unlock(&_lock);
         } else {
-            usleep(10 * 1000); //10 ms
+            usleep(10 * 1000); // 10 ms
         }
     }
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-            [holder count]; // release in queue
+          [holder count]; // release in queue
         });
     }
 }
@@ -259,26 +262,28 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
         finish = YES;
     }
     pthread_mutex_unlock(&_lock);
-    if (finish) return;
-    
+    if (finish)
+        return;
+
     NSMutableArray *holder = [NSMutableArray new];
     while (!finish) {
         if (pthread_mutex_trylock(&_lock) == 0) {
             if (_lru->_totalCount > countLimit) {
                 _TMMComposeLinkedMapNode *node = [_lru removeTailNode];
-                if (node) [holder addObject:node];
+                if (node)
+                    [holder addObject:node];
             } else {
                 finish = YES;
             }
             pthread_mutex_unlock(&_lock);
         } else {
-            usleep(10 * 1000); //10 ms
+            usleep(10 * 1000); // 10 ms
         }
     }
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-            [holder count]; // release in queue
+          [holder count]; // release in queue
         });
     }
 }
@@ -294,26 +299,28 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
         finish = YES;
     }
     pthread_mutex_unlock(&_lock);
-    if (finish) return;
-    
+    if (finish)
+        return;
+
     NSMutableArray *holder = [NSMutableArray new];
     while (!finish) {
         if (pthread_mutex_trylock(&_lock) == 0) {
             if (_lru->_tail && (now - _lru->_tail->_time) > ageLimit) {
                 _TMMComposeLinkedMapNode *node = [_lru removeTailNode];
-                if (node) [holder addObject:node];
+                if (node)
+                    [holder addObject:node];
             } else {
                 finish = YES;
             }
             pthread_mutex_unlock(&_lock);
         } else {
-            usleep(10 * 1000); //10 ms
+            usleep(10 * 1000); // 10 ms
         }
     }
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-            [holder count]; // release in queue
+          [holder count]; // release in queue
         });
     }
 }
@@ -343,17 +350,24 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
     pthread_mutex_init(&_lock, NULL);
     _lru = [_TMMComposeLinkedMap new];
     _queue = dispatch_queue_create("com.ibireme.cache.memory", DISPATCH_QUEUE_SERIAL);
-    
+
     _countLimit = NSUIntegerMax;
     _costLimit = NSUIntegerMax;
     _ageLimit = DBL_MAX;
     _autoTrimInterval = 5.0;
     _shouldRemoveAllObjectsOnMemoryWarning = YES;
     _shouldRemoveAllObjectsWhenEnteringBackground = YES;
-    
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(_appDidReceiveMemoryWarningNotification) name:UIApplicationDidReceiveMemoryWarningNotification object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(_appDidEnterBackgroundNotification) name:UIApplicationDidEnterBackgroundNotification object:nil];
-    
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(_appDidReceiveMemoryWarningNotification)
+                                                 name:UIApplicationDidReceiveMemoryWarningNotification
+                                               object:nil];
+
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(_appDidEnterBackgroundNotification)
+                                                 name:UIApplicationDidEnterBackgroundNotification
+                                               object:nil];
+
     [self _trimRecursively];
     return self;
 }
@@ -406,7 +420,8 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (BOOL)containsObjectForKey:(id)key {
-    if (!key) return NO;
+    if (!key)
+        return NO;
     pthread_mutex_lock(&_lock);
     BOOL contains = CFDictionaryContainsKey(_lru->_dic, (__bridge const void *)(key));
     pthread_mutex_unlock(&_lock);
@@ -414,7 +429,8 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (id)objectForKey:(id)key {
-    if (!key) return nil;
+    if (!key)
+        return nil;
     pthread_mutex_lock(&_lock);
     _TMMComposeLinkedMapNode *node = CFDictionaryGetValue(_lru->_dic, (__bridge const void *)(key));
     if (node) {
@@ -430,7 +446,8 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (void)setObject:(id)object forKey:(id)key withCost:(NSUInteger)cost {
-    if (!key) return;
+    if (!key)
+        return;
     if (!object) {
         [self removeObjectForKey:key];
         return;
@@ -455,7 +472,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
     }
     if (_lru->_totalCost > _costLimit) {
         dispatch_async(_queue, ^{
-            [self trimToCost:_costLimit];
+          [self trimToCost:_costLimit];
         });
     }
     if (_lru->_totalCount > _countLimit) {
@@ -463,11 +480,11 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
         if (_lru->_releaseAsynchronously) {
             dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-                [node class]; //hold and release in queue
+              [node class]; // hold and release in queue
             });
         } else if (_lru->_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                [node class]; //hold and release in queue
+              [node class]; // hold and release in queue
             });
         }
     }
@@ -475,7 +492,8 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (void)removeObjectForKey:(id)key {
-    if (!key) return;
+    if (!key)
+        return;
     pthread_mutex_lock(&_lock);
     _TMMComposeLinkedMapNode *node = CFDictionaryGetValue(_lru->_dic, (__bridge const void *)(key));
     if (node) {
@@ -483,11 +501,11 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
         if (_lru->_releaseAsynchronously) {
             dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-                [node class]; //hold and release in queue
+              [node class]; // hold and release in queue
             });
         } else if (_lru->_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                [node class]; //hold and release in queue
+              [node class]; // hold and release in queue
             });
         }
     }
@@ -517,8 +535,10 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
 }
 
 - (NSString *)description {
-    if (_name) return [NSString stringWithFormat:@"<%@: %p> (%@)", self.class, self, _name];
-    else return [NSString stringWithFormat:@"<%@: %p>", self.class, self];
+    if (_name)
+        return [NSString stringWithFormat:@"<%@: %p> (%@)", self.class, self, _name];
+    else
+        return [NSString stringWithFormat:@"<%@: %p>", self.class, self];
 }
 
 @end

@@ -17,9 +17,19 @@
 
 
 #import "TMMUIKitPictureRecorder.h"
-#import "TMMNativeDrawingLayerClass.h"
 #import "TMMPictureRecorderDiffer.h"
 #import "CALayer+PictureRecorder.h"
+#import "TMMNativeComposeGradientLayer.h"
+#import "TMMNativeRoundRectLayer.h"
+#import "TVComposePointLayer.h"
+#import "TMMNativeBaseLayer.h"
+#import "TMMNativeLineLayer.h"
+#import "TMMNativeCircleLayer.h"
+#import "TMMNativeArcLayer.h"
+#import "TMMAsyncTaskLayer.h"
+#import "TMMNativeClipLayer.h"
+#import "TMMNativeLineGradientLayer.h"
+#import "TMMImageDisplayLayer.h"
 #import "TMMXXHashFuncs.h"
 #import "TMMDrawUtils.h"
 #import "TMMNativeClipLayer.h"
@@ -37,6 +47,35 @@ constexpr uint64_t calculateBase(size_t n) noexcept {
 
 static TMM_ALWAYS_INLINE uint64_t CALayerSaveStateHash(const CALayerSaveState &saveState) {
     return XXH64(&saveState, sizeof(CALayerSaveState), 0);
+}
+
+TMM_ALWAYS_INLINE Class TMMDrawingLayerClassFromTypeV2(TMMNativeDrawingType type) {
+    switch (type) {
+        case TMMNativeDrawingTypeShaderRect:
+        case TMMNativeDrawingTypeShaderCircle:
+        case TMMNativeDrawingTypeShaderPath:
+            return [TMMNativeComposeGradientLayer class];
+        case TMMNativeDrawingTypeLine:
+            return [TMMNativeLineLayer class];
+        case TMMNativeDrawingTypeShaderLine:
+            return [TMMNativeLineGradientLayer class];
+        case TMMNativeDrawingTypeCircle:
+            return [TMMNativeCircleLayer class];
+        case TMMNativeDrawingTypePath:
+            return [TMMNativeRoundRectLayer class];
+        case TMMNativeDrawingTypePoints:
+            return [TVComposePointLayer class];
+        case TMMNativeDrawingTypeArc:
+            return [TMMNativeArcLayer class];
+        case TMMNativeDrawingTypeImageRect:
+            return [TMMImageDisplayLayer class];
+        case TMMNativeDrawingTypeClip:
+            return [TMMNativeClipLayer class];
+        case TMMNativeDrawingTypeImageData:
+            return [TMMAsyncTaskLayer class];
+        default:
+            return [TMMNativeBaseLayer class];
+    }
 }
 
 #pragma mark - PictureRecorderProps
@@ -352,7 +391,7 @@ CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, 
         return layerIt->second;
     }
     
-    Class layerClass = TMMDrawingLayerClassFromTypeV2(type);
+    Class layerClass = TMM::TMMDrawingLayerClassFromTypeV2(type);
     CALayer *layer = [[layerClass alloc] init];
     layerPool.emplace(itemHash, layer);
     NSLog(@"[PV2] getOrCreateLayerForDrawing from no cache type:%ld itemHash:%llu  layer:%p", type, itemHash, layer);

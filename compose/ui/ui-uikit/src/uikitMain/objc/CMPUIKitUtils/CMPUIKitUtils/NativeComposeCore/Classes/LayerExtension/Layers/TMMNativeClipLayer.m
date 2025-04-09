@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeClipLayer.h"
 
 @implementation TMMNativeClipView
@@ -63,15 +62,19 @@
     return self;
 }
 
+#pragma mark - super override
 - (id<CAAction>)actionForKey:(NSString *)event {
     return nil;
 }
 
-- (void)setMasksToBounds:(BOOL)masksToBounds {}
+- (void)setMasksToBounds:(BOOL)masksToBounds {
+}
 
-- (void)setCornerRadius:(CGFloat)cornerRadius {}
+- (void)setCornerRadius:(CGFloat)cornerRadius {
+}
 
-- (void)setBounds:(CGRect)bounds {}
+- (void)setBounds:(CGRect)bounds {
+}
 
 - (void)setFrame:(CGRect)frame {
     [super setFrame:frame];
@@ -79,19 +82,14 @@
     [super setBounds:CGRectMake(origin.x, origin.y, frame.size.width, frame.size.height)];
 }
 
+#pragma mark - debug
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-            @"title": @"clip",
-            @"properties": @[
-                    @{
-                            @"title": @"Layer 信息",
-                            @"valueType": @"string",
-                            @"section": @"Layer 详细信息",
-                            @"value": [NSString stringWithFormat:@"%@", self]
-                    }
-            ]
+        @"title" : @"clip",
+        @"properties" : @[
+            @{@"title" : @"Layer 信息", @"valueType" : @"string", @"section" : @"Layer 详细信息", @"value" : [NSString stringWithFormat:@"%@", self]}
+        ]
     };
 }
-
 
 @end

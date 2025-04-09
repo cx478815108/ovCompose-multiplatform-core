@@ -24,6 +24,7 @@
 
 namespace TMM {
 
+/// 计算所有入参的浮点数的 hash
 template<typename... Floats>
 OS_ALWAYS_INLINE auto hashFloats(Floats... floats)
 -> std::enable_if_t<(std::is_same_v<Floats, float> && ...), uint64_t> {
