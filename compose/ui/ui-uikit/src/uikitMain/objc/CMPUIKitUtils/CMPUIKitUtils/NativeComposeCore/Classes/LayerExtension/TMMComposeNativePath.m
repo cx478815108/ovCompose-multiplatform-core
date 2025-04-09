@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
 #import "TMMNativeRoundRect.h"
@@ -46,7 +45,7 @@ static const float TMMComposeNativePathOpTypeRewind = 17.0f;
 static const float TMMComposeNativePathOpTypeTranslate = 18.0f;
 static const float TMMComposeNativePathOpTypeOp = 19.0f;
 
-@interface TMMComposeNativePath()
+@interface TMMComposeNativePath ()
 @property (nonatomic, strong) UIBezierPath *bezierPath;
 @property (nonatomic, assign) NSInteger currentDataHash;
 @property (nonatomic, assign) TMMNativeDrawPathOperation pathOperation;
@@ -111,22 +110,14 @@ static const float TMMComposeNativePathOpTypeOp = 19.0f;
 }
 // 目前要求传入的left,top,right, bottom是正方形区域
 - (void)arcTo:(float)left
-          top:(float)top
-        right:(float)right
-       bottom:(float)bottom
-startAngleDegrees:(float)startAngleDegrees
-sweepAngleDegrees:(float)sweepAngleDegrees
-  forceMoveTo:(BOOL)forceMoveTo {
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleDegrees:(float)startAngleDegrees
+    sweepAngleDegrees:(float)sweepAngleDegrees
+          forceMoveTo:(BOOL)forceMoveTo {
     const float floats[9] = {
-        TMMComposeNativePathOpTypeArcTo,
-        _currentDataHash,
-        left,
-        top,
-        right,
-        bottom,
-        startAngleDegrees,
-        sweepAngleDegrees,
-        forceMoveTo ? 1.0 : 0.0,
+        TMMComposeNativePathOpTypeArcTo, _currentDataHash, left, top, right, bottom, startAngleDegrees, sweepAngleDegrees, forceMoveTo ? 1.0 : 0.0,
     };
     _currentDataHash = TMMFNVHash(floats, sizeof(floats));
     /*
@@ -139,8 +130,8 @@ sweepAngleDegrees:(float)sweepAngleDegrees
     float width = (right - left) / density;
     CGPoint center = CGPointMake(centerX, centerY);
     float startAngle = (startAngleDegrees / 180) * M_PI;
-    float endAngle = ((startAngleDegrees + sweepAngleDegrees) / 180 ) * M_PI;
-    [self.bezierPath addArcWithCenter:center radius:width/2 startAngle:startAngle endAngle:endAngle clockwise:YES];
+    float endAngle = ((startAngleDegrees + sweepAngleDegrees) / 180) * M_PI;
+    [self.bezierPath addArcWithCenter:center radius:width / 2 startAngle:startAngle endAngle:endAngle clockwise:YES];
 }
 
 - (void)addRect:(float)left top:(float)top right:(float)right bottom:(float)bottom {
@@ -151,33 +142,30 @@ sweepAngleDegrees:(float)sweepAngleDegrees
 - (void)addOval:(float)left top:(float)top right:(float)right bottom:(float)bottom {
     _currentDataHash = TMMComposeCoreHash6Floats(TMMComposeNativePathOpTypeAddOval, _currentDataHash, left, top, right, bottom);
     const CGFloat denstity = TMMComposeCoreDeviceDensity();
-    CGRect ovalRect = CGRectMake(
-            left / denstity,
-            top / denstity,
-            (right - left) / denstity,
-            (bottom - top) / denstity
-    );
+    CGRect ovalRect = CGRectMake(left / denstity, top / denstity, (right - left) / denstity, (bottom - top) / denstity);
     UIBezierPath *path = [UIBezierPath bezierPathWithOvalInRect:ovalRect];
     [self.bezierPath appendPath:path];
 }
 
 - (void)addArcRad:(float)left
-              top:(float)top
-            right:(float)right
-           bottom:(float)bottom
-startAngleRadians:(float)startAngleRadians
-sweepAngleRadians:(float)sweepAngleRadians {
-    _currentDataHash = TMMComposeCoreHash8Floats(TMMComposeNativePathOpTypeArcTo, _currentDataHash, left, top, right, bottom, startAngleRadians, sweepAngleRadians);
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleRadians:(float)startAngleRadians
+    sweepAngleRadians:(float)sweepAngleRadians {
+    _currentDataHash = TMMComposeCoreHash8Floats(TMMComposeNativePathOpTypeArcTo, _currentDataHash, left, top, right, bottom, startAngleRadians,
+                                                 sweepAngleRadians);
     NSLog(@"[NativePath] self:%@ addArcRad", self);
 }
 
 - (void)addArc:(float)left
-           top:(float)top
-         right:(float)right
-        bottom:(float)bottom
-startAngleDegrees:(float)startAngleDegrees
-sweepAngleDegrees:(float)sweepAngleDegrees {
-    _currentDataHash = TMMComposeCoreHash8Floats(TMMComposeNativePathOpTypeAddArc, _currentDataHash, left, top, right, bottom, startAngleDegrees, sweepAngleDegrees);
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleDegrees:(float)startAngleDegrees
+    sweepAngleDegrees:(float)sweepAngleDegrees {
+    _currentDataHash = TMMComposeCoreHash8Floats(TMMComposeNativePathOpTypeAddArc, _currentDataHash, left, top, right, bottom, startAngleDegrees,
+                                                 sweepAngleDegrees);
     NSLog(@"[NativePath] self:%@ addArc", self);
 }
 
@@ -221,9 +209,7 @@ sweepAngleDegrees:(float)sweepAngleDegrees {
     return CGRectZero;
 }
 
-- (BOOL)op:(TMMComposeNativePath *)path1
-     path2:(TMMComposeNativePath *)path2
-pathOperation:(TMMNativeDrawPathOperation)pathOperation {
+- (BOOL)op:(TMMComposeNativePath *)path1 path2:(TMMComposeNativePath *)path2 pathOperation:(TMMNativeDrawPathOperation)pathOperation {
     _currentDataHash = TMMComposeCoreHash4Floats(TMMComposeNativePathOpTypeOp, _currentDataHash, (float)[path1 dataHash], (float)[path2 dataHash]);
     NSLog(@"[NativePath] self:%@ op path1：%@, path2:%@", self, path1, path2);
     if (pathOperation == TMMNativeDrawPathOperationDifference) {

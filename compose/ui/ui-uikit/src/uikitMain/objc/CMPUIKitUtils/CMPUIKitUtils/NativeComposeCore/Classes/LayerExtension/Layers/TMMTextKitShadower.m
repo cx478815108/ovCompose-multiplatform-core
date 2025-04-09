@@ -21,7 +21,9 @@ static inline CGSize _insetSize(CGSize size, UIEdgeInsets insets) {
     return UIEdgeInsetsInsetRect(CGRectMake(0, 0, size.width, size.height), insets).size;
 }
 
-static inline UIEdgeInsets _invertInsets(UIEdgeInsets insets) { return UIEdgeInsetsMake(-insets.top, -insets.left, -insets.bottom, -insets.right); }
+static inline UIEdgeInsets _invertInsets(UIEdgeInsets insets) {
+    return UIEdgeInsetsMake(-insets.top, -insets.left, -insets.bottom, -insets.right);
+}
 
 @implementation TMMTextKitShadower {
     UIEdgeInsets _calculatedShadowPadding;
@@ -109,17 +111,17 @@ static inline UIEdgeInsets _invertInsets(UIEdgeInsets insets) { return UIEdgeIns
 }
 
 - (CGRect)offsetRectWithInternalRect:(CGRect)internalRect {
-    return (CGRect){.origin = [self offsetPointWithInternalPoint:internalRect.origin], .size = internalRect.size};
+    return (CGRect) { .origin = [self offsetPointWithInternalPoint:internalRect.origin], .size = internalRect.size };
 }
 
 - (CGPoint)offsetPointWithInternalPoint:(CGPoint)internalPoint {
     UIEdgeInsets shadowPadding = [self shadowPadding];
-    return (CGPoint){internalPoint.x + shadowPadding.left, internalPoint.y + shadowPadding.top};
+    return (CGPoint) { internalPoint.x + shadowPadding.left, internalPoint.y + shadowPadding.top };
 }
 
 - (CGPoint)offsetPointWithExternalPoint:(CGPoint)externalPoint {
     UIEdgeInsets shadowPadding = [self shadowPadding];
-    return (CGPoint){externalPoint.x - shadowPadding.left, externalPoint.y - shadowPadding.top};
+    return (CGPoint) { externalPoint.x - shadowPadding.left, externalPoint.y - shadowPadding.top };
 }
 
 @end

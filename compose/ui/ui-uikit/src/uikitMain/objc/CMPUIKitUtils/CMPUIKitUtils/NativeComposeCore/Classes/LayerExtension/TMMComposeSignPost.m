@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMComposeSignPost.h"
 #import <os/signpost.h>
 
@@ -24,7 +23,7 @@
 /*
   OSSignpostID：Apple 用来区分有重叠任务的标记 id，一般都会使用这个
   参考资料：https://devstreaming-cdn.apple.com/videos/wwdc/2018/405bjty1j94taqv8ii/405/405_measuring_performance_using_logging.pdf?dl=1
- 
+
   os_signpost_id_make_with_id identifier 参数一样，
   则 os_signpost_id_t 一样
  */
@@ -32,21 +31,23 @@
 /// Performance log
 os_log_t _Nonnull TMMPerformanceLog(void);
 
-#define TraceSPBegin(name, identifier, format, ...) {\
-    if (@available(iOS 12.0, *)) {\
-        os_log_t log = TMMPerformanceLog();\
-        os_signpost_id_t spid = os_signpost_id_make_with_id(log, identifier);\
-        os_signpost_interval_begin(log, spid, #name, format, ##__VA_ARGS__);\
-    }\
-}
+#define TraceSPBegin(name, identifier, format, ...)                               \
+    {                                                                             \
+        if (@available(iOS 12.0, *)) {                                            \
+            os_log_t log = TMMPerformanceLog();                                   \
+            os_signpost_id_t spid = os_signpost_id_make_with_id(log, identifier); \
+            os_signpost_interval_begin(log, spid, #name, format, ##__VA_ARGS__);  \
+        }                                                                         \
+    }
 
-#define TraceSPEnd(name, identifier, format, ...) {\
-    if (@available(iOS 12.0, *)) {\
-        os_log_t log = TMMPerformanceLog();\
-        os_signpost_id_t spid = os_signpost_id_make_with_id(log, identifier);\
-        os_signpost_interval_end(log, spid, #name, format, ##__VA_ARGS__);\
-    }\
-}
+#define TraceSPEnd(name, identifier, format, ...)                                 \
+    {                                                                             \
+        if (@available(iOS 12.0, *)) {                                            \
+            os_log_t log = TMMPerformanceLog();                                   \
+            os_signpost_id_t spid = os_signpost_id_make_with_id(log, identifier); \
+            os_signpost_interval_end(log, spid, #name, format, ##__VA_ARGS__);    \
+        }                                                                         \
+    }
 
 os_log_t _Nonnull TMMPerformanceLog(void) {
     static dispatch_once_t onceToken;

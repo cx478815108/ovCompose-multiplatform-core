@@ -19,7 +19,7 @@
 #import "TMMNativeBaseLayer.h"
 
 @interface TMMFastTintColorImageContentLayer ()
-@property(nonatomic, strong) TMMCANoAnimationLayer *contentsLayer;
+@property (nonatomic, strong) TMMCANoAnimationLayer *contentsLayer;
 @end
 
 @implementation TMMFastTintColorImageContentLayer

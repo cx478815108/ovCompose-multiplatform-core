@@ -15,13 +15,12 @@
  * limitations under the License.
  */
 
-
 #import "TMMComposeRenderReuseUtils.h"
 #import "TMMCanvasViewProxyV2.h"
 #import "TMMRenderReuseCache.h"
 
 /// 所有 Compose 场景都可以从全局的缓存池中复用 TMMCanvasViewProxy
-static TMMRenderReuseCache <id <ITMMCanvasViewProxy>> *globalReusePool(void) {
+static TMMRenderReuseCache<id<ITMMCanvasViewProxy>> *globalReusePool(void) {
     static TMMRenderReuseCache *cache;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -50,9 +49,9 @@ void TMMNativeReleaseComposeSceneReusePool(intptr_t reusePoolPtr) {
     CFRelease(cacheRef);
 }
 
-id <ITMMCanvasViewProxy> _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t reusePoolPtr) {
-    TMMRenderReuseCache<id <ITMMCanvasViewProxy>> *cache = TMMRenderReuseCacheFromPtr(reusePoolPtr);
-    id <ITMMCanvasViewProxy> proxy = [cache dequeueObject];
+id<ITMMCanvasViewProxy> _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t reusePoolPtr) {
+    TMMRenderReuseCache<id<ITMMCanvasViewProxy>> *cache = TMMRenderReuseCacheFromPtr(reusePoolPtr);
+    id<ITMMCanvasViewProxy> proxy = [cache dequeueObject];
     if (proxy) {
         [proxy prepareForReuse];
     } else {
@@ -65,8 +64,8 @@ id <ITMMCanvasViewProxy> _Nonnull TMMCanvasViewProxyDequeFromReusePool(intptr_t 
     return proxy;
 }
 
-FOUNDATION_EXTERN void TMMCanvasViewProxyEnqueToReusePool(id <ITMMCanvasViewProxy> _Nonnull proxy, intptr_t reusePoolPtr) {
-    TMMRenderReuseCache<id <ITMMCanvasViewProxy>> *cache = TMMRenderReuseCacheFromPtr(reusePoolPtr);
+FOUNDATION_EXTERN void TMMCanvasViewProxyEnqueToReusePool(id<ITMMCanvasViewProxy> _Nonnull proxy, intptr_t reusePoolPtr) {
+    TMMRenderReuseCache<id<ITMMCanvasViewProxy>> *cache = TMMRenderReuseCacheFromPtr(reusePoolPtr);
     BOOL enqueResult = [cache enqueObject:proxy];
     if (!enqueResult) {
         enqueResult = [globalReusePool() enqueObject:proxy];

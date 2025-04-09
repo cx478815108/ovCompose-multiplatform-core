@@ -24,9 +24,9 @@
 #import "TMMNativeSweepGradientShader.h"
 
 @interface TMMNativeComposeGradientLayer ()
-@property(nonatomic, strong) TMMNativeBasicShader *shader;
-@property(nonatomic, copy) NSString *lookInDebugTitle;
-@property(nonatomic, strong) UIImage *originImage;
+@property (nonatomic, strong) TMMNativeBasicShader *shader;
+@property (nonatomic, copy) NSString *lookInDebugTitle;
+@property (nonatomic, strong) UIImage *originImage;
 @end
 
 @implementation TMMNativeComposeGradientLayer
@@ -104,11 +104,11 @@
         const float fromX = from.x / denstity;
         const float toX = to.x / denstity;
         // horizontalGradient
-        self.startPoint = (CGPoint){
+        self.startPoint = (CGPoint) {
             .x = MIN(fromX / layerSize.width, 1),
             .y = 0,
         };
-        self.endPoint = (CGPoint){
+        self.endPoint = (CGPoint) {
             .x = MIN(toX / layerSize.width, 1),
             .y = 0,
         };
@@ -116,11 +116,11 @@
         const float fromY = from.y / denstity;
         const float toY = to.y / denstity;
         // verticalGradient
-        self.startPoint = (CGPoint){
+        self.startPoint = (CGPoint) {
             .x = 0,
             .y = MIN(fromY / layerSize.height, 1),
         };
-        self.endPoint = (CGPoint){
+        self.endPoint = (CGPoint) {
             .x = 0,
             .y = MIN(toY / layerSize.height, 1),
         };
@@ -130,8 +130,8 @@
         const float fromY = from.y / denstity;
         const float toX = to.x / denstity;
         const float toY = to.y / denstity;
-        self.startPoint = (CGPoint){.x = MIN(fromX / layerSize.width, 1), .y = MIN(fromY / layerSize.height, 1)};
-        self.endPoint = (CGPoint){.x = MIN(toX / layerSize.width, 1), .y = MIN(toY / layerSize.height, 1)};
+        self.startPoint = (CGPoint) { .x = MIN(fromX / layerSize.width, 1), .y = MIN(fromY / layerSize.height, 1) };
+        self.endPoint = (CGPoint) { .x = MIN(toX / layerSize.width, 1), .y = MIN(toY / layerSize.height, 1) };
     }
 }
 
@@ -145,7 +145,7 @@
     self.colors = shader.colors;
     self.locations = shader.colorStops;
     self.startPoint = CGPointMake(startPointX, startPointY);
-    self.endPoint = (CGPoint){
+    self.endPoint = (CGPoint) {
         .x = (startPointX + radius / layerSize.width),
         .y = (startPointY + radius / layerSize.height),
     };
@@ -160,7 +160,7 @@
         self.type = kCAGradientLayerConic;
         self.colors = shader.colors;
         self.locations = shader.colorStops;
-        self.startPoint = (CGPoint){
+        self.startPoint = (CGPoint) {
             .x = MIN((startX / layerSize.width), 1),
             .y = MIN((startY / layerSize.height), 1),
         };
@@ -173,7 +173,7 @@
     return @{
         @"title" : @"GradientLayer",
         @"properties" :
-            @[ @{@"title" : @"Layer 信息", @"valueType" : @"string", @"section" : @"Laeyr 详细信息", @"value" : [self lookin_description]} ]
+            @[ @{ @"title" : @"Layer 信息", @"valueType" : @"string", @"section" : @"Laeyr 详细信息", @"value" : [self lookin_description] } ]
     };
 }
 

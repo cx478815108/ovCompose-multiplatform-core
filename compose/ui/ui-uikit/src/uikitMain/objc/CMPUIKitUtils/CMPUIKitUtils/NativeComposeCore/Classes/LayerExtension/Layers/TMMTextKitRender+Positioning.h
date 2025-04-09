@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMTextKitRender.h"
 
 NS_ASSUME_NONNULL_BEGIN

@@ -19,7 +19,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-@interface TMMTextKitTailTruncater : NSObject<TMMTextKitTruncating>
+@interface TMMTextKitTailTruncater : NSObject <TMMTextKitTruncating>
 
 @end
 

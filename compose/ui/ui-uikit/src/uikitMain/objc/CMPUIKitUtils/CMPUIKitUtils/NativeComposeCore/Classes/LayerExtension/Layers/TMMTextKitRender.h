@@ -33,17 +33,17 @@ NS_ASSUME_NONNULL_BEGIN
                           constrainedSize:(const CGSize)constrainedSize
                              textHashCode:(NSNumber *)textHashCode;
 
-@property(nonatomic, strong, readonly) TMMTextKitContext *context;
+@property (nonatomic, strong, readonly) TMMTextKitContext *context;
 
-@property(nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
+@property (nonatomic, strong, readonly) id<TMMTextKitTruncating> truncater;
 //
-@property(nonatomic, strong, readonly) TMMTextKitShadower *shadower;
+@property (nonatomic, strong, readonly) TMMTextKitShadower *shadower;
 
-@property(nonatomic, assign, readonly) CGSize constrainedSize;
+@property (nonatomic, assign, readonly) CGSize constrainedSize;
 
-@property(nonatomic, strong, readonly) NSNumber *textHashCode;
+@property (nonatomic, strong, readonly) NSNumber *textHashCode;
 
-@property(nonatomic, nonnull, readonly) TMMComposeTextAttributes *textAttributes;
+@property (nonatomic, nonnull, readonly) TMMComposeTextAttributes *textAttributes;
 
 #pragma mark - Drawing
 /*

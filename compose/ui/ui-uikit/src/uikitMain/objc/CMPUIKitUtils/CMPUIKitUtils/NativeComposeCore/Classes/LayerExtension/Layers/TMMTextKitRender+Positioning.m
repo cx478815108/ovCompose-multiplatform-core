@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMTextKitRender+Positioning.h"
 
 @implementation TMMTextKitRender (Positioning)

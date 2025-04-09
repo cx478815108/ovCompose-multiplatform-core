@@ -73,7 +73,8 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - y2: y2 坐标
 ///   - x3: x3 坐标
 ///   - y3: y3 坐标
-- (void)cubicTo:(float)x1 y1:(float)y1 x2:(float)x2 y2:(float)y2 x3:(float)x3 y3:(float)y3;;
+- (void)cubicTo:(float)x1 y1:(float)y1 x2:(float)x2 y2:(float)y2 x3:(float)x3 y3:(float)y3;
+;
 
 /// 相对当前点位添加一条三次贝塞尔曲线
 /// - Parameters:
@@ -95,12 +96,12 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - sweepAngleDegrees: 弧线扫描的弧度角度
 ///   - forceMoveTo: YES=断开前一路径，NO=尝试连接
 - (void)arcTo:(float)left
-          top:(float)top
-        right:(float)right
-       bottom:(float)bottom
-startAngleDegrees:(float)startAngleDegrees
-sweepAngleDegrees:(float)sweepAngleDegrees
-     forceMoveTo:(BOOL)forceMoveTo;
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleDegrees:(float)startAngleDegrees
+    sweepAngleDegrees:(float)sweepAngleDegrees
+          forceMoveTo:(BOOL)forceMoveTo;
 
 /// 添加一个矩形
 /// - Parameters:
@@ -127,11 +128,11 @@ sweepAngleDegrees:(float)sweepAngleDegrees
 ///   - startAngleRadians: 弧线起始角度
 ///   - sweepAngleRadians: 弧线扫描的弧度
 - (void)addArcRad:(float)left
-              top:(float)top
-            right:(float)right
-           bottom:(float)bottom
-startAngleRadians:(float)startAngleRadians
-sweepAngleRadians:(float)sweepAngleRadians;
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleRadians:(float)startAngleRadians
+    sweepAngleRadians:(float)sweepAngleRadians;
 
 /// 添加一个圆弧
 /// - Parameters:
@@ -142,16 +143,15 @@ sweepAngleRadians:(float)sweepAngleRadians;
 ///   - startAngleDegrees: 弧线起始角度
 ///   - sweepAngleDegrees: 弧线扫描的弧度角度
 - (void)addArc:(float)left
-           top:(float)top
-         right:(float)right
-        bottom:(float)bottom
-startAngleDegrees:(float)startAngleDegrees
-sweepAngleDegrees:(float)sweepAngleDegrees;
+                  top:(float)top
+                right:(float)right
+               bottom:(float)bottom
+    startAngleDegrees:(float)startAngleDegrees
+    sweepAngleDegrees:(float)sweepAngleDegrees;
 
 /// 添加一个圆角矩形
 /// - Parameter roundRect: TMMNativeRoundRect
 - (void)addRoundRect:(TMMNativeRoundRect *)roundRect;
-
 
 ///
 /// - Parameters:
@@ -188,9 +188,7 @@ sweepAngleDegrees:(float)sweepAngleDegrees;
 ///   - path1: The first operand (for difference, the minuend)
 ///   - path2: The second operand (for difference, the subtrahend)
 ///   - pathOperation: TMMNativeDrawPathOperation
-- (BOOL)op:(TMMComposeNativePath *)path1
-     path2:(TMMComposeNativePath *)path2
-pathOperation:(TMMNativeDrawPathOperation)pathOperation;
+- (BOOL)op:(TMMComposeNativePath *)path1 path2:(TMMComposeNativePath *)path2 pathOperation:(TMMNativeDrawPathOperation)pathOperation;
 
 /// 获取一个对所有字段取 hash 的值，如果一个对象上的字段的值一直，则获取的 datahash 一致
 - (uint64_t)dataHash;

@@ -31,47 +31,35 @@ FOUNDATION_EXTERN inline float TMMComposeCoreDeviceDensity(void);
 
 /// 从 Long 值中还原出 UIColor，该 Long 值是 Kotlin Compose 中的 Color.value
 /// - Parameter colorValue: Long
-FOUNDATION_EXTERN inline UIColor *
-TMMComposeCoreMakeUIColorFromULong(uint64_t colorValue);
+FOUNDATION_EXTERN inline UIColor *TMMComposeCoreMakeUIColorFromULong(uint64_t colorValue);
 
 /// 从 Paint 中直接获取 UIColor
 /// - Parameter paint: TMMComposeNativePaint *
-FOUNDATION_EXTERN inline UIColor *
-UIColorFromNativePaint(TMMComposeNativePaint *paint);
+FOUNDATION_EXTERN inline UIColor *UIColorFromNativePaint(TMMComposeNativePaint *paint);
 
 /// 从 Paint 上根据参数，计算出一个 hash
 /// - Parameter paint: TMMComposeNativePaint *
-FOUNDATION_EXTERN inline uint64_t
-TMMNativeDataHashFromPaint(TMMComposeNativePaint *paint);
+FOUNDATION_EXTERN inline uint64_t TMMNativeDataHashFromPaint(TMMComposeNativePaint *paint);
 
 /// 从 NSArray 上根据所有成员，计算出一个hash
-FOUNDATION_EXTERN inline uint64_t
-TMMFNVHashFloatArray(NSArray<NSNumber *> *array);
+FOUNDATION_EXTERN inline uint64_t TMMFNVHashFloatArray(NSArray<NSNumber *> *array);
 
 #pragma mark - Hash 计算
 /// 计算 hash 值
 FOUNDATION_EXTERN inline uint64_t TMMFNVHash(const void *data, size_t len);
-FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash4Floats(float a, float b,
-                                                            float c, float d);
-FOUNDATION_EXTERN inline uint64_t
-TMMComposeCoreHash6Floats(float a, float b, float c, float d, float e, float f);
-FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash8Floats(float a, float b,
-                                                            float c, float d,
-                                                            float e, float f,
-                                                            float g, float h);
+FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash4Floats(float a, float b, float c, float d);
+FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash6Floats(float a, float b, float c, float d, float e, float f);
+FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHash8Floats(float a, float b, float c, float d, float e, float f, float g, float h);
 
 FOUNDATION_EXTERN inline uint64_t TMMComposeCoreHashNSArray(NSArray *array);
 
 #pragma mark - Native 对象创建
 
-FOUNDATION_EXTERN TMMComposeNativePath *
-TMMComposeCoreNativeCreateNativePath(void);
+FOUNDATION_EXTERN TMMComposeNativePath *TMMComposeCoreNativeCreateNativePath(void);
 
-FOUNDATION_EXTERN TMMNativeRoundRect *
-TMMComposeCoreNativeCreateDefaultRoundRect(void);
+FOUNDATION_EXTERN TMMNativeRoundRect *TMMComposeCoreNativeCreateDefaultRoundRect(void);
 
-FOUNDATION_EXTERN UIImage *_Nullable TMMDecodedImageFromPath(
-    NSString *imagePath);
+FOUNDATION_EXTERN UIImage *_Nullable TMMDecodedImageFromPath(NSString *imagePath);
 
 FOUNDATION_EXTERN TMMComposeTextLayer *TMMComposeTextCreate(void);
 

@@ -19,11 +19,11 @@
 #import "TMMReportUtil.h"
 
 @interface UIView (VideoReport)
-@property(nonatomic, assign) BOOL vr_isCompose;
+@property (nonatomic, assign) BOOL vr_isCompose;
 @end
 
 void TMMComposeMarkViewForVideoReport(UIView *view) {
-  if ([view respondsToSelector:@selector(setVr_isCompose:)]) {
-    view.vr_isCompose = YES;
-  }
+    if ([view respondsToSelector:@selector(setVr_isCompose:)]) {
+        view.vr_isCompose = YES;
+    }
 }

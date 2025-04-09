@@ -22,7 +22,6 @@ UIBezierPath *_Nullable TMMCreatRoundedRectPathWithRoundRectParamsV2(const CGRec
                                                                      const float topRightCornerRadiusY, const float bottomLeftCornerRadiusX,
                                                                      const float bottomLeftCornerRadiusY, const float bottomRightCornerRadiusX,
                                                                      const float bottomRightCornerRadiusY) {
-
     const float width = rect.size.width;
     const float height = rect.size.height;
     const float originX = rect.origin.x;

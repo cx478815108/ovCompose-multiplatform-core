@@ -29,7 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 #ifdef DEBUG
 /// 染色的主题色
-@property(nonatomic, strong) UIColor *tintColor;
+@property (nonatomic, strong) UIColor *tintColor;
 #endif
 
 /// 设置图像并应用指定的变换和滤镜效果

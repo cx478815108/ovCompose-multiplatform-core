@@ -52,11 +52,10 @@ void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, f
                              float topRightCornerRadiusX, float topRightCornerRadiusY, float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
                              float bottomRightCornerRadiusX, float bottomRightCornerRadiusY, float density, const CALayerSaveState *saveState,
                              CALayer *clipLayer) {
-
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
-    const CGRect layerFrame =
-        CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
+    const CGRect layerFrame
+        = CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
     // 注意：transform 需要在 frame 之前设置
     clipLayer.transform = saveState->transform;
     clipLayer.frame = layerFrame;
@@ -64,8 +63,8 @@ void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, f
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     UIBezierPath *path = nil;
 
-    if (FLOAT_EQUAL(topLeftCornerRadiusX, topRightCornerRadiusX) && FLOAT_EQUAL(topRightCornerRadiusX, bottomLeftCornerRadiusX) &&
-        FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
+    if (FLOAT_EQUAL(topLeftCornerRadiusX, topRightCornerRadiusX) && FLOAT_EQUAL(topRightCornerRadiusX, bottomLeftCornerRadiusX)
+        && FLOAT_EQUAL(bottomLeftCornerRadiusX, bottomRightCornerRadiusY)) {
         const float radius = topLeftCornerRadiusX / density;
         /*
          注意所有的 clipLayer 均是以 hostingLayer 为绝对坐标开始计算的，为了不影响 clipLayer 的孩子节点在 hostingLayer
@@ -86,8 +85,8 @@ void TMMCALayerDrawClipLayerWithRect(float left, float top, float right, float b
                                      const CALayerSaveState *saveState, CALayer *clipLayer) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
-    const CGRect layerFrame =
-        CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
+    const CGRect layerFrame
+        = CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
     // 注意：transform 需要在 frame 之前设置
     clipLayer.transform = saveState->transform;
     clipLayer.frame = layerFrame;
@@ -187,7 +186,6 @@ void TMMCALayerDrawRect(float left, float top, float right, float bottom, float 
         [(TMMNativeComposeGradientLayer *)layerForDrawing applyShader:shader];
 
         if (paint.style == TMMNativeDrawPaintingStyleStroke) {
-
             UIBezierPath *fullPath = [UIBezierPath bezierPathWithRect:layerForDrawing.bounds];
 
             CGRect innerRect = CGRectMake((left + strokeWidth / 2) / density, (top + strokeWidth / 2) / density,
@@ -369,7 +367,7 @@ void TMMCALayerDrawPath(UIBezierPath *path, TMMNativeBasicShader *shader, TMMCom
 
 // 图像绘制
 void TMMCALayerDrawImage(intptr_t imagePointer, float topLeftOffsetX, float topLeftOffsetY, float density, TMMComposeNativePaint *paint,
-                         const CALayerSaveState *saveState, CALayer *layerForDrawing) {}
+                         const CALayerSaveState *saveState, CALayer *layerForDrawing) { }
 
 // 文字位图绘制
 void TMMCALayerDrawTextSkBitmap(intptr_t skBitmap, int32_t cacheKey, int width, int height, float density, const CALayerSaveState *saveState,
@@ -447,7 +445,6 @@ void TMMCALayerDrawTextAsyncTask(TMMNativeOneResultBlock globalTask, int32_t cac
 }
 
 static CGRect getLayerFrameFromArray(NSArray<NSNumber *> *points, CGFloat translateX, CGFloat translateY, CGFloat strokeWidth) {
-
     if (points.count < 2) {
         return CGRectMake(0, 0, 0, 0);
     }

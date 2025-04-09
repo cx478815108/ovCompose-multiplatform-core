@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMUIKitPictureRecorder.h"
 #import "TMMPictureRecorderDiffer.h"
 #import "CALayer+PictureRecorder.h"
@@ -125,9 +124,8 @@ constexpr void PictureRecorder::resetSequenceTable() {
 }
 
 void PictureRecorder::resetDrawingItemContentsHash(TMMNativeDrawingType type, uint64_t itemHash) {
-    NSCAssert((type != TMMNativeDrawingTypePop &&
-               type != TMMNativeDrawingTypeDrawLayer), @"reset type error");
-    
+    NSCAssert((type != TMMNativeDrawingTypePop && type != TMMNativeDrawingTypeDrawLayer), @"reset type error");
+
     SequenceTypeItem &info = sequenceTable[type];
     NSInteger position = itemHash - calculateBase(type);
     if (position < TMMReverseNumber - 1) {
@@ -140,9 +138,9 @@ void PictureRecorder::resetDrawingItemContentsHash(TMMNativeDrawingType type, ui
 PictureRecorder::SequenceIdInfo PictureRecorder::allocSequenceIdInfo(TMMNativeDrawingType type, uint64_t currentContentsHash) {
     SequenceTypeItem &info = sequenceTable[type];
     const uint64_t itemIndex = info.itemIndex;
-    info.itemIndex ++;
+    info.itemIndex++;
     uint64_t previousHash = 0;
-    
+
     NSInteger position = itemIndex - calculateBase(type);
     // 如果分配数量少于 50 直接用下标取上一次的 contentsHash，速度远快于 std::unordered_map
     if (position < TMMReverseNumber - 1) {
@@ -154,8 +152,8 @@ PictureRecorder::SequenceIdInfo PictureRecorder::allocSequenceIdInfo(TMMNativeDr
             info.itemHashMap[itemIndex] = currentContentsHash;
         }
     }
-    
-    return (SequenceIdInfo){
+
+    return (SequenceIdInfo) {
         .itemIndex = itemIndex,
         .isDirty = previousHash != currentContentsHash,
     };
@@ -212,12 +210,12 @@ void PictureRecorder::finishRecording(CALayer *rootLayer) {
     if (!props) {
         return;
     }
-    
+
     if (currentDrawHash == finishDrawHash) {
         NSLog(@"[PV2] layer:%p finishRecording 差异为0", rootLayer);
         return;
     }
-        
+
     if (isFirstRender) {
         isFirstRender = false;
         NSLog(@"[PV2] layer:%p finishRecording 首次提交命令，直接 rebuildLayerHierarchy", rootLayer);
@@ -232,20 +230,20 @@ void PictureRecorder::prepareForNextRecording(CALayer *rootLayer) {
     MARK_PREPARE_FOR_NEXT_RECORDING_CALL;
     props->finialDrawingItems.swap(props->currentDrawingItems);
     props->currentDrawingItems.clear();
-    
+
     finishDrawHash = currentDrawHash;
     currentDrawHash = TMMInitialHash;
-    
+
     saveStack.clear();
     saveStack.emplace_back(CALayerSaveStateCreateSafeGuard());
-    
+
     NSLog(@"[PV2] layer:%p did prepareForNextRecording", rootLayer);
 }
 
 PictureRecorderUpdateInfo PictureRecorder::clip(uint64_t drawingContentHash) {
     PictureRecorderUpdateInfo updateItem = draw(TMMNativeDrawingTypeClip, drawingContentHash);
     pushClip();
-    
+
     NSLog(@"[PV2] clip 的 itemHash:%llu", updateItem.itemHash);
     return updateItem;
 }
@@ -253,26 +251,26 @@ PictureRecorderUpdateInfo PictureRecorder::clip(uint64_t drawingContentHash) {
 PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
     // 1. 如有必要初始化 props
     initPropsIfNeeded();
-    
+
     const TMMNativeDrawingType drawingType = TMMNativeDrawingTypeDrawLayer;
     const uint64_t drawLayerUniqueHash = [layer hash];
-    
+
     // 2. drawLayer 的 currentDrawHash 需要有 layer 的 hash 参与运算
     currentDrawHash = hashMerge(currentDrawHash, drawLayerUniqueHash);
-    
+
     // 3. drawLayer 的 itemHash 和 contentsHash 固定为同一个
-    props->currentDrawingItems.emplace_back((DrawingItem){
+    props->currentDrawingItems.emplace_back((DrawingItem) {
         .itemHash = drawLayerUniqueHash,
         .contentsHash = drawLayerUniqueHash,
         .drawingType = drawingType,
     });
-    
+
     // 主动存该 layer 方便后面 createLayer 的时候，直接取
     props->layerPool[drawLayerUniqueHash] = layer;
     layer.tmmComposeHostingLayerHash = rootLayerHash;
     const CALayerSaveState &saveState = topState();
-    
-    return (PictureRecorderUpdateInfo){
+
+    return (PictureRecorderUpdateInfo) {
         .isDirty = true,
         .saveState = saveState,
         .drawingType = drawingType,
@@ -282,7 +280,7 @@ PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
 
 void PictureRecorder::pushSaveStack(CALayerSaveStateMakeType type) {
     const CALayerSaveState &currentState = topState();
-    saveStack.emplace_back((CALayerSaveState){
+    saveStack.emplace_back((CALayerSaveState) {
         .transform = currentState.transform,
         .translateX = currentState.translateX,
         .translateY = currentState.translateY,
@@ -304,7 +302,7 @@ void PictureRecorder::pushClip() {
 
 void PictureRecorder::popClip() {
     int popCount = 0;
-    for (NSInteger i = saveStack.size() - 1;i >= 0; i--) {
+    for (NSInteger i = saveStack.size() - 1; i >= 0; i--) {
         const CALayerSaveState &saveStateItem = saveStack[i];
         if (saveStateItem.makeType == CALayerSaveStateMakeTypeClip) {
             popCount += 1;
@@ -312,14 +310,14 @@ void PictureRecorder::popClip() {
             break;
         }
     }
-    
+
     if (popCount > 0) {
         clipCountDuringOnceOperation -= popCount;
         while (popCount > 0) {
             popCount -= 1;
             saveStack.pop_back();
         }
-        
+
         // 每一次 对应着 一个 popItem 帮助构建 UI 层级
         // 比如 save -> clip -> drawxxx -> restore -> drawxxx2 -> popItem
         // 只有在 restore 的后面新增一个 popItem 才能让 drawxxx2 的父层级是更上一层级
@@ -339,24 +337,24 @@ void PictureRecorder::popClip() {
 PictureRecorderUpdateInfo PictureRecorder::draw(TMMNativeDrawingType drawingType, uint64_t drawingContentHash) {
     // 1. 如有必要初始化 props
     initPropsIfNeeded();
-    
+
     // 2. 计算一次 recording 过程中的增量 hash，如果结果一样可以直接不用 diff，也不用创建任何 OC 对象
     const CALayerSaveState &saveState = topState();
     const uint64_t saveStateHash = CALayerSaveStateHash(saveState);
     const uint64_t finialDrawingContentHash = hashMerge(drawingContentHash, saveStateHash);
-    
+
     // 3. 计算绘制命令的 hash，注意绘制命令的 hash 只和类型、还有当前类型下的 seqId 有关
     const SequenceIdInfo &drawingItemSequenceId = allocSequenceIdInfo(drawingType, finialDrawingContentHash);
     const uint64_t drawingItemHash = drawingItemSequenceId.itemIndex;
-    props->currentDrawingItems.emplace_back((DrawingItem){
+    props->currentDrawingItems.emplace_back((DrawingItem) {
         .itemHash = drawingItemHash,
         .contentsHash = finialDrawingContentHash,
         .drawingType = drawingType,
     });
-    
+
     // 4. 重要⚠️⚠️⚠️：单次 diff 的准则应该是和 item 有关
     currentDrawHash = hashMerge(currentDrawHash, drawingItemHash);
-    return (PictureRecorderUpdateInfo){
+    return (PictureRecorderUpdateInfo) {
         .isDirty = drawingItemSequenceId.isDirty,
         .saveState = saveState,
         .drawingType = drawingType,
@@ -383,14 +381,14 @@ CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, 
     if (type == TMMNativeDrawingTypeClip) {
         return getOrCreateClipView(itemHash).layer;
     }
-    
+
     std::unordered_map<uint64_t, CALayer *> &layerPool = props->layerPool;
     auto layerIt = layerPool.find(itemHash);
     if (layerIt != layerPool.end()) {
         NSLog(@"[PV2] getOrCreateLayerForDrawing from cache type:%ld itemHash:%llu layer:%p", type, itemHash, layerIt->second);
         return layerIt->second;
     }
-    
+
     Class layerClass = TMM::TMMDrawingLayerClassFromTypeV2(type);
     CALayer *layer = [[layerClass alloc] init];
     layerPool.emplace(itemHash, layer);
@@ -402,10 +400,10 @@ CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, 
 void PictureRecorder::rebuildLayerHierarchy(CALayer *rootLayer) {
     const std::vector<DrawingItem> &finialDrawingItems = props->currentDrawingItems;
     const NSInteger size = finialDrawingItems.size();
-    
+
     std::vector<CALayer *> stack;
     stack.emplace_back((CALayer *)rootLayer);
-    
+
     /*
      这里应该保持 UIView 的树状结构，并且应该在对 layer 进行重排之前添加
      虽然下面的 layer 重排也会 addSubview: 但是这里仍然不能删除，否则 WKWebview，依然渲染有问题，暂时不知道为啥...
@@ -424,11 +422,13 @@ void PictureRecorder::rebuildLayerHierarchy(CALayer *rootLayer) {
                 if (drawingItem.clipIndex == 1) {
                     // 一次 save 和 restore 之间，只有第一个 clipLayer 加入到 newSublayers 中
                     TMMCMPUIViewFastAddSubview((UIView *)rootLayer.delegate, clipView);
-                    NSLog(@"[PV2] super:%p addSubview:<%p,layer:%p> clipIndex:%d", (UIView *)rootLayer.delegate, clipView, clipView.layer, drawingItem.clipIndex);
+                    NSLog(@"[PV2] super:%p addSubview:<%p,layer:%p> clipIndex:%d", (UIView *)rootLayer.delegate, clipView, clipView.layer,
+                          drawingItem.clipIndex);
                 } else {
                     CALayer *parentLayer = stack[stack.size() - 1];
                     TMMCMPUIViewFastAddSubview((UIView *)parentLayer.delegate, clipView);
-                    NSLog(@"[PV2] super:%p addSubview:<%p, layer:%p> clipIndex:%d", (UIView *)parentLayer.delegate, clipView, clipView.layer, drawingItem.clipIndex);
+                    NSLog(@"[PV2] super:%p addSubview:<%p, layer:%p> clipIndex:%d", (UIView *)parentLayer.delegate, clipView, clipView.layer,
+                          drawingItem.clipIndex);
                 }
                 stack.emplace_back(clipLayer);
                 break;
@@ -447,7 +447,8 @@ void PictureRecorder::rebuildLayerHierarchy(CALayer *rootLayer) {
                     NSLog(@"[PV2] super:%p addSubview:<%p layer:%p>", (UIView *)parentLayer.delegate, drawingLayerView, drawingLayerView.layer);
                 } else {
                     [parentLayer addSublayer:drawingLayer];
-                    NSLog(@"[PV2] super:%p addSublayer:%p drawingItem.itemHash:%llu", (UIView *)parentLayer.delegate, drawingLayer, drawingItem.itemHash);
+                    NSLog(@"[PV2] super:%p addSublayer:%p drawingItem.itemHash:%llu", (UIView *)parentLayer.delegate, drawingLayer,
+                          drawingItem.itemHash);
                 }
                 break;
         }
@@ -465,26 +466,21 @@ static TMM_ALWAYS_INLINE void disposeLayer(CALayer *layerForDrawing, NSInteger r
         // 此种情况是 AdaptiveCanvas 的 destory() 调用 removeFromSuperlayer
         return;
     }
-    
+
     if (layerForDrawing.tmmComposeHostingLayerHash != rootLayerHash) {
         // 说明此时已经被添加其他的 layer 上了
         return;
     }
-    
+
     if (layerForDrawing.delegate) {
         TMMCMPUIViewFastRemoveFromSuperview((UIView *)layerForDrawing.delegate);
     }
     [layerForDrawing removeFromSuperlayer];
 }
 
-static TMM_ALWAYS_INLINE void deatchLayer(
-    CALayer *rootLayer,
-    std::unordered_map<uint64_t, CALayer *> &layerPool,
-    std::unordered_map<uint64_t, UIView *> &clipPool,
-    TMMNativeDrawingType drawingType,
-    uint64_t itemHash,
-    NSInteger rootLayerHash) {
-    
+static TMM_ALWAYS_INLINE void deatchLayer(CALayer *rootLayer, std::unordered_map<uint64_t, CALayer *> &layerPool,
+                                          std::unordered_map<uint64_t, UIView *> &clipPool, TMMNativeDrawingType drawingType, uint64_t itemHash,
+                                          NSInteger rootLayerHash) {
     switch (drawingType) {
         case TMMNativeDrawingTypeClip: {
             // clip 也是一个 view 直接 removeFromSuperView 否则会导致 crash
@@ -531,10 +527,10 @@ void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
     MARK_DIFF_DRAW_COMMAND_CALL;
     const std::vector<DrawingItem> &oldArray = props->finialDrawingItems;
     const std::vector<DrawingItem> &newArray = props->currentDrawingItems;
-    
+
     const NSInteger newSize = newArray.size();
     const NSInteger oldSize = oldArray.size();
-    
+
     // case1: 纯新增
     if (oldSize == 0 && newSize > 0) {
         // 直接构建 UI 层级
@@ -542,10 +538,10 @@ void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
         rebuildLayerHierarchy(rootLayer);
         return;
     }
-    
+
     std::unordered_map<uint64_t, CALayer *> &layerPool = props->layerPool;
     std::unordered_map<uint64_t, UIView *> &clipPool = props->clipPool;
-    
+
     // case2: 纯删除
     if (oldSize > 0 && newSize == 0) {
         NSLog(@"[PV2] layer:%p 纯删除", rootLayer);
@@ -560,35 +556,35 @@ void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
         resetSequenceTable();
         return;
     }
-    
+
     // 3. 进行 diff
     const DiffResult diffResult = diffDrawCommands(oldArray, newArray);
-    
+
     const NSInteger deleteSize = diffResult.deletsItems.size();
     const NSInteger insertSize = diffResult.insertItems.size();
-    
+
     // 注意 这里只需要处理 delete，因为 update 和 insert 都在 draw 的时候，通过对比 hash 加入了
     bool shouldRebuildLayerHierarchy = insertSize > 0 || diffResult.movedItems.size() > 0;
-    
+
     NSLog(@"[PV2] layer:%p diff 结果 deleteSize:%ld insertSize:%ld movedSize:%ld", rootLayer, deleteSize, insertSize, diffResult.movedItems.size());
     for (NSInteger i = 0; i < deleteSize; i++) {
         NSInteger removeIndex = diffResult.deletsItems[i];
         const DrawingItem &commandToBeDelete = oldArray[removeIndex];
         const TMMNativeDrawingType drawingType = commandToBeDelete.drawingType;
         const uint64_t itemHash = commandToBeDelete.itemHash;
-        
+
         // 1. 重置被删掉的 item 的 hash
         if (drawingType != TMMNativeDrawingTypeDrawLayer && drawingType != TMMNativeDrawingTypePop) {
             resetDrawingItemContentsHash(drawingType, itemHash);
         }
-        
+
         // 2. 从视图树上拔掉 layer
         deatchLayer(rootLayer, layerPool, clipPool, drawingType, itemHash, rootLayerHash);
-        
+
         // 3. 如果是删除的 clip layer 则需要重新排序
         shouldRebuildLayerHierarchy = shouldRebuildLayerHierarchy || (drawingType == TMMNativeDrawingTypeClip);
     }
-    
+
     NSLog(@"[PV2] layer:%p 完成 diff 差异 apply shouldRebuildLayerHierarchy:%@", rootLayer, @(shouldRebuildLayerHierarchy));
     if (shouldRebuildLayerHierarchy) {
         rebuildLayerHierarchy(rootLayer);
@@ -606,7 +602,7 @@ void PictureRecorder::prepareForReuse() {
         props->prepareForReuse();
         resetSequenceTable();
     }
-    
+
     saveStack.clear();
     saveStack.emplace_back(CALayerSaveStateCreateSafeGuard());
 }

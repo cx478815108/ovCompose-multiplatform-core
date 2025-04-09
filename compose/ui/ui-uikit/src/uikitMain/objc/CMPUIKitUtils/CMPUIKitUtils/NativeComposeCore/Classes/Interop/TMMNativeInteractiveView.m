@@ -19,7 +19,7 @@
 #import "TMMInteropBaseView.h"
 
 @interface TMMNativeInteractiveView ()
-@property(nonatomic, strong) UIGestureRecognizer *panGestureRecognizer;
+@property (nonatomic, strong) UIGestureRecognizer *panGestureRecognizer;
 @end
 
 @implementation TMMNativeInteractiveView

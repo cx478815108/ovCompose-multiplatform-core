@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeBasicShader.h"
 #import "TMMNativeEnums.h"
 
@@ -34,10 +33,10 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, assign, readonly) CGPoint to;
 
 /// 渐变颜色数组
-@property (nonatomic, strong, readonly) NSMutableArray <id> *colors;
+@property (nonatomic, strong, readonly) NSMutableArray<id> *colors;
 
 /// 渐变颜色的 stop 值数组
-@property (nonatomic, strong, readonly, nullable) NSArray <NSNumber *> *colorStops;
+@property (nonatomic, strong, readonly, nullable) NSArray<NSNumber *> *colorStops;
 
 /// 设置渐变颜色的终止点, x、y 分开传值，可避免在 kotlin 侧创建小对象
 - (void)setFrom:(float)offsetX offsetY:(float)offsetY;

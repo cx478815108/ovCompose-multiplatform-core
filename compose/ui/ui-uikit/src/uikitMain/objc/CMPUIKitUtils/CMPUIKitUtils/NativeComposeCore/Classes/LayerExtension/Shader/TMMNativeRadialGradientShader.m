@@ -19,8 +19,8 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeRadialGradientShader ()
-@property(nonatomic, strong, readwrite) NSMutableArray<id> *colors;
-@property(nonatomic, strong) NSMutableArray<NSNumber *> *privateColorStops;
+@property (nonatomic, strong, readwrite) NSMutableArray<id> *colors;
+@property (nonatomic, strong) NSMutableArray<NSNumber *> *privateColorStops;
 @end
 
 @implementation TMMNativeRadialGradientShader
@@ -64,8 +64,8 @@
 }
 
 - (uint64_t)propertyHash {
-    CGFloat floats[6] = {
-        (CGFloat)_tileMode, _center.x, _center.y, _radius, TMMComposeCoreHashNSArray(_colors), TMMComposeCoreHashNSArray(_privateColorStops)};
+    CGFloat floats[6]
+        = { (CGFloat)_tileMode, _center.x, _center.y, _radius, TMMComposeCoreHashNSArray(_colors), TMMComposeCoreHashNSArray(_privateColorStops) };
     return TMMFNVHash(floats, sizeof(floats));
 }
 

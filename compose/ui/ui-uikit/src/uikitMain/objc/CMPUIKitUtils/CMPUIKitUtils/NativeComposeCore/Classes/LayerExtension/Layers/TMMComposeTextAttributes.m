@@ -43,7 +43,7 @@ NS_ASSUME_NONNULL_BEGIN
     }
     UIFontDescriptor *fontDesc = [UIFontDescriptor fontDescriptorWithFontAttributes:@{
         UIFontDescriptorFamilyAttribute : _fontFamily,
-        UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}
+        UIFontDescriptorTraitsAttribute : @ { UIFontWeightTrait : @(_fontWeight) }
     }];
     UIFont *font = [UIFont fontWithDescriptor:fontDesc size:_fontSize];
     if (font) {
@@ -53,7 +53,7 @@ NS_ASSUME_NONNULL_BEGIN
     if (fontName) {
         UIFontDescriptor *fontDesc = [UIFontDescriptor fontDescriptorWithFontAttributes:@{
             UIFontDescriptorFamilyAttribute : fontName,
-            UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}
+            UIFontDescriptorTraitsAttribute : @ { UIFontWeightTrait : @(_fontWeight) }
         }];
         font = [UIFont fontWithDescriptor:fontDesc size:_fontSize];
     } else {

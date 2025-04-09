@@ -21,7 +21,7 @@
 #import "UIViewUtils.h"
 
 @interface TMMComposeAdaptivedCanvasViewV2 ()
-@property(nonatomic, strong, nullable) NSMutableArray<UIView *> *frontViews;
+@property (nonatomic, strong, nullable) NSMutableArray<UIView *> *frontViews;
 @end
 
 @implementation TMMComposeAdaptivedCanvasViewV2

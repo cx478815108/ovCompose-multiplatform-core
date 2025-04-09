@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "CALayer+PictureRecorder.h"
 #import <objc/runtime.h>
 

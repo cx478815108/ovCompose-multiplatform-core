@@ -23,9 +23,9 @@
 
 #define AspectLog(...)
 // #define AspectLog(...) do { NSLog(__VA_ARGS__); }while(0)
-#define AspectLogError(...)                                                                                                                          \
-    do {                                                                                                                                             \
-        NSLog(__VA_ARGS__);                                                                                                                          \
+#define AspectLogError(...) \
+    do {                    \
+        NSLog(__VA_ARGS__); \
     } while (0)
 
 // Block internals.
@@ -50,9 +50,9 @@ typedef struct _AspectBlock {
 
 @interface AspectInfo : NSObject <TMMComposeAspectInfo>
 - (id)initWithInstance:(__unsafe_unretained id)instance invocation:(NSInvocation *)invocation;
-@property(nonatomic, unsafe_unretained, readonly) id instance;
-@property(nonatomic, strong, readonly) NSArray *arguments;
-@property(nonatomic, strong, readonly) NSInvocation *originalInvocation;
+@property (nonatomic, unsafe_unretained, readonly) id instance;
+@property (nonatomic, strong, readonly) NSArray *arguments;
+@property (nonatomic, strong, readonly) NSInvocation *originalInvocation;
 @end
 
 // Tracks a single aspect.
@@ -63,11 +63,11 @@ typedef struct _AspectBlock {
                                  block:(id)block
                                  error:(NSError **)error;
 - (BOOL)invokeWithInfo:(id<TMMComposeAspectInfo>)info;
-@property(nonatomic, assign) SEL selector;
-@property(nonatomic, strong) id block;
-@property(nonatomic, strong) NSMethodSignature *blockSignature;
-@property(nonatomic, weak) id object;
-@property(nonatomic, assign) TMMComposeAspectOptions options;
+@property (nonatomic, assign) SEL selector;
+@property (nonatomic, strong) id block;
+@property (nonatomic, strong) NSMethodSignature *blockSignature;
+@property (nonatomic, weak) id object;
+@property (nonatomic, assign) TMMComposeAspectOptions options;
 @end
 
 // Tracks all aspects for an object/class.
@@ -75,17 +75,17 @@ typedef struct _AspectBlock {
 - (void)addAspect:(AspectIdentifier *)aspect withOptions:(TMMComposeAspectOptions)injectPosition;
 - (BOOL)removeAspect:(id)aspect;
 - (BOOL)hasAspects;
-@property(atomic, copy) NSArray *beforeAspects;
-@property(atomic, copy) NSArray *insteadAspects;
-@property(atomic, copy) NSArray *afterAspects;
+@property (atomic, copy) NSArray *beforeAspects;
+@property (atomic, copy) NSArray *insteadAspects;
+@property (atomic, copy) NSArray *afterAspects;
 @end
 
 @interface AspectTracker : NSObject
 - (id)initWithTrackedClass:(Class)trackedClass;
-@property(nonatomic, strong) Class trackedClass;
-@property(nonatomic, readonly) NSString *trackedClassName;
-@property(nonatomic, strong) NSMutableSet *selectorNames;
-@property(nonatomic, strong) NSMutableDictionary *selectorNamesToSubclassTrackers;
+@property (nonatomic, strong) Class trackedClass;
+@property (nonatomic, readonly) NSString *trackedClassName;
+@property (nonatomic, strong) NSMutableSet *selectorNames;
+@property (nonatomic, strong) NSMutableDictionary *selectorNamesToSubclassTrackers;
 - (void)addSubclassTracker:(AspectTracker *)subclassTracker hookingSelectorName:(NSString *)selectorName;
 - (void)removeSubclassTracker:(AspectTracker *)subclassTracker hookingSelectorName:(NSString *)selectorName;
 - (BOOL)subclassHasHookedSelectorName:(NSString *)selectorName;
@@ -98,12 +98,14 @@ typedef struct _AspectBlock {
 
 #define AspectPositionFilter 0x07
 
-#define AspectError(errorCode, errorDescription)                                                                                                     \
-    do {                                                                                                                                             \
-        AspectLogError(@"Aspects: %@", errorDescription);                                                                                            \
-        if (error) {                                                                                                                                 \
-            *error = [NSError errorWithDomain:TMMComposeAspectErrorDomain code:errorCode userInfo:@{NSLocalizedDescriptionKey : errorDescription}];  \
-        }                                                                                                                                            \
+#define AspectError(errorCode, errorDescription)                                                  \
+    do {                                                                                          \
+        AspectLogError(@"Aspects: %@", errorDescription);                                         \
+        if (error) {                                                                              \
+            *error = [NSError errorWithDomain:TMMComposeAspectErrorDomain                         \
+                                         code:errorCode                                           \
+                                     userInfo:@{ NSLocalizedDescriptionKey : errorDescription }]; \
+        }                                                                                         \
     } while (0)
 
 NSString *const TMMComposeAspectErrorDomain = @"TMMComposeAspectErrorDomain";
@@ -140,16 +142,16 @@ static id aspect_add(id self, SEL selector, TMMComposeAspectOptions options, id 
 
     __block AspectIdentifier *identifier = nil;
     aspect_performLocked(^{
-      if (aspect_isSelectorAllowedAndTrack(self, selector, options, error)) {
-          AspectsContainer *aspectContainer = aspect_getContainerForObject(self, selector);
-          identifier = [AspectIdentifier identifierWithSelector:selector object:self options:options block:block error:error];
-          if (identifier) {
-              [aspectContainer addAspect:identifier withOptions:options];
+        if (aspect_isSelectorAllowedAndTrack(self, selector, options, error)) {
+            AspectsContainer *aspectContainer = aspect_getContainerForObject(self, selector);
+            identifier = [AspectIdentifier identifierWithSelector:selector object:self options:options block:block error:error];
+            if (identifier) {
+                [aspectContainer addAspect:identifier withOptions:options];
 
-              // Modify the class to allow message interception.
-              aspect_prepareClassAndHookSelector(self, selector, error);
-          }
-      }
+                // Modify the class to allow message interception.
+                aspect_prepareClassAndHookSelector(self, selector, error);
+            }
+        }
     });
     return identifier;
 }
@@ -159,20 +161,20 @@ static BOOL aspect_remove(AspectIdentifier *aspect, NSError **error) {
 
     __block BOOL success = NO;
     aspect_performLocked(^{
-      id self = aspect.object; // strongify
-      if (self) {
-          AspectsContainer *aspectContainer = aspect_getContainerForObject(self, aspect.selector);
-          success = [aspectContainer removeAspect:aspect];
+        id self = aspect.object; // strongify
+        if (self) {
+            AspectsContainer *aspectContainer = aspect_getContainerForObject(self, aspect.selector);
+            success = [aspectContainer removeAspect:aspect];
 
-          aspect_cleanupHookedClassAndSelector(self, aspect.selector);
-          // destroy token
-          aspect.object = nil;
-          aspect.block = nil;
-          aspect.selector = NULL;
-      } else {
-          NSString *errrorDesc = [NSString stringWithFormat:@"Unable to deregister hook. Object already deallocated: %@", aspect];
-          AspectError(TMMComposeAspectErrorRemoveObjectAlreadyDeallocated, errrorDesc);
-      }
+            aspect_cleanupHookedClassAndSelector(self, aspect.selector);
+            // destroy token
+            aspect.object = nil;
+            aspect.block = nil;
+            aspect.selector = NULL;
+        } else {
+            NSString *errrorDesc = [NSString stringWithFormat:@"Unable to deregister hook. Object already deallocated: %@", aspect];
+            AspectError(TMMComposeAspectErrorRemoveObjectAlreadyDeallocated, errrorDesc);
+        }
     });
     return success;
 }
@@ -437,7 +439,7 @@ static void aspect_hookedGetClass(Class class, Class statedClass) {
     NSCParameterAssert(statedClass);
     Method method = class_getInstanceMethod(class, @selector(class));
     IMP newIMP = imp_implementationWithBlock(^(id self) {
-      return statedClass;
+        return statedClass;
     });
     class_replaceMethod(class, @selector(class), newIMP, method_getTypeEncoding(method));
 }
@@ -449,7 +451,7 @@ static void _aspect_modifySwizzledClasses(void (^block)(NSMutableSet *swizzledCl
     static NSMutableSet *swizzledClasses;
     static dispatch_once_t pred;
     dispatch_once(&pred, ^{
-      swizzledClasses = [NSMutableSet new];
+        swizzledClasses = [NSMutableSet new];
     });
     @synchronized(swizzledClasses) {
         block(swizzledClasses);
@@ -461,10 +463,10 @@ static Class aspect_swizzleClassInPlace(Class klass) {
     NSString *className = NSStringFromClass(klass);
 
     _aspect_modifySwizzledClasses(^(NSMutableSet *swizzledClasses) {
-      if (![swizzledClasses containsObject:className]) {
-          aspect_swizzleForwardInvocation(klass);
-          [swizzledClasses addObject:className];
-      }
+        if (![swizzledClasses containsObject:className]) {
+            aspect_swizzleForwardInvocation(klass);
+            [swizzledClasses addObject:className];
+        }
     });
     return klass;
 }
@@ -474,10 +476,10 @@ static void aspect_undoSwizzleClassInPlace(Class klass) {
     NSString *className = NSStringFromClass(klass);
 
     _aspect_modifySwizzledClasses(^(NSMutableSet *swizzledClasses) {
-      if ([swizzledClasses containsObject:className]) {
-          aspect_undoSwizzleForwardInvocation(klass);
-          [swizzledClasses removeObject:className];
-      }
+        if ([swizzledClasses containsObject:className]) {
+            aspect_undoSwizzleForwardInvocation(klass);
+            [swizzledClasses removeObject:className];
+        }
     });
 }
 
@@ -485,12 +487,12 @@ static void aspect_undoSwizzleClassInPlace(Class klass) {
 #pragma mark - Aspect Invoke Point
 
 // This is a macro so we get a cleaner stack trace.
-#define aspect_invoke(aspects, info)                                                                                                                 \
-    for (AspectIdentifier * aspect in aspects) {                                                                                                     \
-        [aspect invokeWithInfo:info];                                                                                                                \
-        if (aspect.options & TMMComposeAspectOptionAutomaticRemoval) {                                                                               \
-            aspectsToRemove = [aspectsToRemove ?: @[] arrayByAddingObject:aspect];                                                                   \
-        }                                                                                                                                            \
+#define aspect_invoke(aspects, info)                                               \
+    for (AspectIdentifier * aspect in aspects) {                                   \
+        [aspect invokeWithInfo:info];                                              \
+        if (aspect.options & TMMComposeAspectOptionAutomaticRemoval) {             \
+            aspectsToRemove = [aspectsToRemove ?: @[] arrayByAddingObject:aspect]; \
+        }                                                                          \
     }
 
 // This is the swizzled forwardInvocation: method.
@@ -584,7 +586,7 @@ static NSMutableDictionary *aspect_getSwizzledClassesDict(void) {
     static NSMutableDictionary *swizzledClassesDict;
     static dispatch_once_t pred;
     dispatch_once(&pred, ^{
-      swizzledClassesDict = [NSMutableDictionary new];
+        swizzledClassesDict = [NSMutableDictionary new];
     });
     return swizzledClassesDict;
 }
@@ -593,7 +595,7 @@ static BOOL aspect_isSelectorAllowedAndTrack(NSObject *self, SEL selector, TMMCo
     static NSSet *disallowedSelectorList;
     static dispatch_once_t pred;
     dispatch_once(&pred, ^{
-      disallowedSelectorList = [NSSet setWithObjects:@"retain", @"release", @"autorelease", @"forwardInvocation:", nil];
+        disallowedSelectorList = [NSSet setWithObjects:@"retain", @"release", @"autorelease", @"forwardInvocation:", nil];
     });
 
     // Check against the blacklist.
@@ -762,11 +764,11 @@ static void aspect_deregisterTrackedSelector(id self, SEL selector) {
     if (argType[0] == _C_CONST)
         argType++;
 
-#define WRAP_AND_RETURN(type)                                                                                                                        \
-    do {                                                                                                                                             \
-        type val = 0;                                                                                                                                \
-        [self getArgument:&val atIndex:(NSInteger)index];                                                                                            \
-        return @(val);                                                                                                                               \
+#define WRAP_AND_RETURN(type)                             \
+    do {                                                  \
+        type val = 0;                                     \
+        [self getArgument:&val atIndex:(NSInteger)index]; \
+        return @(val);                                    \
     } while (0)
     if (strcmp(argType, @encode(id)) == 0 || strcmp(argType, @encode(Class)) == 0) {
         __autoreleasing id returnObj;
@@ -931,15 +933,15 @@ static void aspect_deregisterTrackedSelector(id self, SEL selector) {
     NSParameterAssert(aspect);
     NSUInteger position = options & AspectPositionFilter;
     switch (position) {
-    case TMMComposeAspectPositionBefore:
-        self.beforeAspects = [(self.beforeAspects ?: @[]) arrayByAddingObject:aspect];
-        break;
-    case TMMComposeAspectPositionInstead:
-        self.insteadAspects = [(self.insteadAspects ?: @[]) arrayByAddingObject:aspect];
-        break;
-    case TMMComposeAspectPositionAfter:
-        self.afterAspects = [(self.afterAspects ?: @[]) arrayByAddingObject:aspect];
-        break;
+        case TMMComposeAspectPositionBefore:
+            self.beforeAspects = [(self.beforeAspects ?: @[]) arrayByAddingObject:aspect];
+            break;
+        case TMMComposeAspectPositionInstead:
+            self.insteadAspects = [(self.insteadAspects ?: @[]) arrayByAddingObject:aspect];
+            break;
+        case TMMComposeAspectPositionAfter:
+            self.afterAspects = [(self.afterAspects ?: @[]) arrayByAddingObject:aspect];
+            break;
     }
 }
 

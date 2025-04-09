@@ -20,10 +20,10 @@
 #import "TMMDrawUtils.h"
 
 @interface TVComposePointLayer ()
-@property(nonatomic, strong) NSArray<NSNumber *> *points;
-@property(nonatomic, assign) float strokeSize;
-@property(nonatomic, strong) UIColor *color;
-@property(nonatomic, assign) TMMNativeDrawStrokeCap strokeCap;
+@property (nonatomic, strong) NSArray<NSNumber *> *points;
+@property (nonatomic, assign) float strokeSize;
+@property (nonatomic, strong) UIColor *color;
+@property (nonatomic, assign) TMMNativeDrawStrokeCap strokeCap;
 @end
 
 @implementation TVComposePointLayer
@@ -33,7 +33,6 @@
 }
 
 - (void)updatePoints:(NSArray<NSNumber *> *)points strokeSize:(float)strokeSize color:(UIColor *)color strokeCap:(TMMNativeDrawStrokeCap)strokeCap {
-
     self.points = points;
     self.strokeSize = strokeSize;
     self.color = color;
@@ -41,7 +40,6 @@
 }
 
 - (void)drawInContext:(CGContextRef)ctx {
-
     if (self.color != NULL) {
         CGContextSetFillColorWithColor(ctx, self.color.CGColor);
     }
@@ -57,13 +55,13 @@
 
 void handleDrawPoint(TMMNativeDrawStrokeCap strokeCap, CGContextRef ctx, CGRect rect) {
     switch (strokeCap) {
-    case TMMNativeDrawStrokeCapRound:
-        CGContextFillEllipseInRect(ctx, rect);
-        break;
-    case TMMNativeDrawStrokeCapButt:
-    case TMMNativeDrawStrokeCapSquare:
-        CGContextFillRect(ctx, rect);
-        break;
+        case TMMNativeDrawStrokeCapRound:
+            CGContextFillEllipseInRect(ctx, rect);
+            break;
+        case TMMNativeDrawStrokeCapButt:
+        case TMMNativeDrawStrokeCapSquare:
+            CGContextFillRect(ctx, rect);
+            break;
     }
 }
 

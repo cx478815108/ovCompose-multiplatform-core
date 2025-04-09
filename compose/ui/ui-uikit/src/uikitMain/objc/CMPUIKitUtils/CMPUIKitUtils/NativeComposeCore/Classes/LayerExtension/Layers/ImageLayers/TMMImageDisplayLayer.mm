@@ -34,8 +34,8 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 
 #pragma mark - TMMImageDisplayLayer
 @interface TMMImageDisplayLayer ()
-@property(nonatomic, strong) CALayer *maskImageLayer;
-@property(nonatomic, strong) TMMImageClipLayer *imageClipLayer;
+@property (nonatomic, strong) CALayer *maskImageLayer;
+@property (nonatomic, strong) TMMImageClipLayer *imageClipLayer;
 @end
 
 @implementation TMMImageDisplayLayer
@@ -105,27 +105,27 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
     // 最后处理其他 case 开启异步前需要用生成 UIImage 捕获一下 imagePointer，防止被回收导致 crash
     UIImage *originImage = [UIImage imageWithCGImage:imagePointer];
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
-      UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
-      UIImage *finalImage = originImage;
-      if (colorFilter && finalImage) {
-          finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
-      }
+        UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
+        UIImage *finalImage = originImage;
+        if (colorFilter && finalImage) {
+            finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
+        }
 
-      if (blurFilter && finalImage) {
-          finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
-      }
-      if (!finalImage) {
-          finalImage = originImage;
-      }
-      dispatch_async(dispatch_get_main_queue(), ^{
-        [self renderImageWithNoBlendMode:finalImage.CGImage
-                               srcOffset:srcOffset
-                                 srcSize:srcSize
-                               dstOffset:dstOffset
-                                 dstSize:dstSize
-                               tintColor:nil
-                                 density:density];
-      });
+        if (blurFilter && finalImage) {
+            finalImage = [blurFilter filterImageWithImageRef:finalImage.CGImage];
+        }
+        if (!finalImage) {
+            finalImage = originImage;
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self renderImageWithNoBlendMode:finalImage.CGImage
+                                   srcOffset:srcOffset
+                                     srcSize:srcSize
+                                   dstOffset:dstOffset
+                                     dstSize:dstSize
+                                   tintColor:nil
+                                     density:density];
+        });
     });
 }
 

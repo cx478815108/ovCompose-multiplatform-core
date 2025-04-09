@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import "TMMNativeImageShader.h"
 
 @implementation TMMNativeImageShader

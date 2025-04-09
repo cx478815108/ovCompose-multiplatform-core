@@ -21,14 +21,16 @@
 #import <UIKit/UIKit.h>
 #import <pthread.h>
 
-static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { return dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0); }
+static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) {
+    return dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0);
+}
 
 /**
  A node in linked map.
  Typically, you should not use this class directly.
  */
 @interface _TMMComposeLinkedMapNode : NSObject {
-  @package
+@package
     __unsafe_unretained _TMMComposeLinkedMapNode *_prev; // retained by dic
     __unsafe_unretained _TMMComposeLinkedMapNode *_next; // retained by dic
     id _key;
@@ -48,7 +50,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
  Typically, you should not use this class directly.
  */
 @interface _TMMComposeLinkedMap : NSObject {
-  @package
+@package
     CFMutableDictionaryRef _dic; // do not set object directly
     NSUInteger _totalCost;
     NSUInteger _totalCount;
@@ -164,11 +166,11 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
         if (_releaseAsynchronously) {
             dispatch_queue_t queue = _releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-              CFRelease(holder); // hold and release in specified queue
+                CFRelease(holder); // hold and release in specified queue
             });
         } else if (_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-              CFRelease(holder); // hold and release in specified queue
+                CFRelease(holder); // hold and release in specified queue
             });
         } else {
             CFRelease(holder);
@@ -188,10 +190,10 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     static TMMComposeMemoryCache *memeoryCache;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-      memeoryCache = [[TMMComposeMemoryCache alloc] init];
-      memeoryCache.name = @"__TMMComposeMemoryCache";
-      memeoryCache.countLimit = 30;
-      memeoryCache.costLimit = 6 * 1024 * 1025;
+        memeoryCache = [[TMMComposeMemoryCache alloc] init];
+        memeoryCache.name = @"__TMMComposeMemoryCache";
+        memeoryCache.countLimit = 30;
+        memeoryCache.costLimit = 6 * 1024 * 1025;
     });
     return memeoryCache;
 }
@@ -200,19 +202,19 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     __weak typeof(self) _self = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(_autoTrimInterval * NSEC_PER_SEC)),
                    dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_LOW, 0), ^{
-                     __strong typeof(_self) self = _self;
-                     if (!self)
-                         return;
-                     [self _trimInBackground];
-                     [self _trimRecursively];
+                       __strong typeof(_self) self = _self;
+                       if (!self)
+                           return;
+                       [self _trimInBackground];
+                       [self _trimRecursively];
                    });
 }
 
 - (void)_trimInBackground {
     dispatch_async(_queue, ^{
-      [self _trimToCost:self->_costLimit];
-      [self _trimToCount:self->_countLimit];
-      [self _trimToAge:self->_ageLimit];
+        [self _trimToCost:self->_costLimit];
+        [self _trimToCount:self->_countLimit];
+        [self _trimToAge:self->_ageLimit];
     });
 }
 
@@ -247,7 +249,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-          [holder count]; // release in queue
+            [holder count]; // release in queue
         });
     }
 }
@@ -283,7 +285,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-          [holder count]; // release in queue
+            [holder count]; // release in queue
         });
     }
 }
@@ -320,7 +322,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     if (holder.count) {
         dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
         dispatch_async(queue, ^{
-          [holder count]; // release in queue
+            [holder count]; // release in queue
         });
     }
 }
@@ -472,7 +474,7 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
     }
     if (_lru->_totalCost > _costLimit) {
         dispatch_async(_queue, ^{
-          [self trimToCost:_costLimit];
+            [self trimToCost:_costLimit];
         });
     }
     if (_lru->_totalCount > _countLimit) {
@@ -480,11 +482,11 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
         if (_lru->_releaseAsynchronously) {
             dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-              [node class]; // hold and release in queue
+                [node class]; // hold and release in queue
             });
         } else if (_lru->_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-              [node class]; // hold and release in queue
+                [node class]; // hold and release in queue
             });
         }
     }
@@ -501,11 +503,11 @@ static inline dispatch_queue_t TMMComposeMemoryCacheGetReleaseQueue(void) { retu
         if (_lru->_releaseAsynchronously) {
             dispatch_queue_t queue = _lru->_releaseOnMainThread ? dispatch_get_main_queue() : TMMComposeMemoryCacheGetReleaseQueue();
             dispatch_async(queue, ^{
-              [node class]; // hold and release in queue
+                [node class]; // hold and release in queue
             });
         } else if (_lru->_releaseOnMainThread && !pthread_main_np()) {
             dispatch_async(dispatch_get_main_queue(), ^{
-              [node class]; // hold and release in queue
+                [node class]; // hold and release in queue
             });
         }
     }

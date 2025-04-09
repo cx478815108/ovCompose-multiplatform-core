@@ -28,10 +28,10 @@ TMMComposeMemoryCache *sharedTMMTextKitRendererCache(void) {
     static TMMComposeMemoryCache *memeoryCache;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-      memeoryCache = [[TMMComposeMemoryCache alloc] init];
-      memeoryCache.name = @"__TMMTextKitRendererCache";
-      memeoryCache.countLimit = 500;
-      memeoryCache.costLimit = 6 * 1024 * 1025;
+        memeoryCache = [[TMMComposeMemoryCache alloc] init];
+        memeoryCache.name = @"__TMMTextKitRendererCache";
+        memeoryCache.countLimit = 500;
+        memeoryCache.costLimit = 6 * 1024 * 1025;
     });
 
     return memeoryCache;
@@ -84,8 +84,8 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 @interface TMMComposeTextLayer ()
-@property(nonatomic, strong) UIColor *bgColor;
-@property(nonatomic, strong) TMMTextKitRender *textRender;
+@property (nonatomic, strong) UIColor *bgColor;
+@property (nonatomic, strong) TMMTextKitRender *textRender;
 @end
 
 @implementation TMMComposeTextLayer : CALayer

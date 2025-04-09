@@ -100,10 +100,10 @@ typedef NS_ENUM(NSInteger, TMMNativeDrawStrokeCap) {
 typedef NS_ENUM(NSInteger, TMMNativeDrawStrokeJoin) {
     // Joins between line segments form sharp corners.
     TMMNativeDrawStrokeJoinMiter,
-    
+
     // Joins between line segments are semi-circular.
     TMMNativeDrawStrokeJoinRound,
-    
+
     // Joins between line segments connect the corners of the butt ends of the
     // line segments to give a beveled appearance.
     TMMNativeDrawStrokeJoinBevel,
@@ -165,16 +165,8 @@ typedef NS_ENUM(NSInteger, TMMNativeColorFilterType) {
     TMMNativeColorFilterTypeUnknown
 };
 
-typedef NS_ENUM(NSInteger, TMMNativeItalicType) {
-    TMMNativeItalicNone,
-    TMMNativeItalicNormal,
-    TMMNativeItalicSpecific
-};
+typedef NS_ENUM(NSInteger, TMMNativeItalicType) { TMMNativeItalicNone, TMMNativeItalicNormal, TMMNativeItalicSpecific };
 
-typedef NS_ENUM(NSInteger, TMMNativeTextDecorator) {
-    TMMNativeTextDecoratorNone,
-    TMMNativeTextDecoratorUnderLine,
-    TMMNativeTextDecoratorLineThrough
-};
+typedef NS_ENUM(NSInteger, TMMNativeTextDecorator) { TMMNativeTextDecoratorNone, TMMNativeTextDecoratorUnderLine, TMMNativeTextDecoratorLineThrough };
 
 NS_ASSUME_NONNULL_END

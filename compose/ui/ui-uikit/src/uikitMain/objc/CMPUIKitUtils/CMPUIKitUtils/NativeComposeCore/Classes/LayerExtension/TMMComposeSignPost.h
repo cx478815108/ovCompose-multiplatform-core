@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #ifndef TMMCOMPOSESignPost_h
 #define TMMCOMPOSESignPost_h
 
@@ -30,6 +29,3 @@ FOUNDATION_EXTERN void TMMNativeTraceBegin(NSInteger scene, NSInteger frameId);
 FOUNDATION_EXTERN void TMMNativeTraceEnd(NSInteger scene, NSInteger frameId);
 
 #endif // TMMCOMPOSE_HAS_OS_SIGNPOST
-
-
-

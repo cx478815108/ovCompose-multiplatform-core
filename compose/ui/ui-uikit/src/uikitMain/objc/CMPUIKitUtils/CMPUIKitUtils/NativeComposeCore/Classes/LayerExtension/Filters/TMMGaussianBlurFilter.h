@@ -22,7 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface TMMGaussianBlurFilter : NSObject
 
-@property(nonatomic, assign) CGFloat blurRadius;
+@property (nonatomic, assign) CGFloat blurRadius;
 
 - (CIFilter *)filter;
 

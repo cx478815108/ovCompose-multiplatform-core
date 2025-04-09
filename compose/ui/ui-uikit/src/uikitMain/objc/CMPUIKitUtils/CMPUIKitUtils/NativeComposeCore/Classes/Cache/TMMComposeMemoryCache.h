@@ -42,13 +42,13 @@ NS_ASSUME_NONNULL_BEGIN
 ///=============================================================================
 
 /** The name of the cache. Default is nil. */
-@property(nullable, copy) NSString *name;
+@property (nullable, copy) NSString *name;
 
 /** The number of objects in the cache (read-only) */
-@property(readonly) NSUInteger totalCount;
+@property (readonly) NSUInteger totalCount;
 
 /** The total cost of objects in the cache (read-only). */
-@property(readonly) NSUInteger totalCost;
+@property (readonly) NSUInteger totalCost;
 
 #pragma mark - Limit
 ///=============================================================================
@@ -106,13 +106,13 @@ NS_ASSUME_NONNULL_BEGIN
  A block to be executed when the app receives a memory warning.
  The default value is nil.
  */
-@property(nullable, copy) void (^didReceiveMemoryWarningBlock)(TMMComposeMemoryCache *cache);
+@property (nullable, copy) void (^didReceiveMemoryWarningBlock)(TMMComposeMemoryCache *cache);
 
 /**
  A block to be executed when the app enter background.
  The default value is nil.
  */
-@property(nullable, copy) void (^didEnterBackgroundBlock)(TMMComposeMemoryCache *cache);
+@property (nullable, copy) void (^didEnterBackgroundBlock)(TMMComposeMemoryCache *cache);
 
 /**
  If `YES`, the key-value pair will be released on main thread, otherwise on

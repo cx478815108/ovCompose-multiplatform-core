@@ -47,17 +47,17 @@
     self.strokeColor = lineColor.CGColor;
     self.lineWidth = scaledWidth;
     switch (strokeCap) {
-    case TMMNativeDrawStrokeCapRound:
-        self.lineCap = kCALineCapRound;
-        break;
-    case TMMNativeDrawStrokeCapButt:
-        self.lineCap = kCALineCapButt;
-        break;
-    case TMMNativeDrawStrokeCapSquare:
-        self.lineCap = kCALineCapSquare;
-    default:
-        self.lineCap = kCALineCapButt;
-        break;
+        case TMMNativeDrawStrokeCapRound:
+            self.lineCap = kCALineCapRound;
+            break;
+        case TMMNativeDrawStrokeCapButt:
+            self.lineCap = kCALineCapButt;
+            break;
+        case TMMNativeDrawStrokeCapSquare:
+            self.lineCap = kCALineCapSquare;
+        default:
+            self.lineCap = kCALineCapButt;
+            break;
     }
 }
 

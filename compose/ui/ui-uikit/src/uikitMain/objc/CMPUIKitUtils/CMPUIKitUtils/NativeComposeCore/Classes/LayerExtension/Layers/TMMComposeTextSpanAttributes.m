@@ -63,7 +63,8 @@ static const NSUInteger UnspecifiedColor = 1 << 4;
         UIFontDescriptor *descriptor = [uiFont fontDescriptor];
         // 更新富文本的Weight
         if (_fontWeight > 0) {
-            NSDictionary<UIFontDescriptorAttributeName, id> *additional = @{UIFontDescriptorTraitsAttribute : @{UIFontWeightTrait : @(_fontWeight)}};
+            NSDictionary<UIFontDescriptorAttributeName, id> *additional =
+                @{ UIFontDescriptorTraitsAttribute : @ { UIFontWeightTrait : @(_fontWeight) } };
             descriptor = [descriptor fontDescriptorByAddingAttributes:additional];
         }
         // 更新富文本的UIFont

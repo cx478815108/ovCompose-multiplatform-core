@@ -43,7 +43,6 @@
 }
 
 - (void)drawInContext:(CGContextRef)ctx {
-
     CGContextSaveGState(ctx);
     CGPoint center = CGPointMake(self.width / 2, self.height / 2);
 

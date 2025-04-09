@@ -15,7 +15,6 @@
  * limitations under the License.
  */
 
-
 #import <UIKit/UIKit.h>
 
 NS_ASSUME_NONNULL_BEGIN
@@ -24,10 +23,10 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TMMRenderReuseCache<ObjectType> : NSObject
 
 /// 对象复用的最大数量
-@property(nonatomic ,assign, readonly) NSUInteger objectLimitCount;
+@property (nonatomic, assign, readonly) NSUInteger objectLimitCount;
 
 /// 当前复用池中的对象数量
-@property(nonatomic ,assign ,readonly) NSUInteger objectCount;
+@property (nonatomic, assign, readonly) NSUInteger objectCount;
 
 + (instancetype)new NS_UNAVAILABLE;
 + (instancetype)init NS_UNAVAILABLE;

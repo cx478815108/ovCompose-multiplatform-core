@@ -27,10 +27,10 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
     static NSCharacterSet *truncationCharacterSet;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-      NSMutableCharacterSet *mutableCharacterSet = [[NSMutableCharacterSet alloc] init];
-      [mutableCharacterSet formUnionWithCharacterSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
-      [mutableCharacterSet addCharactersInString:@".,!?:;"];
-      truncationCharacterSet = mutableCharacterSet;
+        NSMutableCharacterSet *mutableCharacterSet = [[NSMutableCharacterSet alloc] init];
+        [mutableCharacterSet formUnionWithCharacterSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        [mutableCharacterSet addCharactersInString:@".,!?:;"];
+        truncationCharacterSet = mutableCharacterSet;
     });
     return truncationCharacterSet;
 }
@@ -75,14 +75,14 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
     // Force glyph generation and layout, which may not have happened yet (and isn't triggered by
     // -usedRectForTextContainer:).
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      [layoutManager ensureLayoutForTextContainer:textContainer];
+        [layoutManager ensureLayoutForTextContainer:textContainer];
     }];
 
-    CGRect constrainedRect = {CGPointZero, _constrainedSize};
+    CGRect constrainedRect = { CGPointZero, _constrainedSize };
     __block CGRect boundingRect;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSRange range = [layoutManager glyphRangeForTextContainer:textContainer];
-      boundingRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
+        NSRange range = [layoutManager glyphRangeForTextContainer:textContainer];
+        boundingRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
     }];
     boundingRect = CGRectIntersection(boundingRect, constrainedRect);
     _calculatedSize = boundingRect.size;
@@ -95,17 +95,17 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (void)relayoutWithMaxWidth:(float)maxWidth maxHeight:(float)maxHeight maxLine:(int)maxLines lineBreakMode:(NSLineBreakMode)lineBreakMode {
     __block CGRect boundingRect;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      CGSize constraints = CGSizeMake(maxWidth, maxHeight);
-      // 更新文本约束以及LineBreakMode、MaxLines
-      textContainer.size = constraints;
-      textContainer.lineBreakMode = lineBreakMode;
-      textContainer.maximumNumberOfLines = maxLines;
-      [layoutManager ensureLayoutForTextContainer:textContainer];
-      // 获取文本宽高
-      NSRange range = [layoutManager glyphRangeForTextContainer:textContainer];
-      boundingRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
-      CGRect constrainedRect = {CGPointZero, constraints};
-      boundingRect = CGRectIntersection(boundingRect, constrainedRect);
+        CGSize constraints = CGSizeMake(maxWidth, maxHeight);
+        // 更新文本约束以及LineBreakMode、MaxLines
+        textContainer.size = constraints;
+        textContainer.lineBreakMode = lineBreakMode;
+        textContainer.maximumNumberOfLines = maxLines;
+        [layoutManager ensureLayoutForTextContainer:textContainer];
+        // 获取文本宽高
+        NSRange range = [layoutManager glyphRangeForTextContainer:textContainer];
+        boundingRect = [layoutManager boundingRectForGlyphRange:range inTextContainer:textContainer];
+        CGRect constrainedRect = { CGPointZero, constraints };
+        boundingRect = CGRectIntersection(boundingRect, constrainedRect);
     }];
     _calculatedSize = boundingRect.size;
 }
@@ -123,9 +123,9 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
     UIGraphicsPushContext(context);
 
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSRange glyphRange = [layoutManager glyphRangeForBoundingRect:bounds inTextContainer:textContainer];
-      [layoutManager drawBackgroundForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
-      [layoutManager drawGlyphsForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
+        NSRange glyphRange = [layoutManager glyphRangeForBoundingRect:bounds inTextContainer:textContainer];
+        [layoutManager drawBackgroundForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
+        [layoutManager drawGlyphsForGlyphRange:glyphRange atPoint:shadowInsetBounds.origin];
     }];
 
     UIGraphicsPopContext();
@@ -135,18 +135,18 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (void)updateTextAttribute:(NSString *)key value:(id)value {
     NSArray<TMMComposeTextSpanAttributes *> *spanStyles = self->_textAttributes.spanStyles;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      [textStorage addAttribute:key value:value range:NSMakeRange(0, textStorage.length)];
-      // 更新富文本颜色，必须要在整体颜色之后覆盖，否则不生效
-      for (TMMComposeTextSpanAttributes *spanStyle in spanStyles) {
-          [spanStyle processSpanTextColor:textStorage];
-      }
+        [textStorage addAttribute:key value:value range:NSMakeRange(0, textStorage.length)];
+        // 更新富文本颜色，必须要在整体颜色之后覆盖，否则不生效
+        for (TMMComposeTextSpanAttributes *spanStyle in spanStyles) {
+            [spanStyle processSpanTextColor:textStorage];
+        }
     }];
 }
 
 - (NSUInteger)numberOfGlyphs {
     __block NSUInteger numberOfGlyphs = 0;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      numberOfGlyphs = [layoutManager numberOfGlyphs];
+        numberOfGlyphs = [layoutManager numberOfGlyphs];
     }];
 
     return numberOfGlyphs;
@@ -158,13 +158,13 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
         return baseLine;
     }
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSUInteger numberOfGlyphs = [layoutManager numberOfGlyphs];
-      NSRange lineGlyphRange;
-      // 获取当前字形的行片段
-      CGRect lineFragmentRect = [layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&lineGlyphRange];
-      // 获取当前字形的基线偏移
-      CGFloat baselineOffset = [layoutManager locationForGlyphAtIndex:index].y;
-      baseLine = lineFragmentRect.origin.y + baselineOffset;
+        NSUInteger numberOfGlyphs = [layoutManager numberOfGlyphs];
+        NSRange lineGlyphRange;
+        // 获取当前字形的行片段
+        CGRect lineFragmentRect = [layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&lineGlyphRange];
+        // 获取当前字形的基线偏移
+        CGFloat baselineOffset = [layoutManager locationForGlyphAtIndex:index].y;
+        baseLine = lineFragmentRect.origin.y + baselineOffset;
     }];
     return baseLine;
 }
@@ -172,14 +172,14 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (NSUInteger)lineCount {
     __block NSUInteger lineCount = 0;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSUInteger numberOfGlyphs = [layoutManager numberOfGlyphs];
-      for (NSRange lineRange = {0, 0}; NSMaxRange(lineRange) < numberOfGlyphs;) {
-          CGRect lineRect = [layoutManager lineFragmentRectForGlyphAtIndex:NSMaxRange(lineRange) effectiveRange:&lineRange];
-          if (CGRectIsEmpty(lineRect)) {
-              break;
-          }
-          lineCount++;
-      }
+        NSUInteger numberOfGlyphs = [layoutManager numberOfGlyphs];
+        for (NSRange lineRange = { 0, 0 }; NSMaxRange(lineRange) < numberOfGlyphs;) {
+            CGRect lineRect = [layoutManager lineFragmentRectForGlyphAtIndex:NSMaxRange(lineRange) effectiveRange:&lineRange];
+            if (CGRectIsEmpty(lineRect)) {
+                break;
+            }
+            lineCount++;
+        }
     }];
     return lineCount > 0 ? lineCount : 1;
 }
@@ -188,15 +188,15 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (NSInteger)getOffsetForPositionX:(float)x Y:(float)y {
     __block NSInteger index = 0;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      CGPoint location = CGPointMake(x, y);
-      // 获取字符索引
-      NSUInteger characterIndex = [layoutManager characterIndexForPoint:location
-                                                        inTextContainer:textContainer
-                               fractionOfDistanceBetweenInsertionPoints:nil];
-      // 检查字符索引是否有效, 无效则用默认值
-      if (characterIndex < textStorage.length) {
-          index = characterIndex;
-      }
+        CGPoint location = CGPointMake(x, y);
+        // 获取字符索引
+        NSUInteger characterIndex = [layoutManager characterIndexForPoint:location
+                                                          inTextContainer:textContainer
+                                 fractionOfDistanceBetweenInsertionPoints:nil];
+        // 检查字符索引是否有效, 无效则用默认值
+        if (characterIndex < textStorage.length) {
+            index = characterIndex;
+        }
     }];
     return index;
 }
@@ -211,12 +211,12 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (CGRect)getCursorRect:(int)offset {
     __block CGRect rect = CGRectZero;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      // 获取该字符的 glyph 范围
-      NSRange glyphRange;
-      NSRange actualCharacterRange;
-      glyphRange = [layoutManager glyphRangeForCharacterRange:NSMakeRange(offset, 1) actualCharacterRange:&actualCharacterRange];
-      // 获取该字符的矩形区域
-      rect = [layoutManager boundingRectForGlyphRange:glyphRange inTextContainer:textContainer];
+        // 获取该字符的 glyph 范围
+        NSRange glyphRange;
+        NSRange actualCharacterRange;
+        glyphRange = [layoutManager glyphRangeForCharacterRange:NSMakeRange(offset, 1) actualCharacterRange:&actualCharacterRange];
+        // 获取该字符的矩形区域
+        rect = [layoutManager boundingRectForGlyphRange:glyphRange inTextContainer:textContainer];
     }];
     return rect;
 }
@@ -225,21 +225,21 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (int)getLineForOffset:(int)offset {
     __block int line = -1;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      // 获取该字符的 glyph 范围
-      NSRange glyphRange;
-      [layoutManager glyphRangeForCharacterRange:NSMakeRange(offset, 1) actualCharacterRange:&glyphRange];
-      // 计算行号
-      NSUInteger index = 0;
-      while (index <= glyphRange.location) {
-          // 获取每一行的 range
-          NSRange range;
-          [layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&range];
-          index = NSMaxRange(range);
-          // 如果当前的Range超过Long最大值，代表已经到最后一个符号，行号不用再加
-          if (index < LONG_MAX) {
-              line++;
-          }
-      }
+        // 获取该字符的 glyph 范围
+        NSRange glyphRange;
+        [layoutManager glyphRangeForCharacterRange:NSMakeRange(offset, 1) actualCharacterRange:&glyphRange];
+        // 计算行号
+        NSUInteger index = 0;
+        while (index <= glyphRange.location) {
+            // 获取每一行的 range
+            NSRange range;
+            [layoutManager lineFragmentRectForGlyphAtIndex:index effectiveRange:&range];
+            index = NSMaxRange(range);
+            // 如果当前的Range超过Long最大值，代表已经到最后一个符号，行号不用再加
+            if (index < LONG_MAX) {
+                line++;
+            }
+        }
     }];
     return line >= 0 ? line : 0;
 }
@@ -288,24 +288,24 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (NSRange)getWordBoundary:(int)offset {
     __block NSRange range = NSMakeRange(NSNotFound, 0);
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSString *text = [textStorage string];
-      NSUInteger length = text.length;
-      if (offset < text.length) {
-          // 定义包含空格和换行符的字符集
-          NSCharacterSet *whitespaceAndNewlineSet = [NSCharacterSet whitespaceAndNewlineCharacterSet];
-          // 从字符索引向前查找空格和换行符的起始位置
-          NSUInteger startIndex = offset;
-          while (startIndex > 0 && ![whitespaceAndNewlineSet characterIsMember:[text characterAtIndex:startIndex - 1]]) {
-              startIndex--;
-          }
-          // 从字符索引向后查找空格和换行符的结束位置
-          NSUInteger endIndex = offset;
-          while (endIndex < length && ![whitespaceAndNewlineSet characterIsMember:[text characterAtIndex:endIndex]]) {
-              endIndex++;
-          }
-          // 返回空格和换行符的范围
-          range = NSMakeRange(startIndex, endIndex - startIndex);
-      }
+        NSString *text = [textStorage string];
+        NSUInteger length = text.length;
+        if (offset < text.length) {
+            // 定义包含空格和换行符的字符集
+            NSCharacterSet *whitespaceAndNewlineSet = [NSCharacterSet whitespaceAndNewlineCharacterSet];
+            // 从字符索引向前查找空格和换行符的起始位置
+            NSUInteger startIndex = offset;
+            while (startIndex > 0 && ![whitespaceAndNewlineSet characterIsMember:[text characterAtIndex:startIndex - 1]]) {
+                startIndex--;
+            }
+            // 从字符索引向后查找空格和换行符的结束位置
+            NSUInteger endIndex = offset;
+            while (endIndex < length && ![whitespaceAndNewlineSet characterIsMember:[text characterAtIndex:endIndex]]) {
+                endIndex++;
+            }
+            // 返回空格和换行符的范围
+            range = NSMakeRange(startIndex, endIndex - startIndex);
+        }
     }];
     return range;
 }
@@ -314,27 +314,27 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (NSArray<NSValue *> *)getRectsForRange:(int)start end:(int)end {
     __block NSMutableArray<NSValue *> *rectsArray = [NSMutableArray array];
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      // 首先找到start和end对应字符所在的行
-      int startLine = [self getLineForOffset:start];
-      int endLine = [self getLineForOffset:end];
-      // 然后根据所在行和字符偏移量找到字符所在矩形的坐标
-      while (startLine <= endLine) {
-          // 获取startLine行的字符索引范围
-          NSRange range = [self characterRangeForLine:startLine];
-          // 找到该行字符起始的位置：使用较大的索引
-          NSUInteger characterStart = start > range.location ? start : range.location;
-          // 找到该行字符终止的位置：使用较小的索引
-          NSInteger rangeEnd = NSMaxRange(range);
-          NSUInteger characterEnd = end > rangeEnd ? rangeEnd : end;
-          // 找到字符对应的矩形
-          NSRange characterRange = NSMakeRange(characterStart, characterEnd - characterStart);
-          NSRange glyphRange = [layoutManager glyphRangeForCharacterRange:characterRange actualCharacterRange:nil];
-          // 获取该 glyph 范围的矩形
-          CGRect rect = [layoutManager boundingRectForGlyphRange:glyphRange inTextContainer:textContainer];
-          // 将矩形添加到数组中
-          [rectsArray addObject:[NSValue valueWithCGRect:rect]];
-          startLine++;
-      }
+        // 首先找到start和end对应字符所在的行
+        int startLine = [self getLineForOffset:start];
+        int endLine = [self getLineForOffset:end];
+        // 然后根据所在行和字符偏移量找到字符所在矩形的坐标
+        while (startLine <= endLine) {
+            // 获取startLine行的字符索引范围
+            NSRange range = [self characterRangeForLine:startLine];
+            // 找到该行字符起始的位置：使用较大的索引
+            NSUInteger characterStart = start > range.location ? start : range.location;
+            // 找到该行字符终止的位置：使用较小的索引
+            NSInteger rangeEnd = NSMaxRange(range);
+            NSUInteger characterEnd = end > rangeEnd ? rangeEnd : end;
+            // 找到字符对应的矩形
+            NSRange characterRange = NSMakeRange(characterStart, characterEnd - characterStart);
+            NSRange glyphRange = [layoutManager glyphRangeForCharacterRange:characterRange actualCharacterRange:nil];
+            // 获取该 glyph 范围的矩形
+            CGRect rect = [layoutManager boundingRectForGlyphRange:glyphRange inTextContainer:textContainer];
+            // 将矩形添加到数组中
+            [rectsArray addObject:[NSValue valueWithCGRect:rect]];
+            startLine++;
+        }
     }];
     return [rectsArray copy];
 }
@@ -345,20 +345,20 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (CGRect)getRectByLineIndex:(int)lineIndex {
     __block CGRect rect;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSUInteger numberOfLines = 0;
-      NSUInteger glyphIndex = 0;
-      NSUInteger numberOfGlyphs = layoutManager.numberOfGlyphs;
-      while (glyphIndex < numberOfGlyphs) {
-          // 获取每一行的 range
-          NSRange lineRange;
-          CGRect lineRect = [layoutManager lineFragmentRectForGlyphAtIndex:glyphIndex effectiveRange:&lineRange];
-          if (numberOfLines == lineIndex) {
-              rect = lineRect;
-              break;
-          }
-          glyphIndex = NSMaxRange(lineRange);
-          numberOfLines++;
-      }
+        NSUInteger numberOfLines = 0;
+        NSUInteger glyphIndex = 0;
+        NSUInteger numberOfGlyphs = layoutManager.numberOfGlyphs;
+        while (glyphIndex < numberOfGlyphs) {
+            // 获取每一行的 range
+            NSRange lineRange;
+            CGRect lineRect = [layoutManager lineFragmentRectForGlyphAtIndex:glyphIndex effectiveRange:&lineRange];
+            if (numberOfLines == lineIndex) {
+                rect = lineRect;
+                break;
+            }
+            glyphIndex = NSMaxRange(lineRange);
+            numberOfLines++;
+        }
     }];
     return rect;
 }
@@ -367,20 +367,20 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 - (NSRange)characterRangeForLine:(int)lineIndex {
     __block NSRange range = NSMakeRange(NSNotFound, 0);
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSUInteger numberOfLines = 0;
-      NSUInteger glyphIndex = 0;
-      NSUInteger numberOfGlyphs = layoutManager.numberOfGlyphs;
-      while (glyphIndex < numberOfGlyphs) {
-          // 获取每一行的 range
-          NSRange lineRange;
-          [layoutManager lineFragmentRectForGlyphAtIndex:glyphIndex effectiveRange:&lineRange];
-          if (numberOfLines == lineIndex) {
-              // 将 glyph range 转换为字符 range
-              range = [layoutManager characterRangeForGlyphRange:lineRange actualGlyphRange:nil];
-          }
-          glyphIndex = NSMaxRange(lineRange);
-          numberOfLines++;
-      }
+        NSUInteger numberOfLines = 0;
+        NSUInteger glyphIndex = 0;
+        NSUInteger numberOfGlyphs = layoutManager.numberOfGlyphs;
+        while (glyphIndex < numberOfGlyphs) {
+            // 获取每一行的 range
+            NSRange lineRange;
+            [layoutManager lineFragmentRectForGlyphAtIndex:glyphIndex effectiveRange:&lineRange];
+            if (numberOfLines == lineIndex) {
+                // 将 glyph range 转换为字符 range
+                range = [layoutManager characterRangeForGlyphRange:lineRange actualGlyphRange:nil];
+            }
+            glyphIndex = NSMaxRange(lineRange);
+            numberOfLines++;
+        }
     }];
     return range;
 }

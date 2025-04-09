@@ -48,7 +48,7 @@
 - (NSUInteger)_calculateCharacterIndexBeforeTruncationMessage:(NSLayoutManager *)layoutManager
                                                   textStorage:(NSTextStorage *)textStorage
                                                 textContainer:(NSTextContainer *)textContainer {
-    CGRect constrainedRect = (CGRect){.size = textContainer.size};
+    CGRect constrainedRect = (CGRect) { .size = textContainer.size };
 
     NSRange visibleGlyphRange = [layoutManager glyphRangeForBoundingRect:constrainedRect inTextContainer:textContainer];
     NSInteger lastVisibleGlyphIndex = (NSMaxRange(visibleGlyphRange) - 1);
@@ -75,14 +75,14 @@
 
     [truncationContext performBlockWithLockedTextKitComponents:^(NSLayoutManager *truncationLayoutManager, NSTextStorage *truncationTextStorage,
                                                                  NSTextContainer *truncationTextContainer) {
-      // Size the truncation message
-      [truncationLayoutManager ensureLayoutForTextContainer:truncationTextContainer];
-      NSRange truncationGlyphRange = [truncationLayoutManager glyphRangeForTextContainer:truncationTextContainer];
-      truncationUsedRect = [truncationLayoutManager boundingRectForGlyphRange:truncationGlyphRange inTextContainer:truncationTextContainer];
+        // Size the truncation message
+        [truncationLayoutManager ensureLayoutForTextContainer:truncationTextContainer];
+        NSRange truncationGlyphRange = [truncationLayoutManager glyphRangeForTextContainer:truncationTextContainer];
+        truncationUsedRect = [truncationLayoutManager boundingRectForGlyphRange:truncationGlyphRange inTextContainer:truncationTextContainer];
     }];
     CGFloat truncationOriginX = (leftAligned ? CGRectGetMaxX(constrainedRect) - truncationUsedRect.size.width : CGRectGetMinX(constrainedRect));
-    CGRect translatedTruncationRect =
-        CGRectMake(truncationOriginX, CGRectGetMinY(lastLineRect), truncationUsedRect.size.width, truncationUsedRect.size.height);
+    CGRect translatedTruncationRect
+        = CGRectMake(truncationOriginX, CGRectGetMinY(lastLineRect), truncationUsedRect.size.width, truncationUsedRect.size.height);
 
     // Determine which glyph is the first to be clipped / overlaps the truncation message.
     CGFloat truncationMessageX = (leftAligned ? CGRectGetMinX(translatedTruncationRect) : CGRectGetMaxX(translatedTruncationRect));
@@ -128,7 +128,7 @@
     NSUInteger endingSearchIndex = firstCharacterIndexToReplace;
     NSRange rangeToSearch = NSMakeRange(startingSearchIndex, (endingSearchIndex - startingSearchIndex));
 
-    NSRange rangeOfLastVisibleAvoidedChars = {.location = NSNotFound};
+    NSRange rangeOfLastVisibleAvoidedChars = { .location = NSNotFound };
     if (_avoidTailTruncationSet) {
         rangeOfLastVisibleAvoidedChars = [textStorage.string rangeOfCharacterFromSet:_avoidTailTruncationSet
                                                                              options:NSBackwardsSearch
@@ -146,32 +146,32 @@
 
 - (void)_truncate {
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
-      NSUInteger originalStringLength = textStorage.length;
+        NSUInteger originalStringLength = textStorage.length;
 
-      [layoutManager ensureLayoutForTextContainer:textContainer];
+        [layoutManager ensureLayoutForTextContainer:textContainer];
 
-      NSRange visibleGlyphRange = [layoutManager glyphRangeForBoundingRect:CGRectMake(0, 0, textContainer.size.width, textContainer.size.height)
-                                                           inTextContainer:textContainer];
-      NSRange visibleCharacterRange = [layoutManager characterRangeForGlyphRange:visibleGlyphRange actualGlyphRange:NULL];
+        NSRange visibleGlyphRange = [layoutManager glyphRangeForBoundingRect:CGRectMake(0, 0, textContainer.size.width, textContainer.size.height)
+                                                             inTextContainer:textContainer];
+        NSRange visibleCharacterRange = [layoutManager characterRangeForGlyphRange:visibleGlyphRange actualGlyphRange:NULL];
 
-      // Check if text is truncated, and if so apply our truncation string
-      if (visibleCharacterRange.length < originalStringLength && self->_truncationAttributedString.length > 0) {
-          NSInteger firstCharacterIndexToReplace = [self _calculateCharacterIndexBeforeTruncationMessage:layoutManager
-                                                                                             textStorage:textStorage
-                                                                                           textContainer:textContainer];
-          if (firstCharacterIndexToReplace == 0 || firstCharacterIndexToReplace >= textStorage.length) {
-              // Either nothing is visible, or everything is; nothing for us to do here
-              return;
-          }
+        // Check if text is truncated, and if so apply our truncation string
+        if (visibleCharacterRange.length < originalStringLength && self->_truncationAttributedString.length > 0) {
+            NSInteger firstCharacterIndexToReplace = [self _calculateCharacterIndexBeforeTruncationMessage:layoutManager
+                                                                                               textStorage:textStorage
+                                                                                             textContainer:textContainer];
+            if (firstCharacterIndexToReplace == 0 || firstCharacterIndexToReplace >= textStorage.length) {
+                // Either nothing is visible, or everything is; nothing for us to do here
+                return;
+            }
 
-          // Update/truncate the visible range of text
-          visibleCharacterRange = NSMakeRange(0, firstCharacterIndexToReplace);
-          NSRange truncationReplacementRange = NSMakeRange(firstCharacterIndexToReplace, textStorage.length - firstCharacterIndexToReplace);
-          // Replace the end of the visible message with the truncation string
-          [textStorage replaceCharactersInRange:truncationReplacementRange withAttributedString:self->_truncationAttributedString];
-      }
+            // Update/truncate the visible range of text
+            visibleCharacterRange = NSMakeRange(0, firstCharacterIndexToReplace);
+            NSRange truncationReplacementRange = NSMakeRange(firstCharacterIndexToReplace, textStorage.length - firstCharacterIndexToReplace);
+            // Replace the end of the visible message with the truncation string
+            [textStorage replaceCharactersInRange:truncationReplacementRange withAttributedString:self->_truncationAttributedString];
+        }
 
-      self->_visibleRanges = @[ [NSValue valueWithRange:visibleCharacterRange] ];
+        self->_visibleRanges = @[ [NSValue valueWithRange:visibleCharacterRange] ];
     }];
 }
 

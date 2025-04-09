@@ -24,16 +24,16 @@ NS_ASSUME_NONNULL_BEGIN
 @interface TMMNativeSweepGradientShader : TMMNativeBasicShader
 
 /// 渐变模式
-@property(nonatomic, assign) TMMNativeTileMode tileMode;
+@property (nonatomic, assign) TMMNativeTileMode tileMode;
 
 /// 渐变颜色中心点
-@property(nonatomic, assign, readonly) CGPoint center;
+@property (nonatomic, assign, readonly) CGPoint center;
 
 /// 渐变颜色数组
-@property(nonatomic, strong, readonly) NSMutableArray<id> *colors;
+@property (nonatomic, strong, readonly) NSMutableArray<id> *colors;
 
 /// 渐变颜色的 stop 值数组
-@property(nonatomic, strong, readonly, nullable) NSArray<NSNumber *> *colorStops;
+@property (nonatomic, strong, readonly, nullable) NSArray<NSNumber *> *colorStops;
 
 /// 设置渐变颜色的中心点, x、y 分开传值，可避免在 kotlin 侧创建小对象
 - (void)setCenter:(float)centerX centerY:(float)centerY;

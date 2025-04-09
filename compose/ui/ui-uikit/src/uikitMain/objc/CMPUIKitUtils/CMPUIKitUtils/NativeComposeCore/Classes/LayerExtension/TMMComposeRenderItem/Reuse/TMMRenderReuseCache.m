@@ -15,16 +15,16 @@
  * limitations under the License.
  */
 
-
 #import "TMMRenderReuseCache.h"
 
-@interface TMMRenderReuseCache()
-@property (nonatomic, strong) NSMutableSet <id> *objectPool;
+@interface TMMRenderReuseCache ()
+@property (nonatomic, strong) NSMutableSet<id> *objectPool;
 @end
 
 @implementation TMMRenderReuseCache
 
-+ (instancetype)cacheWithObjectLimitCount:(NSUInteger)objectLimitCount; {
++ (instancetype)cacheWithObjectLimitCount:(NSUInteger)objectLimitCount;
+{
     TMMRenderReuseCache *cache = [[TMMRenderReuseCache alloc] init];
     cache->_objectLimitCount = objectLimitCount;
     return cache;
@@ -43,7 +43,7 @@
 
 #pragma mark - public methods
 - (BOOL)enqueObject:(id)object {
-    NSMutableSet <id> *objectPool = self.objectPool;
+    NSMutableSet<id> *objectPool = self.objectPool;
     if (objectPool.count < self.objectLimitCount) {
         [objectPool addObject:object];
         return YES;
@@ -64,7 +64,7 @@
 }
 
 - (void)addObjectFromReuseCache:(TMMRenderReuseCache *)reuseCache {
-    NSMutableSet <id> *currentObjectPool = self.objectPool;
+    NSMutableSet<id> *currentObjectPool = self.objectPool;
     NSInteger currentCount = currentObjectPool.count;
     if (currentCount == 0) {
         [currentObjectPool setSet:reuseCache.objectPool];

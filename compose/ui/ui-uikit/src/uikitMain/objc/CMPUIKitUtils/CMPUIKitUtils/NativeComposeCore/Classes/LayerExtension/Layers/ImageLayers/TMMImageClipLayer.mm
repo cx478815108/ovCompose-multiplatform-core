@@ -22,8 +22,8 @@
 #pragma mark - TMMImageClipLayer
 ///   图片裁剪 Layer
 @interface TMMImageClipLayer ()
-@property(nonatomic, strong) TMMFastTintColorImageContentLayer *tintContentLayer;
-@property(nonatomic, strong) TMMCANoAnimationShapeLayer *maskLayer;
+@property (nonatomic, strong) TMMFastTintColorImageContentLayer *tintContentLayer;
+@property (nonatomic, strong) TMMCANoAnimationShapeLayer *maskLayer;
 @end
 
 @implementation TMMImageClipLayer

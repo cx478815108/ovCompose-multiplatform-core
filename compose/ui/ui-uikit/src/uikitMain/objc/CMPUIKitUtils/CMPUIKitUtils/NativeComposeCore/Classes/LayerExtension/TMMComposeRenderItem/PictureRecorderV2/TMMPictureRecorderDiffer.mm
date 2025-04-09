@@ -158,7 +158,7 @@ DiffResult diffDrawCommands(const std::vector<DrawingItem> &oldArray, const std:
             const NSInteger insertOffset = insertOffsets[i];
             const NSInteger deleteOffset = deleteOffsets[oldIndex];
             if ((oldIndex - deleteOffset + insertOffset) != i) {
-                diffResult.movedItems.emplace_back((RangeIndexs){
+                diffResult.movedItems.emplace_back((RangeIndexs) {
                     .from = oldIndex,
                     .to = i,
                 });

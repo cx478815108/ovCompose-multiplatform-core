@@ -37,13 +37,13 @@ static float const gBlurMinimumRadius = 0.001;
 using namespace TMM;
 
 @interface TMMCanvasViewProxyV2 ()
-@property(nonatomic, strong) TMMUIKitCanvasLayer *adaptivedCanvas;
-@property(nonatomic, strong) TMMComposeAdaptivedCanvasViewV2 *canvasView;
-@property(nonatomic, strong) TMMGaussianBlurFilter *blurFilter;
+@property (nonatomic, strong) TMMUIKitCanvasLayer *adaptivedCanvas;
+@property (nonatomic, strong) TMMComposeAdaptivedCanvasViewV2 *canvasView;
+@property (nonatomic, strong) TMMGaussianBlurFilter *blurFilter;
 /// 用来存储ColorFilter的信息，三种类型的ColorFilter都存储在这里了，目前看还没必要用三个类来表示。
-@property(nonatomic, strong, nullable) TMMComposeNativeColorFilter *colorFilter;
-@property(nonatomic, strong) TMMComposeNativePaint *paint;
-@property(nonatomic, assign) CGFloat blurRadius;
+@property (nonatomic, strong, nullable) TMMComposeNativeColorFilter *colorFilter;
+@property (nonatomic, strong) TMMComposeNativePaint *paint;
+@property (nonatomic, assign) CGFloat blurRadius;
 @end
 
 @implementation TMMCanvasViewProxyV2 {
@@ -220,17 +220,17 @@ using namespace TMM;
         return;
     }
     switch (paintColorFilter.type) {
-    case TMMNativeColorFilterTypeBlend:
-    case TMMNativeColorFilterTypeMatrix:
-    case TMMNativeColorFilterTypeLighting:
-        if (!_colorFilter) {
-            _colorFilter = [[TMMComposeNativeColorFilter alloc] init];
-        }
-        [_colorFilter setColorFilterInfo:paintColorFilter];
-        break;
-    default:
-        _colorFilter = nil;
-        break;
+        case TMMNativeColorFilterTypeBlend:
+        case TMMNativeColorFilterTypeMatrix:
+        case TMMNativeColorFilterTypeLighting:
+            if (!_colorFilter) {
+                _colorFilter = [[TMMComposeNativeColorFilter alloc] init];
+            }
+            [_colorFilter setColorFilterInfo:paintColorFilter];
+            break;
+        default:
+            _colorFilter = nil;
+            break;
     }
 }
 
@@ -288,9 +288,9 @@ using namespace TMM;
      bottomLeftCornerRadiusY:(float)bottomLeftCornerRadiusY
     bottomRightCornerRadiusX:(float)bottomRightCornerRadiusX
     bottomRightCornerRadiusY:(float)bottomRightCornerRadiusY {
-    const uint64_t drawingContentHash =
-        hashFloats(left, top, right, bottom, topLeftCornerRadiusX, topLeftCornerRadiusY, topRightCornerRadiusX, topRightCornerRadiusY,
-                   bottomLeftCornerRadiusX, bottomLeftCornerRadiusY, bottomRightCornerRadiusX, bottomRightCornerRadiusY);
+    const uint64_t drawingContentHash
+        = hashFloats(left, top, right, bottom, topLeftCornerRadiusX, topLeftCornerRadiusY, topRightCornerRadiusX, topRightCornerRadiusY,
+                     bottomLeftCornerRadiusX, bottomLeftCornerRadiusY, bottomRightCornerRadiusX, bottomRightCornerRadiusY);
     PictureRecorderUpdateInfo updateItem = _pictureRecorder.clip(drawingContentHash);
     bool isDirty = updateItem.isDirty;
     NSLog(@"[PV2] layer:%p clipRoundRect295:(%lf,%lf, %lf, %lf, %lf) dirty:%d", self.adaptivedCanvas, left, top, right, bottom, topLeftCornerRadiusX,
@@ -571,18 +571,18 @@ using namespace TMM;
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:view.bounds format:format];
 
     return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-      // 坐标系修正（UIKit → CoreGraphics）
-      CGContextRef cgContext = context.CGContext;
-      CGContextSetAllowsAntialiasing(cgContext, YES); // 开启抗锯齿
-      CGContextSetShouldAntialias(cgContext, YES);
-      CGContextSetInterpolationQuality(cgContext, kCGInterpolationHigh);
-      CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
-      CGContextScaleCTM(cgContext, 1, -1);
-      // Step 2: 执行X轴镜像变换
-      CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
-      CGContextScaleCTM(cgContext, 1.0, -1.0);
-      // 渲染视图层级（包含子视图）
-      [self.adaptivedCanvas renderInContext:cgContext];
+        // 坐标系修正（UIKit → CoreGraphics）
+        CGContextRef cgContext = context.CGContext;
+        CGContextSetAllowsAntialiasing(cgContext, YES); // 开启抗锯齿
+        CGContextSetShouldAntialias(cgContext, YES);
+        CGContextSetInterpolationQuality(cgContext, kCGInterpolationHigh);
+        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
+        CGContextScaleCTM(cgContext, 1, -1);
+        // Step 2: 执行X轴镜像变换
+        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
+        CGContextScaleCTM(cgContext, 1.0, -1.0);
+        // 渲染视图层级（包含子视图）
+        [self.adaptivedCanvas renderInContext:cgContext];
     }];
 }
 

@@ -20,7 +20,7 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeCircleLayer ()
-@property(nonatomic, assign, readonly) CGFloat density;
+@property (nonatomic, assign, readonly) CGFloat density;
 @end
 
 @implementation TMMNativeCircleLayer
@@ -51,16 +51,16 @@
     self.fillColor = clearColor;
     self.backgroundColor = clearColor;
     switch (paintStyle) {
-    case TMMNativeDrawPaintingStyleFill:
-        self.fillColor = [paintColor CGColor];
-        break;
-    case TMMNativeDrawPaintingStyleStroke:
-        self.strokeColor = [paintColor CGColor];
-        // 空心圆的宽度
-        self.lineWidth = strokeWidth / _density;
-        break;
-    default:
-        break;
+        case TMMNativeDrawPaintingStyleFill:
+            self.fillColor = [paintColor CGColor];
+            break;
+        case TMMNativeDrawPaintingStyleStroke:
+            self.strokeColor = [paintColor CGColor];
+            // 空心圆的宽度
+            self.lineWidth = strokeWidth / _density;
+            break;
+        default:
+            break;
     }
 }
 

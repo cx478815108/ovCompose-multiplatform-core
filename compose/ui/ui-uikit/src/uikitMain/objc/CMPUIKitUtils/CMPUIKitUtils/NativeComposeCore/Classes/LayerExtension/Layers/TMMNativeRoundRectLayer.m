@@ -21,7 +21,7 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeRoundRectLayer ()
-@property(nonatomic, strong) CAShapeLayer *maskLayer;
+@property (nonatomic, strong) CAShapeLayer *maskLayer;
 @end
 
 @implementation TMMNativeRoundRectLayer
@@ -49,17 +49,17 @@
         self.maskLayer.strokeColor = color.CGColor;
         // 处理两端的样式
         switch (strokeCap) {
-        case TMMNativeDrawStrokeCapRound:
-            self.maskLayer.lineCap = kCALineCapRound;
-            break;
-        case TMMNativeDrawStrokeCapButt:
-            self.maskLayer.lineCap = kCALineCapButt;
-            break;
-        case TMMNativeDrawStrokeCapSquare:
-            self.maskLayer.lineCap = kCALineCapSquare;
-        default:
-            self.maskLayer.lineCap = kCALineCapButt;
-            break;
+            case TMMNativeDrawStrokeCapRound:
+                self.maskLayer.lineCap = kCALineCapRound;
+                break;
+            case TMMNativeDrawStrokeCapButt:
+                self.maskLayer.lineCap = kCALineCapButt;
+                break;
+            case TMMNativeDrawStrokeCapSquare:
+                self.maskLayer.lineCap = kCALineCapSquare;
+            default:
+                self.maskLayer.lineCap = kCALineCapButt;
+                break;
         }
     }
 }

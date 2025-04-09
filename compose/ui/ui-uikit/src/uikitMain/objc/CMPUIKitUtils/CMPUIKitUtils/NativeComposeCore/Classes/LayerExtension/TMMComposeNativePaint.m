@@ -17,7 +17,7 @@
 
 #import "TMMComposeNativePaint.h"
 
-@interface TMMComposeNativePaint()
+@interface TMMComposeNativePaint ()
 @end
 
 @implementation TMMComposeNativePaint

@@ -21,7 +21,7 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeLineGradientLayer ()
-@property(nonatomic, assign, readonly) CGFloat density;
+@property (nonatomic, assign, readonly) CGFloat density;
 @end
 
 @implementation TMMNativeLineGradientLayer
@@ -93,18 +93,18 @@
 
     // 设置线条的端点样式
     switch (strokeCap) {
-    case TMMNativeDrawStrokeCapRound:
-        shapeLayer.lineCap = kCALineCapRound;
-        break;
-    case TMMNativeDrawStrokeCapButt:
-        shapeLayer.lineCap = kCALineCapButt;
-        break;
-    case TMMNativeDrawStrokeCapSquare:
-        shapeLayer.lineCap = kCALineCapSquare;
-        break;
-    default:
-        shapeLayer.lineCap = kCALineCapButt;
-        break;
+        case TMMNativeDrawStrokeCapRound:
+            shapeLayer.lineCap = kCALineCapRound;
+            break;
+        case TMMNativeDrawStrokeCapButt:
+            shapeLayer.lineCap = kCALineCapButt;
+            break;
+        case TMMNativeDrawStrokeCapSquare:
+            shapeLayer.lineCap = kCALineCapSquare;
+            break;
+        default:
+            shapeLayer.lineCap = kCALineCapButt;
+            break;
     }
 
     // 设置渐变层
