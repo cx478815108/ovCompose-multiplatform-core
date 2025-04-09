@@ -20,12 +20,10 @@
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
 #import "TMMComposeNativePaint.h"
-#import "CALayer+TMMLookInSupport.h"
 #import "TMMComposeNativePaint.h"
 
 @interface TMMNativeRoundRectLayer()
 @property (nonatomic, strong) CAShapeLayer *maskLayer;
-@property (nonatomic, copy) NSString *lookInDebugTitle;
 @end
 
 @implementation TMMNativeRoundRectLayer
@@ -79,10 +77,6 @@
 }
 
 #pragma mark - debug
-- (void)tmmcompose_setDebugTitle:(NSString *)debugTitle {
-    self.lookInDebugTitle = debugTitle;
-}
-
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
         @"title" : @"RoundRect",

@@ -28,7 +28,6 @@ import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
 import androidx.compose.ui.toCGRect
 import androidx.compose.ui.uikit.utils.ITMMCanvasViewProxyProtocol
-import androidx.compose.ui.uikit.utils.TMMCanvasViewProxy
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize

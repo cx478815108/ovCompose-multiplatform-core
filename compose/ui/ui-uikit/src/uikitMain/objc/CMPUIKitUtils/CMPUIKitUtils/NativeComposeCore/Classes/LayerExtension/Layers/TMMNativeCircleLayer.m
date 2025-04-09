@@ -19,7 +19,6 @@
 #import "TMMNativeCircleLayer.h"
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
-#import "CALayer+TMMLookInSupport.h"
 
 @interface TMMNativeCircleLayer()
 @property (nonatomic, assign, readonly) CGFloat density;

@@ -21,7 +21,6 @@
 #import "TMMNativeRadialGradientShader.h"
 #import "TMMNativeSweepGradientShader.h"
 #import "TMMNativeImageShader.h"
-#import "CALayer+TMMLookInSupport.h"
 #import "TMMDrawUtils.h"
 #import "TMMCALayerSaveState.h"
 
@@ -177,10 +176,6 @@
 }
 
 #pragma mark - debug
-- (void)tmmcompose_setDebugTitle:(NSString *)debugTitle {
-    self.lookInDebugTitle = debugTitle;
-}
-
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
         @"title" : @"GradientLayer",

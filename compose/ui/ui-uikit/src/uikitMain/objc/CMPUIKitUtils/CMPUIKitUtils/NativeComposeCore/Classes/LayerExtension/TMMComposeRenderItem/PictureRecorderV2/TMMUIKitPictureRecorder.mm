@@ -20,7 +20,6 @@
 #import "TMMNativeDrawingLayerClass.h"
 #import "TMMPictureRecorderDiffer.h"
 #import "CALayer+PictureRecorder.h"
-#import "CALayer+TMMUtils.h"
 #import "TMMXXHashFuncs.h"
 #import "TMMDrawUtils.h"
 #import "TMMNativeClipLayer.h"
@@ -354,7 +353,7 @@ CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, 
     }
     
     Class layerClass = TMMDrawingLayerClassFromTypeV2(type);
-    CALayer *layer = TMMCALayerCreateWithoutImplicitAnimationsV2(layerClass);
+    CALayer *layer = [[layerClass alloc] init];
     layerPool.emplace(itemHash, layer);
     NSLog(@"[PV2] getOrCreateLayerForDrawing from no cache type:%ld itemHash:%llu  layer:%p", type, itemHash, layer);
     NSCAssert(type != TMMNativeDrawingTypeDrawLayer, @"TMMNativeDrawingTypeDrawLayer 不应该调用此方法");

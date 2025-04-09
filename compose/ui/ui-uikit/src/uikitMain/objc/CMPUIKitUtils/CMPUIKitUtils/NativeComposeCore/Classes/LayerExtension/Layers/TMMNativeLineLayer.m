@@ -19,7 +19,6 @@
 #import "TMMNativeLineLayer.h"
 #import "TMMComposeNativePath.h"
 #import "TMMDrawUtils.h"
-#import "CALayer+TMMLookInSupport.h"
 
 @interface TMMNativeLineLayer()
 @property (nonatomic, assign, readonly) CGFloat density;

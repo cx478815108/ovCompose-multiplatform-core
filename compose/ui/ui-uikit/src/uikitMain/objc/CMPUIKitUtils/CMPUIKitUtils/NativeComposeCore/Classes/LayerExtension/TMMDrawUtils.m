@@ -20,9 +20,7 @@
 #import "TMMComposeNativePaint.h"
 #import "TMMComposeNativePath.h"
 #import "TMMNativeRoundRect.h"
-#import "TMMComposeAdaptivedCanvasView.h"
 #import "TMMComposeAdaptivedCanvasViewV2.h"
-#import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMNativeBasicShader.h"
 #import "TMMComposeNativeColorFilter.h"
 
@@ -142,10 +140,6 @@ TMMComposeNativePath *TMMComposeCoreNativeCreateNativePath(void) {
 
 TMMNativeRoundRect *TMMComposeCoreNativeCreateDefaultRoundRect(void) {
     return [[TMMNativeRoundRect alloc] init];
-}
-
-TMMComposeAdaptivedCanvasView *TMMComposeAdaptivedCanvasViewCreate(void) {
-    return [[TMMComposeAdaptivedCanvasView alloc] init];
 }
 
 TMMComposeTextLayer *TMMComposeTextCreate(void) {

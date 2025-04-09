@@ -16,10 +16,8 @@
  */
 
 #import "TMMComposeTextLayer.h"
-#import "TMMComposeAdaptivedCanvasView.h"
 #import "TMMNativeComposeAdaptivedCanvas.h"
 #import "TMMDrawUtils.h"
-#import "TMMComposeAdaptivedCanvasLayer.h"
 #import "TMMComposeTextSpanAttributes.h"
 #import "TMMComposeTextAttributes.h"
 #import "TMMTextKitRender.h"

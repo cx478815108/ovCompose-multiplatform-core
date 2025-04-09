@@ -17,14 +17,8 @@
 
 
 #import "TMMComposeRenderReuseUtils.h"
-#import "TMMCanvasViewProxy.h"
 #import "TMMCanvasViewProxyV2.h"
 #import "TMMRenderReuseCache.h"
-
-#pragma mark - TMMCanvasViewProxy 私有接口声明
-@interface TMMCanvasViewProxy()
-- (void)prepareForReuse;
-@end
 
 /// 所有 Compose 场景都可以从全局的缓存池中复用 TMMCanvasViewProxy
 static TMMRenderReuseCache <id <ITMMCanvasViewProxy>> *globalReusePool(void) {

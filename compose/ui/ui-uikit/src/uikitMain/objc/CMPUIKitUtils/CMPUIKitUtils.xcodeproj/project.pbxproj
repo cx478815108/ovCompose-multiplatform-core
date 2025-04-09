@@ -27,12 +27,10 @@
 		F10EC03E2C88049B00E86940 /* TMMTextKitTailTruncater.m in Sources */ = {isa = PBXBuildFile; fileRef = F10EC03D2C88049B00E86940 /* TMMTextKitTailTruncater.m */; };
 		F14C32962D939F020085F1FE /* TMMNativeInteractiveView.m in Sources */ = {isa = PBXBuildFile; fileRef = F14C32952D939F020085F1FE /* TMMNativeInteractiveView.m */; };
 		F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */ = {isa = PBXBuildFile; fileRef = F1A1F9D72CDA4C2E00CA15A8 /* TMMInteropBaseView.m */; };
-		F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD4E5D2C801C63000C57E9 /* CALayer+TMMUtils.m */; };
 		F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */; };
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
-		F85774F52CED955700C9150C /* TMMNativeColorFilterLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F85774F42CED955700C9150C /* TMMNativeColorFilterLayer.m */; };
 		F85774FE2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m in Sources */ = {isa = PBXBuildFile; fileRef = F85774FD2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m */; };
 		F85FA0E32D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F85FA0DA2D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m */; };
 		F85FA0E42D8990C0001F40DD /* TMMImageDisplayLayer.mm in Sources */ = {isa = PBXBuildFile; fileRef = F85FA0DE2D8990C0001F40DD /* TMMImageDisplayLayer.mm */; };
@@ -44,7 +42,6 @@
 		F86816FE2C7CB50500310F5E /* TMMNativeRoundRectLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816B52C7CB50500310F5E /* TMMNativeRoundRectLayer.m */; };
 		F86816FF2C7CB50500310F5E /* TMMNativeComposeGradientLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816B72C7CB50500310F5E /* TMMNativeComposeGradientLayer.m */; };
 		F86817002C7CB50500310F5E /* TMMNativeLineLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816B92C7CB50500310F5E /* TMMNativeLineLayer.m */; };
-		F86817012C7CB50500310F5E /* CALayer+TMMLookInSupport.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816BA2C7CB50500310F5E /* CALayer+TMMLookInSupport.m */; };
 		F86817022C7CB50500310F5E /* TMMNativeDrawLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816BC2C7CB50500310F5E /* TMMNativeDrawLayer.m */; };
 		F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816C02C7CB50500310F5E /* TMMNativeBaseLayer.m */; };
 		F86817052C7CB50500310F5E /* TMMComposeNativePaint.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816C32C7CB50500310F5E /* TMMComposeNativePaint.m */; };
@@ -59,16 +56,10 @@
 		F868170E2C7CB50500310F5E /* TMMComposeNativePath.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816D82C7CB50500310F5E /* TMMComposeNativePath.m */; };
 		F86817102C7CB50500310F5E /* TMMNativeGraphicsLayerScope.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816DD2C7CB50500310F5E /* TMMNativeGraphicsLayerScope.m */; };
 		F86817112C7CB50500310F5E /* TMMNativeComposeMatrix.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816DE2C7CB50500310F5E /* TMMNativeComposeMatrix.m */; };
-		F86817122C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816E22C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m */; };
-		F86817132C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816E52C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m */; };
-		F86817142C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816E62C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer.m */; };
 		F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */; };
-		F86817162C7CB50500310F5E /* TMMNativePictureRecorder.mm in Sources */ = {isa = PBXBuildFile; fileRef = F86816F02C7CB50500310F5E /* TMMNativePictureRecorder.mm */; };
 		F86817172C7CB50500310F5E /* TMMNativeDrawingLayerClass.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F12C7CB50500310F5E /* TMMNativeDrawingLayerClass.m */; };
-		F86817182C7CB50500310F5E /* TMMNativeDrawingCommand.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F52C7CB50500310F5E /* TMMNativeDrawingCommand.m */; };
 		F86817192C7CB50500310F5E /* TMMParamsHashUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816F62C7CB50500310F5E /* TMMParamsHashUtil.m */; };
 		F86817452C7DB93900310F5E /* ArrayDiffTest.m in Sources */ = {isa = PBXBuildFile; fileRef = F86817442C7DB93900310F5E /* ArrayDiffTest.m */; };
-		F87181132CC8CAB800D4A447 /* TMMCanvasViewProxy.m in Sources */ = {isa = PBXBuildFile; fileRef = F87181122CC8CAB800D4A447 /* TMMCanvasViewProxy.m */; };
 		F89161632D2D514200EB3EAB /* TMMAsyncTaskLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */; };
 		F8A852422D1BF84600E58B40 /* TMMRenderReuseCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */; };
 		F8AD99352D0AFB540093716A /* TMMImageBitmapUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */; };
@@ -860,26 +851,18 @@
 				997DFCDE2B18D135000B56B5 /* CMPViewController.m in Sources */,
 				F14C32962D939F020085F1FE /* TMMNativeInteractiveView.m in Sources */,
 				F86816FF2C7CB50500310F5E /* TMMNativeComposeGradientLayer.m in Sources */,
-				F1AD4E5E2C801C63000C57E9 /* CALayer+TMMUtils.m in Sources */,
-				F86817182C7CB50500310F5E /* TMMNativeDrawingCommand.m in Sources */,
-				F87181132CC8CAB800D4A447 /* TMMCanvasViewProxy.m in Sources */,
 				F86817072C7CB50500310F5E /* TMMNativeRoundRect.m in Sources */,
-				F85774F52CED955700C9150C /* TMMNativeColorFilterLayer.m in Sources */,
 				F86817052C7CB50500310F5E /* TMMComposeNativePaint.m in Sources */,
 				F86817112C7CB50500310F5E /* TMMNativeComposeMatrix.m in Sources */,
-				F86817122C7CB50500310F5E /* TMMComposeAdaptivedCanvasView.m in Sources */,
 				F86816FB2C7CB50500310F5E /* TMMComposeMemoryCache.m in Sources */,
 				F86817022C7CB50500310F5E /* TMMNativeDrawLayer.m in Sources */,
-				F86817162C7CB50500310F5E /* TMMNativePictureRecorder.mm in Sources */,
 				F8E1E6592D7AF67F0003C334 /* TMMCanvasDrawerUitls.m in Sources */,
 				F8FDB7DB2CA2612E006E7930 /* TMMReportUtil.m in Sources */,
 				0D59BEDE2C7F391E002528A4 /* TMMComposeNativeColorFilter.m in Sources */,
 				F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */,
 				F86817062C7CB50500310F5E /* TMMNativeBezierPathUtil.m in Sources */,
 				F868170B2C7CB50500310F5E /* TMMNativeBasicShader.m in Sources */,
-				F86817012C7CB50500310F5E /* CALayer+TMMLookInSupport.m in Sources */,
 				F86816FC2C7CB50500310F5E /* TMMGaussianBlurFilter.m in Sources */,
-				F86817142C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer.m in Sources */,
 				F86816FD2C7CB50500310F5E /* TMMNativeCircleLayer.m in Sources */,
 				F8AD99352D0AFB540093716A /* TMMImageBitmapUtil.m in Sources */,
 				F86817092C7CB50500310F5E /* TMMNativeLinearGradientShader.m in Sources */,
@@ -908,7 +891,6 @@
 				F86817102C7CB50500310F5E /* TMMNativeGraphicsLayerScope.m in Sources */,
 				F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */,
 				F8E1E51B2D78569F0003C334 /* TMMNativeClipLayer.m in Sources */,
-				F86817132C7CB50500310F5E /* TMMComposeAdaptivedCanvasLayer+AdaptivedCanvas.m in Sources */,
 				F8E1E5052D78550D0003C334 /* CALayer+PictureRecorder.m in Sources */,
 				F8E1E5062D78550D0003C334 /* TMMPictureRecorderDrawingItem.mm in Sources */,
 				F8E1E5072D78550D0003C334 /* TMMUIKitPictureRecorder.mm in Sources */,

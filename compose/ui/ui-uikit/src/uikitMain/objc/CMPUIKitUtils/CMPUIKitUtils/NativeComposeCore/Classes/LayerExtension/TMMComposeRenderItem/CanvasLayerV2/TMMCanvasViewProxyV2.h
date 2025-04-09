@@ -16,7 +16,6 @@
  */
 
 
-#import "TMMCanvasViewProxy.h"
 #import "TMMNativeComposeAdaptivedCanvas.h"
 #import "ITMMCanvasViewProxy.h"
 

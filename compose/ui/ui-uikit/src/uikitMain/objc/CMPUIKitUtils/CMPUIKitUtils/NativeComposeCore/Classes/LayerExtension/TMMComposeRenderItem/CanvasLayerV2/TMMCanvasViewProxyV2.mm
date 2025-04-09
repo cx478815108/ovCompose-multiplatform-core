@@ -126,7 +126,7 @@ using namespace TMM;
     }
 }
 
-- (void)setParent:(nullable TMMCanvasViewProxy *)parentProxy {
+- (void)setParent:(nullable id <ITMMCanvasViewProxy>)parentProxy {
     UIView *subview = self.canvasView;
     UIView *superview = parentProxy.view;
     /*
