@@ -142,15 +142,7 @@ if(AndroidXComposePlugin.isMultiplatformEnabled(project)) {
 //        wasm()
 
 //        configureDarwinFlags()
-        ohos {
-            // 合入 TencentVideoKMM 项目 Cinterop 发生冲突，待 Kotlin 升级直接集成 HiTrace
-//            compilations.main.cinterops {
-//                ohos {
-//                    defFile = file("src/ohosInterop/cinterop/ohos.def")
-//                    includeDirs(file("src/ohosInterop/headers"))
-//                }
-//            }
-        }
+        ohos()
     }
 
     kotlin {

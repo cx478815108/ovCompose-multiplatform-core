@@ -6,7 +6,8 @@
 #include <ace/xcomponent/native_interface_xcomponent.h>
 #include <string>
 
-typedef void (*OH_NativeXComponent_OnFrameCallback)(OH_NativeXComponent *component, uint64_t timestamp, uint64_t targetTimestamp);
+typedef void (*OH_NativeXComponent_OnFrameCallback)(OH_NativeXComponent *component, uint64_t timestamp,
+                                                    uint64_t targetTimestamp);
 
 namespace androidx::compose::ui::arkui::utils {
 typedef struct ArkUIViewController ArkUIViewController;

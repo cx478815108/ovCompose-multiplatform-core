@@ -39,11 +39,10 @@ static napi_module demoModule = {
     .nm_filename = nullptr,
     .nm_register_func = Init,
     .nm_modname = "compose_arkui_utils",
-    .nm_priv = ((void*)0),
-    .reserved = { 0 },
+    .nm_priv = ((void *)0),
+    .reserved = {0},
 };
 
-extern "C" __attribute__((constructor)) void RegisterComposeArkUIUtilsModule(void)
-{
+extern "C" __attribute__((constructor)) void RegisterComposeArkUIUtilsModule(void) {
     napi_module_register(&demoModule);
 }

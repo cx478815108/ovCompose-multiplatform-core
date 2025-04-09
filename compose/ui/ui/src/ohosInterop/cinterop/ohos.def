@@ -1,2 +1,0 @@
-package = androidx.compose.ui.platform.ohos
-headers = compose_trace.h ohos_touch_event.h

@@ -1,5 +1,5 @@
-#include "xcomponent_log.h"
 #include "xcomponent_utils.h"
+#include "xcomponent_log.h"
 
 namespace androidx::compose::ui::arkui::utils::XComponentUtils {
 std::string GetXComponentId(OH_NativeXComponent *component) {

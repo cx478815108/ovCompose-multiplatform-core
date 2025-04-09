@@ -1,3 +1,4 @@
+#include "arkui_utils_export.h"
 #include "arkui_view_controller_wrapper.h"
 #include "napi/native_api.h"
 #include "xcomponent_common.h"
@@ -13,7 +14,8 @@ void androidx_compose_ui_arkui_utils_init(napi_env env, napi_value exports) {
 }
 napi_value androidx_compose_ui_arkui_utils_wrapped(napi_env env, void *nativeController) {
     LOGI("androidx_compose_ui_arkui_utils_wrapped: start");
-    return androidx::compose::ui::arkui::utils::ArkUIViewControllerWrapper::Wrapped(reinterpret_cast<napi_env>(env), nativeController);
+    return androidx::compose::ui::arkui::utils::ArkUIViewControllerWrapper::Wrapped(reinterpret_cast<napi_env>(env),
+                                                                                    nativeController);
 }
 
 Boolean androidx_compose_ui_arkui_utils_xcomponent_prepareDraw(void *render) {

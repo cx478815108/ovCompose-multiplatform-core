@@ -1,7 +1,7 @@
 #include "arkui_view_controller.h"
 #include "libkn_api.h"
-#include "xcomponent_render.h"
 #include "xcomponent_log.h"
+#include "xcomponent_render.h"
 
 namespace androidx::compose::ui::arkui::utils {
 void ArkUIViewController_setId(ArkUIViewController *controller, const std::string &id) {
@@ -74,7 +74,8 @@ void *ArkUIViewController_getXComponentRender(ArkUIViewController *controller) {
     return androidx_compose_ui_arkui_ArkUIViewController_getXComponentRender(controller);
 }
 
-void ArkUIViewController_setRootView(ArkUIViewController *controller, napi_value backRootView, napi_value foreRootView, napi_value touchableRootView) {
+void ArkUIViewController_setRootView(ArkUIViewController *controller, napi_value backRootView, napi_value foreRootView,
+                                     napi_value touchableRootView) {
     if (controller == nullptr) {
         LOGE("ArkUIViewController_setRootView: controller is null");
         return;
@@ -95,7 +96,8 @@ void ArkUIViewController_setRootView(ArkUIViewController *controller, napi_value
         return;
     }
 
-    androidx_compose_ui_arkui_ArkUIViewController_setRootView(controller, backRootView, foreRootView, touchableRootView);
+    androidx_compose_ui_arkui_ArkUIViewController_setRootView(controller, backRootView, foreRootView,
+                                                              touchableRootView);
 }
 
 void ArkUIViewController_aboutToAppear(ArkUIViewController *controller) {
@@ -136,7 +138,8 @@ bool ArkUIViewController_onBackPress(ArkUIViewController *controller) {
     return androidx_compose_ui_arkui_ArkUIViewController_onBackPress(controller);
 }
 
-void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, OH_NativeXComponent *component, uint64_t width, uint64_t height) {
+void ArkUIViewController_onSurfaceCreated(ArkUIViewController *controller, OH_NativeXComponent *component,
+                                          uint64_t width, uint64_t height) {
     if (controller == nullptr) {
         LOGE("ArkUIViewController_onSurfaceCreated: controller is null");
         return;
@@ -206,7 +209,8 @@ void ArkUIViewController_onKeyEvent(ArkUIViewController *controller) {
     androidx_compose_ui_arkui_ArkUIViewController_onKeyEvent(controller);
 }
 
-void ArkUIViewController_dispatchTouchEvent(ArkUIViewController *controller, void *nativeTouchEvent, bool ignoreInteropView) {
+void ArkUIViewController_dispatchTouchEvent(ArkUIViewController *controller, void *nativeTouchEvent,
+                                            bool ignoreInteropView) {
     if (controller == nullptr) {
         LOGE("ArkUIViewController_dispatchTouchEvent: controller is null");
         return;
@@ -262,7 +266,8 @@ void ArkUIViewController_cancelSyncRefresh(ArkUIViewController *controller, uint
     androidx_compose_ui_arkui_ArkUIViewController_cancelSyncRefresh(controller, refreshId);
 }
 
-const char *ArkUIViewController_sendMessage(ArkUIViewController *controller, const std::string &type, const std::string &message) {
+const char *ArkUIViewController_sendMessage(ArkUIViewController *controller, const std::string &type,
+                                            const std::string &message) {
     return androidx_compose_ui_arkui_ArkUIViewController_sendMessage(controller, type.c_str(), message.c_str());
 }
 

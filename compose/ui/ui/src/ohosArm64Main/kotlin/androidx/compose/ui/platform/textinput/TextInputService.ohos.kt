@@ -351,9 +351,9 @@ internal class TextInputService : PlatformTextInputService {
     private fun imeActionRequired(): Boolean =
         currentImeOptions?.run {
             singleLine || (
-                imeAction != ImeAction.None
-                    && imeAction != ImeAction.Default
-                    && !(imeAction == ImeAction.Search && _tempHardwareReturnKeyPressed)
+                imeAction != ImeAction.None &&
+                    imeAction != ImeAction.Default &&
+                    !(imeAction == ImeAction.Search && _tempHardwareReturnKeyPressed)
                 )
         } ?: false
 

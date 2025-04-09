@@ -123,10 +123,11 @@ static void DispatchHoverEventCB(OH_NativeXComponent *component, bool isHover) {
 }
 
 XComponentRender::XComponentRender(OH_NativeXComponent *nativeXComponent)
-    : id(XComponentUtils::GetXComponentId(nativeXComponent)), component(nativeXComponent), callback{.OnSurfaceCreated = OnSurfaceCreatedCB,
-                                                                                                    .OnSurfaceChanged = OnSurfaceChangedCB,
-                                                                                                    .OnSurfaceDestroyed = OnSurfaceDestroyedCB,
-                                                                                                    .DispatchTouchEvent = DispatchTouchEventCB},
+    : id(XComponentUtils::GetXComponentId(nativeXComponent)), component(nativeXComponent),
+      callback{.OnSurfaceCreated = OnSurfaceCreatedCB,
+               .OnSurfaceChanged = OnSurfaceChangedCB,
+               .OnSurfaceDestroyed = OnSurfaceDestroyedCB,
+               .DispatchTouchEvent = DispatchTouchEventCB},
       mouseCallback{.DispatchMouseEvent = DispatchMouseEventCB, .DispatchHoverEvent = DispatchHoverEventCB} {
 
     OH_NativeXComponent_RegisterCallback(this->component, &callback);
@@ -227,7 +228,9 @@ bool XComponentRender::EglFinishDraw() const {
     return true;
 }
 
-void XComponentRender::RegisterFrameCallback() { OH_NativeXComponent_RegisterOnFrameCallback(component, OnFrameCallbackCB); }
+void XComponentRender::RegisterFrameCallback() {
+    OH_NativeXComponent_RegisterOnFrameCallback(component, OnFrameCallbackCB);
+}
 
 void XComponentRender::UnregisterFrameCallback() { OH_NativeXComponent_UnregisterOnFrameCallback(component); }
 
