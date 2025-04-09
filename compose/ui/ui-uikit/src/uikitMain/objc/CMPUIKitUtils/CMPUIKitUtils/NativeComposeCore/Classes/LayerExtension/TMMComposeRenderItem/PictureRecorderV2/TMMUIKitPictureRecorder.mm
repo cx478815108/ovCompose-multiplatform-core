@@ -17,7 +17,7 @@
 
 #import "TMMUIKitPictureRecorder.h"
 #import "TMMPictureRecorderDiffer.h"
-#import "CALayer+PictureRecorder.h"
+#import "CALayer+TMMPictureRecorder.h"
 #import "TMMNativeComposeGradientLayer.h"
 #import "TMMNativeRoundRectLayer.h"
 #import "TVComposePointLayer.h"
