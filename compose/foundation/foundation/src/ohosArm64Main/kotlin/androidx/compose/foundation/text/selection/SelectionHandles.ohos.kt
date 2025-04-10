@@ -20,7 +20,10 @@ package androidx.compose.foundation.text.selection
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.Handle
-import androidx.compose.foundation.text.selection.HandleReferencePoint.*
+import androidx.compose.foundation.text.selection.HandleReferencePoint.TopLeft
+import androidx.compose.foundation.text.selection.HandleReferencePoint.TopRight
+import androidx.compose.foundation.text.selection.HandleReferencePoint.TopMiddle
+import androidx.compose.foundation.text.selection.HandleReferencePoint.BottomMiddle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -261,5 +264,5 @@ private fun isHandleLtrDirection(
     areHandlesCrossed: Boolean
 ): Boolean {
     return direction == ResolvedTextDirection.Ltr && !areHandlesCrossed ||
-            direction == ResolvedTextDirection.Rtl && areHandlesCrossed
+        direction == ResolvedTextDirection.Rtl && areHandlesCrossed
 }

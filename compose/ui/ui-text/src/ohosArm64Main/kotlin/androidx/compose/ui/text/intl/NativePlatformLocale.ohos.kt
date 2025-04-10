@@ -18,7 +18,6 @@
 package androidx.compose.ui.text.intl
 
 
-
 internal class OHLocale : PlatformLocale {
     override val language: String
         get() = "zh_CN"
@@ -29,9 +28,7 @@ internal class OHLocale : PlatformLocale {
     override val region: String
         get() = "zh-cn"
 
-    override fun toLanguageTag(): String {
-        return "zh_CN"
-    }
+    override fun toLanguageTag(): String = "zh_CN"
 }
 
 // TODO("补API；临时写死)
@@ -40,9 +37,7 @@ internal actual fun createPlatformLocaleDelegate(): PlatformLocaleDelegate =
         override val current: LocaleList
             get() = LocaleList(listOf(Locale(OHLocale())))
 
-        override fun parseLanguageTag(languageTag: String): PlatformLocale {
-            return OHLocale()
-        }
+        override fun parseLanguageTag(languageTag: String): PlatformLocale = OHLocale()
     }
 
 // TODO("补API；临时写死)
