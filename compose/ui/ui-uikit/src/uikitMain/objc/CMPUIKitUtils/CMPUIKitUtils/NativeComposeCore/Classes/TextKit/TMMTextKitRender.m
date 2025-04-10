@@ -185,7 +185,7 @@ static NSCharacterSet *_defaultAvoidTruncationCharacterSet(void) {
 }
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y {
+- (NSInteger)getOffsetForPositionX:(float)x y:(float)y {
     __block NSInteger index = 0;
     [_context performBlockWithLockedTextKitComponents:^(NSLayoutManager *layoutManager, NSTextStorage *textStorage, NSTextContainer *textContainer) {
         CGPoint location = CGPointMake(x, y);

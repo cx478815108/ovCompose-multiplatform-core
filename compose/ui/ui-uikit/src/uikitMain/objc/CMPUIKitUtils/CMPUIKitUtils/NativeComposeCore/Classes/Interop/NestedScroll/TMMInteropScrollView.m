@@ -19,7 +19,10 @@
 #import "TMMComposeAspects.h"
 
 @interface TMMInteropScrollView ()
+
+/// Compose 根容器
 @property (nonatomic, weak) UIView *composeInteropContainer;
+
 @end
 
 @implementation TMMInteropScrollView

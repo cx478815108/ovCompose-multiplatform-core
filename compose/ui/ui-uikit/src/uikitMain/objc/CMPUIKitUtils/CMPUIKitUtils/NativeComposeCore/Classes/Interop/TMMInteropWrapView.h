@@ -19,6 +19,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Compose 中 UIKitView 的中间容器
 @interface TMMInteropWrapView : UIView
 
 /// 绑定 compose 的拦截事件的容器

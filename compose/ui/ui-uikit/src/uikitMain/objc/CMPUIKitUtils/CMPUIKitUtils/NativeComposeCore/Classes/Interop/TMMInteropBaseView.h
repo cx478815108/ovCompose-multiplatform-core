@@ -19,8 +19,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// Compose 的根容器的基类
 @interface TMMInteropBaseView : UIView
+
+/// 是否禁用点击事件，该值会在 kt 侧被修改
 @property (nonatomic, strong) NSNumber *disableTouch;
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -162,8 +162,8 @@ static void renderCacheWithKey(TMMTextKitRender *render, TMMComposeTextAttribute
 }
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y {
-    return [_textRender getOffsetForPositionX:x Y:y];
+- (NSInteger)getOffsetForPositionX:(float)x y:(float)y {
+    return [_textRender getOffsetForPositionX:x y:y];
 }
 
 /// 判断第lineIndex行是否被截断

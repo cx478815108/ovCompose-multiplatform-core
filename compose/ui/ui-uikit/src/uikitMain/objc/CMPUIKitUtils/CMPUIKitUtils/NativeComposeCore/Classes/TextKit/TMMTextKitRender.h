@@ -25,6 +25,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// TextKit 对接的渲染器
 @interface TMMTextKitRender : NSObject
 /**
  Designated Initializer
@@ -98,7 +99,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGFloat)getBaselineByIndex:(NSInteger)index;
 
 /// 获取坐标对应的字符所在索引位置
-- (NSInteger)getOffsetForPositionX:(float)x Y:(float)y;
+- (NSInteger)getOffsetForPositionX:(float)x y:(float)y;
 
 /// 判断第lineIndex行是否被截断
 - (BOOL)isLineEllipsized:(int)lineIndex;
