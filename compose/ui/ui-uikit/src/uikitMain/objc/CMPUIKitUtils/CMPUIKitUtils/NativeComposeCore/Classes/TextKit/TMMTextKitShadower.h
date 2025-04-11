@@ -19,6 +19,7 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+/// TextKit 阴影 处理器
 @interface TMMTextKitShadower : NSObject
 
 /// 初始化一个 TMMTextKitShadower
@@ -54,18 +55,39 @@ NS_ASSUME_NONNULL_BEGIN
  */
 - (UIEdgeInsets)shadowPadding;
 
+/// Calculates the size after applying shadow insets
+/// @param constrainedSize The original size to be inset
+/// @return The size after applying shadow padding
 - (CGSize)insetSizeWithConstrainedSize:(CGSize)constrainedSize;
 
+/// Calculates the rect after applying shadow insets
+/// @param constrainedRect The original rect to be inset
+/// @return The rect after applying shadow padding
 - (CGRect)insetRectWithConstrainedRect:(CGRect)constrainedRect;
 
+/// Reverses the inset operation to get the original size before shadow padding
+/// @param insetSize The inset size to be outset
+/// @return The original size before shadow padding was applied
 - (CGSize)outsetSizeWithInsetSize:(CGSize)insetSize;
 
+/// Reverses the inset operation to get the original rect before shadow padding
+/// @param insetRect The inset rect to be outset
+/// @return The original rect before shadow padding was applied
 - (CGRect)outsetRectWithInsetRect:(CGRect)insetRect;
 
+/// Adjusts a rect from internal coordinates (without shadow) to external coordinates (with shadow)
+/// @param internalRect The rect in internal coordinates
+/// @return The rect adjusted for shadow offset
 - (CGRect)offsetRectWithInternalRect:(CGRect)internalRect;
 
+/// Adjusts a point from internal coordinates (without shadow) to external coordinates (with shadow)
+/// @param internalPoint The point in internal coordinates
+/// @return The point adjusted for shadow offset
 - (CGPoint)offsetPointWithInternalPoint:(CGPoint)internalPoint;
 
+/// Adjusts a point from external coordinates (with shadow) to internal coordinates (without shadow)
+/// @param externalPoint The point in external coordinates
+/// @return The point reversed from shadow offset
 - (CGPoint)offsetPointWithExternalPoint:(CGPoint)externalPoint;
 
 /**

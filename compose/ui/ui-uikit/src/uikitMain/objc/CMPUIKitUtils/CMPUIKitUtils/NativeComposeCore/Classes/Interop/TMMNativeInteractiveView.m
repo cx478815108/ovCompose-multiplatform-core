@@ -19,6 +19,8 @@
 #import "TMMInteropBaseView.h"
 
 @interface TMMNativeInteractiveView ()
+
+/// 内部用来拦截的手势
 @property (nonatomic, strong) UIGestureRecognizer *panGestureRecognizer;
 @end
 

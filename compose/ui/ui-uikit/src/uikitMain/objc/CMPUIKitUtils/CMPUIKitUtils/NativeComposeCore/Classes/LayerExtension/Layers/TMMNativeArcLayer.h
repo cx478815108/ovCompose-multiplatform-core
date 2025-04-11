@@ -17,6 +17,7 @@
 
 #import <UIKit/UIKit.h>
 
+/// 圆弧 Layer
 @interface TMMNativeArcLayer : CALayer
 
 /// 圆弧的宽度（决定椭圆横向半径）

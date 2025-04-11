@@ -20,8 +20,13 @@
 #import <UIKit/UIKit.h>
 
 @interface TMMNativeLinearGradientShader ()
+
+/// 渐变颜色
 @property (nonatomic, strong, readwrite) NSMutableArray<id> *colors;
+
+/// 渐变停止点位
 @property (nonatomic, strong) NSMutableArray<NSNumber *> *privateColorStops;
+
 @end
 
 @implementation TMMNativeLinearGradientShader

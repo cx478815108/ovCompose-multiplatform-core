@@ -19,8 +19,13 @@
 #import "TMMDrawUtils.h"
 
 @interface TMMNativeSweepGradientShader ()
+
+/// 渐变点位
 @property (nonatomic, strong, readwrite) NSMutableArray<id> *colors;
+
+/// 渐变的 color stops
 @property (nonatomic, strong) NSMutableArray<NSNumber *> *privateColorStops;
+
 @end
 
 @implementation TMMNativeSweepGradientShader

@@ -20,9 +20,17 @@
 #import "TMMDrawUtils.h"
 
 @interface TVComposePointLayer ()
+
+/// 所有的 points
 @property (nonatomic, strong) NSArray<NSNumber *> *points;
+
+/// 描边 size
 @property (nonatomic, assign) float strokeSize;
+
+/// 绘制颜色
 @property (nonatomic, strong) UIColor *color;
+
+/// 端帽类型
 @property (nonatomic, assign) TMMNativeDrawStrokeCap strokeCap;
 @end
 

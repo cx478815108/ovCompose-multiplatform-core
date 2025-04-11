@@ -21,7 +21,10 @@
 #import "TMMReportUtil.h"
 
 @interface TMMInteropWrapView ()
+
+/// 内部用来接受滚动 touch 事件的 scrollView
 @property (nonatomic, strong) TMMInteropScrollView *interopScrollView;
+
 @end
 
 @implementation TMMInteropWrapView

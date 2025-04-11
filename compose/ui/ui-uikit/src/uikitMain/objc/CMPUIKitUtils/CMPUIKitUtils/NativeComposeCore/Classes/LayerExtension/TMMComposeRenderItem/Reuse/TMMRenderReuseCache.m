@@ -18,7 +18,10 @@
 #import "TMMRenderReuseCache.h"
 
 @interface TMMRenderReuseCache ()
+
+/// 对象池
 @property (nonatomic, strong) NSMutableSet<id> *objectPool;
+
 @end
 
 @implementation TMMRenderReuseCache
