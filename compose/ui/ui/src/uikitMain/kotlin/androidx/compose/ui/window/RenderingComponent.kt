@@ -89,9 +89,8 @@ internal class RenderingComponentForSkia(renderDelegate: Delegate) :
         }
     )
 
-    override fun createView(): RenderingUIView {
-        return RenderingUIView(this)
-    }
+    override fun createView(): RenderingUIView =
+        RenderingUIView(this)
 }
 
 internal class RenderingComponentForUIView(renderDelegate: Delegate) :
@@ -106,9 +105,8 @@ internal class RenderingComponentForUIView(renderDelegate: Delegate) :
             renderDelegate.retrieveInteropTransaction()
     })
 
-    override fun createView(): RenderingUIViewForUIViewBackend {
-        return RenderingUIViewForUIViewBackend(this)
-    }
+    override fun createView(): RenderingUIViewForUIViewBackend =
+        RenderingUIViewForUIViewBackend(this)
 
     override fun needRedrawSynchronously() {
         view.drawSynchronouslyOnLayout = true

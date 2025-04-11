@@ -41,7 +41,7 @@ private inline fun PathOperation.asNativeEnum(): TMMNativeDrawPathOperation {
 }
 
 private inline fun PathFillType.asNativeEnum(): TMMNativeDrawPathFillType {
-	return when (this) {
+    return when (this) {
         PathFillType.NonZero -> TMMNativeDrawPathFillType.TMMNativeDrawPathFillTypeNonZero
         PathFillType.EvenOdd -> TMMNativeDrawPathFillType.TMMNativeDrawPathFillTypeEvenOdd
         else -> throw RuntimeException("暂不支持")

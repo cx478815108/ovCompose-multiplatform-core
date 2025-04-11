@@ -49,11 +49,7 @@ fun CGRect.toDpRect(): DpRect = DpRect(origin.toDpOffset(), size.toDpSize())
 
 const val EPSILON = 0.00001F
 
-fun Float.equalsRelaxed(other: Float): Boolean {
-    return abs(this - other) < EPSILON
-}
+fun Float.equalsRelaxed(other: Float): Boolean = abs(this - other) < EPSILON
 
-fun Double.equalsRelaxed(other: Double): Boolean {
-    return abs(this - other) < EPSILON
-}
+fun Double.equalsRelaxed(other: Double): Boolean = abs(this - other) < EPSILON
 // endregion

@@ -516,9 +516,8 @@ internal class ComposeSceneMediator(
     }
 
     // region Tencent Code
-    internal fun accessibilityMediator(): AccessibilityMediator? {
-        return semanticsOwnerListener.current?.second
-    }
+    internal fun accessibilityMediator(): AccessibilityMediator? =
+        semanticsOwnerListener.current?.second
     // endregion
 
     fun setContent(content: @Composable () -> Unit) {
@@ -785,9 +784,7 @@ internal class ComposeSceneMediator(
     /**
      * Keep this for later use of measuring size from outside.
      */
-    fun calculateContentSize(): IntSize {
-        return scene.calculateContentSize()
-    }
+    fun calculateContentSize(): IntSize = scene.calculateContentSize()
     // endregion
 
 }

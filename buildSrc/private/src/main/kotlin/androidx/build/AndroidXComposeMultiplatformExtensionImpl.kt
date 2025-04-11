@@ -270,8 +270,8 @@ open class AndroidXComposeMultiplatformExtensionImpl @Inject constructor(
         linuxArm64()
     }
 
-    override fun ohos() :Unit = multiplatformExtension.run {
-        ohosArm64 {  }
+    override fun ohos(): Unit = multiplatformExtension.run {
+        ohosArm64 { }
     }
 
     override fun ohos(configure: Action<KotlinNativeTarget>): Unit = multiplatformExtension.run {

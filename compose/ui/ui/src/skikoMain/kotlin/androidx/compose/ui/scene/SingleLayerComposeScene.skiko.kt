@@ -176,9 +176,8 @@ private class SingleLayerComposeSceneImpl(
 
     // region Tencent Code
     @Deprecated("To be removed. Temporary hack for iOS interop")
-    override fun hitTestInteropView(position: Offset): Boolean {
-        return mainOwner.hitTestInteropView(position, null)
-    }
+    override fun hitTestInteropView(position: Offset): Boolean =
+        mainOwner.hitTestInteropView(position, null)
 
     @Deprecated("To be removed. Temporary hack for iOS interop")
     override fun hitTestInteropView(position: Offset, event: Any?): Boolean {

@@ -129,7 +129,7 @@ fun <T : UIView> UIKitView2(
     interactive: Boolean = true,
 ) {
     val renderBackend = LocalRenderBackend.current
-    when(renderBackend) {
+    when (renderBackend) {
         RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
         RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, true)
     }

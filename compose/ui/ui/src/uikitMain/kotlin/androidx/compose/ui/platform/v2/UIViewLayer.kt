@@ -443,9 +443,7 @@ internal class UIViewLayer(
         applyRenderEffect = renderEffect ?: superRenderEffect
     }
 
-    override fun toString(): String {
-        return "UIViewLayer(@$id)"
-    }
+    override fun toString(): String = "UIViewLayer(@$id)"
 }
 
 // Copy from Android's frameworks/base/libs/hwui/utils/MathUtils.h

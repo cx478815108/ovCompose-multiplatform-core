@@ -2133,9 +2133,8 @@ internal fun SliderRange(start: Float, endInclusive: Float): SliderRange {
 
 // region Tencent Code
 // 计算用于比较的动态 epsilon
-private fun calculateEpsilon(value: Float): Float {
-    return abs(value) * 1e-7f
-}
+private fun calculateEpsilon(value: Float): Float =
+    abs(value) * 1e-7f
 
 // 比较两个浮点数在 7 位有效数字精度内是否相等
 private fun Float.safeEqual(another: Float): Boolean {

@@ -874,9 +874,8 @@ internal class AccessibilityMediator constructor(
     private val accessibilityElementsMap = mutableMapOf<Int, AccessibilityElement>()
 
     // region Tencent Code
-    internal fun getAccessibilityElements(): List<UIAccessibilityElement> {
-        return accessibilityElementsMap.values.toList()
-    }
+    internal fun getAccessibilityElements(): List<UIAccessibilityElement> =
+        accessibilityElementsMap.values.toList()
     // endregion
 
     init {

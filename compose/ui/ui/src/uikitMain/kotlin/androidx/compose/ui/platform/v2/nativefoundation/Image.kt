@@ -1,8 +1,3 @@
-package androidx.compose.ui.platform.v2.nativefoundation
-
-import androidx.compose.ui.uikit.utils.TMMDecodedImageFromPath
-import platform.UIKit.UIImage
-
 /*
  * Tencent is pleased to support the open source community by making tvCompose available.
  * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
@@ -20,6 +15,10 @@ import platform.UIKit.UIImage
  * limitations under the License.
  */
 
-fun decodeUIImageFromPath(path: String): UIImage? {
-    return TMMDecodedImageFromPath(path)
-}
+package androidx.compose.ui.platform.v2.nativefoundation
+
+import androidx.compose.ui.uikit.utils.TMMDecodedImageFromPath
+import platform.UIKit.UIImage
+
+fun decodeUIImageFromPath(path: String): UIImage? =
+    TMMDecodedImageFromPath(path)

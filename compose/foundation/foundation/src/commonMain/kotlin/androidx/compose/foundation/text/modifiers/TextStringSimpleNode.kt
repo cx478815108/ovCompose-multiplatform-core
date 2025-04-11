@@ -381,23 +381,20 @@ internal class TextStringSimpleNode(
     override fun IntrinsicMeasureScope.minIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int
-    ): Int {
-        return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
-    }
+    ): Int =
+        getLayoutCache(this).intrinsicHeight(width, layoutDirection)
 
     override fun IntrinsicMeasureScope.maxIntrinsicWidth(
         measurable: IntrinsicMeasurable,
         height: Int
-    ): Int {
-        return getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
-    }
+    ): Int =
+        getLayoutCache(this).maxIntrinsicWidth(layoutDirection)
 
     override fun IntrinsicMeasureScope.maxIntrinsicHeight(
         measurable: IntrinsicMeasurable,
         width: Int
-    ): Int {
-        return getLayoutCache(this).intrinsicHeight(width, layoutDirection)
-    }
+    ): Int =
+        getLayoutCache(this).intrinsicHeight(width, layoutDirection)
 
     // region Tencent Code
     private fun ensureTextBitmap() {
