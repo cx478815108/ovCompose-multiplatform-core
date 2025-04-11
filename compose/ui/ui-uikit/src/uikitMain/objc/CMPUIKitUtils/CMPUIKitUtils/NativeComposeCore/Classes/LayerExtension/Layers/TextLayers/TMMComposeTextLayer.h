@@ -89,6 +89,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 @end
 
+/// TextKit 对接的文本Layer
 @interface TMMComposeTextLayer : CALayer <ITMMComposeText>
 
 @end

@@ -25,6 +25,18 @@ NS_ASSUME_NONNULL_BEGIN
 /// 准备被复用上屏了，应该在此处初始化一相关属性
 - (void)prepareForReuse;
 
+/// 设置阴影
+/// - Parameters:
+///   - color: 阴影颜色
+///   - elevation: kt 侧的 elevation
+///   - ktShadowRadius: 阴影圆角
+- (void)setShadowWithColor:(UIColor *)color
+                 elevation:(float)elevation
+            ktShadowRadius:(float)ktShadowRadius;
+
+/// 清除 shadow
+- (void)clearShadow;
+
 @end
 
 NS_ASSUME_NONNULL_END

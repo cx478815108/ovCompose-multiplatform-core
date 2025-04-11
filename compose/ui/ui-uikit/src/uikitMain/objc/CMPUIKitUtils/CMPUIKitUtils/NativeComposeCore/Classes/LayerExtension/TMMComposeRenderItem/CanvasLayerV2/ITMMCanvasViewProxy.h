@@ -94,16 +94,17 @@ NS_ASSUME_NONNULL_BEGIN
                 transformM34:(double)transformM34;
 
 /// 设置阴影信息
-- (void)setShadow:(float)shadowOpacity
-    shadowOffsetX:(float)shadowOffsetX
-    shadowOffsetY:(float)shadowOffsetY
-     shadowRadius:(float)shadowRadius
-       shadowPath:(CGPathRef)shadowPath
-      shadowColor:(nullable UIColor *)shadowColor;
+- (void)setShadowWithElevation:(float)shadowElevation
+                  shadowRadius:(float)shadowRadius
+                shadowColorRed:(float)shadowColorRed
+                shadowColorBlue:(float)shadowColorBlue
+              shadowColorGreen:(float)shadowColorGreen
+              shadowColorAlpha:(float)shadowColorAlpha;
 
-/// 清除 layer 的 阴影透明度
-- (void)clearLayerShadowOpacity;
+/// 清除 shadow
+- (void)clearShadow;
 
+/// 准备复用
 - (void)prepareForReuse;
 
 /// 临时获取UIView上的CGImage

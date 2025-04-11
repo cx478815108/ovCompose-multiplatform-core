@@ -402,42 +402,22 @@ internal class UIViewLayer(
 
     private fun updateShadow() {
         if (shadowElevation > 0) {
-            val density = density.density
-            val path: CGPathRef? = when (val outline = outlineCache.outline) {
-                is Outline.Rectangle -> CGPathCreateWithRect(
-                    outline.rect.toCGRect(density.toDouble()),
-                    null
-                )
+            val outline = outlineCache.outline
+            val shadowRadius =  if (outline is Outline.Rounded) {
+                outline.roundRect.topLeftCornerRadius.x
+            }  else 0.0f
 
-                is Outline.Rounded -> with(outline.roundRect) {
-                    CGPathCreateWithRoundedRect(
-                        boundingRect.toCGRect(density.toDouble()),
-                        topLeftCornerRadius.x.toDouble() / density,
-                        topLeftCornerRadius.y.toDouble() / density,
-                        null
-                    )
-                }
-
-                is Outline.Generic -> throw UnsupportedOperationException("Generic outline is not supported.")
-                else -> return
-            }
-
-            this.viewProxy.setShadow(
-                shadowOpacity = 0.2f,
-                shadowRadius = minOf(shadowElevation.toDouble() / density, 10.0).toFloat(),
-                shadowOffsetX =  0.0f,
-                shadowOffsetY =  0.0f,
-                shadowPath = path,
-                shadowColor = UIColor.colorWithRed(
-                    ambientShadowColor.red.toDouble(),
-                    ambientShadowColor.green.toDouble(),
-                    ambientShadowColor.blue.toDouble(),
-                    ambientShadowColor.alpha.toDouble()
-                )
+            // Process density consistently in Objective-C
+            this.viewProxy.setShadowWithElevation(
+                shadowElevation = shadowElevation,
+                shadowRadius = shadowRadius,
+                shadowColorRed = spotShadowColor.red,
+                shadowColorBlue = spotShadowColor.blue,
+                shadowColorGreen = spotShadowColor.green,
+                shadowColorAlpha = spotShadowColor.alpha
             )
-            CFRelease(path)
         } else {
-            this.viewProxy.clearLayerShadowOpacity()
+            this.viewProxy.clearShadow()
         }
     }
 

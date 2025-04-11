@@ -196,22 +196,21 @@ using namespace TMM;
     self.canvasView.clipsToBounds = clipsToBounds;
 }
 
-- (void)setShadow:(float)shadowOpacity
-    shadowOffsetX:(float)shadowOffsetX
-    shadowOffsetY:(float)shadowOffsetY
-     shadowRadius:(float)shadowRadius
-       shadowPath:(CGPathRef)shadowPath
-      shadowColor:(nullable UIColor *)shadowColor {
-    CALayer *layer = self.adaptivedCanvas;
-    layer.shadowColor = shadowColor.CGColor;
-    layer.shadowRadius = shadowRadius;
-    layer.shadowOffset = CGSizeMake(shadowOffsetX, shadowOffsetY);
-    layer.shadowOpacity = shadowOpacity;
-    layer.shadowPath = shadowPath;
+/// 设置阴影信息
+- (void)setShadowWithElevation:(float)shadowElevation
+                  shadowRadius:(float)shadowRadius
+                shadowColorRed:(float)shadowColorRed
+               shadowColorBlue:(float)shadowColorBlue
+              shadowColorGreen:(float)shadowColorGreen
+              shadowColorAlpha:(float)shadowColorAlpha {
+    UIColor *shadowColor = [UIColor colorWithRed:shadowColorRed green:shadowColorGreen blue:shadowColorBlue alpha:shadowColorAlpha];
+    [self.adaptivedCanvas setShadowWithColor:shadowColor
+                                   elevation:shadowElevation / PictureRecorder::density
+                              ktShadowRadius:shadowRadius / PictureRecorder::density];
 }
 
-- (void)clearLayerShadowOpacity {
-    self.adaptivedCanvas.shadowOpacity = 0;
+- (void)clearShadow {
+    [self.adaptivedCanvas clearShadow];
 }
 
 - (void)setBlurRadius:(CGFloat)blurRadius {

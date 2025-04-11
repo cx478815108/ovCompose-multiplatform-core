@@ -17,6 +17,22 @@
 
 #import "TMMUIKitCanvasLayer.h"
 
+@interface TMMUIKitCanvasLayer()
+
+/// 用于裁剪 shadow 的 maskLayer
+@property (nonatomic, strong) CAShapeLayer *maskLayer;
+
+/// 用于记录遮罩的 bounds
+@property (nonatomic, assign) CGRect maskBounds;
+
+/// kt 侧影半径
+@property (nonatomic, assign) float ktShadowRadius;
+
+/// 是否裁剪子 Layer
+@property (nonatomic, assign) BOOL cachedMaskToBounds;
+
+@end
+
 @implementation TMMUIKitCanvasLayer
 
 - (void)prepareForReuse {
@@ -51,6 +67,46 @@
     NSArray<CALayer *> *sublayers = self.sublayers;
     for (NSInteger i = sublayers.count - 1; i >= 0; i--) {
         [sublayers[i] removeFromSuperlayer];
+    }
+}
+
+- (void)layoutSublayers {
+    [super layoutSublayers];
+    [self updateMaskLayerPathIfNeeded];
+}
+
+- (void)setShadowWithColor:(UIColor *)color
+                 elevation:(float)elevation
+            ktShadowRadius:(float)ktShadowRadius {
+    if (elevation > 0) {
+        self.cachedMaskToBounds = self.masksToBounds;
+        if (self.masksToBounds) {
+            self.masksToBounds = NO;
+        }
+        self.ktShadowRadius = ktShadowRadius;
+        self.shadowRadius = ceil(elevation / 2);
+        self.shadowColor = color.CGColor;
+        self.shadowOffset = CGSizeMake(0, 0);
+        self.shadowOpacity = 0.19f;
+    }
+}
+
+- (void)clearShadow {
+    if (self.shadowRadius > 0) {
+        self.shadowRadius = 0;
+        self.shadowColor = [UIColor clearColor].CGColor;
+        self.shadowPath = NULL;
+        self.masksToBounds = self.cachedMaskToBounds;
+    }
+}
+
+/// 更新遮罩的 path
+- (void)updateMaskLayerPathIfNeeded {
+    CGRect currentBounds = self.bounds;
+    if (!CGRectEqualToRect(self.maskBounds, currentBounds)) {
+        self.maskBounds = self.bounds;
+        UIBezierPath *shadowPath = [UIBezierPath bezierPathWithRoundedRect:currentBounds cornerRadius:self.ktShadowRadius];
+        self.shadowPath = shadowPath.CGPath;
     }
 }
 
