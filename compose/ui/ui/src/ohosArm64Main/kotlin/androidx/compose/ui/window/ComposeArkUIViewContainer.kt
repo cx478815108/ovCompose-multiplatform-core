@@ -28,6 +28,8 @@ import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
 import androidx.compose.ui.arkui.BasicArkUIViewController
+import androidx.compose.ui.extention.DelicateComposeApi
+import androidx.compose.ui.extention.GlobalContentScope
 import androidx.compose.ui.interop.ArkUIInteropContext
 import androidx.compose.ui.interop.LocalArkUIInteropContext
 import androidx.compose.ui.interop.LocalBackInteropContainer
@@ -201,7 +203,7 @@ internal class ComposeArkUIViewContainer(
     }
 }
 
-@OptIn(InternalComposeApi::class)
+@OptIn(InternalComposeApi::class, DelicateComposeApi::class)
 @Composable
 internal fun ProvideContainerCompositionLocals(
     composeContainer: ComposeArkUIViewContainer,
@@ -219,6 +221,6 @@ internal fun ProvideContainerCompositionLocals(
         LocalTouchableInteropContainer provides requiredTouchableRootView,
         LocalArkUIInteropContext provides interopContext,
         LocalSystemTheme provides systemThemeState.value,
-        content = content
+        content = { GlobalContentScope.content(content) }
     )
 }

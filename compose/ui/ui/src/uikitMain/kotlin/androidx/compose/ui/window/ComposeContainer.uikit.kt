@@ -28,6 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.LocalSystemTheme
 import androidx.compose.ui.SystemTheme
+import androidx.compose.ui.extention.DelicateComposeApi
+import androidx.compose.ui.extention.GlobalContentScope
 import androidx.compose.ui.interop.LocalUIView
 import androidx.compose.ui.interop.LocalUIViewController
 import androidx.compose.ui.platform.AccessibilityMediator
@@ -573,7 +575,7 @@ private fun getLayoutDirection() =
     }
 
 // region Tencent Code
-@OptIn(InternalComposeApi::class)
+@OptIn(InternalComposeApi::class, DelicateComposeApi::class)
 @Composable
 internal fun ProvideContainerCompositionLocals(
     composeContainer: ComposeContainer,
@@ -589,7 +591,7 @@ internal fun ProvideContainerCompositionLocals(
         LocalInterfaceOrientation provides interfaceOrientationState.value,
         LocalSystemTheme provides systemThemeState.value,
         LocalRenderBackend provides renderBackend,
-        content = content
+        content = { GlobalContentScope.content(content) }
     )
 }
 // endregion
