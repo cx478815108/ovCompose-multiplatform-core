@@ -24,6 +24,9 @@
 
 /// 内部用来接受滚动 touch 事件的 scrollView
 @property (nonatomic, strong) TMMInteropScrollView *interopScrollView;
+@property (nonatomic, strong) UIView *lastChild;
+@property (nonatomic, assign) CGRect lastFrame;
+@property (nonatomic, copy) void (^onSizeChange)(CGFloat width, CGFloat height);
 
 @end
 
@@ -58,7 +61,44 @@
     } else {
         [super addSubview:view];
     }
+
+    [self addFrameListener:view];
 }
+
+- (void)addFrameListener:(UIView *)child {
+    [self removeFrameListener];
+
+    [child addObserver:self forKeyPath:@"frame" options:NSKeyValueObservingOptionNew context:nil];
+    _lastChild = child;
+}
+
+- (void)removeFrameListener {
+    if (_lastChild) {
+        [_lastChild removeObserver:self forKeyPath:@"frame"];
+        _lastChild = nil;
+    }
+}
+
+- (void)dealloc {
+    [self removeFrameListener];
+}
+
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary<NSKeyValueChangeKey,id> *)change context:(void *)context {
+    if ([keyPath isEqualToString:@"frame"]) {
+        CGRect frame = [[change objectForKey:NSKeyValueChangeNewKey] CGRectValue];
+        if (!CGRectEqualToRect(_lastFrame, frame)) {
+            _lastFrame = frame;
+            if (_onSizeChange) {
+                _onSizeChange(frame.size.width, frame.size.height);
+            }
+        }
+    }
+}
+
+- (void)setOnSizeChange:(void (^)(CGFloat width, CGFloat height))onSizeChange {
+    _onSizeChange = [onSizeChange copy];
+}
+
 
 - (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
     UIView *view = [super hitTest:point withEvent:event];

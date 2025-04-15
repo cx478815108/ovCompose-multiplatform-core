@@ -26,6 +26,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// - Parameter view: UIView
 - (void)bindComposeInteropContainer:(UIView *)view;
 
+/// 当混排的UIView的frame发生变化时，回调到Compose侧
+- (void)setOnSizeChange:(void (^)(CGFloat width, CGFloat height))onSizeChange;
+
 @end
 
 NS_ASSUME_NONNULL_END

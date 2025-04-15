@@ -16,10 +16,14 @@
 
 package androidx.compose.ui.interop
 
+import androidx.compose.runtime.Applier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReusableComposeNode
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.currentComposer
+import androidx.compose.runtime.currentCompositeKeyHash
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,14 +35,19 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.InteropViewCatchPointerModifier
 import androidx.compose.ui.window.pointerInteropFilter
-import androidx.compose.ui.layout.Layout
+import androidx.compose.runtime.key
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.materializerOf
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.node.ComposeUiNode
+import androidx.compose.ui.node.ComposeUiNode.Companion.SetCompositeKeyHash
+import androidx.compose.ui.node.ComposeUiNode.Companion.SetMeasurePolicy
+import androidx.compose.ui.node.ComposeUiNode.Companion.SetResolvedCompositionLocals
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.uikit.LocalRenderBackend
@@ -159,8 +168,14 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     enableNestedScroll: Boolean = false
 ) {
     val interopContext = LocalUIKitInteropContext.current
+    var layoutKey by remember { mutableStateOf(0) }
     val embeddedInteropComponent = remember {
-        EmbeddedInteropForUIViewBackend(onRelease)
+        EmbeddedInteropForUIViewBackend(
+            onRelease = onRelease,
+            onSizeChange = { _, _ ->
+                layoutKey++
+            }
+        )
     }
     if (enableNestedScroll) {
         embeddedInteropComponent.bindComposeInteractionUIView(interopContext.interactionUIView)
@@ -169,6 +184,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     var size by remember { mutableStateOf(IntSize.Zero) }
     embeddedInteropComponent.wrappingView.userInteractionEnabled = interactive
     Place(
+        key = layoutKey,
         measurePolicy = { _, constraints ->
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
@@ -430,8 +446,22 @@ fun <T : UIViewController> UIKitViewController(
 
 // region Tencent Code
 @Composable
-private fun Place(modifier: Modifier, measurePolicy: MeasurePolicy = PlaceMeasurePolicy) {
-    Layout(DefaultEmptyComposeContent, modifier, measurePolicy)
+private fun Place(modifier: Modifier, measurePolicy: MeasurePolicy = PlaceMeasurePolicy, key: Int = 0) {
+    key(key) {
+        val compositeKeyHash = currentCompositeKeyHash
+        val localMap = currentComposer.currentCompositionLocalMap
+        ReusableComposeNode<ComposeUiNode, Applier<Any>>(
+            factory = ComposeUiNode.Constructor,
+            update = {
+                set(measurePolicy, SetMeasurePolicy)
+                set(localMap, SetResolvedCompositionLocals)
+                @OptIn(ExperimentalComposeUiApi::class)
+                set(compositeKeyHash, SetCompositeKeyHash)
+            },
+            skippableUpdate = materializerOf(modifier),
+            content = DefaultEmptyComposeContent
+        )
+    }
 }
 // endregion
 
@@ -477,10 +507,18 @@ private fun parseColor(color: Color): UIColor {
 }
 
 // region Tencent Code
-private class EmbeddedInteropForUIViewBackend<T : UIView>(val onRelease: (T) -> Unit) {
+// onSizeChange回调的是 dp，使用时需要注意单位转换。
+private class EmbeddedInteropForUIViewBackend<T : UIView>(
+    val onRelease: (T) -> Unit,
+    val onSizeChange: ((width: Double, height: Double) -> Unit)
+) {
     var wrappingView: TMMInteropWrapView = TMMInteropWrapView()
     lateinit var component: T
     lateinit var updater: Updater<T>
+
+    init {
+        wrappingView.setOnSizeChange(onSizeChange)
+    }
 
     fun bindComposeInteractionUIView(view: UIView) {
         wrappingView.bindComposeInteropContainer(view)
