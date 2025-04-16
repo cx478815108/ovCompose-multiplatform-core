@@ -361,7 +361,7 @@ internal abstract class NodeCoordinator(
     fun draw(canvas: Canvas) {
         val layer = layer
         if (layer != null) {
-            if (EnableIosRenderLayerV2) {
+            if (EnableIosRenderLayerV2 && this.isAttached) {
                 if (ComposeTabService.reduceUpdateParentLayer) {
                     updateLayerHierarchy(layer)
                     updateLayerPositionWithNoUpdateParentLayer(layer)
