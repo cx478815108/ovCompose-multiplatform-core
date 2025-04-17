@@ -61,7 +61,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.superview && composeInteropContainer) {
+                                if (strongSelf.window && composeInteropContainer) {
                                     [composeInteropContainer touchesBegan:touches withEvent:event];
                                 }
                             }
@@ -72,7 +72,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.superview && composeInteropContainer) {
+                                if (strongSelf.window && composeInteropContainer) {
                                     [composeInteropContainer touchesMoved:touches withEvent:event];
                                 }
                             }
@@ -83,7 +83,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.superview && composeInteropContainer) {
+                                if (strongSelf.window && composeInteropContainer) {
                                     UIView *composeInteropContainer = strongSelf.composeInteropContainer;
                                     [composeInteropContainer touchesCancelled:touches withEvent:event];
                                 }
@@ -95,7 +95,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.superview && composeInteropContainer) {
+                                if (strongSelf.window && composeInteropContainer) {
                                     [composeInteropContainer touchesEnded:touches withEvent:event];
                                 }
                             }
