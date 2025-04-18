@@ -324,7 +324,8 @@ void TMMCALayerDrawArc(float left, float top, float right, float bottom, float d
                                          sweepAngle:sweepAngle
                                           useCenter:useCenter
                                               color:[paint colorFromColorValue]
-                                        strokeWidth:strokeWidth];
+                                        strokeWidth:strokeWidth
+                                            density:density];
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = layerFrame;

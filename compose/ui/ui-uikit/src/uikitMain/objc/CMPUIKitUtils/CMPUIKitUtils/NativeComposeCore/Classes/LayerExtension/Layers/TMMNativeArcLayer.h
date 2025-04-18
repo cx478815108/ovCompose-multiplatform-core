@@ -20,27 +20,6 @@
 /// 圆弧 Layer
 @interface TMMNativeArcLayer : CALayer
 
-/// 圆弧的宽度（决定椭圆横向半径）
-@property (nonatomic, assign) CGFloat width;
-
-/// 圆弧的高度（决定椭圆纵向半径）
-@property (nonatomic, assign) CGFloat height;
-
-/// 起始角度
-@property (nonatomic, assign) CGFloat startAngle;
-
-/// 扫过的角度
-@property (nonatomic, assign) CGFloat sweepAngle;
-
-/// 是否连接到中心点绘制扇形（YES=扇形，NO=圆弧）
-@property (nonatomic, assign) BOOL useCenter;
-
-/// 填充/描边颜色（useCenter=YES时填充，NO时描边）
-@property (nonatomic, strong) UIColor *color;
-
-/// 描边线宽（仅useCenter=NO时生效）
-@property (nonatomic, assign) CGFloat strokeWidth;
-
 /// 更新圆弧/扇形所有参数
 /// - Parameters:
 ///   - width: 椭圆横向直径
@@ -50,12 +29,14 @@
 ///   - useCenter: 是否连接中心点
 ///   - color: 填充/描边色
 ///   - strokeWidth: 描边宽度
+///   - density: 像素密度
 - (void)updateArc:(CGFloat)width
            height:(CGFloat)height
        startAngle:(CGFloat)startAngle
        sweepAngle:(CGFloat)sweepAngle
         useCenter:(BOOL)useCenter
             color:(UIColor *)color
-      strokeWidth:(CGFloat)strokeWidth;
+      strokeWidth:(CGFloat)strokeWidth
+          density:(float)density;
 
 @end
