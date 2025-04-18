@@ -25,6 +25,10 @@ buildscript {
     repos.addMavenRepositories(repositories)
 }
 
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
+}
+
 // Makes strong assumptions about the project structure.
 def prebuiltsRoot = new File(
         buildscript.sourceFile.parentFile,
