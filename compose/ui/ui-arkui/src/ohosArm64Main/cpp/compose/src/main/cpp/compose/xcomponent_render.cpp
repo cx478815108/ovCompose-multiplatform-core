@@ -21,6 +21,7 @@
 #include "xcomponent_holder.h"
 #include "xcomponent_log.h"
 #include "xcomponent_utils.h"
+#include <GLES3/gl3.h>
 
 using namespace androidx::compose::ui::arkui::utils::XComponentUtils;
 
@@ -234,6 +235,7 @@ bool XComponentRender::EglPrepareDraw() const {
         LOGE("XComponentRender: EglPrepareDraw: unable to mak current");
         return false;
     }
+    glClear(GL_COLOR_BUFFER_BIT);
     return true;
 }
 bool XComponentRender::EglFinishDraw() const {
