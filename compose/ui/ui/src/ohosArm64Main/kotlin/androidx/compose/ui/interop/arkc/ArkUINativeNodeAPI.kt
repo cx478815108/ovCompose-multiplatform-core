@@ -194,6 +194,8 @@ internal value class ArkUINativeNodeAPI(private val nodeApi: ArkUI_NativeNodeAPI
 
     val removeNodeCustomEventReceiver get() = requireApi(ArkUI_NativeNodeAPI_1::removeNodeCustomEventReceiver)
 
+    val getParent get() = requireApi(ArkUI_NativeNodeAPI_1::getParent)
+
     inline fun setAttributeValue(
         handle: ArkUI_NodeHandle,
         type: ArkUI_NodeAttributeType,
@@ -469,6 +471,12 @@ internal var ArkUI_NodeHandle.visibility: ArkUI_Visibility
     ) { value ->
         value[0].i32.toUInt()
     }
+
+internal val ArkUI_NodeHandle.parent: ArkUI_NodeHandle? get() = KArkUINativeNodeAPI.getParent(this)
+
+internal fun ArkUI_NodeHandle.removeFromParent() {
+    parent?.removeChild(this)
+}
 
 internal fun ArkUI_NodeHandle.clipSize(size: Size) =
     KArkUINativeNodeAPI.setAttributeValue(this, NODE_CLIP_SHAPE, length = 5) { values ->

@@ -237,6 +237,7 @@ private abstract class EmbeddedInteropComponent<T : Any>(
     abstract fun removeFromHierarchy()
 
     protected fun addViewToHierarchy(view: ArkUINativeView) {
+        view.handle.removeFromParent()
         wrappingView.insertChildAt(view, 0)
         interopContainer.addInteropView(wrappingView)
     }
