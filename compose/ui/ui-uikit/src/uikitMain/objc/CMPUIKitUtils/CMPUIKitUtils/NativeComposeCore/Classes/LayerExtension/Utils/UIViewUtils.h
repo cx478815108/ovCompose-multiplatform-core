@@ -42,4 +42,11 @@ FOUNDATION_EXTERN OS_ALWAYS_INLINE void TMMCMPUIViewFastSetHidden(UIView *view, 
 ///   - wrappingView: wrappingView
 FOUNDATION_EXTERN OS_ALWAYS_INLINE BOOL TMMCMPUIViewShouldConsumeEvent(_Nullable id touchEvent, UIView *wrappingView);
 
+/// 对 UIView 进行截屏
+/// - Parameters:
+///   - view: 截屏的 UIView
+///   - width: 宽度 dp
+///   - height: 高度 dp
+FOUNDATION_EXTERN UIImage *OVCMPSnapshotImageFromUIView(UIView *view, float width, float height, float density);
+
 NS_ASSUME_NONNULL_END

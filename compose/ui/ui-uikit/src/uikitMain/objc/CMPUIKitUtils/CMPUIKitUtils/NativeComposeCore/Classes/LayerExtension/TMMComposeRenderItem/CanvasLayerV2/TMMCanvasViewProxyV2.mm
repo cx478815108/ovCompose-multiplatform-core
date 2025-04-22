@@ -570,31 +570,15 @@ using namespace TMM;
     NSLog(@"[PV2] layer:%p --->save", self.adaptivedCanvas);
 }
 
-- (UIImage *)getCGImage {
-    return [self captureViewToImage:self.view];
+- (UIImage *)getSnapshotImage {
+    const float density = PictureRecorder::density;
+    UIView *targetView = self.canvasView;
+    return OVCMPSnapshotImageFromUIView(targetView, CGRectGetWidth(targetView.frame), CGRectGetHeight(targetView.frame), density);
 }
 
-- (UIImage *)captureViewToImage:(UIView *)view {
-    // 配置渲染参数
-    UIGraphicsImageRendererFormat *format = [UIGraphicsImageRendererFormat defaultFormat];
-    format.scale = PictureRecorder::density; // 关键：匹配图层缩放因子
-    format.opaque = view.opaque;             // 保持透明度一致性
-    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:view.bounds format:format];
-
-    return [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
-        // 坐标系修正（UIKit → CoreGraphics）
-        CGContextRef cgContext = context.CGContext;
-        CGContextSetAllowsAntialiasing(cgContext, YES); // 开启抗锯齿
-        CGContextSetShouldAntialias(cgContext, YES);
-        CGContextSetInterpolationQuality(cgContext, kCGInterpolationHigh);
-        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
-        CGContextScaleCTM(cgContext, 1, -1);
-        // Step 2: 执行X轴镜像变换
-        CGContextTranslateCTM(cgContext, 0, view.bounds.size.height);
-        CGContextScaleCTM(cgContext, 1.0, -1.0);
-        // 渲染视图层级（包含子视图）
-        [self.adaptivedCanvas renderInContext:cgContext];
-    }];
+- (UIImage *)getSnapshotImageWithWidth:(int)width height:(int)height {
+    const float density = PictureRecorder::density;
+    return OVCMPSnapshotImageFromUIView(self.canvasView, width / density, height / density, density);
 }
 
 - (NSString *)description {

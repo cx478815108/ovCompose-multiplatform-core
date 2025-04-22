@@ -82,3 +82,19 @@ BOOL TMMCMPUIViewShouldConsumeEvent(_Nullable id touchEvent, UIView *wrappingVie
     // 默认为不消费
     return NO;
 }
+
+UIImage *OVCMPSnapshotImageFromUIView(UIView *view, float width, float height, float density) {
+    static UIGraphicsImageRendererFormat *format;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        format = [UIGraphicsImageRendererFormat defaultFormat];
+    });
+    format.scale = density;
+    CGRect bounds = CGRectMake(0, 0, width, height);
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithBounds:bounds format:format];
+
+    UIImage *image = [renderer imageWithActions:^(UIGraphicsImageRendererContext *context) {
+        [view.layer renderInContext:context.CGContext];
+    }];
+    return image;
+}

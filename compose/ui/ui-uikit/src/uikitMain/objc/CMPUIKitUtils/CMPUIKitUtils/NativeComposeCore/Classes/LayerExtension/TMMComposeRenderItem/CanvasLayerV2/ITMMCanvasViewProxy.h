@@ -107,8 +107,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// 准备复用
 - (void)prepareForReuse;
 
-/// 临时获取UIView上的CGImage
-- (UIImage *)getCGImage;
+/// 获取 UIView 截图
+- (UIImage *)getSnapshotImage;
+
+/// 通过给定的画布大小，获取 UIView 截图
+/// - Parameters:
+///   - width: int 像素值
+///   - height: int 像素值
+- (UIImage *)getSnapshotImageWithWidth:(int)width height:(int)height;
 
 @end
 
