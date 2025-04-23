@@ -18,6 +18,7 @@ package androidx.compose.ui.platform
 
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.interop.PLATFORM_SEMANTICS_BRIDGE_KEY
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -137,6 +138,17 @@ private class AccessibilityElement(
     var isAlive = true
         private set
 
+
+    // region Tencent Code
+    val hasUIKitView: Boolean get() {
+        return uiKitView() != null
+    }
+
+    fun uiKitView():Any? {
+        return cachedConfig.getOrNull(PLATFORM_SEMANTICS_BRIDGE_KEY)
+    }
+    // endregion
+
     /**
      * The latest configuration after the last sync with the Compose semantics tree.
      * It's used avoid unnecessary recomputation of merged configs when accessing
@@ -190,7 +202,7 @@ private class AccessibilityElement(
         return if (i in children.indices) {
             val child = children[i]
 
-            if (child.hasChildren) {
+            if (child.hasChildren || child.hasUIKitView) {
                 child.accessibilityContainer
             } else {
                 child
@@ -210,7 +222,7 @@ private class AccessibilityElement(
         for (index in 0 until children.size) {
             val child = children[index]
 
-            if (child.hasChildren) {
+            if (child.hasChildren || child.hasUIKitView) {
                 if (element == child.accessibilityContainer) {
                     return index.toLong()
                 }
@@ -291,7 +303,7 @@ private class AccessibilityElement(
             return null
         }
 
-        return if (hasChildren || semanticsNodeId == mediator.rootSemanticsNodeId) {
+        return if (hasChildren || semanticsNodeId == mediator.rootSemanticsNodeId || hasUIKitView) {
             synthesizedAccessibilityContainer
         } else {
             parent?.accessibilityContainer
@@ -470,6 +482,12 @@ private class AccessibilityElement(
     override fun isAccessibilityElement(): Boolean =
         getOrElse(CachedAccessibilityPropertyKeys.isAccessibilityElement) {
             val config = cachedConfig
+
+            // region Tencent Code
+            if (hasUIKitView) {
+                return@getOrElse false
+            }
+            // end region
 
             if (config.contains(SemanticsProperties.InvisibleToUser)) {
                 false
@@ -725,6 +743,12 @@ private class AccessibilityContainer(
             return null
         }
 
+        // region Tencent Code
+        if (wrappedElement.hasUIKitView && index == 0L) {
+            return wrappedElement.uiKitView()
+        }
+        // endregion
+
         if (index == 0L) {
             return wrappedElement
         }
@@ -753,6 +777,12 @@ private class AccessibilityContainer(
             return 0
         }
 
+        // region Tencent Code
+        if (wrappedElement.hasUIKitView) {
+            return 1
+        }
+        // endregion
+
         return wrappedElement.childrenCount + 1
     }
 
@@ -764,6 +794,14 @@ private class AccessibilityContainer(
             mediator.debugLogger?.log("indexOfAccessibilityElement(Any) called after $semanticsNodeId was removed from the tree")
             return NSNotFound
         }
+
+        // region Tencent Code
+        if (wrappedElement.hasUIKitView) {
+            if (element == wrappedElement.uiKitView()) {
+                return 0
+            }
+        }
+        // endregion
 
         if (element == wrappedElement) {
             return 0
@@ -1109,6 +1147,12 @@ private fun debugTraverse(debugLogger: AccessibilityDebugLogger, accessibilityOb
         is AccessibilityElement -> {
             accessibilityObject.debugLog(debugLogger, depth)
         }
+
+        // region Tencent Code
+        is OVCMPWeakAccessibilityContainer -> {
+            debugLogger.log("${indent}:$accessibilityObject")
+        }
+        // endregion
 
         is AccessibilityContainer -> {
             accessibilityObject.debugLog(debugLogger, depth)

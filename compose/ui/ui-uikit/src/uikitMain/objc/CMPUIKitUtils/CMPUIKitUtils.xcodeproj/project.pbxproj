@@ -73,6 +73,7 @@
 		F8E1E5182D7855160003C334 /* TMMUIKitCanvasLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E5132D7855160003C334 /* TMMUIKitCanvasLayer.m */; };
 		F8E1E51B2D78569F0003C334 /* TMMNativeClipLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E51A2D78569F0003C334 /* TMMNativeClipLayer.m */; };
 		F8E1E6592D7AF67F0003C334 /* TMMCanvasDrawerUitls.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E1E6582D7AF67F0003C334 /* TMMCanvasDrawerUitls.m */; };
+		F8E9465F2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.m in Sources */ = {isa = PBXBuildFile; fileRef = F8E9465E2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.m */; };
 		F8EF41E42D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F8EF41E32D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m */; };
 		F8FDB7DB2CA2612E006E7930 /* TMMReportUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F8FDB7DA2CA2612E006E7930 /* TMMReportUtil.m */; };
 /* End PBXBuildFile section */
@@ -243,6 +244,8 @@
 		F8E1E51A2D78569F0003C334 /* TMMNativeClipLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMNativeClipLayer.m; sourceTree = "<group>"; };
 		F8E1E6572D7AF67F0003C334 /* TMMCanvasDrawerUitls.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasDrawerUitls.h; sourceTree = "<group>"; };
 		F8E1E6582D7AF67F0003C334 /* TMMCanvasDrawerUitls.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMCanvasDrawerUitls.m; sourceTree = "<group>"; };
+		F8E9465D2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVCMPWeakAccessibilityContainer.h; sourceTree = "<group>"; };
+		F8E9465E2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OVCMPWeakAccessibilityContainer.m; sourceTree = "<group>"; };
 		F8EF41E22D1BC04D00AC170D /* TMMComposeRenderReuseUtils.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMComposeRenderReuseUtils.h; sourceTree = "<group>"; };
 		F8EF41E32D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMComposeRenderReuseUtils.m; sourceTree = "<group>"; };
 		F8FDB7D92CA2612E006E7930 /* TMMReportUtil.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMReportUtil.h; sourceTree = "<group>"; };
@@ -350,6 +353,8 @@
 				F1A1F9D72CDA4C2E00CA15A8 /* TMMInteropBaseView.m */,
 				F14C32942D939F020085F1FE /* TMMNativeInteractiveView.h */,
 				F14C32952D939F020085F1FE /* TMMNativeInteractiveView.m */,
+				F8E9465D2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.h */,
+				F8E9465E2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.m */,
 			);
 			path = Interop;
 			sourceTree = "<group>";
@@ -762,6 +767,7 @@
 				F8EF41E42D1BC04D00AC170D /* TMMComposeRenderReuseUtils.m in Sources */,
 				F868170D2C7CB50500310F5E /* TMMNativeRadialGradientShader.m in Sources */,
 				F86816FE2C7CB50500310F5E /* TMMNativeRoundRectLayer.m in Sources */,
+				F8E9465F2DB8CC2800675A3F /* OVCMPWeakAccessibilityContainer.m in Sources */,
 				F8E1E5152D7855160003C334 /* TMMCanvasLayerDrawer.m in Sources */,
 				F8E1E5162D7855160003C334 /* TMMCanvasViewProxyV2.mm in Sources */,
 				F8E1E5172D7855160003C334 /* TMMComposeAdaptivedCanvasViewV2.m in Sources */,
