@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.toSize
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.measureTime
 import kotlinx.cinterop.ExportObjCClass
+import kotlinx.cinterop.useContents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -588,7 +589,12 @@ private class AccessibilityElement(
 
     override fun accessibilityFrame(): CValue<CGRect> =
         getOrElse(CachedAccessibilityPropertyKeys.accessibilityFrame) {
-            mediator.convertRectToWindowSpaceCGRect(semanticsNode.boundsInWindow)
+            // region Tencent Code Modify
+            // mediator.convertRectToWindowSpaceCGRect(semanticsNode.boundsInWindow)
+            // endregion
+
+            // boundsInWindow 已经转为 window 上的坐标了，无需 mediator.convertRectToWindowSpaceCGRect
+            semanticsNode.boundsInWindow.toCGRect(mediator.density)
         }
 
     // TODO: check the reference/value semantics for SemanticsNode, perhaps it doesn't need
@@ -914,6 +920,8 @@ internal class AccessibilityMediator constructor(
     // region Tencent Code
     internal fun getAccessibilityElements(): List<UIAccessibilityElement> =
         accessibilityElementsMap.values.toList()
+
+    internal val density : Double = TMMComposeCoreDeviceDensity().toDouble()
     // endregion
 
     init {
