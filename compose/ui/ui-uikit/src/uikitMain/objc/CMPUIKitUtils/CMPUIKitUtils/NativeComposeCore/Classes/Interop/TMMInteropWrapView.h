@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// Compose 中 UIKitView 的中间容器
 @interface TMMInteropWrapView : UIView
 
+/// 实际的 AccessibilityContainer，这个值在 kt 侧设置
+@property (nonatomic, weak) id actualAccessibilityContainer;
+
 /// 绑定 compose 的拦截事件的容器
 /// - Parameter view: UIView
 - (void)bindComposeInteropContainer:(UIView *)view;

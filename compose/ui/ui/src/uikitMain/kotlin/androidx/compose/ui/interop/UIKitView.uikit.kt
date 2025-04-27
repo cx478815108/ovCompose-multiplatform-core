@@ -50,11 +50,11 @@ import androidx.compose.ui.node.ComposeUiNode.Companion.SetMeasurePolicy
 import androidx.compose.ui.node.ComposeUiNode.Companion.SetResolvedCompositionLocals
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
-import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.AccessibilityKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.uikit.LocalRenderBackend
 import androidx.compose.ui.uikit.RenderBackend
-import androidx.compose.ui.uikit.utils.OVCMPWeakAccessibilityContainer
 import androidx.compose.ui.uikit.utils.TMMInteropWrapView
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
@@ -84,7 +84,6 @@ private val DefaultViewControllerResize: UIViewController.(CValue<CGRect>) -> Un
 // region Tencent Code
 private val DefaultPlacementScope: Placeable.PlacementScope.() -> Unit = {}
 private val DefaultEmptyComposeContent: @Composable @UiComposable () -> Unit = {}
-internal val PLATFORM_SEMANTICS_BRIDGE_KEY = SemanticsPropertyKey<Any>("platformBridge")
 // endregion
 
 /**
@@ -185,19 +184,16 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
         embeddedInteropComponent.bindComposeInteractionUIView(interopContext.interactionUIView)
     }
 
-    val weakAccessibilityContainer = remember { OVCMPWeakAccessibilityContainer.accessibilityContainer() }
     val density = LocalDensity.current.density
     var size by remember { mutableStateOf(IntSize.Zero) }
     embeddedInteropComponent.wrappingView.userInteractionEnabled = interactive
-    weakAccessibilityContainer.bindAccessibilityView(embeddedInteropComponent.wrappingView)
     Place(
         key = layoutKey,
         measurePolicy = { _, constraints ->
             embeddedInteropComponent.component.measure(density, this, constraints)
         },
-        modifier = Modifier.then(modifier).semantics {
-            this[PLATFORM_SEMANTICS_BRIDGE_KEY] = weakAccessibilityContainer
-        }
+        modifier = Modifier.then(modifier)
+            .nativeAccessibility(isEnabled = true, embeddedInteropComponent.wrappingView)
             .uiViewLayer { view ->
                 embeddedInteropComponent.wrappingView.setFrame(view.frame.useContents {
                     CGRectMake(0.0,0.0, this.size.width, this.size.height)
@@ -665,3 +661,38 @@ private class Updater<T : Any>(
         isDisposed = true
     }
 }
+
+internal val NativeAccessibilityViewSemanticsKey = AccessibilityKey<TMMInteropWrapView>(
+    name = "NativeAccessibilityView",
+    mergePolicy = { parentValue, childValue ->
+        if (parentValue == null) {
+            childValue
+        } else {
+            println(
+                "Warning: Merging accessibility for multiple interop views is not supported. " +
+                        "Multiple [UIKitView] are grouped under one node that should be represented as a single accessibility element." +
+                        "It isn't recommended because the accessibility system can only recognize the first one. " +
+                        "If you need multiple native views for accessibility, make sure to place them inside a single [UIKitView]."
+            )
+
+            parentValue
+        }
+    }
+)
+
+private var SemanticsPropertyReceiver.nativeAccessibilityView by NativeAccessibilityViewSemanticsKey
+
+// TODO: align "platform" vs "native" naming
+/**
+ * Chain [this] with [Modifier.semantics] that sets the [nativeAccessibilityView] of the node to
+ * the [interopWrappingView] if [isEnabled] is true.
+ * If [isEnabled] is false, [this] is returned as is.
+ *
+ * See [UIKitView] and [UIKitViewController] accessibility argument for description of effects introduced by this semantics.
+ */
+fun Modifier.nativeAccessibility(isEnabled: Boolean, interopWrappingView: TMMInteropWrapView) =
+    if (isEnabled) {
+        this.semantics { nativeAccessibilityView = interopWrappingView }
+    } else {
+        this
+    }

@@ -125,10 +125,12 @@ private class SemanticsOwnerListenerImpl(
     override fun onSemanticsOwnerAppended(semanticsOwner: SemanticsOwner) {
         if (current == null) {
             current = semanticsOwner to AccessibilityMediator(
-                container,
-                semanticsOwner,
-                coroutineContext,
-                getAccessibilitySyncOptions
+                view = container,
+                owner = semanticsOwner,
+                coroutineContext = coroutineContext,
+                performEscape = { false },
+                onKeyboardPresses = {},
+                onScreenReaderActive = {}
             )
         }
     }

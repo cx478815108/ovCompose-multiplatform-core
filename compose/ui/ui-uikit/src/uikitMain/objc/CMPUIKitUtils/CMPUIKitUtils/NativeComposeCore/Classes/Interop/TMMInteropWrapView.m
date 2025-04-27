@@ -108,6 +108,10 @@
     return view;
 }
 
+- (id)accessibilityContainer {
+    return self.actualAccessibilityContainer;
+}
+
 #pragma mark - public
 - (void)bindComposeInteropContainer:(UIView *)view {
     [self.interopScrollView bindComposeInteropContainer:view];
