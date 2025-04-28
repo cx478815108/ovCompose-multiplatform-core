@@ -38,6 +38,9 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 /// 图片裁剪的 layer
 @property (nonatomic, strong) TMMImageClipLayer *imageClipLayer;
 
+/// 对 TMMGaussianBlurFilter 的强引用，出现过 [TMMCanvasViewProxyV2 cxx_destruct]的时候 [CIContext dealloc] 的时候出现 crash
+@property (nonatomic, strong) TMMGaussianBlurFilter *blurFilter;
+
 @end
 
 @implementation TMMImageDisplayLayer
@@ -106,6 +109,7 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
 
     // 最后处理其他 case 开启异步前需要用生成 UIImage 捕获一下 imagePointer，防止被回收导致 crash
     UIImage *originImage = [UIImage imageWithCGImage:imagePointer];
+    self.blurFilter = blurFilter;
     dispatch_async(dispatch_get_global_queue(0, 0), ^{
         UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
         UIImage *finalImage = originImage;
