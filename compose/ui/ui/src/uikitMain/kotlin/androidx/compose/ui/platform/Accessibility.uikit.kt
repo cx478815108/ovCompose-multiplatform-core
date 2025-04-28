@@ -432,6 +432,12 @@ private class AccessibilityRoot(
         onKeyboardPresses(presses)
         super.pressesEnded(presses, withEvent)
     }
+
+    // region Tencent code
+    override fun accessibilityElementWithIdentifier(identifier: String): Any? {
+        return mediator.accessibilityElementWithIdentifier(identifier)
+    }
+    // endregion
 }
 
 @OptIn(BetaInteropApi::class)
@@ -791,6 +797,7 @@ sealed class AccessibilitySyncOptions(
 /**
  * A class responsible for mediating between the tree of specific SemanticsOwner and the iOS accessibility tree.
  */
+@OptIn(ExperimentalComposeApi::class)
 internal class AccessibilityMediator(
     val view: UIView,
     val owner: SemanticsOwner,
@@ -798,6 +805,7 @@ internal class AccessibilityMediator(
     val performEscape: () -> Boolean,
     onKeyboardPresses: (Set<*>) -> Unit,
     val onScreenReaderActive: (Boolean) -> Unit,
+    syncOptions: AccessibilitySyncOptions
 ) {
     private var focusMode: AccessibilityElementFocusMode = AccessibilityElementFocusMode.None
         set(value) {
@@ -836,8 +844,22 @@ internal class AccessibilityMediator(
     private val accessibilityElementsMap =
         mutableMapOf<AccessibilityElementKey, AccessibilityElement>()
 
-    internal fun getAccessibilityElements(): List<UIAccessibilityElement> =
-        accessibilityElementsMap.values.toList()
+    internal fun accessibilityElementWithIdentifier(identifier: String) : Any? {
+        activateAccessibilityIfNeeded()
+        val iterator = accessibilityElementsMap.iterator()
+        while (iterator.hasNext()) {
+            val accessibilityElement = iterator.next().value
+            if (accessibilityElement.isAlive) {
+                if (identifier == accessibilityElement.accessibilityIdentifier) {
+                    return accessibilityElement
+                }
+                else if (identifier == accessibilityElement.accessibilityLabel) {
+                    return accessibilityElement
+                }
+            }
+        }
+        return null
+    }
 
     var isEnabled: Boolean = true
         set(value) {
@@ -856,6 +878,8 @@ internal class AccessibilityMediator(
         )
         return rectInWindow.asDpRect().toRect(view.density)
     }
+
+    private val forceEnable = syncOptions is AccessibilitySyncOptions.Always
 
     init {
         accessibilityDebugLogger?.log("AccessibilityMediator for $view created")
@@ -878,8 +902,13 @@ internal class AccessibilityMediator(
                     // Workaround for the channel buffering two invalidations despite the capacity of 1
                 }
 
-                if (isEnabled) {
-                    if (isAccessibilityActive) {
+                // region Tencent Code Modify
+                /*
+                *  if (isEnabled) {
+                    if (isAccessibilityActive)
+                */
+                if (isEnabled || forceEnable) {
+                    if (isAccessibilityActive || forceEnable) {
                         scheduleAccessibilityDisablingAndCleanup()
                         val time = measureTime {
                             sync().postNotification()
@@ -891,6 +920,7 @@ internal class AccessibilityMediator(
                     root.element = null
                     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, null)
                 }
+                // endregion
             }
         }
     }

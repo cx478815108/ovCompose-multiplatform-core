@@ -109,4 +109,8 @@
     return [super accessibilityElementAtIndex:index];
 }
 
+- (nullable id)accessibilityElementWithIdentifier:(NSString *)identifier {
+    return nil;
+}
+
 @end

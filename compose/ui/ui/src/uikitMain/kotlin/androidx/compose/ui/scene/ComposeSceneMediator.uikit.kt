@@ -130,7 +130,8 @@ private class SemanticsOwnerListenerImpl(
                 coroutineContext = coroutineContext,
                 performEscape = { false },
                 onKeyboardPresses = {},
-                onScreenReaderActive = {}
+                onScreenReaderActive = {},
+                getAccessibilitySyncOptions()
             )
         }
     }

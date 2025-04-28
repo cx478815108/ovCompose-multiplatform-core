@@ -65,6 +65,11 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSInteger)indexOfAccessibilityElement:(id)element;
 
+/// 根据 identifier 返回一个 accessibilityElement，由 kt 侧重写
+/// 重写的目的在于，可以通过反射调用获取 UIAccessibilityElement 用于自动化测试
+/// - Parameter identifier: NSString
+- (nullable id)accessibilityElementWithIdentifier:(NSString *)identifier;
+
 @end
 
 NS_ASSUME_NONNULL_END

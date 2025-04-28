@@ -610,15 +610,6 @@ class ComposeUIView(
     }
 }
 
-// region Tencent Code
-fun UIView.composeAccessibilityElements(): List<UIAccessibilityElement>? {
-    if (this is ComposeUIView) {
-        return this.accessibilityMediator()?.getAccessibilityElements()
-    }
-    return null
-}
-// endregion
-
 private fun UIUserInterfaceStyle.asComposeSystemTheme(): SystemTheme {
     return when (this) {
         UIUserInterfaceStyle.UIUserInterfaceStyleLight -> SystemTheme.Light

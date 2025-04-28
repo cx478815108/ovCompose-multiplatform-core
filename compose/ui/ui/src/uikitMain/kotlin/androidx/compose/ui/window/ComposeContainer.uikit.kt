@@ -524,13 +524,6 @@ internal class ComposeUIViewController(
 }
 
 // region Tencent Code
-fun UIViewController.composeAccessibilityElements(): List<UIAccessibilityElement>? {
-    if (this is ComposeUIViewController) {
-        return this.accessibilityMediator()?.getAccessibilityElements()
-    }
-    return null
-}
-
 private inline fun RenderBackend.asNative(): CMPRenderBackend {
     return when (this) {
         RenderBackend.UIView -> CMPRenderBackend.CMPRenderBackendUIView
