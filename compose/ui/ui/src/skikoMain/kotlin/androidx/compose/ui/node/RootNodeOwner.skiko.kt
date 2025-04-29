@@ -241,16 +241,12 @@ internal class RootNodeOwner(
         val result = HitTestResult()
         owner.root.hitTest(position, result, true)
         // region Tencent Code
-            result.forEach {
-                println("[Compose][HitTest] hitTestInteropView hit result: ${it.toString()}")
-            }
+        result.forEach {
+            ComposeTabService.composeHitTestLog("hitTestInteropView hit result: ${it.toString()}")
+        }
+
         if (EnableIosRenderLayerV2) {
             val last = result.lastOrNull()
-            // TODO: 正式版删除
-            if (last != result.lastOrNull()) {
-                println("[Compose][HitTest] hitTestInteropView finalNode:${last.toString()} lastNode: ${result.lastOrNull()}")
-            }
-
             val element = (last as? BackwardsCompatNode)?.element
             return element is InteropViewCatchPointerModifier
         } else {

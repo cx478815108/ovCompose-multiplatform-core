@@ -67,6 +67,9 @@ object ComposeTabService {
     private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
     private const val COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE = "ios_compose_scroll_animation_fix"
     private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
+    private const val COMPOSE_HIT_TEST_LOG_ENABLE = "ios_compose_hit_test_log"
+    private const val COMPOSE_HIT_TEST_LOG_TAG = "[compose][hit_test]"
+    private var logService: ((tag: String, msg: String) -> Unit)? = null
 
     val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
         EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
@@ -74,6 +77,10 @@ object ComposeTabService {
 
     val composeGestureEnable: Boolean by lazy {
         EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, false) ?: false)
+    }
+
+    val composeIOSHitTestLogEnable: Boolean by lazy {
+        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
     }
 
     /**
@@ -115,6 +122,16 @@ object ComposeTabService {
 
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
         tabService = service
+    }
+
+    fun injectLogService(service: (tag: String, msg: String) -> Unit) {
+        logService = service
+    }
+
+    fun composeHitTestLog(msg: String) {
+        if (composeIOSHitTestLogEnable) {
+            logService?.invoke(COMPOSE_HIT_TEST_LOG_TAG, msg)
+        }
     }
 }
 

@@ -208,7 +208,7 @@ private class ComposeSceneMediatorRootUIView : UIView(CGRectZero.readValue()) {
         // forwards touches forward to the children, is never a target for a touch
         val result = super.hitTest(point, withEvent)
         // region Tencent Code
-        kLog("[Compose][HitTest] ComposeSceneMediatorRootUIView result:${result.toString()}")
+        ComposeTabService.composeHitTestLog("ComposeSceneMediatorRootUIView result:${result.toString()}")
         // endregion
         return if (result == this) {
             null
