@@ -1,15 +1,5 @@
-@file:OptIn(ExperimentalForeignApi::class)
-
-package androidx.compose.ui.platform.v2
-
-import androidx.compose.ui.util.fastForEach
-import androidx.compose.ui.window.Redrawer
-import androidx.compose.ui.window.RedrawerCallbacks
-import kotlinx.cinterop.ExperimentalForeignApi
-import platform.Foundation.NSTimeInterval
-
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
+ * Tencent is pleased to support the open source community by making ovCompose available.
  * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,6 +14,13 @@ import platform.Foundation.NSTimeInterval
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+package androidx.compose.ui.platform.v2
+
+import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.window.Redrawer
+import androidx.compose.ui.window.RedrawerCallbacks
+import platform.Foundation.NSTimeInterval
 
 internal class UIViewRedrawer(
     callbacks: RedrawerCallbacks

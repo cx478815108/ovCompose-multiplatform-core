@@ -3,7 +3,7 @@ package androidx.compose.ui.uikit
 import androidx.compose.runtime.staticCompositionLocalOf
 
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
+ * Tencent is pleased to support the open source community by making ovCompose available.
  * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");

@@ -1,18 +1,5 @@
-package androidx.compose.ui.window
-
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.interop.UIKitInteropTransaction
-import androidx.compose.ui.platform.v2.UIViewRedrawer
-import androidx.compose.ui.uikit.RenderBackend
-import platform.Foundation.NSTimeInterval
-import platform.QuartzCore.CAMetalLayer
-import platform.UIKit.UIView
-
 /*
- * Tencent is pleased to support the open source community by making tvCompose available.
+ * Tencent is pleased to support the open source community by making ovCompose available.
  * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,6 +14,19 @@ import platform.UIKit.UIView
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
+package androidx.compose.ui.window
+
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.interop.UIKitInteropTransaction
+import androidx.compose.ui.platform.v2.UIViewRedrawer
+import androidx.compose.ui.uikit.RenderBackend
+import platform.Foundation.NSTimeInterval
+import platform.QuartzCore.CAMetalLayer
+import platform.UIKit.UIView
 
 @Suppress("LeakingThis")
 internal sealed class RenderingComponent<T : UIView> {
