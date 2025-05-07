@@ -398,7 +398,11 @@ internal class ComposeUIViewController(
     // region Tencent Code
     @OptIn(ExperimentalComposeApi::class)
     private fun createRenderingComponent(renderDelegate: RenderingComponent.Delegate) =
-        RenderingComponent(configuration.renderBackend, renderDelegate = renderDelegate).apply {
+        RenderingComponent(
+            configuration.renderBackend,
+            renderDelegate = renderDelegate,
+            firstFrameRenderConfig = configuration.firstFrameRenderConfig
+        ).apply {
             view.opaque = configuration.opaque
         }
     // endregion

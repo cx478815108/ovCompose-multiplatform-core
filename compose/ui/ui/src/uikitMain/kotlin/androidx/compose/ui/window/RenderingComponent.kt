@@ -23,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.interop.UIKitInteropTransaction
 import androidx.compose.ui.platform.v2.UIViewRedrawer
+import androidx.compose.ui.uikit.FirstFrameRenderConfig
 import androidx.compose.ui.uikit.RenderBackend
 import platform.Foundation.NSTimeInterval
 import platform.QuartzCore.CAMetalLayer
@@ -93,12 +94,21 @@ internal class RenderingComponentForSkia(renderDelegate: Delegate) :
         RenderingUIView(this)
 }
 
-internal class RenderingComponentForUIView(renderDelegate: Delegate) :
-    RenderingComponent<RenderingUIViewForUIViewBackend>() {
+internal class RenderingComponentForUIView(
+    renderDelegate: Delegate,
+    firstFrameRenderConfig: FirstFrameRenderConfig? = null
+) : RenderingComponent<RenderingUIViewForUIViewBackend>() {
 
     override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
+        private var firstFrameExecuted = false
+
         override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
             renderDelegate.render(canvas, targetTimestamp)
+            val config = firstFrameRenderConfig ?: return
+            if (config.firstFrameReady && !firstFrameExecuted) {
+                firstFrameExecuted = true
+                config.firstFrameRenderCallback?.invoke()
+            }
         }
 
         override fun retrieveInteropTransaction(): UIKitInteropTransaction =
@@ -115,7 +125,8 @@ internal class RenderingComponentForUIView(renderDelegate: Delegate) :
 
 internal fun RenderingComponent(
     backend: RenderBackend,
-    renderDelegate: RenderingComponent.Delegate
+    renderDelegate: RenderingComponent.Delegate,
+    firstFrameRenderConfig: FirstFrameRenderConfig? = null
 ): RenderingComponent<*> {
     return when (backend) {
         RenderBackend.Skia -> RenderingComponentForSkia(renderDelegate)

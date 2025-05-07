@@ -74,16 +74,31 @@ class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
      * Compose containers decide whether to recursively clip all child views.
      */
     var clipChildren = true
+
+    /* first-frame config */
+    var firstFrameRenderConfig: FirstFrameRenderConfig? = null
 }
 // endregion
 
 // region Tencent Code
+interface FirstFrameRenderConfig {
+
+    /* Flag whether the first frame has finished rendering; if ready, trigger the callback. */
+    var firstFrameReady: Boolean
+
+    /* First frame rendering callback */
+    var firstFrameRenderCallback: (() -> Unit)?
+}
+
 /**
  * Configuration of ComposeUIView behavior.
  */
 class ComposeUIViewConfiguration : ComposeConfiguration() {
 
     var delegate: ComposeUIViewDelegate = object : ComposeUIViewDelegate {}
+
+    /* first-frame config */
+    var firstFrameRenderConfig: FirstFrameRenderConfig? = null
 
     /**
      * The frame of ComposeUIView.
