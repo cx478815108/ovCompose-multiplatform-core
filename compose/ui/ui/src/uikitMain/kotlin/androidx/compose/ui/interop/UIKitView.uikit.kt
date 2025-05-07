@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.InteropViewCatchPointerModifier
 import androidx.compose.ui.window.pointerInteropFilter
 import androidx.compose.runtime.key
+import androidx.compose.ui.layout.AlignmentLine
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
@@ -172,7 +173,6 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     enableNestedScroll: Boolean = false
 ) {
     val interopContext = LocalUIKitInteropContext.current
-    var layoutKey by remember { mutableStateOf(0) }
     val embeddedInteropComponent = remember {
         EmbeddedInteropForUIViewBackend(
             onRelease = onRelease
@@ -187,7 +187,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     embeddedInteropComponent.wrappingView.userInteractionEnabled = interactive
     Place(
         measurePolicy = { _, constraints ->
-            embeddedInteropComponent.component.measure(density, this, constraints)
+            embeddedInteropComponent.component?.measure(density, this, constraints) ?: emptyMeasureResult()
         },
         modifier = Modifier.then(modifier)
             .nativeAccessibility(isEnabled = true, embeddedInteropComponent.wrappingView)
@@ -198,11 +198,12 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
             }.drawLayer { canvas ->
                 (canvas as AdaptiveCanvas).drawLayer(embeddedInteropComponent.wrappingView.layer)
             }.onGloballyPositioned { coordinates ->
+                val component = embeddedInteropComponent.component ?: return@onGloballyPositioned
                 if (size != coordinates.size) {
                     val newSize = coordinates.size.toSize() / density
                     interopContext.deferAction {
                         onResize(
-                            embeddedInteropComponent.component,
+                            component,
                             CGRectMake(
                                 0.0,
                                 0.0,
@@ -229,8 +230,9 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     )
 
     DisposableEffect(Unit) {
-        embeddedInteropComponent.component = factory()
-        embeddedInteropComponent.updater = Updater(embeddedInteropComponent.component, update) {
+        val component = factory()
+        embeddedInteropComponent.component = component
+        embeddedInteropComponent.updater = Updater(component, update) {
             interopContext.deferAction(action = it)
         }
 
@@ -518,13 +520,27 @@ private fun parseColor(color: Color): UIColor {
 }
 
 // region Tencent Code
+
+private fun emptyMeasureResult(): MeasureResult {
+    return object : MeasureResult {
+        override val width: Int
+            get() = 0
+        override val height: Int
+            get() = 0
+        override val alignmentLines: Map<AlignmentLine, Int>
+            get() = emptyMap()
+
+        override fun placeChildren() {}
+    }
+}
+
 // onSizeChange回调的是 dp，使用时需要注意单位转换。
 private class EmbeddedInteropForUIViewBackend<T : UIView>(
     val onRelease: (T) -> Unit
 ) {
     var wrappingView: TMMInteropWrapView = TMMInteropWrapView()
     var layoutNode: LayoutNode? = null
-    lateinit var component: T
+    var component: T? = null
     lateinit var updater: Updater<T>
 
     init {
@@ -538,14 +554,16 @@ private class EmbeddedInteropForUIViewBackend<T : UIView>(
     }
 
     fun addToHierarchy() {
-        wrappingView.addSubview(component)
+        val tempComponent = component ?: return
+        wrappingView.addSubview(tempComponent)
     }
 
     fun removeFromHierarchy() {
-        component.removeFromSuperview()
         wrappingView.removeFromSuperview()
         updater.dispose()
-        onRelease(component)
+        val tempComponent = component ?: return
+        tempComponent.removeFromSuperview()
+        onRelease(tempComponent)
     }
 
     fun refreshLayoutNode(node: LayoutNode) {
