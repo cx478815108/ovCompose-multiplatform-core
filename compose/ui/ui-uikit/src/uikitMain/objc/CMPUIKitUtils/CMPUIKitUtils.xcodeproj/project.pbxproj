@@ -29,6 +29,7 @@
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
+		F8565E9D2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m in Sources */ = {isa = PBXBuildFile; fileRef = F8565E9C2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m */; };
 		F85774FE2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m in Sources */ = {isa = PBXBuildFile; fileRef = F85774FD2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m */; };
 		F85FA0E32D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F85FA0DA2D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m */; };
 		F85FA0E42D8990C0001F40DD /* TMMImageDisplayLayer.mm in Sources */ = {isa = PBXBuildFile; fileRef = F85FA0DE2D8990C0001F40DD /* TMMImageDisplayLayer.mm */; };
@@ -149,6 +150,8 @@
 		F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIView+TMMDispatchEvent.m"; sourceTree = "<group>"; };
 		F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeSignPost.h; sourceTree = "<group>"; };
 		F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeSignPost.m; sourceTree = "<group>"; };
+		F8565E9B2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposeKeyboardVisibilityListener.h; sourceTree = "<group>"; };
+		F8565E9C2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OVComposeKeyboardVisibilityListener.m; sourceTree = "<group>"; };
 		F85774FC2CEDDB6D00C9150C /* UIImage+TMMBlendMode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "UIImage+TMMBlendMode.h"; sourceTree = "<group>"; };
 		F85774FD2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIImage+TMMBlendMode.m"; sourceTree = "<group>"; };
 		F85FA0D92D8990C0001F40DD /* TMMFastTintColorImageContentLayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMFastTintColorImageContentLayer.h; sourceTree = "<group>"; };
@@ -394,6 +397,7 @@
 		F86816AA2C7CB50500310F5E /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				F8AB11132DBFB4180041D7F3 /* Keyboard */,
 				F8DE70932DA67004006BB0D5 /* TextKit */,
 				F85774FA2CEDDB4100C9150C /* Extension */,
 				B2F0F0932C7F3E60004B7684 /* Interop */,
@@ -518,6 +522,15 @@
 				F86816EB2C7CB50500310F5E /* ITMMNativePictureRecorder.h */,
 			);
 			path = TMMComposeRenderItem;
+			sourceTree = "<group>";
+		};
+		F8AB11132DBFB4180041D7F3 /* Keyboard */ = {
+			isa = PBXGroup;
+			children = (
+				F8565E9B2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.h */,
+				F8565E9C2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m */,
+			);
+			path = Keyboard;
 			sourceTree = "<group>";
 		};
 		F8C73E922D939BAB003A6CDE /* NestedScroll */ = {
@@ -782,6 +795,7 @@
 				F8E1E5082D78550D0003C334 /* xxhash.c in Sources */,
 				F8E1E5092D78550D0003C334 /* TMMCALayerSaveState.m in Sources */,
 				F8E1E50A2D78550D0003C334 /* TMMXXHashFuncs.mm in Sources */,
+				F8565E9D2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m in Sources */,
 				F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */,
 				F8E1E50B2D78550D0003C334 /* TMMPictureRecorderDiffer.mm in Sources */,
 				F8BBF4902D191769003ACD11 /* UIViewUtils.m in Sources */,

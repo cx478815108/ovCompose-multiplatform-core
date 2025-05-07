@@ -70,6 +70,7 @@ import androidx.compose.ui.window.InteractionUIView
 import androidx.compose.ui.window.InteropContainer
 import androidx.compose.ui.window.KeyboardEventHandler
 import androidx.compose.ui.window.KeyboardVisibilityListenerImpl
+import androidx.compose.ui.window.KeyboardVisibilityListenerImplV2
 import androidx.compose.ui.window.RenderingComponent
 import androidx.compose.ui.window.UITouchesEventPhase
 import kotlin.coroutines.CoroutineContext
@@ -337,7 +338,7 @@ internal class ComposeSceneMediator(
     }
 
     private val keyboardVisibilityListener by lazy {
-        KeyboardVisibilityListenerImpl(
+        KeyboardVisibilityListenerImplV2(
             configuration = configuration,
             keyboardOverlapHeightState = keyboardOverlapHeightState,
             viewProvider = { container },
@@ -597,6 +598,7 @@ internal class ComposeSceneMediator(
         // 漏掉 interactionView 和 renderingView 的 removeFromSuperview() 调用将会导致整个 vc 内存泄漏
         interactionView.removeFromSuperview()
         renderingView.removeFromSuperview()
+        keyboardVisibilityListener.dispose()
         scene.close()
         // After scene is disposed all UIKit interop actions can't be deferred to be synchronized with rendering
         // Thus they need to be executed now.
@@ -746,11 +748,10 @@ internal class ComposeSceneMediator(
         )
     }
 
-    private val nativeKeyboardVisibilityListener = NativeKeyboardVisibilityListener(
-        keyboardVisibilityListener
-    )
-
     fun viewDidAppear(animated: Boolean) {
+        keyboardVisibilityListener.prepare()
+        // region Tencent Code Modify
+        /*
         NSNotificationCenter.defaultCenter.addObserver(
             observer = nativeKeyboardVisibilityListener,
             selector = NSSelectorFromString(nativeKeyboardVisibilityListener::keyboardWillShow.name + ":"),
@@ -763,10 +764,14 @@ internal class ComposeSceneMediator(
             name = UIKeyboardWillHideNotification,
             `object` = null
         )
+        */
+        // end region
     }
 
     // viewDidUnload() is deprecated and not called.
     fun viewWillDisappear(animated: Boolean) {
+        // region Tencent Code Modify
+        /*
         NSNotificationCenter.defaultCenter.removeObserver(
             observer = nativeKeyboardVisibilityListener,
             name = UIKeyboardWillShowNotification,
@@ -777,6 +782,8 @@ internal class ComposeSceneMediator(
             name = UIKeyboardWillHideNotification,
             `object` = null
         )
+        */
+        // end region
     }
 
     fun getViewHeight(): Double = renderingView.frame.useContents {
