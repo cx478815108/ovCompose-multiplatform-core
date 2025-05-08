@@ -407,18 +407,23 @@ fun Color(
     alpha: Float = 1f,
     colorSpace: ColorSpace = ColorSpaces.Srgb
 ): Color {
+    // region Tencent Code
+    val clampedAlpha = max(0.0f, min(alpha, 1.0f))
+    // endregion
     require(
         red in colorSpace.getMinValue(0)..colorSpace.getMaxValue(0) &&
             green in colorSpace.getMinValue(1)..colorSpace.getMaxValue(1) &&
-            blue in colorSpace.getMinValue(2)..colorSpace.getMaxValue(2) &&
-            alpha in 0f..1f
+            blue in colorSpace.getMinValue(2)..colorSpace.getMaxValue(2)
+        // region Tencent Code Modify
+        /* alpha in 0f..1f */
+        // end region
     ) {
         "red = $red, green = $green, blue = $blue, alpha = $alpha outside the range for $colorSpace"
     }
 
     if (colorSpace.isSrgb) {
         val argb = (
-            ((alpha * 255.0f + 0.5f).toInt() shl 24) or
+            ((clampedAlpha * 255.0f + 0.5f).toInt() shl 24) or
                 ((red * 255.0f + 0.5f).toInt() shl 16) or
                 ((green * 255.0f + 0.5f).toInt() shl 8) or
                 (blue * 255.0f + 0.5f).toInt()
@@ -439,7 +444,10 @@ fun Color(
     val g = Float16(green)
     val b = Float16(blue)
 
-    val a = (max(0.0f, min(alpha, 1.0f)) * 1023.0f + 0.5f).toInt()
+    // region Tencent Code Modify
+    /* val a = (alpha * 1023.0f + 0.5f).toInt() */
+    val a = (clampedAlpha * 1023.0f + 0.5f).toInt()
+    // end region
 
     // Suppress sign extension
     return Color(
