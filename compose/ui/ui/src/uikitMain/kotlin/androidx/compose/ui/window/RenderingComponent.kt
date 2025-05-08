@@ -130,6 +130,6 @@ internal fun RenderingComponent(
 ): RenderingComponent<*> {
     return when (backend) {
         RenderBackend.Skia -> RenderingComponentForSkia(renderDelegate)
-        RenderBackend.UIView -> RenderingComponentForUIView(renderDelegate)
+        RenderBackend.UIView -> RenderingComponentForUIView(renderDelegate, firstFrameRenderConfig)
     }
 }
