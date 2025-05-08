@@ -399,6 +399,7 @@ value class Color(val value: ULong) {
  * the default [alpha] is `1.0` (opaque). [colorSpace] must have a [ColorSpace.componentCount] of
  * 3.
  */
+@Suppress("NAME_SHADOWING")
 @Stable
 fun Color(
     red: Float,
@@ -408,22 +409,20 @@ fun Color(
     colorSpace: ColorSpace = ColorSpaces.Srgb
 ): Color {
     // region Tencent Code
-    val clampedAlpha = max(0.0f, min(alpha, 1.0f))
+    val alpha = max(0.0f, min(alpha, 1.0f))
     // endregion
     require(
         red in colorSpace.getMinValue(0)..colorSpace.getMaxValue(0) &&
             green in colorSpace.getMinValue(1)..colorSpace.getMaxValue(1) &&
-            blue in colorSpace.getMinValue(2)..colorSpace.getMaxValue(2)
-        // region Tencent Code Modify
-        /* alpha in 0f..1f */
-        // end region
+            blue in colorSpace.getMinValue(2)..colorSpace.getMaxValue(2) &&
+            alpha in 0f..1f
     ) {
         "red = $red, green = $green, blue = $blue, alpha = $alpha outside the range for $colorSpace"
     }
 
     if (colorSpace.isSrgb) {
         val argb = (
-            ((clampedAlpha * 255.0f + 0.5f).toInt() shl 24) or
+            ((alpha * 255.0f + 0.5f).toInt() shl 24) or
                 ((red * 255.0f + 0.5f).toInt() shl 16) or
                 ((green * 255.0f + 0.5f).toInt() shl 8) or
                 (blue * 255.0f + 0.5f).toInt()
@@ -444,10 +443,7 @@ fun Color(
     val g = Float16(green)
     val b = Float16(blue)
 
-    // region Tencent Code Modify
-    /* val a = (alpha * 1023.0f + 0.5f).toInt() */
-    val a = (clampedAlpha * 1023.0f + 0.5f).toInt()
-    // end region
+    val a = (max(0.0f, min(alpha, 1.0f)) * 1023.0f + 0.5f).toInt()
 
     // Suppress sign extension
     return Color(
