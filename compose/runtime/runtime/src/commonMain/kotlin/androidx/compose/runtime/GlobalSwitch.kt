@@ -76,7 +76,7 @@ object ComposeTabService {
     }
 
     val composeGestureEnable: Boolean by lazy {
-        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, false) ?: false)
+        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, true) ?: true)
     }
 
     val composeIOSHitTestLogEnable: Boolean by lazy {
