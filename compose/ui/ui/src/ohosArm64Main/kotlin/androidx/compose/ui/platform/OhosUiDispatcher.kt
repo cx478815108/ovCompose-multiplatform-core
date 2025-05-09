@@ -17,8 +17,8 @@
 
 package androidx.compose.ui.platform
 
-import androidx.compose.ui.createSynchronizedObject
-import androidx.compose.ui.synchronized
+import androidx.compose.runtime.platformReentrantLockObject
+import androidx.compose.runtime.synchronized
 import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -40,7 +40,7 @@ class OhosUiDispatcher private constructor(
 ) : CoroutineDispatcher() {
 
     // Guards all properties in this class
-    private val lock = createSynchronizedObject()
+    private val lock = platformReentrantLockObject()
 
     private val toRunTrampolined = ArrayDeque<Runnable>()
     private var toRunOnFrame = mutableListOf<FrameCallback>()
