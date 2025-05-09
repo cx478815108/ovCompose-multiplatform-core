@@ -399,7 +399,6 @@ value class Color(val value: ULong) {
  * the default [alpha] is `1.0` (opaque). [colorSpace] must have a [ColorSpace.componentCount] of
  * 3.
  */
-@Suppress("NAME_SHADOWING")
 @Stable
 fun Color(
     red: Float,
@@ -409,6 +408,7 @@ fun Color(
     colorSpace: ColorSpace = ColorSpaces.Srgb
 ): Color {
     // region Tencent Code
+    @Suppress("NAME_SHADOWING")
     val alpha = max(0.0f, min(alpha, 1.0f))
     // endregion
     require(
