@@ -30,6 +30,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateObserver
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.arkui.pointerInteropPlaceholderFilter
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
@@ -221,7 +222,9 @@ private abstract class EmbeddedInteropComponent<T : Any>(
     val interopContainer: ArkUINativeInteropContainer,
     val onRelease: (T) -> Unit
 ) {
-    val wrappingView = InteropWrapper()
+    val wrappingView = InteropWrapper().apply {
+        offset = Offset.Infinite
+    }
     lateinit var component: T
     lateinit var updater: Updater<T>
 
