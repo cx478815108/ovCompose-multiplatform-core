@@ -102,6 +102,20 @@ internal class InteractionUIView(
         return view
     }
 
+    // region Tencent Code
+    private var isTouchesConsuming: Boolean = false
+
+    /**
+     * Wrap onTouchesEvent in this function to avoid calling it recursively.
+     */
+    private inline fun consumeTouchesOnce(block: () -> Unit) {
+        if (isTouchesConsuming) return
+        isTouchesConsuming = true
+        block()
+        isTouchesConsuming = false
+    }
+    // endregion
+
     override fun touchesBegan(touches: Set<*>, withEvent: UIEvent?) {
         if (!ComposeTabService.composeGestureEnable) {
             return originalTouchesBegan(touches, withEvent)
@@ -109,9 +123,11 @@ internal class InteractionUIView(
 
         super.touchesBegan(touches, withEvent)
         if (this.disableTouch.boolValue) return
-        _touchesCount += touches.size
-        withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.BEGAN)
+        consumeTouchesOnce {
+            _touchesCount += touches.size
+            withEvent?.let { event ->
+                touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.BEGAN)
+            }
         }
     }
 
@@ -121,9 +137,11 @@ internal class InteractionUIView(
         }
         super.touchesEnded(touches, withEvent)
         if (this.disableTouch.boolValue) return
-        _touchesCount -= touches.size
-        withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.ENDED)
+        consumeTouchesOnce {
+            _touchesCount -= touches.size
+            withEvent?.let { event ->
+                touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.ENDED)
+            }
         }
     }
 
@@ -133,8 +151,10 @@ internal class InteractionUIView(
         }
         super.touchesMoved(touches, withEvent)
         if (this.disableTouch.boolValue) return
-        withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.MOVED)
+        consumeTouchesOnce {
+            withEvent?.let { event ->
+                touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.MOVED)
+            }
         }
     }
 
@@ -145,10 +165,11 @@ internal class InteractionUIView(
         if (!this.disableTouch.boolValue) {
             super.touchesCancelled(touches, withEvent)
         }
-
-        _touchesCount -= touches.size
-        withEvent?.let { event ->
-            touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.CANCELLED)
+        consumeTouchesOnce {
+            _touchesCount -= touches.size
+            withEvent?.let { event ->
+                touchesDelegate.onTouchesEvent(this, event, UITouchesEventPhase.CANCELLED)
+            }
         }
     }
 
