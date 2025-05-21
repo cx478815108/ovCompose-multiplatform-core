@@ -226,6 +226,11 @@ internal fun SemanticsNode.isScreenReaderFocusable(): Boolean {
 }
 
 internal fun SemanticsNode.canBeAccessibilityElement(): Boolean {
+    // region Tencent Code
+    if (!layoutNode.isAttached) {
+        return false
+    }
+    // end region
     return !isHiddenFromAccessibility &&
         (unmergedConfig.isMergingSemanticsOfDescendants ||
             isUnmergedLeafNode && isSpeakingNode)
