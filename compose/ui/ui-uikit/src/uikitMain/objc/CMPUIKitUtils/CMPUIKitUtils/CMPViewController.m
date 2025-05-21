@@ -16,6 +16,7 @@
 
 #import "CMPViewController.h"
 #import <objc/runtime.h>
+#import "OVComposePreloadFuncs.h"
 
 #pragma mark - UIViewController + CMPUIKitUtilsPrivate
 
@@ -80,6 +81,10 @@ typedef NS_ENUM(NSInteger, CMPViewControllerLifecycleState) {
     // region Tencent Code
     CMPRenderBackend _renderBackend;
     // endregion
+}
+
++ (void)initialize {
+    OVComposePreloadSkiaObjects();
 }
 
 - (instancetype)initWithNibName:(NSString *)nibNameOrNil bundle:(NSBundle *)nibBundleOrNil {
