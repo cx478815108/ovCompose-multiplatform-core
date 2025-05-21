@@ -55,6 +55,7 @@
 		F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */; };
 		F89161632D2D514200EB3EAB /* TMMAsyncTaskLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */; };
 		F8A852422D1BF84600E58B40 /* TMMRenderReuseCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */; };
+		F8AC61812DDD752800925798 /* OVComposeSkiaOptFuncs.m in Sources */ = {isa = PBXBuildFile; fileRef = F8AC61802DDD752800925798 /* OVComposeSkiaOptFuncs.m */; };
 		F8AD99352D0AFB540093716A /* TMMImageBitmapUtil.m in Sources */ = {isa = PBXBuildFile; fileRef = F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */; };
 		F8BBF4902D191769003ACD11 /* UIViewUtils.m in Sources */ = {isa = PBXBuildFile; fileRef = F8BBF48F2D191769003ACD11 /* UIViewUtils.m */; };
 		F8C73E932D939BAB003A6CDE /* TMMComposeAspects.m in Sources */ = {isa = PBXBuildFile; fileRef = F8C73E8F2D939BAB003A6CDE /* TMMComposeAspects.m */; };
@@ -204,6 +205,7 @@
 		F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMAsyncTaskLayer.m; sourceTree = "<group>"; };
 		F8A852402D1BF84600E58B40 /* TMMRenderReuseCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMRenderReuseCache.h; sourceTree = "<group>"; };
 		F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMRenderReuseCache.m; sourceTree = "<group>"; };
+		F8AC61802DDD752800925798 /* OVComposeSkiaOptFuncs.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OVComposeSkiaOptFuncs.m; sourceTree = "<group>"; };
 		F8AD99332D0AFB540093716A /* TMMImageBitmapUtil.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMImageBitmapUtil.h; sourceTree = "<group>"; };
 		F8AD99342D0AFB540093716A /* TMMImageBitmapUtil.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMImageBitmapUtil.m; sourceTree = "<group>"; };
 		F8B411DA2D7ED72100D25155 /* ITMMCanvasViewProxy.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ITMMCanvasViewProxy.h; sourceTree = "<group>"; };
@@ -478,6 +480,7 @@
 		F86816C42C7CB50500310F5E /* Utils */ = {
 			isa = PBXGroup;
 			children = (
+				F8AC61802DDD752800925798 /* OVComposeSkiaOptFuncs.m */,
 				F86816DF2C7CB50500310F5E /* TMMDrawUtils.h */,
 				F86816CA2C7CB50500310F5E /* TMMDrawUtils.m */,
 				F86816C52C7CB50500310F5E /* TMMNativeBezierPathUtil.h */,
@@ -775,6 +778,7 @@
 				F8E1E5172D7855160003C334 /* TMMComposeAdaptivedCanvasViewV2.m in Sources */,
 				F8E1E5182D7855160003C334 /* TMMUIKitCanvasLayer.m in Sources */,
 				F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */,
+				F8AC61812DDD752800925798 /* OVComposeSkiaOptFuncs.m in Sources */,
 				F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */,
 				20163FBA2C81CDDF00FA4FCE /* TMMComposeTextAttributes.m in Sources */,
 				F10EC03B2C88048700E86940 /* TMMTextKitShadower.m in Sources */,
