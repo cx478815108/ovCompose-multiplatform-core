@@ -266,8 +266,8 @@ private sealed interface AccessibilityNode {
         override fun accessibilityElementDidBecomeFocused() {
             accessibilityDebugLogger?.apply {
                 log(null)
-                log("Focused on:")
-                log(cachedConfig)
+                log { "Focused on:" }
+                log { cachedConfig }
             }
             mediator.setFocusTarget(key)
         }
@@ -641,15 +641,15 @@ private class AccessibilityElement(
     fun debugLog(logger: AccessibilityDebugLogger, depth: Int) {
         val indent = " ".repeat(depth * 2)
         logger.apply {
-            log("${indent}${key}-${this}")
-            log("$indent  isAccessibilityElement: ${isAccessibilityElement()}")
-            log("$indent  containmentChain: ${debugContainmentChain()}")
-            log("$indent  accessibilityLabel: ${accessibilityLabel()}")
-            log("$indent  accessibilityValue: ${accessibilityValue()}")
-            log("$indent  accessibilityTraits: ${accessibilityTraits()}")
-            log("$indent  accessibilityFrame: ${NSStringFromCGRect(accessibilityFrame())}")
-            log("$indent  accessibilityIdentifier: ${accessibilityIdentifier()}")
-            log("$indent  accessibilityCustomActions: ${accessibilityCustomActions()}")
+            log { "${indent}${key}-${this}" }
+            log { "$indent  isAccessibilityElement: ${isAccessibilityElement()}" }
+            log { "$indent  containmentChain: ${debugContainmentChain()}" }
+            log { "$indent  accessibilityLabel: ${accessibilityLabel()}" }
+            log { "$indent  accessibilityValue: ${accessibilityValue()}" }
+            log { "$indent  accessibilityTraits: ${accessibilityTraits()}" }
+            log { "$indent  accessibilityFrame: ${NSStringFromCGRect(accessibilityFrame())}" }
+            log { "$indent  accessibilityIdentifier: ${accessibilityIdentifier()}" }
+            log { "$indent  accessibilityCustomActions: ${accessibilityCustomActions()}" }
         }
     }
 
@@ -729,7 +729,7 @@ interface AccessibilityDebugLogger {
     /**
      * Logs the given [message].
      */
-    fun log(message: Any?)
+    fun log(message: (() -> Any?)?)
 }
 
 public var accessibilityDebugLogger: AccessibilityDebugLogger? = null
@@ -810,7 +810,7 @@ internal class AccessibilityMediator(
     private var focusMode: AccessibilityElementFocusMode = AccessibilityElementFocusMode.None
         set(value) {
             field = value
-            accessibilityDebugLogger?.log("Focus mode: $focusMode")
+            accessibilityDebugLogger?.log {"Focus mode: $focusMode"}
 
             scheduleFocusedScrollableParentsIdsUpdate()
         }
@@ -882,7 +882,7 @@ internal class AccessibilityMediator(
     private val forceEnable = syncOptions is AccessibilitySyncOptions.Always
 
     init {
-        accessibilityDebugLogger?.log("AccessibilityMediator for $view created")
+        accessibilityDebugLogger?.log { "AccessibilityMediator for $view created" }
         view.accessibilityElements = listOf(root)
 
         coroutineScope.launch {
@@ -913,7 +913,7 @@ internal class AccessibilityMediator(
                         val time = measureTime {
                             sync().postNotification()
                         }
-                        accessibilityDebugLogger?.log("AccessibilityMediator.sync took $time")
+                        accessibilityDebugLogger?.log { "AccessibilityMediator.sync took $time" }
                     }
                 } else if (root.element != null) {
                     refocusKeyboardElementIfNeeded()
@@ -992,11 +992,11 @@ internal class AccessibilityMediator(
                 null
             )
 
-            accessibilityDebugLogger?.log("PageScrolled")
+            accessibilityDebugLogger?.log { "PageScrolled" }
 
             if (accessibilityElementsMap[focusedNode.semanticsKey] == null) {
                 val element = findClosestElementToRect(rect = focusedRectInWindow)
-                accessibilityDebugLogger?.log("LayoutChanged, result: $element")
+                accessibilityDebugLogger?.log { "LayoutChanged, result: $element" }
 
                 (element as? AccessibilityElement)?.let {
                     focusMode = AccessibilityElementFocusMode.KeepFocus(element.key)
@@ -1008,12 +1008,12 @@ internal class AccessibilityMediator(
     }
 
     fun onSemanticsChange() {
-        accessibilityDebugLogger?.log("onSemanticsChange")
+        accessibilityDebugLogger?.log { "onSemanticsChange" }
         invalidationChannel.trySend(Unit)
     }
 
     fun onLayoutChange(nodeId: Int) {
-        accessibilityDebugLogger?.log("onLayoutChange (nodeId=$nodeId)")
+        accessibilityDebugLogger?.log { "onLayoutChange (nodeId=$nodeId)" }
         invalidationChannel.trySend(Unit)
     }
 
@@ -1191,7 +1191,7 @@ internal class AccessibilityMediator(
             val isPresent = it in presentIds
 
             if (!isPresent) {
-                accessibilityDebugLogger?.log("$it removed")
+                accessibilityDebugLogger?.log { "$it removed" }
                 checkNotNull(accessibilityElementsMap[it]).dispose()
             }
 
@@ -1328,7 +1328,7 @@ internal class AccessibilityMediator(
             UIAccessibilityLayoutChangedNotification
         }
         UIAccessibilityPostNotification(notificationName, newElementToFocus)
-        accessibilityDebugLogger?.log("UIAccessibilityPostNotification newElementToFocus:$newElementToFocus")
+        accessibilityDebugLogger?.log { "UIAccessibilityPostNotification newElementToFocus:$newElementToFocus" }
     }
 
     private fun refocusKeyboardElementIfNeeded() {
@@ -1350,7 +1350,7 @@ private fun debugTraverse(debugLogger: AccessibilityDebugLogger, accessibilityOb
 
     when (accessibilityObject) {
         is UIView -> {
-            debugLogger.log("${indent}View($accessibilityObject)")
+            debugLogger.log { "${indent}View($accessibilityObject)" }
 
             accessibilityObject.accessibilityElements?.let { elements ->
                 for (element in elements) {
@@ -1374,7 +1374,7 @@ private fun debugTraverse(debugLogger: AccessibilityDebugLogger, accessibilityOb
         }
 
         is AccessibilityRoot -> {
-            debugLogger.log("${indent}Root")
+            debugLogger.log{ "${indent}Root"}
             accessibilityObject.element?.let {
                 debugTraverse(debugLogger, it, depth + 1)
             }
