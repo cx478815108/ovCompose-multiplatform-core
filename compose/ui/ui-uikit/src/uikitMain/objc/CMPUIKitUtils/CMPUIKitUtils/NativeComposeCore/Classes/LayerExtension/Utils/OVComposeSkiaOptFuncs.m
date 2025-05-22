@@ -17,9 +17,8 @@
 
 #import <CoreText/CoreText.h>
 #import <UIKit/UIKit.h>
-
-extern CFArrayRef CTFontCopyVariationAxesInternal(CTFontRef font);
-
+#include <dlfcn.h>
+ 
 /**
  * CTFontCopyVariationAxes provides the localized name of all axes, making it very slow.
  * This is unfortunate, its result is needed just to see if there are any axes at all.
@@ -28,11 +27,21 @@ extern CFArrayRef CTFontCopyVariationAxesInternal(CTFontRef font);
  * https://bugs.webkit.org/show_bug.cgi?id=232690
  */
 
-CFArrayRef (*FastCTFontCopyVariationAxesInternal)(CTFontRef font) __attribute__((weak)) = CTFontCopyVariationAxesInternal;
+typedef CFArrayRef (*CTFontCopyVariationAxesInternalFunc)(CTFontRef font);
 
 extern CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font) {
-    if (FastCTFontCopyVariationAxesInternal) {
-        return CTFontCopyVariationAxesInternal(font);
+    static dispatch_once_t onceToken;
+    static CTFontCopyVariationAxesInternalFunc _CTFontCopyVariationAxesInternalFunc = NULL;
+    dispatch_once(&onceToken, ^{
+        void *handle = dlopen("/System/Library/Frameworks/CoreText.framework/CoreText", RTLD_LAZY);
+        if (handle) {
+            _CTFontCopyVariationAxesInternalFunc = (CTFontCopyVariationAxesInternalFunc)dlsym(handle, "CTFontCopyVariationAxesInternal");
+            dlclose(handle);
+        }
+    });
+    
+    if (_CTFontCopyVariationAxesInternalFunc != NULL) {
+        return _CTFontCopyVariationAxesInternalFunc(font);
     }
     return CTFontCopyVariationAxes(font);
 }
