@@ -17,18 +17,19 @@
 
 package androidx.compose.foundation.lazy.layout
 
+import androidx.collection.mutableObjectLongMapOf
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.interop.OhosTrace
 import androidx.compose.ui.layout.SubcomposeLayoutState
 import androidx.compose.ui.platform.ChoreographerManager
 import androidx.compose.ui.platform.FrameCallback
 import androidx.compose.ui.platform.LocalArkUIViewController
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.util.trace
 import kotlinx.coroutines.Runnable
 
 val LocalOpenPrefetch = staticCompositionLocalOf {
@@ -83,13 +84,8 @@ internal class LazyLayoutPrefetcher(
      */
     private val prefetchRequests = mutableVectorOf<PrefetchRequest>()
 
-    /**
-     * Average time the prefetching operations takes. Keeping it allows us to not start the work
-     * if in this frame we are most likely not going to finish the work in time to not delay the
-     * next frame.
-     */
-    private var averagePrecomposeTimeNs: Long = 0
-    private var averagePremeasureTimeNs: Long = 0
+    private val averageCompositionTimeNanosByContentType = mutableObjectLongMapOf<Any>()
+    private val averageMeasureTimeNanosByContentType = mutableObjectLongMapOf<Any>()
 
     private var prefetchScheduled = false
 
@@ -109,7 +105,8 @@ internal class LazyLayoutPrefetcher(
         val currentTimeNs = nanoTime()
         val latestFrameVsyncNs = getDrawingTimeNs()
         val nextFrameNs = latestFrameVsyncNs + getFrameIntervalNs()
-        var oneOverTimeTaskAllowed = currentTimeNs > nextFrameNs && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()
+        var oneOverTimeTaskAllowed =
+            currentTimeNs > nextFrameNs && latestFrameVsyncNs != ChoreographerManager.getCurFrameTimeNs()
         var scheduleForNextFrame = false
 
         while (prefetchRequests.isNotEmpty() && !scheduleForNextFrame) {
@@ -118,47 +115,56 @@ internal class LazyLayoutPrefetcher(
             if (request.canceled || request.index !in 0 until itemProvider.itemCount) {
                 prefetchRequests.removeAt(0)
             } else if (request.precomposeHandle == null) {
-                trace("compose:lazylist:prefetch:compose") {
-                    val beforeTimeNs = nanoTime()
-                    // check if there is enough time left in this frame. otherwise, we schedule
-                    // a next frame callback in which we will post the message in the handler again.
-                    if (enoughTimeLeft(beforeTimeNs, nextFrameNs, averagePrecomposeTimeNs) || oneOverTimeTaskAllowed
-                    ) {
-                        oneOverTimeTaskAllowed = false
-                        val key = itemProvider.getKey(request.index)
-                        val contentType = itemProvider.getContentType(request.index)
-                        val content = itemContentFactory.getContent(request.index, key, contentType)
+                val beforeTimeNs = nanoTime()
+                // check if there is enough time left in this frame. otherwise, we schedule
+                // a next frame callback in which we will post the message in the handler again.
+                val contentType = itemProvider.getContentType(request.index)
+                val averagePrecomposeTimeNs = getAveragePrecomposeTimeNs(contentType)
+                if (enoughTimeLeft(
+                        beforeTimeNs,
+                        nextFrameNs,
+                        averagePrecomposeTimeNs
+                    ) || oneOverTimeTaskAllowed
+                ) {
+                    oneOverTimeTaskAllowed = false
+                    val key = itemProvider.getKey(request.index)
+                    val content = itemContentFactory.getContent(request.index, key, contentType)
+                    OhosTrace.traceSync("precompose") {
                         request.precomposeHandle = subcomposeLayoutState.precompose(key, content)
-                        averagePrecomposeTimeNs = calculateAverageTime(
-                            nanoTime() - beforeTimeNs,
-                            averagePrecomposeTimeNs
-                        )
-                    } else {
-                        scheduleForNextFrame = true
                     }
+                    setAveragePrecomposeTimeNs(
+                        contentType,
+                        calculateAverageTime(nanoTime() - beforeTimeNs, averagePrecomposeTimeNs)
+                    )
+                } else {
+                    scheduleForNextFrame = true
                 }
             } else {
                 check(!request.measured) { "request already measured" }
-                trace("compose:lazylist:prefetch:measure") {
-                    val beforeTimeNs = nanoTime()
-                    if (enoughTimeLeft(beforeTimeNs, nextFrameNs, averagePremeasureTimeNs) ||
-                        oneOverTimeTaskAllowed
-                    ) {
-                        oneOverTimeTaskAllowed = false
-                        val handle = request.precomposeHandle!!
-                        repeat(handle.placeablesCount) { placeableIndex ->
+                val beforeTimeNs = nanoTime()
+                val contentType = itemProvider.getContentType(request.index)
+                val averagePremeasureTimeNs = getAveragePremeasureTimeNs(contentType)
+                if (enoughTimeLeft(beforeTimeNs, nextFrameNs, averagePremeasureTimeNs) ||
+                    oneOverTimeTaskAllowed
+                ) {
+                    oneOverTimeTaskAllowed = false
+                    val handle = request.precomposeHandle!!
+                    repeat(handle.placeablesCount) { placeableIndex ->
+                        OhosTrace.traceSync("premeasure") {
                             handle.premeasure(
                                 placeableIndex,
                                 request.constraints
                             )
                         }
-                        averagePremeasureTimeNs =
-                            calculateAverageTime(nanoTime() - beforeTimeNs, averagePremeasureTimeNs)
-                        // we finished this request
-                        prefetchRequests.removeAt(0)
-                    } else {
-                        scheduleForNextFrame = true
                     }
+                    setAveragePremeasureTimeNs(
+                        contentType,
+                        calculateAverageTime(nanoTime() - beforeTimeNs, averagePremeasureTimeNs)
+                    )
+                    // we finished this request
+                    prefetchRequests.removeAt(0)
+                } else {
+                    scheduleForNextFrame = true
                 }
             }
         }
@@ -170,6 +176,31 @@ internal class LazyLayoutPrefetcher(
         } else {
             prefetchScheduled = false
         }
+    }
+
+    private fun getAveragePrecomposeTimeNs(contentType: Any?): Long {
+        contentType?.let {
+            return averageCompositionTimeNanosByContentType.getOrDefault(it, 0L)
+        }
+        return 0L
+    }
+
+    private fun setAveragePrecomposeTimeNs(contentType: Any?, timeNs: Long) {
+        contentType?.let { averageCompositionTimeNanosByContentType[it] = timeNs }
+    }
+
+    private fun getAveragePremeasureTimeNs(contentType: Any?): Long {
+        contentType?.let {
+            return averageMeasureTimeNanosByContentType.getOrDefault(it, 0L)
+        }
+        return 0L
+    }
+
+    private fun setAveragePremeasureTimeNs(contentType: Any?, timeNs: Long): Long {
+        contentType?.let {
+            return averageMeasureTimeNanosByContentType.getOrDefault(it, timeNs)
+        }
+        return 0L
     }
 
     private fun enoughTimeLeft(now: Long, nextFrame: Long, average: Long) =
