@@ -17,11 +17,8 @@
 
 package androidx.compose.ui.platform
 
-import androidx.compose.ui.createSynchronizedObject
-import androidx.compose.ui.synchronized
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.platformReentrantLockObject
+import androidx.compose.runtime.synchronized
 
 /**
  * 只支持主线程的Choreographer单例管理类，vsync回调来自XComponent
@@ -32,8 +29,7 @@ object ChoreographerManager {
     private val backingCallbacks1 = ArrayList<FrameCallback>()
     private val backingCallbacks2 = ArrayList<FrameCallback>()
     private var callbacks = backingCallbacks1
-    private val lock = createSynchronizedObject()
-    private var vsyncProxyList = ArrayList<IVsyncProxy>()
+    private val lock = platformReentrantLockObject()
 
     /**
      * 运行在主、子线程
@@ -41,10 +37,6 @@ object ChoreographerManager {
     fun postFrameCallback(callback: FrameCallback) {
         synchronized(lock) {
             callbacks.add(callback)
-        }
-        // 如果在主线程立即执行，在子线程时切线程，与Android Choreographer实现一致
-        CoroutineScope(Dispatchers.Main.immediate).launch {
-            vsyncProxyList.firstOrNull { it.isActive() }?.requireFrameCallback()
         }
     }
 
@@ -55,14 +47,6 @@ object ChoreographerManager {
         synchronized(lock) {
             callbacks.remove(callback)
         }
-    }
-
-    fun addVsyncProxy(proxy: IVsyncProxy) {
-        vsyncProxyList.add(proxy)
-    }
-
-    fun removeVsyncProxy(proxy: IVsyncProxy) {
-        vsyncProxyList.remove(proxy)
     }
 
     /**

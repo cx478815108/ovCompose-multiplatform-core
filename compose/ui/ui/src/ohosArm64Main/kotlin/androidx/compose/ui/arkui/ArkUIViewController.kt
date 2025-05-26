@@ -219,7 +219,6 @@ internal abstract class BasicArkUIViewController(
             lastWindowStageEvent = it
             notifyLifecycleEvent()
         }
-        ChoreographerManager.addVsyncProxy(this)
     }
 
     @CallSuper
@@ -228,7 +227,6 @@ internal abstract class BasicArkUIViewController(
         onWindowStageEventDisposable?.invoke()
         onWindowStageEventDisposable = null
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
-        ChoreographerManager.removeVsyncProxy(this)
     }
 
     @CallSuper
