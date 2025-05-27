@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.PathType
 import androidx.compose.ui.uikit.utils.TMMComposeCoreNativeCreateDefaultRoundRect
 import androidx.compose.ui.uikit.utils.TMMComposeCoreNativeCreateNativePath
 import androidx.compose.ui.uikit.utils.TMMNativeDrawPathFillType
@@ -59,6 +60,10 @@ private inline fun TMMNativeDrawPathFillType.asPathFillType(): PathFillType {
 @OptIn(ExperimentalForeignApi::class)
 internal class NativePathImpl : Path {
     internal val nativeRef = TMMComposeCoreNativeCreateNativePath()
+
+    override var pathType = PathType.Native
+    override val currentPath: Path
+        get() = this
 
     override var fillType: PathFillType
         get() = nativeRef.pathFillType.asPathFillType()
@@ -201,9 +206,11 @@ internal class NativePathImpl : Path {
     }
 
     override fun addPath(path: Path, offset: Offset) {
-        if (path !is NativePathImpl) return
+        path.pathType = PathType.Native
+        val realPath = path.currentPath
+        if (realPath !is NativePathImpl) return
         nativeRef.addPath(
-            path = path.nativeRef,
+            path = realPath.nativeRef,
             offsetX = offset.x,
             offsetY = offset.y,
         )
@@ -232,10 +239,14 @@ internal class NativePathImpl : Path {
         path2: Path,
         operation: PathOperation
     ): Boolean {
-        if (path1 !is NativePathImpl || path2 !is NativePathImpl) return false
+        path1.pathType = PathType.Native
+        path2.pathType = PathType.Native
+        val realPath1 = path1.currentPath
+        val realPath2 = path2.currentPath
+        if (realPath1 !is NativePathImpl || realPath2 !is NativePathImpl) return false
         return nativeRef.op(
-            path1 = path1.nativeRef,
-            path2 = path2.nativeRef,
+            path1 = realPath1.nativeRef,
+            path2 = realPath2.nativeRef,
             pathOperation = operation.asNativeEnum()
         )
     }

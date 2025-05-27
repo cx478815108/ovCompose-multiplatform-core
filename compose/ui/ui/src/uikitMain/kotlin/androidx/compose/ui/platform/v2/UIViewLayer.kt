@@ -1,12 +1,12 @@
 package androidx.compose.ui.platform.v2
 
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.boundingRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.CanvasType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.DefaultCameraDistance
@@ -382,7 +382,8 @@ internal class UIViewLayer(
         } else {
             canvas.save()
         }
-        if (!EnableIosRenderLayerV2) {
+
+        if (canvas.canvasType == CanvasType.Skia) {
             canvas.alphaMultiplier =
                 if (compositingStrategy == CompositingStrategy.ModulateAlpha) {
                     alpha

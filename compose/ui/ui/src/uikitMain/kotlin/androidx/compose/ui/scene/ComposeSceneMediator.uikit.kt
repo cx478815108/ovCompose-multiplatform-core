@@ -52,6 +52,7 @@ import androidx.compose.ui.toDpRect
 import androidx.compose.ui.uikit.ComposeConfiguration
 import androidx.compose.ui.uikit.ComposeUIViewConfiguration
 import androidx.compose.ui.uikit.ComposeUIViewControllerConfiguration
+import androidx.compose.ui.uikit.LocalDrawInSkia
 import androidx.compose.ui.uikit.LocalKeyboardOverlapHeight
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.Density
@@ -302,7 +303,8 @@ internal class ComposeSceneMediator(
                 getBoundsInPx().contains(point.round())
             },
             // region Tencent Code
-            becomeFirstResponder = configuration.canBecomeFirstResponder
+            becomeFirstResponder = configuration.canBecomeFirstResponder,
+            drawInSkia = configuration.renderBackend == RenderBackend.Skia,
             // endregion
         )
     }
@@ -332,7 +334,8 @@ internal class ComposeSceneMediator(
             semanticsOwnerListener = semanticsOwnerListener,
             // region Tencent Code
             boundsPositionCalculator = configuration.boundsPositionCalculator,
-            nativeReusePool = nativeReusePool
+            nativeReusePool = nativeReusePool,
+            drawInSkia = configuration.renderBackend == RenderBackend.Skia,
             // endregion
         )
     }
@@ -562,6 +565,10 @@ internal class ComposeSceneMediator(
         mutableStateOf(calcLayoutMargin())
     }
 
+    private val drawInSkiaState: MutableState<Boolean> by lazy {
+        mutableStateOf(configuration.renderBackend == RenderBackend.Skia)
+    }
+
     fun viewSafeAreaInsetsDidChange() {
         safeAreaState.value = calcSafeArea()
         layoutMarginsState.value = calcLayoutMargin()
@@ -576,6 +583,7 @@ internal class ComposeSceneMediator(
             LocalSafeArea provides safeAreaState.value,
             LocalLayoutMargins provides layoutMarginsState.value,
             LocalInteropContainer provides interopViewContainer,
+            LocalDrawInSkia provides drawInSkiaState.value,
             content = content
         )
 

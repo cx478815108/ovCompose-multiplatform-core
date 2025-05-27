@@ -16,7 +16,6 @@
 
 package androidx.compose.foundation
 
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawModifierNode
@@ -29,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isSimple
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.CanvasType
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
@@ -330,7 +330,7 @@ internal class BorderModifierNode(
                         // desired corner radius but clipping out the interior rectangle
 
                         // region Tencent Code
-                        if (EnableIosRenderLayerV2) {
+                        if (!drawInSkia) {
                             // clipRect 这个方法是Skia用于设置绘图上下文的剪裁区域，
                             // 这个方法允许开发者在指定的矩形区域内进行绘图操作，
                             // 并在绘图完成后自动恢复到之前的剪裁状态。
@@ -429,7 +429,11 @@ private data class BorderCache(
         }
 
         val targetDrawScope =
-            canvasDrawScope ?: CanvasDrawScope().also { canvasDrawScope = it }
+            canvasDrawScope ?: CanvasDrawScope().also { canvasDrawScope = it}
+        targetDrawScope.drawInSkia = targetCanvas.canvasType == CanvasType.Skia
+        canvasDrawScope?.let {
+            it.drawInSkia = targetCanvas.canvasType == CanvasType.Skia
+        }
         val drawSize = borderSize.toSize()
         targetDrawScope.draw(
             this,

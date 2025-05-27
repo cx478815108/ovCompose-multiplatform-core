@@ -101,4 +101,46 @@ NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode 
     return newImage;
 }
 
+- (NSData *)tmm_decodedData {
+    CGImageRef cgImage = self.CGImage;
+    if (!cgImage) {
+        return nil;
+    }
+
+    size_t width = CGImageGetWidth(cgImage);
+    size_t height = CGImageGetHeight(cgImage);
+    size_t bitsPerComponent = 8;
+    size_t bytesPerPixel = 4;
+    size_t bytesPerRow = width * bytesPerPixel;
+    CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
+    CGBitmapInfo bitmapInfo = kCGImageAlphaPremultipliedLast;
+
+    CGContextRef context = CGBitmapContextCreate(NULL,
+                                                 width,
+                                                 height,
+                                                 bitsPerComponent,
+                                                 bytesPerRow,
+                                                 colorSpace,
+                                                 bitmapInfo);
+    if (!context) {
+        CGColorSpaceRelease(colorSpace);
+        return nil;
+    }
+
+    CGContextDrawImage(context, CGRectMake(0, 0, width, height), cgImage);
+
+    void *data = CGBitmapContextGetData(context);
+    if (!data) {
+        CGContextRelease(context);
+        CGColorSpaceRelease(colorSpace);
+        return nil;
+    }
+
+    NSData *decodedData = [NSData dataWithBytes:data length:bytesPerRow * height];
+
+    CGContextRelease(context);
+    CGColorSpaceRelease(colorSpace);
+    return decodedData;
+}
+
 @end

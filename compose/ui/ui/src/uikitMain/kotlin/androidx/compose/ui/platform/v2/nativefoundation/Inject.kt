@@ -2,11 +2,12 @@ package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.EnableIOSParagraph
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.EnableLocaleListCachedHashCode
 import androidx.compose.runtime.monitor.ComposeDiagnosticMonitor
+import androidx.compose.ui.graphics.NativePathMeasure
 import androidx.compose.ui.graphics.setNativePathFactory
 import androidx.compose.ui.graphics.setNativeShaderFactory
+import androidx.compose.ui.graphics.setPathMeasureFactory
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.IOSParagraph
 import androidx.compose.ui.text.IOSParagraphIntrinsics
@@ -18,12 +19,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.platform.PlatformParagraphFactory
 import androidx.compose.ui.text.platform.platformParagraphFactory
+import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 
 private var didInject = false
 
-internal fun injectForCompose() {
+internal fun injectForCompose(renderBackend: RenderBackend) {
 
     if (didInject) return
     didInject = true
@@ -39,10 +41,15 @@ internal fun injectForCompose() {
     EnableLocaleListCachedHashCode = true
 
     /* 注入 iOS 平台的 Path */
-    setNativePathFactory { NativePathImpl() }
+    setNativePathFactory {
+        NativePathImpl()
+    }
 
     /* 注入 iOS 平台的 Shader */
     setNativeShaderFactory(NativeShaderFactoryImpl)
+
+    setPathMeasureFactory { NativePathMeasure() }
+
 
     /*注入 iOS 平台的 Paragraph */
     platformParagraphFactory = object : PlatformParagraphFactory {
@@ -51,7 +58,7 @@ internal fun injectForCompose() {
             maxLines: Int,
             ellipsis: Boolean,
             constraints: Constraints
-        ): Paragraph? = if (EnableIosRenderLayerV2 && EnableIOSParagraph) IOSParagraph(
+        ): Paragraph? = if (renderBackend == RenderBackend.UIView && EnableIOSParagraph) IOSParagraph(
             intrinsics as IOSParagraphIntrinsics,
             maxLines,
             ellipsis,
@@ -66,7 +73,7 @@ internal fun injectForCompose() {
             density: Density,
             fontFamilyResolver: FontFamily.Resolver
         ): ParagraphIntrinsics? =
-            if (EnableIosRenderLayerV2 && EnableIOSParagraph) IOSParagraphIntrinsics(
+            if (renderBackend == RenderBackend.UIView && EnableIOSParagraph) IOSParagraphIntrinsics(
                 text,
                 style,
                 spanStyles,

@@ -17,11 +17,14 @@
 
 package androidx.compose.runtime
 
-var EnableIosRenderLayerV2 = false
-    set(value) {
-        field = value
-        GlobalSwitch.notifyObservers()
-    }
+enum class PlatformType {
+    IOS,
+    ANDROID,
+    HARMONY,
+    UNKNOWN,
+}
+
+expect val CurrentPlatform: PlatformType
 
 /** IOSParagraph开关 */
 var EnableIOSParagraph = false
@@ -53,7 +56,7 @@ object GlobalSwitch {
 
     fun notifyObservers() {
         observers.forEach {
-            it(EnableIosRenderLayerV2)
+            it(CurrentPlatform == PlatformType.IOS)
         }
     }
 }
@@ -72,15 +75,15 @@ object ComposeTabService {
     private var logService: ((tag: String, msg: String) -> Unit)? = null
 
     val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
-        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
+        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
     }
 
     val composeGestureEnable: Boolean by lazy {
-        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, true) ?: true)
+        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, true) ?: true)
     }
 
     val composeIOSHitTestLogEnable: Boolean by lazy {
-        EnableIosRenderLayerV2 && (tabService?.invoke(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
+        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
     }
 
     /**
@@ -97,7 +100,7 @@ object ComposeTabService {
     }
 
     val reduceUpdateParentLayer: Boolean by lazy {
-        if (!EnableIosRenderLayerV2 || ForceDisableReduceUpdateParentLayer) {
+        if (CurrentPlatform != PlatformType.IOS || ForceDisableReduceUpdateParentLayer) {
             // 本地强制关闭，返回 false
             false
         } else {
@@ -113,7 +116,7 @@ object ComposeTabService {
 
     // 已全量
     val textAsyncPaint: Boolean by lazy {
-        if (EnableIosRenderLayerV2) {
+        if (CurrentPlatform == PlatformType.IOS) {
             true
         } else {
             false

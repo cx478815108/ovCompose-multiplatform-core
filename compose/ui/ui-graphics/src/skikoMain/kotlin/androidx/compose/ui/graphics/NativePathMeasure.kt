@@ -21,6 +21,9 @@ import androidx.compose.ui.geometry.Offset
 
 class NativePathMeasure : PathMeasure {
     private var path: Path? = null
+
+    override var pathMeasureType: PathMeasureType = PathMeasureType.Native
+
     override val length: Float
         get() = 0f
 

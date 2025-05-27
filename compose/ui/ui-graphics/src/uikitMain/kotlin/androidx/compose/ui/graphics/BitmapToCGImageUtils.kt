@@ -41,6 +41,7 @@ import platform.CoreGraphics.CGSizeMake
 import platform.CoreGraphics.kCGBitmapByteOrder16Little
 import platform.CoreGraphics.kCGBitmapByteOrder32Big
 import platform.CoreGraphics.kCGBitmapByteOrder32Little
+import platform.Foundation.NSData
 import platform.UIKit.UIGraphicsBeginImageContext
 import platform.UIKit.UIGraphicsEndImageContext
 import platform.UIKit.UIGraphicsGetCurrentContext
@@ -48,6 +49,8 @@ import platform.UIKit.UIGraphicsGetImageFromCurrentImageContext
 import platform.UIKit.UIImage
 import platform.posix.CHAR_BIT
 import platform.posix.size_t
+import kotlin.experimental.xor
+import platform.posix.memcpy
 
 private fun computeCgAlphaInfoRgba(at: ColorAlphaType): CGBitmapInfo {
     val info: CGBitmapInfo = kCGBitmapByteOrder32Big
@@ -169,5 +172,39 @@ fun Bitmap.toCGBitmapInfo(): CGBitmapInfo? {
         // 如果是Alpha_8类型，则不需要处理Alpha
         ColorType.ALPHA_8 -> computeCgAlphaInfoRgba(this.alphaType)
         else -> null
+    }
+}
+
+private fun NSData.tmmToBytearray(): ByteArray {
+    val result = ByteArray(length.toInt())
+    if (result.isEmpty()) return result
+    result.usePinned {
+        memcpy(it.addressOf(0), bytes, length)
+    }
+    return result
+}
+fun NSData.tmmToImageBitmapFromDecoded(width: Int, height: Int): ImageBitmap? {
+    if (this.length.toInt() != width * height * 4) return null
+    tmmToBytearray().let { byteArray ->
+        // iOS传过来的是 RGBA_8888，4byte 为一像素
+        // 需要转成 ARGB_8888，实际颜色值是 BGRA
+        val size = byteArray.size / 4
+        var i = 0
+        while (i < size) {
+            // RGBA => BGRA
+            byteArray[i * 4] = byteArray[i * 4] xor byteArray[i * 4 + 2]
+            byteArray[i * 4 + 2] = byteArray[i * 4] xor byteArray[i * 4 + 2]
+            byteArray[i * 4] = byteArray[i * 4] xor byteArray[i * 4 + 2]
+            i++
+        }
+        // 创建指定大小的 ImageBitmap
+        return ImageBitmap(
+            width = width,
+            height = height,
+            config = ImageBitmapConfig.Argb8888,
+        ).apply {
+            // 更新像素值
+            asSkiaBitmap().installPixels(byteArray)
+        }
     }
 }

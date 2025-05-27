@@ -22,7 +22,6 @@ import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.CrashReporter
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
@@ -123,7 +122,7 @@ class ComposeUIView(
 
     init {
         TMMComposeMarkViewForVideoReport(this)
-        injectForCompose()
+        injectForCompose(configuration.renderBackend)
     }
 
     private var mediator: ComposeSceneMediator? = null
@@ -467,7 +466,6 @@ class ComposeUIView(
         isContentInitialized = true
 
         val mediator = createMediatorIfNeeded()
-        EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
         mediator.setContentImmediately {
             CompositionLocalProvider(LocalLifecycleOwner provides viewLifecycle) {
                 ProvideContainerCompositionLocals(container, content)

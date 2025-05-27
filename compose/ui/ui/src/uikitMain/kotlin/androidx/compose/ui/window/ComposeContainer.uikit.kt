@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.MutableState
@@ -160,7 +159,7 @@ internal class ComposeUIViewController(
 ) : CMPViewController(nibName = null, bundle = null) {
 
     init {
-        injectForCompose()
+        injectForCompose(configuration.renderBackend)
         setRenderBackend(configuration.renderBackend.asNative())
     }
 // endregion
@@ -458,7 +457,6 @@ internal class ComposeUIViewController(
             composeSceneFactory = ::createComposeScene,
             nativeReusePool = nativeReusePool
         )
-        EnableIosRenderLayerV2 = configuration.renderBackend == RenderBackend.UIView
         val controllerLifecycle =  UIKitLifecycle()
         this.controllerLifecycle = controllerLifecycle
         mediator.setContent {

@@ -37,7 +37,6 @@ import androidx.compose.foundation.text.selection.textFieldMagnifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.EnableIOSParagraph
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.RecomposeScope
@@ -411,7 +410,7 @@ internal fun CoreTextField(
         state.layoutResult?.let { layoutResult ->
             drawIntoCanvas { canvas ->
                 var currentParagraphHashCode = 0
-                if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
+                if (drawInSkia || EnableIOSParagraph) {
                     localCanvas = canvas
                 } else {
                     currentParagraphHashCode = paragraphHashCode(offsetMapping, value, layoutResult.value)
@@ -429,7 +428,7 @@ internal fun CoreTextField(
                     layoutResult.value,
                     state.selectionPaint
                 )
-                if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
+                if (!drawInSkia && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
                         layoutResult.value.size.width,

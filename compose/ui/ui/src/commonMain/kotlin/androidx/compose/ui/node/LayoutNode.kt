@@ -101,6 +101,8 @@ internal class LayoutNode(
 
     internal var isVirtualLookaheadRoot: Boolean = false
 
+    var drawInSkia: Boolean = false
+
     /**
      * This lookaheadRoot references the closest root to the LayoutNode, not the top-level
      * lookahead root.
@@ -298,7 +300,6 @@ internal class LayoutNode(
         if (DebugChanges) {
             println("$instance added to $this at index $index")
         }
-
         instance._foldedParent = this
         _foldedChildren.add(index, instance)
         onZSortedChildrenInvalidated()
@@ -461,7 +462,9 @@ internal class LayoutNode(
 
         // Use the inner coordinator of first non-virtual parent
         outerCoordinator.wrappedBy = parent?.innerCoordinator
-
+        // region Tencent Code
+        this.drawInSkia = owner.drawInSkia
+        // endregion
         this.owner = owner
         this.depth = (parent?.depth ?: -1) + 1
         if (nodes.has(Nodes.Semantics)) {

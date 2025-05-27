@@ -32,21 +32,28 @@ import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
 import platform.UIKit.UIImage
+import androidx.compose.ui.uikit.utils.tmm_decodedData
 
-class UikitImageBitmap(val uiImage: UIImage) : ImageBitmap {
+class UikitImageBitmap(val uiImage: UIImage ?= null, val skiaBackedImageBitmap: ImageBitmap? = null) : ImageBitmap {
+    constructor(image: UIImage) : this(image, null) {
+    }
+    constructor(skiaBackedImageBitmap: ImageBitmap) : this(null, skiaBackedImageBitmap) {
+    }
 
     override val width: Int
-        get() = CGImageGetWidth(uiImage.CGImage).toInt()
+        get() = if (uiImage != null) {
+            CGImageGetWidth(uiImage.CGImage).toInt()
+        } else skiaBackedImageBitmap?.width ?: 0
     override val height: Int
-        get() = CGImageGetHeight(uiImage.CGImage).toInt()
+        get() = if (uiImage != null) {CGImageGetHeight(uiImage.CGImage).toInt()} else skiaBackedImageBitmap?.height ?: 0
     override val config: ImageBitmapConfig
-        get() = imageFormatFromCGImage(uiImage.CGImage)
+        get() = if (uiImage != null) imageFormatFromCGImage(uiImage.CGImage) else skiaBackedImageBitmap?.config ?: ImageBitmapConfig.Unknown
 
     // TODO, 获取真实的ColorSpace
     override val colorSpace: ColorSpace
         get() = ColorSpaces.Srgb
     override val hasAlpha: Boolean
-        get() = (CGImageGetBitmapInfo(uiImage.CGImage).toInt() and kCGBitmapAlphaInfoMask.toInt()) != 0
+        get() = (CGImageGetBitmapInfo(uiImage?.CGImage).toInt() and kCGBitmapAlphaInfoMask.toInt()) != 0
 
     override fun readPixels(
         buffer: IntArray,
@@ -88,13 +95,15 @@ class UikitImageBitmap(val uiImage: UIImage) : ImageBitmap {
         return ImageBitmapConfig.Unknown
     }
 
+    override fun toSkiaBackedImageBitmap(): ImageBitmap?
+            = skiaBackedImageBitmap ?: uiImage?.tmm_decodedData()?.tmmToImageBitmapFromDecoded(this.width, this.height)
 }
 
 fun ImageBitmap.skBitmapPtr(): Long = if (this is SkiaBackedImageBitmap) getPtr(this.bitmap).toLong() else 0L
 
 fun ImageBitmap.asCGImage(): CGImageRef? =
     when (this) {
-        is UikitImageBitmap -> uiImage.CGImage()
+        is UikitImageBitmap -> uiImage?.CGImage()
         is SkiaBackedImageBitmap -> bitmapToCGImage(bitmap)?.CGImage
         else -> throw UnsupportedOperationException("Unable to obtain CGImageRef")
     }

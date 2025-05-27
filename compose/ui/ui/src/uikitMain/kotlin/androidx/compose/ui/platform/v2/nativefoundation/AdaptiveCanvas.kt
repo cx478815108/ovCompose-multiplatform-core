@@ -7,11 +7,13 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.CanvasType
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathType
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.UikitImageBitmap
@@ -77,6 +79,8 @@ fun getImageBitmapFromCanvas(canvas: Canvas?, width:Int, height: Int): ImageBitm
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
 internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNativeCanvas {
+
+    override val canvasType: CanvasType get() = CanvasType.Native
 
     val viewProxy: ITMMCanvasViewProxyProtocol = TMMCanvasViewProxyV2()
 
@@ -165,7 +169,8 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
     }
 
     override fun clipPath(path: Path, clipOp: ClipOp) {
-        val nativePath = path as? NativePathImpl ?: return
+        path.pathType = PathType.Native
+        val nativePath = path.currentPath as? NativePathImpl ?: return
         viewProxy.clipPath(
             path = nativePath.nativeRef,
             clipOp = clipOp.asNativeEnum()
@@ -247,9 +252,14 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
     }
 
     override fun drawPath(path: Path, paint: Paint) {
+        path.pathType = PathType.Native
         nativePaint.sync(paint)
-        val nativePath = path as? NativePathImpl ?: return
-        viewProxy.drawPath(nativePath.nativeRef, nativePaint)
+        if (path.currentPath is NativePathImpl)  {
+             val nativePath = path.currentPath as NativePathImpl
+            viewProxy.drawPath(nativePath.nativeRef, nativePaint)
+        } else {
+            return
+        }
     }
 
     override fun drawImage(image: ImageBitmap, topLeftOffset: Offset, paint: Paint) {

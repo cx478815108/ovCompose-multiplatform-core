@@ -17,6 +17,7 @@
 package androidx.compose.ui.uikit
 
 import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.AccessibilitySyncOptions
 import androidx.compose.ui.unit.Dp
@@ -177,4 +178,11 @@ sealed interface OnFocusBehavior {
     // TODO Better to control OnFocusBehavior with existing WindowInsets.
     // Definition: object: FocusableBetweenInsets(insets: WindowInsets) : OnFocusBehavior
     // Usage: onFocusBehavior = FocusableBetweenInsets(WindowInsets.ime.union(WindowInsets.systemBars))
+}
+
+/**
+ * The CompositionLocal to provide renderType.
+ */
+val LocalDrawInSkia = staticCompositionLocalOf<Boolean> {
+    false
 }

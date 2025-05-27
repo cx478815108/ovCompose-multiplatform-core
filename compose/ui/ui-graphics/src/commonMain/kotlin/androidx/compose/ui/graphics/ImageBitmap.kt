@@ -90,6 +90,9 @@ interface ImageBitmap {
      */
     fun prepareToDraw()
 
+    // region Tencent Code
+    fun toSkiaBackedImageBitmap(): ImageBitmap? = null
+    // endregion
     /**
      * Provide an empty companion object to hang platform-specific companion extensions onto.
      */

@@ -51,6 +51,7 @@ internal class InteractionUIView(
     private var updateTouchesCount: (count: Int) -> Unit,
     private var checkBounds: (point: DpOffset) -> Boolean,
     private var becomeFirstResponder: Boolean = true,
+    private var drawInSkia: Boolean = false,
 ) : TMMInteropBaseView(CGRectZero.readValue()) {
 
     interface Delegate {

@@ -19,7 +19,6 @@ package androidx.compose.foundation.text.modifiers
 import androidx.compose.foundation.text.DefaultMinLines
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -488,7 +487,7 @@ internal class TextStringSimpleNode(
 
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
         // region Tencent Code
-        if (ComposeTabService.textAsyncPaint) {
+        if (ComposeTabService.textAsyncPaint && !drawInSkia) {
             asyncDrawIntoCanvas(localParagraph)
             return
         }
@@ -496,7 +495,7 @@ internal class TextStringSimpleNode(
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
             // region Tencent Code
-            if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
+            if (drawInSkia || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
                 currentParagraphHashCode = paragraphHashCode()
@@ -553,7 +552,7 @@ internal class TextStringSimpleNode(
                     )
                 }
                 // region Tencent Code
-                if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
+                if (!drawInSkia && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         imageBitmap = localBitmap,
                         width = layoutCache.layoutSize.width,

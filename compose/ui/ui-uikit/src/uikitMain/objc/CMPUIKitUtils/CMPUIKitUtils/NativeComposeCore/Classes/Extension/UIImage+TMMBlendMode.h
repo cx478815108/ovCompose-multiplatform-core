@@ -28,6 +28,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - blendMode: 混合模式
 - (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode;
 
+/// 将UIImage转换成NSData
+- (NSData *)tmm_decodedData;
+
 @end
 
 NS_ASSUME_NONNULL_END

@@ -1,6 +1,5 @@
 package androidx.compose.ui.platform
 
-import androidx.compose.runtime.EnableIosRenderLayerV2
 
 /*
  * Tencent is pleased to support the open source community by making ovCompose available.
@@ -24,11 +23,8 @@ actual class PlatformTextNodeFactory {
     /**
      * 返回[IOSTextNode]代理文本测量、绘制、更新的操作
      */
-    actual fun createPlatformDelegateTextNode(): PlatformTextNode? = if (EnableIosRenderLayerV2) {
-        IOSTextNode()
-    } else {
-        null
-    }
+    actual fun createPlatformDelegateTextNode(): PlatformTextNode? = IOSTextNode()
+
 
     actual companion object {
         actual val instance: PlatformTextNodeFactory = PlatformTextNodeFactory()

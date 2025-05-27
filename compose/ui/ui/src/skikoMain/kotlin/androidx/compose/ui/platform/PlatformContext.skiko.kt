@@ -61,6 +61,9 @@ interface PlatformContext {
     val inputModeManager: InputModeManager
     val textInputService: PlatformTextInputService get() = EmptyPlatformTextInputService
     val textToolbar: TextToolbar get() = EmptyTextToolbar
+
+    val drawInSkia: Boolean get() = false
+
     fun setPointerIcon(pointerIcon: PointerIcon) = Unit
 
     val parentFocusManager: FocusManager get() = EmptyFocusManager

@@ -137,7 +137,9 @@ internal object NativeShaderFactoryImpl : NativeShaderFactory {
     ): Any {
         return TMMNativeImageShader.shader().apply {
             if (image is UikitImageBitmap) {
-                setImage(image.uiImage)
+                image.uiImage?.let {
+                    setImage(it)
+                }
             }
             setTileModeX(tileModeX.asNativeEnum())
             setTileModeY(tileModeY.asNativeEnum())

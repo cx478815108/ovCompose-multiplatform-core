@@ -152,6 +152,10 @@ internal interface Owner : PlatformTextInputSessionHandler {
         @InternalCoreApi
         set
 
+    // region Tencent Code
+    val drawInSkia: Boolean
+        get() = false
+    // endregion
     /**
      * Called by [LayoutNode] to request the Owner a new measurement+layout. [forceRequest] defines
      * whether the node should bypass the logic that would reject measure requests, and therefore

@@ -28,6 +28,11 @@ expect fun Path(): Path
  */
 expect fun LocalPath(): Path
 
+enum class PathType {
+    Skia,
+    Native
+}
+
 @JvmDefaultWithCompatibility
 /* expect class */ interface Path {
 
@@ -56,6 +61,11 @@ expect fun LocalPath(): Path
      */
     val isEmpty: Boolean
 
+    // region Tencent Code
+    var pathType: PathType
+
+    val currentPath: Path
+    // endregion
     /**
      * Starts a new subpath at the given coordinate
      */

@@ -17,7 +17,6 @@
 package androidx.compose.ui.node
 
 import androidx.compose.runtime.ComposeTabService
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.collection.mutableVectorOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -244,8 +244,7 @@ internal class RootNodeOwner(
         result.forEach {
             ComposeTabService.composeHitTestLog("hitTestInteropView hit result: ${it.toString()}")
         }
-
-        if (EnableIosRenderLayerV2) {
+        if (!owner.drawInSkia) {
             val last = result.lastOrNull()
             val element = (last as? BackwardsCompatNode)?.element
             return element is InteropViewCatchPointerModifier
@@ -281,14 +280,16 @@ internal class RootNodeOwner(
             it.layoutDirection = layoutDirection
             it.measurePolicy = RootMeasurePolicy
             it.modifier = rootModifier
+            it.drawInSkia = drawInSkia
         }
 
-        override val sharedDrawScope = LayoutNodeDrawScope()
+        override val sharedDrawScope = LayoutNodeDrawScope(CanvasDrawScope().also { it.drawInSkia = drawInSkia })
         override val rootForTest get() = this@RootNodeOwner.rootForTest
         override val hapticFeedBack = DefaultHapticFeedback()
         override val inputModeManager get() = platformContext.inputModeManager
         override val clipboardManager = PlatformClipboardManager()
         override val accessibilityManager = DefaultAccessibilityManager()
+        override val drawInSkia get() =  platformContext.drawInSkia
         override val textToolbar get() = platformContext.textToolbar
         override val autofillTree = AutofillTree()
         override val autofill: Autofill?  get() = null

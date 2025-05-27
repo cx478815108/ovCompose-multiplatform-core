@@ -16,7 +16,6 @@
 
 package androidx.compose.ui.graphics
 
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import org.jetbrains.skia.ColorFilter as SkiaColorFilter
 
 actual typealias NativeColorFilter = SkiaColorFilter
@@ -40,12 +39,6 @@ val EMPTY_FILTER = SkiaColorFilter.makeComposed(null, null)
  * applying this matrix to draw color result
  */
 internal actual fun actualColorMatrixColorFilter(colorMatrix: ColorMatrix): NativeColorFilter {
-    // region Tencent Code
-    if (EnableIosRenderLayerV2) {
-        return EMPTY_FILTER
-    }
-    // endregion
-
     val remappedValues = colorMatrix.values.copyOf()
     remappedValues[4] *= (1f / 255f)
     remappedValues[9] *= (1f / 255f)

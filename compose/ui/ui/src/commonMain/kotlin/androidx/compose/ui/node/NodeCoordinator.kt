@@ -17,7 +17,6 @@
 package androidx.compose.ui.node
 
 import androidx.compose.runtime.ComposeTabService
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.MutableRect
@@ -361,7 +360,8 @@ internal abstract class NodeCoordinator(
     fun draw(canvas: Canvas) {
         val layer = layer
         if (layer != null) {
-            if (EnableIosRenderLayerV2 && this.isAttached) {
+            val drawInSkia = layoutNode.owner?.drawInSkia ?: false
+            if (!drawInSkia && this.isAttached) {
                 if (ComposeTabService.reduceUpdateParentLayer) {
                     updateLayerHierarchy(layer)
                     updateLayerPositionWithNoUpdateParentLayer(layer)
@@ -1187,7 +1187,8 @@ internal abstract class NodeCoordinator(
 
     private fun updateLayerPositionWithNoUpdateParentLayer(layer: OwnedLayer) {
         val parentLayerNode = this.parentLayerNode
-        if (EnableIosRenderLayerV2) {
+        val drawInSkia = layoutNode.owner?.drawInSkia ?: false
+        if (!drawInSkia) {
             // TODO: parent layer may be changed according to the layer block updates
             //  of layout nodes.
             // iOS Binding: position relative to parent layer in iOS.
@@ -1208,7 +1209,8 @@ internal abstract class NodeCoordinator(
 
     private fun updateLayerPosition(layer: OwnedLayer) {
         val parentLayerNode = this.parentLayerNode
-        if (EnableIosRenderLayerV2) {
+        val drawInSkia = layoutNode.owner?.drawInSkia ?: false
+        if (!drawInSkia) {
             // TODO: parent layer may be changed according to the layer block updates
             //  of layout nodes.
             layer.updateParentLayer(parentLayerNode?.layer)

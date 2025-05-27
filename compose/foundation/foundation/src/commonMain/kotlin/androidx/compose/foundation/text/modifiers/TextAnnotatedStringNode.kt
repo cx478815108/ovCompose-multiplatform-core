@@ -19,7 +19,6 @@ package androidx.compose.foundation.text.modifiers
 import androidx.compose.foundation.text.DefaultMinLines
 import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.EnableIOSParagraph
-import androidx.compose.runtime.EnableIosRenderLayerV2
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -573,7 +572,7 @@ internal class TextAnnotatedStringNode(
         }
         selectionController?.draw(this)
 
-        if (ComposeTabService.textAsyncPaint) {
+        if (ComposeTabService.textAsyncPaint && !drawInSkia) {
             val layoutCache = getLayoutCache(this)
             val textLayoutResult = layoutCache.textLayoutResult
             asyncDrawIntoCanvas(textLayoutResult)
@@ -585,7 +584,7 @@ internal class TextAnnotatedStringNode(
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
             // region Tencent Code
-            if (!EnableIosRenderLayerV2 || EnableIOSParagraph) {
+            if (drawInSkia || EnableIOSParagraph) {
                 localCanvas = canvas
             } else {
                 val width = textLayoutResult.size.width
@@ -644,7 +643,7 @@ internal class TextAnnotatedStringNode(
                     )
                 }
                 // region Tencent Code
-                if (EnableIosRenderLayerV2 && !EnableIOSParagraph) {
+                if (!drawInSkia && !EnableIOSParagraph) {
                     platformTextDelegate?.renderTextImage(
                         localBitmap,
                         textLayoutResult.size.width,
