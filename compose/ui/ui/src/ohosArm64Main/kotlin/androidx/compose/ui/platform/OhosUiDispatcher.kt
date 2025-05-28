@@ -140,7 +140,7 @@ class Handler {
     private val jobs = mutableMapOf<Runnable, Job>()
 
     fun removeCallbacks(action: Runnable) {
-        jobs.remove(action)?.cancel()
+        jobs.remove(action)?.cancel(DefaultException.exception)
     }
 
     fun post(action: Runnable) {

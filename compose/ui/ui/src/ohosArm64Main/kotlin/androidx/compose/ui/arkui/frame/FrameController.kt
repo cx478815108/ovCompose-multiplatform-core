@@ -19,6 +19,7 @@ package androidx.compose.ui.arkui.frame
 
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_registerFrameCallback
 import androidx.compose.ui.arkui.utils.androidx_compose_ui_arkui_utils_xcomponent_unregisterFrameCallback
+import androidx.compose.ui.platform.DefaultException
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.coroutines.CoroutineScope
@@ -56,7 +57,7 @@ internal class FrameController(private val renderProvider: () -> COpaquePointer?
         }
         if (delayStarted.compareAndSet(1, 0)) {
             androidx.compose.ui.graphics.kLog("$TAG cancel delay unregister frameCallback.")
-            delayJob?.cancel()
+            delayJob?.cancel(DefaultException.exception)
             delayJob = null
         }
         registerFrameCallback()
@@ -72,7 +73,7 @@ internal class FrameController(private val renderProvider: () -> COpaquePointer?
         }
         if (delayStarted.compareAndSet(0, 1)) {
             androidx.compose.ui.graphics.kLog("$TAG schedule delay unregister frameCallback.")
-            delayJob?.cancel()
+            delayJob?.cancel(DefaultException.exception)
             delayJob = delayScope.postDelayed(UNREGISTER_FRAME_CALLBACK_DELAY_TIME_MS) {
                 delayStarted.compareAndSet(1, 0)
                 unregisterFrameCallback()
@@ -85,7 +86,7 @@ internal class FrameController(private val renderProvider: () -> COpaquePointer?
      */
     fun dispose() {
         if (disposed.compareAndSet(false, true)) {
-            delayJob?.cancel()
+            delayJob?.cancel(DefaultException.exception)
             delayJob = null
         }
     }

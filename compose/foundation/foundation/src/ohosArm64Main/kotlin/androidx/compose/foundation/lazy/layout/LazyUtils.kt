@@ -17,6 +17,7 @@
 
 package androidx.compose.foundation.lazy.layout
 
+import androidx.compose.ui.platform.DefaultException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,6 +38,6 @@ internal object LazyUtils {
     }
 
     fun remove(action: Runnable) {
-        jobs.remove(action)?.cancel()
+        jobs.remove(action)?.cancel(DefaultException.exception)
     }
 }
