@@ -62,8 +62,9 @@ interface PlatformContext {
     val textInputService: PlatformTextInputService get() = EmptyPlatformTextInputService
     val textToolbar: TextToolbar get() = EmptyTextToolbar
 
-    val drawInSkia: Boolean get() = false
-
+    // region Tencent Code
+    val drawInSkia: Boolean get() = true
+    // endregion
     fun setPointerIcon(pointerIcon: PointerIcon) = Unit
 
     val parentFocusManager: FocusManager get() = EmptyFocusManager

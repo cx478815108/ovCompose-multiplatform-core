@@ -83,17 +83,18 @@ object ComposeTabService {
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
+    private val isIOSPlatForm: Boolean = CurrentPlatform == PlatformType.IOS
 
     val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
     }
 
     val composeGestureEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_GESTURE_ENABLE, true) ?: true)
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_GESTURE_ENABLE, true) ?: true)
     }
 
     val composeIOSHitTestLogEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
     }
 
     /**
@@ -110,7 +111,7 @@ object ComposeTabService {
     }
 
     val reduceUpdateParentLayer: Boolean by lazy {
-        if (CurrentPlatform != PlatformType.IOS || ForceDisableReduceUpdateParentLayer) {
+        if (!isIOSPlatForm || ForceDisableReduceUpdateParentLayer) {
             // 本地强制关闭，返回 false
             false
         } else {
