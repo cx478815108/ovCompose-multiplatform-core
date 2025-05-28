@@ -61,6 +61,14 @@ object GlobalSwitch {
     }
 }
 
+interface TabService {
+    fun isOn(key: String, defaultValue: Boolean): Boolean
+
+    fun getConfigString(key: String): String?
+
+    fun getConfigMap(key: String): Map<String, Any?>?
+}
+
 object ComposeTabService {
 
     // 是否关闭 updateParentLayer 频率优化
@@ -69,21 +77,23 @@ object ComposeTabService {
     private const val COMPOSE_ASYNC_TOUCH_ENABLE = "ios_compose_async_touch"
     private const val VIEW_PROXY_REUSE_ENABLE = "ios_compose_view_proxy_reuse_enable"
     private const val COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE = "ios_compose_scroll_animation_fix"
-    private var tabService: ((tabKey: String, defaultValue: Boolean) -> Boolean)? = null
     private const val COMPOSE_HIT_TEST_LOG_ENABLE = "ios_compose_hit_test_log"
     private const val COMPOSE_HIT_TEST_LOG_TAG = "[compose][hit_test]"
+    private const val COMPOSE_IOS_FLING_CONFIG = "ios_compose_fling_config"
+
+    private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
 
     val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
+        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_IOS_SCROLL_ANIMATION_FIX_ENABLE, false) ?: false)
     }
 
     val composeGestureEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_GESTURE_ENABLE, true) ?: true)
+        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_GESTURE_ENABLE, true) ?: true)
     }
 
     val composeIOSHitTestLogEnable: Boolean by lazy {
-        CurrentPlatform == PlatformType.IOS && (tabService?.invoke(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
+        CurrentPlatform == PlatformType.IOS && (tabService?.isOn(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
     }
 
     /**
@@ -91,11 +101,11 @@ object ComposeTabService {
      */
     val sendTouchesAsynchronously: Boolean by lazy {
         // default to true, disable this if issue occurs with remote config.
-        tabService?.invoke(COMPOSE_ASYNC_TOUCH_ENABLE, true) ?: true
+        tabService?.isOn(COMPOSE_ASYNC_TOUCH_ENABLE, true) ?: true
     }
 
     val viewProxyReuseEnable: Boolean by lazy {
-        if (ForceEnableViewProxyReuse) true else tabService?.invoke(VIEW_PROXY_REUSE_ENABLE, false)
+        if (ForceEnableViewProxyReuse) true else tabService?.isOn(VIEW_PROXY_REUSE_ENABLE, false)
             ?: false
     }
 
@@ -107,7 +117,7 @@ object ComposeTabService {
             val currentTabService = tabService
             if (currentTabService != null) {
                 // tab 返回为 true  则说明关闭了该优化
-                !currentTabService.invoke(COMPOSE_REDUCE_UPDATE_PARENT_DISABLE, false)
+                !currentTabService.isOn(COMPOSE_REDUCE_UPDATE_PARENT_DISABLE, false)
             } else {
                 true
             }
@@ -123,7 +133,26 @@ object ComposeTabService {
         }
     }
 
+    val iOSFlingConfig: IOSFlingConfig by lazy {
+        tabService?.getConfigMap(COMPOSE_IOS_FLING_CONFIG)?.let { map ->
+            IOSFlingConfig(
+                maximumVelocity = map["maximumVelocity"]?.toString()?.toFloatOrNull()?.takeIf { it > 2000f } ?: Float.MAX_VALUE,
+                decelerationRate = map["decelerationRate"]?.toString()?.toFloatOrNull(),
+                alwaysUseDataPoints = map["alwaysUseDataPoints"]?.toString()?.toBooleanStrictOrNull() ?: false
+            )
+        } ?: IOSFlingConfig()
+    }
+
+    @Deprecated("Use injectTabService(TabService) instead.")
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
+        tabService = object: TabService {
+            override fun isOn(key: String, defaultValue: Boolean) = service(key, defaultValue)
+            override fun getConfigString(key: String): String? = null
+            override fun getConfigMap(key: String): Map<String, Any?>? = null
+        }
+    }
+
+    fun injectTabService(service: TabService) {
         tabService = service
     }
 
@@ -137,6 +166,12 @@ object ComposeTabService {
         }
     }
 }
+
+class IOSFlingConfig(
+    val maximumVelocity: Float = Float.MAX_VALUE,
+    val decelerationRate: Float? = null,
+    val alwaysUseDataPoints: Boolean = false
+)
 
 object CrashReporter {
     var reportImpl: ((throwable: Throwable) -> Unit)? = null

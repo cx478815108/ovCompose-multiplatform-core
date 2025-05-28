@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.text.input.PlatformTextInputService
@@ -42,6 +43,12 @@ internal class IOSPlatformContextImpl(
                 // this value is originating from iOS 16 drag behavior reverse engineering
                 10.dp.toPx()
             }
+        // region Tencent Code
+        override val maximumFlingVelocity: Float
+            get() = with(density) {
+                ComposeTabService.iOSFlingConfig.maximumVelocity.dp.toPx()
+            }
+        // endregion
     }
     override val inputModeManager = DefaultInputModeManager(InputMode.Touch)
 }
