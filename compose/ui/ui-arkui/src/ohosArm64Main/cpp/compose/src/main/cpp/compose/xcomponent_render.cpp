@@ -235,9 +235,6 @@ bool XComponentRender::EglPrepareDraw() const {
         LOGE("XComponentRender: EglPrepareDraw: unable to mak current");
         return false;
     }
-    // clear color buffer with transparent.
-    glClearColor(0, 0, 0, 0);
-    glClear(GL_COLOR_BUFFER_BIT);
     return true;
 }
 bool XComponentRender::EglFinishDraw() const {
