@@ -81,6 +81,8 @@ object ComposeTabService {
     private const val COMPOSE_HIT_TEST_LOG_TAG = "[compose][hit_test]"
     private const val COMPOSE_IOS_FLING_CONFIG = "ios_compose_fling_config"
 
+    private const val COMPOSE_IOS_TEXT_ASYNC_PAINT = "ios_compose_text_async_paint"
+
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
     private val isIOSPlatForm: Boolean = CurrentPlatform == PlatformType.IOS
@@ -125,14 +127,12 @@ object ComposeTabService {
         }
     }
 
-    // 异步绘制可能导致文本偏移,暂时屏蔽
     val textAsyncPaint: Boolean by lazy {
-        false
-//        if (CurrentPlatform == PlatformType.IOS) {
-//            true
-//        } else {
-//            false
-//        }
+        val currentTabService = tabService
+        CurrentPlatform == PlatformType.IOS && currentTabService != null && currentTabService.isOn(
+            COMPOSE_IOS_TEXT_ASYNC_PAINT,
+            false
+        )
     }
 
     val iOSFlingConfig: IOSFlingConfig by lazy {

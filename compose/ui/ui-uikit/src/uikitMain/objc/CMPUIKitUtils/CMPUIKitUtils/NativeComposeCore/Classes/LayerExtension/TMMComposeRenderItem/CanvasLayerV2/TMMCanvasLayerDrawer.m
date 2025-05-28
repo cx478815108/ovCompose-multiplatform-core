@@ -437,8 +437,8 @@ void TMMCALayerDrawImageRect(intptr_t imagePointer, float srcOffsetX, float srcO
 
 void TMMCALayerDrawTextAsyncTask(TMMNativeOneResultBlock globalTask, int32_t cacheKey, int width, int height, float density,
                                  const CALayerSaveState *saveState, CALayer *layerForDrawing) {
-    const CGFloat translateX = saveState->translateX;
-    const CGFloat translateY = saveState->translateY;
+    const CGFloat translateX = saveState->translateX / density;
+    const CGFloat translateY = saveState->translateY / density;
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
     layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
