@@ -63,5 +63,5 @@ fun setNativeShaderFactory(factory: NativeShaderFactory) {
     nativeShaderFactoryImpl = factory
 }
 
-internal fun NativeShaderFactory(): NativeShaderFactory =
-    nativeShaderFactoryImpl ?: throw RuntimeException("未注入 NativeShaderFactory 实现")
+internal fun NativeShaderFactory(): NativeShaderFactory? =
+    nativeShaderFactoryImpl

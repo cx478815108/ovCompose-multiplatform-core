@@ -41,7 +41,7 @@ internal actual fun ActualLinearGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return PlatformShader(
-            nativeShader = NativeShaderFactory().makeLinearGradientShader(
+            nativeShader = NativeShaderFactory()?.makeLinearGradientShader(
                 from,
                 to,
                 colors,
@@ -65,7 +65,7 @@ internal actual fun ActualRadialGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return PlatformShader(
-                nativeShader = NativeShaderFactory().makeRadialGradientShader(
+                nativeShader = NativeShaderFactory()?.makeRadialGradientShader(
                     center,
                     radius,
                     colors,
@@ -90,7 +90,7 @@ internal actual fun ActualSweepGradientShader(
 ): Shader {
     validateColorStops(colors, colorStops)
     return  PlatformShader(
-                nativeShader = NativeShaderFactory().makeSweepGradientShader(
+                nativeShader = NativeShaderFactory()?.makeSweepGradientShader(
                     center,
                     colors,
                     colorStops
@@ -111,7 +111,7 @@ internal actual fun ActualImageShader(
 ): Shader {
     // 现在缺少了ImageShader，先解决crash问题，后续补充能力
     return PlatformShader(
-                nativeShader = NativeShaderFactory().makeImageShader(
+                nativeShader = NativeShaderFactory()?.makeImageShader(
                     image,
                     tileModeX,
                     tileModeY

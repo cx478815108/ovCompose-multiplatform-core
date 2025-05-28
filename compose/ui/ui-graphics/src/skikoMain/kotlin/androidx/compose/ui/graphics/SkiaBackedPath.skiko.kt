@@ -16,6 +16,8 @@
 
 package androidx.compose.ui.graphics
 
+import androidx.compose.runtime.CurrentPlatform
+import androidx.compose.runtime.PlatformType
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
@@ -25,7 +27,8 @@ import org.jetbrains.skia.PathFillMode
 import org.jetbrains.skia.PathOp
 
 // region Tencent Code
-actual fun Path(): Path = PathProxy()
+actual fun Path(): Path =
+    if(CurrentPlatform != PlatformType.IOS) SkiaBackedPath() else PathProxy()
 
 actual fun LocalPath(): Path = SkiaBackedPath()
 

@@ -16,6 +16,8 @@
 
 package androidx.compose.ui.graphics
 
+import androidx.compose.runtime.CurrentPlatform
+import androidx.compose.runtime.PlatformType
 import androidx.compose.ui.geometry.Offset
 /**
  * Convert the [org.jetbrains.skia.PathMeasure] instance into a Compose-compatible PathMeasure
@@ -87,7 +89,8 @@ fun setPathMeasureFactory(factory: () -> PathMeasure) {
     pathMeasureFactory = factory
 }
 
-actual fun PathMeasure(): PathMeasure = PathMeasureProxy()
+actual fun PathMeasure(): PathMeasure =
+    if (CurrentPlatform != PlatformType.IOS) SkiaBackedPathMeasure() else PathMeasureProxy()
 
 class PathMeasureProxy : PathMeasure {
     val skiaBackedPathMeasure = SkiaBackedPathMeasure()
