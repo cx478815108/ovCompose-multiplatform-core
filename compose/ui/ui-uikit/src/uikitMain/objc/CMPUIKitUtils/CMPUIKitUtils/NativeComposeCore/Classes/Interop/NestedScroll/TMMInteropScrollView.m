@@ -61,7 +61,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.window && composeInteropContainer) {
+                                if ([strongSelf ensureResponderChain]) {
                                     [composeInteropContainer touchesBegan:touches withEvent:event];
                                 }
                             }
@@ -72,7 +72,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.window && composeInteropContainer) {
+                                if ([strongSelf ensureResponderChain]) {
                                     [composeInteropContainer touchesMoved:touches withEvent:event];
                                 }
                             }
@@ -83,8 +83,7 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.window && composeInteropContainer) {
-                                    UIView *composeInteropContainer = strongSelf.composeInteropContainer;
+                                if ([strongSelf ensureResponderChain]) {
                                     [composeInteropContainer touchesCancelled:touches withEvent:event];
                                 }
                             }
@@ -95,11 +94,18 @@
                             withOptions:(TMMComposeAspectPositionAfter)usingBlock:^(id<TMMComposeAspectInfo> info, NSSet *touches, UIEvent *event) {
                                 __strong TMMInteropScrollView *strongSelf = weakSelf;
                                 UIView *composeInteropContainer = strongSelf.composeInteropContainer;
-                                if (strongSelf.window && composeInteropContainer) {
+                                if ([strongSelf ensureResponderChain]) {
                                     [composeInteropContainer touchesEnded:touches withEvent:event];
                                 }
                             }
                                   error:&error];
+}
+
+- (BOOL)ensureResponderChain {
+    // self.superview -> TMMInteropWrapView
+    // self.superview.superview -> ViewV2
+    // self.superview.superview.superview -> ViewV2.superview
+    return self.window != nil && self.composeInteropContainer && self.superview.superview.superview != nil;
 }
 
 #pragma mark - public
