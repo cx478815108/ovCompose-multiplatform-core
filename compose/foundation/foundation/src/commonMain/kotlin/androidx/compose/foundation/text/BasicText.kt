@@ -25,7 +25,6 @@ import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.SelectionRegistrar
 import androidx.compose.foundation.text.selection.hasSelection
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ColorProducer
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
@@ -113,13 +111,6 @@ fun BasicText(
     }
     val finalModifier = if (selectionController != null || onTextLayout != null) {
         modifier
-            // TODO(b/274781644): Remove this graphicsLayer
-            // region Tencent Code Modify
-            /*
-            modifier.graphicsLayer()
-            */
-            .optimizedGraphicsLayer()
-            // end region
             .textModifier(
                 AnnotatedString(text = text),
                 style = style,
@@ -135,13 +126,7 @@ fun BasicText(
                 color = color
             )
     } else {
-        modifier
-            // TODO(b/274781644): Remove this graphicsLayer
-            // region Tencent Code Modify
-            /*
-            modifier.graphicsLayer()
-            */
-            .optimizedGraphicsLayer() then TextStringSimpleElement(
+        modifier then TextStringSimpleElement(
             text = text,
             style = style,
             fontFamilyResolver = LocalFontFamilyResolver.current,
@@ -155,11 +140,6 @@ fun BasicText(
     }
     Layout(finalModifier, EmptyMeasurePolicy)
 }
-
-// region Tencent Code
-private fun Modifier.optimizedGraphicsLayer(): Modifier = if (DeleteRedundantGraphicsLayer) this else graphicsLayer()
-
-// endregion
 
 /**
  * Basic element that displays text and provides semantics / accessibility information.
@@ -224,8 +204,6 @@ fun BasicText(
         // this is the same as text: String, use all the early exits
         Layout(
             modifier = modifier
-                // TODO(b/274781644): Remove this graphicsLayer
-                .graphicsLayer()
                 .textModifier(
                     text = text,
                     style = style,
@@ -253,8 +231,6 @@ fun BasicText(
         Layout(
             content = { InlineChildren(text = text, inlineContents = inlineComposables) },
             modifier = modifier
-                // TODO(b/274781644): Remove this graphicsLayer
-                .graphicsLayer()
                 .textModifier(
                 text = text,
                 style = style,

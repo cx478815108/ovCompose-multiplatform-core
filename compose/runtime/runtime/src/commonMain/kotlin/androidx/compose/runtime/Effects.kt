@@ -425,11 +425,17 @@ internal class CompositionScopedCoroutineScopeCanceller(
     }
 
     override fun onForgotten() {
-        coroutineScope.cancel(LeftCompositionCancellationException())
+        // region Tencent Code
+        // coroutineScope.cancel(LeftCompositionCancellationException())
+        coroutineScope.cancel(if (ComposeEnableCachedThrowable) CachedLeftCompositionCancellation else LeftCompositionCancellationException())
+        // endregion
     }
 
     override fun onAbandoned() {
-        coroutineScope.cancel(LeftCompositionCancellationException())
+        // region Tencent Code
+        // coroutineScope.cancel(LeftCompositionCancellationException())
+        coroutineScope.cancel(if (ComposeEnableCachedThrowable) CachedLeftCompositionCancellation else LeftCompositionCancellationException())
+        // endregion
     }
 }
 

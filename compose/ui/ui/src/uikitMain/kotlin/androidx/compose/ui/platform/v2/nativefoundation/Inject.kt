@@ -1,6 +1,5 @@
 package androidx.compose.ui.platform.v2.nativefoundation
 
-import androidx.compose.runtime.DeleteRedundantGraphicsLayer
 import androidx.compose.runtime.EnableIOSParagraph
 import androidx.compose.runtime.EnableLocaleListCachedHashCode
 import androidx.compose.runtime.monitor.ComposeDiagnosticMonitor
@@ -33,9 +32,6 @@ internal fun injectForCompose(renderBackend: RenderBackend) {
     /* State 并发冲突修复开关 */
     ComposeDiagnosticMonitor.fallbackStateError = true
     ComposeDiagnosticMonitor.stateMergeConflictFix = true
-
-    /* iOS 平台去掉多余的文本的 GraphicsLayer  */
-    DeleteRedundantGraphicsLayer = true
 
     /* 开启 LocaleList hash 缓存 */
     EnableLocaleListCachedHashCode = true

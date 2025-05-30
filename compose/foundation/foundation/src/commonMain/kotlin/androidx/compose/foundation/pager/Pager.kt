@@ -38,6 +38,7 @@ import androidx.compose.foundation.gestures.snapping.calculateFinalSnappingItem
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.ThrowableCache
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -978,7 +979,12 @@ private class DefaultPagerNestedScrollConnection(
         source: NestedScrollSource
     ): Offset {
         if (source == NestedScrollSource.Fling && available != Offset.Zero) {
-            throw CancellationException("End of scrollable area reached")
+            // region Tencent Code
+            // throw CancellationException("End of scrollable area reached")
+            throw ThrowableCache.jobCancellationException
+                ?: CancellationException("End of scrollable area reached")
+            // endregion
+
         }
         return Offset.Zero
     }
