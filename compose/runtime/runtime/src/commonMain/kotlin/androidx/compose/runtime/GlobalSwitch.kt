@@ -62,6 +62,8 @@ object GlobalSwitch {
 interface TabService {
     fun isOn(key: String, defaultValue: Boolean): Boolean
 
+    fun isOn(key: String, defaultValue: Boolean, needReport:Boolean = true): Boolean
+
     fun getConfigString(key: String): String?
 
     fun getConfigMap(key: String): Map<String, Any?>?
@@ -79,7 +81,8 @@ object ComposeTabService {
     private const val COMPOSE_HIT_TEST_LOG_TAG = "[compose][hit_test]"
     private const val COMPOSE_IOS_FLING_CONFIG = "ios_compose_fling_config"
 
-    private const val COMPOSE_IOS_TEXT_ASYNC_PAINT = "ios_compose_text_async_paint"
+    private const val COMPOSE_IOS_TEXT_ASYNC_PAINT_CONFIG = "ios_compose_text_async_paint_config"
+    private const val VIDEO_DETAIL_SCENE_ENABLE = "enable_kmm_video_detail_page_2"
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
@@ -126,11 +129,19 @@ object ComposeTabService {
     }
 
     val textAsyncPaint: Boolean by lazy {
-        val currentTabService = tabService
-        CurrentPlatform == PlatformType.IOS && currentTabService != null && currentTabService.isOn(
-            COMPOSE_IOS_TEXT_ASYNC_PAINT,
-            false
-        )
+        if (CurrentPlatform != PlatformType.IOS) return@lazy false
+        val currentTabService = tabService ?: return@lazy false
+        val configMap = currentTabService.getConfigMap(COMPOSE_IOS_TEXT_ASYNC_PAINT_CONFIG) ?: return@lazy false
+        val enableMode = configMap["enableMode"]?.toString()?.toIntOrNull() ?: return@lazy false
+
+        when (enableMode) {
+            // 跟随底层页开启
+            1 -> currentTabService.isOn(VIDEO_DETAIL_SCENE_ENABLE, defaultValue = false, needReport = false)
+            // 强制开启
+            2 -> true
+            // 关闭
+            else -> false
+        }
     }
 
     val iOSFlingConfig: IOSFlingConfig by lazy {
@@ -146,7 +157,8 @@ object ComposeTabService {
     @Deprecated("Use injectTabService(TabService) instead.")
     fun injectTabService(service: (tabKey: String, defaultValue: Boolean) -> Boolean) {
         tabService = object: TabService {
-            override fun isOn(key: String, defaultValue: Boolean) = service(key, defaultValue)
+            override fun isOn(key: String, defaultValue: Boolean): Boolean = service(key, defaultValue)
+            override fun isOn(key: String, defaultValue: Boolean, needReport: Boolean) = service(key, defaultValue)
             override fun getConfigString(key: String): String? = null
             override fun getConfigMap(key: String): Map<String, Any?>? = null
         }
