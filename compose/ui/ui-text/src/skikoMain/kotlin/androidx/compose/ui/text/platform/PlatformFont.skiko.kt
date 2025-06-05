@@ -312,10 +312,10 @@ private val GenericFontFamiliesMapping: Map<String, List<String>> by lazy {
             )
         Platform.OHOS ->
             mapOf(
-                FontFamily.SansSerif.name to listOf("HarmonyOS Sans SC"),
-                FontFamily.Serif.name to listOf("HarmonyOS Sans SC"),
-                FontFamily.Monospace.name to listOf("Noto Sans Mono"),
-                FontFamily.Cursive.name to listOf("HarmonyOS Sans SC")
+                FontFamily.SansSerif.name to listOf("HarmonyOS Sans SC", "HMOS Color Emoji"),
+                FontFamily.Serif.name to listOf("HarmonyOS Sans SC", "HMOS Color Emoji"),
+                FontFamily.Monospace.name to listOf("Noto Sans Mono", "HMOS Color Emoji"),
+                FontFamily.Cursive.name to listOf("HarmonyOS Sans SC", "HMOS Color Emoji")
             )
         Platform.Unknown ->
             mapOf(
