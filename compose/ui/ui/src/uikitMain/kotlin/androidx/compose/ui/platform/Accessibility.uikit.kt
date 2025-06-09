@@ -17,6 +17,8 @@
 package androidx.compose.ui.platform
 
 import androidx.compose.runtime.ExperimentalComposeApi
+import androidx.compose.runtime.platformSynchronizedObject
+import androidx.compose.runtime.synchronized
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.interop.NativeAccessibilityViewSemanticsKey
 import androidx.compose.ui.node.LayoutNode
@@ -454,6 +456,10 @@ private class AccessibilityElement(
      */
     private val cachedProperties = mutableMapOf<CachedAccessibilityPropertyKey<*>, Any?>()
 
+    // region Tencent Code
+    private val propertiesLock = platformSynchronizedObject()
+    // end region
+
     val key: AccessibilityElementKey get() = node.key
 
     /**
@@ -499,7 +505,14 @@ private class AccessibilityElement(
         isAlive = false
         setAccessibilityContainer(null)
         setAccessibilityElements(emptyList<Any>())
-        cachedProperties.clear()
+        // region Tencent Code Modify
+        /**
+         * cachedProperties.clear()
+         */
+        synchronized(propertiesLock) {
+            cachedProperties.clear()
+        }
+        // end region
     }
 
     /**
@@ -511,12 +524,22 @@ private class AccessibilityElement(
         key: CachedAccessibilityPropertyKey<T>,
         crossinline block: () -> T
     ): T {
-        val value = cachedProperties.getOrElse(key) {
-            val newValue = block()
-            cachedProperties[key] = newValue
-            newValue
+        // region Tencent Code Modify
+        /**
+         * cachedProperties.getOrElse(key) {
+         *     val newValue = block()
+         *     cachedProperties[key] = newValue
+         *     newValue
+         * }
+         */
+        val value = synchronized(propertiesLock) {
+            cachedProperties.getOrElse(key) {
+                val newValue = block()
+                cachedProperties[key] = newValue
+                newValue
+            }
         }
-
+        // end region
         return value as T
     }
 
