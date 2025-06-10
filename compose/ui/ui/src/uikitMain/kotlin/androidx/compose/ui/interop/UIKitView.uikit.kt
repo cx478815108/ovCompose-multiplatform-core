@@ -559,6 +559,7 @@ private class EmbeddedInteropForUIViewBackend<T : UIView>(
     }
 
     fun removeFromHierarchy() {
+        wrappingView.setOnSizeChange(null)
         wrappingView.removeFromSuperview()
         updater.dispose()
         val tempComponent = component ?: return
