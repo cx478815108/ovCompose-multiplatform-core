@@ -2408,7 +2408,12 @@ internal class ComposerImpl(
         // children. For example, if a group generates nodes then the number of generated nodes will
         // increment the node index and the group's node count. If the parent is tracking structural
         // changes in pending then restore that too.
-        val previousPending = pendingStack.pop()
+        // region Tencent Code Modify
+        /**
+         * val previousPending = pendingStack.pop()
+         **/
+        val previousPending = if (pendingStack.isNotEmpty()) pendingStack.pop() else null
+        // end region
         if (previousPending != null && !inserting) {
             previousPending.groupIndex++
         }
