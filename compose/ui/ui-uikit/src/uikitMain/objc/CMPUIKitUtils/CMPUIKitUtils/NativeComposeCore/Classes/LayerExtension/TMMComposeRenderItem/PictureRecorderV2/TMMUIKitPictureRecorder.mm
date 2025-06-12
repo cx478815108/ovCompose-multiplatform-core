@@ -605,6 +605,7 @@ void PictureRecorder::prepareForReuse() {
 PictureRecorder::~PictureRecorder() {
     if (props) {
         delete props;
+        props = NULL;
     }
 }
 
