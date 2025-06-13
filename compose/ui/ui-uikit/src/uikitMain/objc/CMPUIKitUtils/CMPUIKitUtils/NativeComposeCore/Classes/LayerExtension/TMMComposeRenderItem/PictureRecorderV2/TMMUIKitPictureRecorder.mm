@@ -100,12 +100,6 @@ PictureRecorder::PictureRecorder() noexcept {
     saveStack.emplace_back(CALayerSaveStateCreateSafeGuard());
 }
 
-void PictureRecorder::initPropsIfNeeded() {
-    if (!props) {
-        props = new PictureRecorderProps();
-    }
-}
-
 constexpr void PictureRecorder::resetSequenceTableIndex() {
     // 重置 index
     for (size_t i = 0; i < TMMNativeDrawingTypeCount; ++i) {
@@ -207,10 +201,6 @@ void PictureRecorder::rotate(float degrees) {
 }
 
 void PictureRecorder::finishRecording(CALayer *rootLayer) {
-    if (!props) {
-        return;
-    }
-
     if (currentDrawHash == finishDrawHash) {
         NSLog(@"[PV2] layer:%p finishRecording 差异为0", rootLayer);
         return;
@@ -228,8 +218,8 @@ void PictureRecorder::finishRecording(CALayer *rootLayer) {
 
 void PictureRecorder::prepareForNextRecording(CALayer *rootLayer) {
     MARK_PREPARE_FOR_NEXT_RECORDING_CALL;
-    props->finialDrawingItems.swap(props->currentDrawingItems);
-    props->currentDrawingItems.clear();
+    props.finialDrawingItems.swap(props.currentDrawingItems);
+    props.currentDrawingItems.clear();
 
     finishDrawHash = currentDrawHash;
     currentDrawHash = TMMInitialHash;
@@ -249,24 +239,21 @@ PictureRecorderUpdateInfo PictureRecorder::clip(uint64_t drawingContentHash) {
 }
 
 PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
-    // 1. 如有必要初始化 props
-    initPropsIfNeeded();
-
     const TMMNativeDrawingType drawingType = TMMNativeDrawingTypeDrawLayer;
     const uint64_t drawLayerUniqueHash = [layer hash];
 
-    // 2. drawLayer 的 currentDrawHash 需要有 layer 的 hash 参与运算
+    // 1. drawLayer 的 currentDrawHash 需要有 layer 的 hash 参与运算
     currentDrawHash = hashMerge(currentDrawHash, drawLayerUniqueHash);
 
-    // 3. drawLayer 的 itemHash 和 contentsHash 固定为同一个
-    props->currentDrawingItems.emplace_back((DrawingItem) {
+    // 2. drawLayer 的 itemHash 和 contentsHash 固定为同一个
+    props.currentDrawingItems.emplace_back((DrawingItem) {
         .itemHash = drawLayerUniqueHash,
         .contentsHash = drawLayerUniqueHash,
         .drawingType = drawingType,
     });
 
     // 主动存该 layer 方便后面 createLayer 的时候，直接取
-    props->layerPool[drawLayerUniqueHash] = layer;
+    props.layerPool[drawLayerUniqueHash] = layer;
     layer.tmmComposeHostingLayerHash = rootLayerHash;
     const CALayerSaveState &saveState = topState();
 
@@ -291,7 +278,7 @@ void PictureRecorder::pushSaveStack(CALayerSaveStateMakeType type) {
 void PictureRecorder::pushClip() {
     pushSaveStack(CALayerSaveStateMakeTypeClip);
     clipCountDuringOnceOperation += 1;
-    auto &currentDrawingItems = props->currentDrawingItems;
+    auto &currentDrawingItems = props.currentDrawingItems;
     DrawingItem &drawingItem = currentDrawingItems[currentDrawingItems.size() - 1];
     drawingItem.clipIndex = clipCountDuringOnceOperation;
     CALayerSaveState &saveState = topState();
@@ -321,9 +308,7 @@ void PictureRecorder::popClip() {
         // 每一次 对应着 一个 popItem 帮助构建 UI 层级
         // 比如 save -> clip -> drawxxx -> restore -> drawxxx2 -> popItem
         // 只有在 restore 的后面新增一个 popItem 才能让 drawxxx2 的父层级是更上一层级
-        if (props) {
-            props->currentDrawingItems.emplace_back(DrawingItem::DrawingPopItem);
-        }
+        props.currentDrawingItems.emplace_back(DrawingItem::DrawingPopItem);
     }
 }
 
@@ -335,24 +320,21 @@ void PictureRecorder::popClip() {
 ///   - drawingType: TMMNativeDrawingType
 ///   - drawingContentHash: 每一次绘制命令的所有参数的 hash
 PictureRecorderUpdateInfo PictureRecorder::draw(TMMNativeDrawingType drawingType, uint64_t drawingContentHash) {
-    // 1. 如有必要初始化 props
-    initPropsIfNeeded();
-
-    // 2. 计算一次 recording 过程中的增量 hash，如果结果一样可以直接不用 diff，也不用创建任何 OC 对象
+    // 1. 计算一次 recording 过程中的增量 hash，如果结果一样可以直接不用 diff，也不用创建任何 OC 对象
     const CALayerSaveState &saveState = topState();
     const uint64_t saveStateHash = CALayerSaveStateHash(saveState);
     const uint64_t finialDrawingContentHash = hashMerge(drawingContentHash, saveStateHash);
 
-    // 3. 计算绘制命令的 hash，注意绘制命令的 hash 只和类型、还有当前类型下的 seqId 有关
+    // 2. 计算绘制命令的 hash，注意绘制命令的 hash 只和类型、还有当前类型下的 seqId 有关
     const SequenceIdInfo &drawingItemSequenceId = allocSequenceIdInfo(drawingType, finialDrawingContentHash);
     const uint64_t drawingItemHash = drawingItemSequenceId.itemIndex;
-    props->currentDrawingItems.emplace_back((DrawingItem) {
+    props.currentDrawingItems.emplace_back((DrawingItem) {
         .itemHash = drawingItemHash,
         .contentsHash = finialDrawingContentHash,
         .drawingType = drawingType,
     });
 
-    // 4. 重要⚠️⚠️⚠️：单次 diff 的准则应该是和 item 有关
+    // 3. 重要⚠️⚠️⚠️：单次 diff 的准则应该是和 item 有关
     currentDrawHash = hashMerge(currentDrawHash, drawingItemHash);
     return (PictureRecorderUpdateInfo) {
         .isDirty = drawingItemSequenceId.isDirty,
@@ -364,8 +346,8 @@ PictureRecorderUpdateInfo PictureRecorder::draw(TMMNativeDrawingType drawingType
 
 #pragma mark - layer logic
 
-UIView *PictureRecorder::getOrCreateClipView(uint64_t itemHash) const {
-    std::unordered_map<uint64_t, UIView *> &clipPool = props->clipPool;
+UIView *PictureRecorder::getOrCreateClipView(uint64_t itemHash) {
+    std::unordered_map<uint64_t, UIView *> &clipPool = props.clipPool;
     auto viewIt = clipPool.find(itemHash);
     if (viewIt != clipPool.end()) {
         NSLog(@"[PV2] getOrCreateClipView:%p fromCache itemHash:%llu", viewIt->second, itemHash);
@@ -377,12 +359,12 @@ UIView *PictureRecorder::getOrCreateClipView(uint64_t itemHash) const {
     return clipView;
 }
 
-CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, uint64_t itemHash) const {
+CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, uint64_t itemHash) {
     if (type == TMMNativeDrawingTypeClip) {
         return getOrCreateClipView(itemHash).layer;
     }
 
-    std::unordered_map<uint64_t, CALayer *> &layerPool = props->layerPool;
+    std::unordered_map<uint64_t, CALayer *> &layerPool = props.layerPool;
     auto layerIt = layerPool.find(itemHash);
     if (layerIt != layerPool.end()) {
         NSLog(@"[PV2] getOrCreateLayerForDrawing from cache type:%ld itemHash:%llu layer:%p", type, itemHash, layerIt->second);
@@ -398,7 +380,7 @@ CALayer *PictureRecorder::getOrCreateLayerForDrawing(TMMNativeDrawingType type, 
 }
 
 void PictureRecorder::rebuildLayerHierarchy(CALayer *rootLayer) {
-    const std::vector<DrawingItem> &finialDrawingItems = props->currentDrawingItems;
+    const std::vector<DrawingItem> &finialDrawingItems = props.currentDrawingItems;
     const NSInteger size = finialDrawingItems.size();
 
     std::vector<CALayer *> stack;
@@ -520,8 +502,8 @@ static TMM_ALWAYS_INLINE void deatchLayer(CALayer *rootLayer, std::unordered_map
 
 void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
     MARK_DIFF_DRAW_COMMAND_CALL;
-    const std::vector<DrawingItem> &oldArray = props->finialDrawingItems;
-    const std::vector<DrawingItem> &newArray = props->currentDrawingItems;
+    const std::vector<DrawingItem> &oldArray = props.finialDrawingItems;
+    const std::vector<DrawingItem> &newArray = props.currentDrawingItems;
 
     const NSInteger newSize = newArray.size();
     const NSInteger oldSize = oldArray.size();
@@ -534,8 +516,8 @@ void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
         return;
     }
 
-    std::unordered_map<uint64_t, CALayer *> &layerPool = props->layerPool;
-    std::unordered_map<uint64_t, UIView *> &clipPool = props->clipPool;
+    std::unordered_map<uint64_t, CALayer *> &layerPool = props.layerPool;
+    std::unordered_map<uint64_t, UIView *> &clipPool = props.clipPool;
 
     // case2: 纯删除
     if (oldSize > 0 && newSize == 0) {
@@ -588,25 +570,16 @@ void PictureRecorder::diffDrawingItems(CALayer *rootLayer) {
 
 #ifdef COCOAPODS
 const DrawingItem &PictureRecorder::drawingCommandAtIndex(NSInteger index) {
-    return props->currentDrawingItems[index];
+    return props.currentDrawingItems[index];
 }
 #endif
 
 void PictureRecorder::prepareForReuse() {
-    if (props) {
-        props->prepareForReuse();
-        resetSequenceTable();
-    }
+    props.prepareForReuse();
+    resetSequenceTable();
 
     saveStack.clear();
     saveStack.emplace_back(CALayerSaveStateCreateSafeGuard());
-}
-
-PictureRecorder::~PictureRecorder() {
-    if (props) {
-        delete props;
-        props = NULL;
-    }
 }
 
 }

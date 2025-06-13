@@ -70,7 +70,7 @@ struct PictureRecorder {
     TMM_ALWAYS_INLINE void scale(float sx, float sy);
     TMM_ALWAYS_INLINE void rotate(float degrees);
 
-    TMM_ALWAYS_INLINE CALayer *getOrCreateLayerForDrawing(TMMNativeDrawingType type, uint64_t itemHash) const;
+    TMM_ALWAYS_INLINE CALayer *getOrCreateLayerForDrawing(TMMNativeDrawingType type, uint64_t itemHash);
     
     TMM_ALWAYS_INLINE PictureRecorderUpdateInfo drawLayer(CALayer *layer);
     
@@ -84,7 +84,7 @@ struct PictureRecorder {
     const DrawingItem &drawingCommandAtIndex(NSInteger index);
 #endif
 
-    ~PictureRecorder();
+//    ~PictureRecorder();
 
 private:
     
@@ -122,7 +122,7 @@ private:
         bool isDirty = true;
     };
     
-    PictureRecorderProps *props = NULL;
+    PictureRecorderProps props;
     
     std::array<SequenceTypeItem, TMMNativeDrawingTypeCount> sequenceTable;
     
@@ -138,7 +138,7 @@ private:
     /// 多次或者一次  save 到 restore 之间的 clip 总数， save -> clip -> clip -> save -> clip -> restore 为 3
     int clipCountDuringOnceOperation;
     
-    TMM_ALWAYS_INLINE void initPropsIfNeeded();
+//    TMM_ALWAYS_INLINE void initPropsIfNeeded();
     
     TMM_ALWAYS_INLINE constexpr void resetSequenceTableIndex();
     TMM_ALWAYS_INLINE constexpr void resetSequenceTable();
@@ -147,7 +147,7 @@ private:
     
     TMM_ALWAYS_INLINE void prepareForNextRecording(CALayer *rootLayer);
     
-    TMM_ALWAYS_INLINE UIView *getOrCreateClipView(uint64_t itemHash) const;
+    TMM_ALWAYS_INLINE UIView *getOrCreateClipView(uint64_t itemHash);
     
     TMM_ALWAYS_INLINE void rebuildLayerHierarchy(CALayer *rootLayer);
     
