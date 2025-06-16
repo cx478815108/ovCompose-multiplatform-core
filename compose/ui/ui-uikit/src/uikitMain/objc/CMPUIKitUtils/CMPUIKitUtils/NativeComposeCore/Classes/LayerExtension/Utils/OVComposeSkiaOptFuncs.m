@@ -45,3 +45,29 @@ extern CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font) {
     }
     return CTFontCopyVariationAxes(font);
 }
+
+#pragma mark -
+/// 暂时先默认为关
+static bool gOVMPSkCTFontGetDataFontWeightMappingCrashFix = false;
+
+/// CMPUtils 内部决定 Skia 内部是否走新逻辑，原因是 Skia 的 SkCTFontGetDataFontWeightMapping 内使用的 CoreText API 导致业务线上 ANR
+/// - Parameter enable: 业务测作为开关使用的函数
+extern void OVMPSkCTFontGetDataFontWeightMappingNewMappingSetEnable(bool enable) {
+    gOVMPSkCTFontGetDataFontWeightMappingCrashFix = enable;
+}
+
+// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定使用新的 Mapping 函数
+extern bool OVMPSkCTFontGetDataFontWeightMappingNewMappingEnable(void) {
+    return gOVMPSkCTFontGetDataFontWeightMappingCrashFix;
+}
+
+// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定是否使用 Mapping 修复逻辑
+extern bool OVMPSkCTFontGetDataFontWeightMappingFixEnable(void) {
+    return gOVMPSkCTFontGetDataFontWeightMappingCrashFix;
+}
+
+/// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定使用新的 Mapping 数组，实际测试对文本渲染没有影响，
+/// 这里开放该函数是为了后面找到新的权重替代逻辑
+extern void OVMPSkCTFontGetDataFontWeightMapping(double outArray[11]) {
+}
+
