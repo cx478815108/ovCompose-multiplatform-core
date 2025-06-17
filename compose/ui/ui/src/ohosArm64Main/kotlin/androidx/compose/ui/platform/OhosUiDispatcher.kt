@@ -138,13 +138,14 @@ class Choreographer {
 class Handler {
 
     private val jobs = mutableMapOf<Runnable, Job>()
+    private val scope = CoroutineScope(Dispatchers.Main)
 
     fun removeCallbacks(action: Runnable) {
         jobs.remove(action)?.cancel(DefaultException.exception)
     }
 
     fun post(action: Runnable) {
-        jobs[action] = CoroutineScope(Dispatchers.Main).launch {
+        jobs[action] = scope.launch {
             action.run()
             jobs.remove(action)
         }
