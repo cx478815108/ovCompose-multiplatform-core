@@ -29,25 +29,43 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
     return queue;
 }
 
+@interface TMMAsyncTaskLayer()
+
+/// 异步任务的 id，用于取消一个异步任务
+@property (nonatomic, assign) NSInteger taskId;
+
+@end
+
 @implementation TMMAsyncTaskLayer
 
 - (id<CAAction>)actionForKey:(NSString *)event {
     return nil;
 }
 
+- (void)cancelAsyncTask {
+    self.taskId += 1;
+}
+
 - (void)commitAsyncTask:(TMMNativeOneResultBlock)asyncTask density:(float)density {
     self.contentsGravity = kCAGravityTop;
     self.contentsScale = density;
+    NSInteger currentTaskId = self.taskId;
     dispatch_async(TextAsyncPaintQueue(), ^{
         intptr_t imageAddress = asyncTask();
         CFTypeRef imageRef = (CFTypeRef)imageAddress;
         UIImage *image = (__bridge UIImage *)imageRef;
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (image) {
-                self.contents = (__bridge id)image.CGImage;
-                CFRelease(imageRef);
+            if (currentTaskId == self.taskId) {
+                if (image) {
+                    self.contents = (__bridge id)image.CGImage;
+                    CFRelease(imageRef);
+                } else {
+                    self.contents = nil;
+                }
             } else {
-                self.contents = nil;
+                if (image) {
+                    CFRelease(imageRef);
+                }
             }
         });
     });

@@ -30,6 +30,9 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - density: density
 - (void)commitAsyncTask:(TMMNativeOneResultBlock)asyncTask density:(float)density;
 
+/// 取消异步任务
+- (void)cancelAsyncTask;
+
 @end
 
 NS_ASSUME_NONNULL_END

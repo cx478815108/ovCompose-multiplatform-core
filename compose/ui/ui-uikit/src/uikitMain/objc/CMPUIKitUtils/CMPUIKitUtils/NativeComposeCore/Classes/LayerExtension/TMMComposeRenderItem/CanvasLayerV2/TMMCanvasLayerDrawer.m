@@ -392,6 +392,9 @@ void TMMCALayerDrawTextSkBitmapWithUIImagePtr(intptr_t imagePtr, int width, int 
                                               CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX / density;
     const CGFloat translateY = saveState->translateY / density;
+    
+    // 需要取消之前的异步任务，否则可能异步任务执行较晚后覆盖掉当前的同步代码设置的 contents 结果
+    [(TMMAsyncTaskLayer *)layerForDrawing cancelAsyncTask];
 
     // 注意：transform 需要在 frame 之前设置
     layerForDrawing.transform = saveState->transform;
