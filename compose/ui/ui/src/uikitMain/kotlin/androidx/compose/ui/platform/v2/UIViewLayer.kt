@@ -259,6 +259,7 @@ internal class UIViewLayer(
         if (maybeChangedFields and Fields.MatrixAffectingFields != 0) {
             updateMatrix()
         }
+        invalidate()
         mutatedFields = scope.mutatedFields
         this.viewProxy.setAlpha(scope.alpha)
         updateShadow()
