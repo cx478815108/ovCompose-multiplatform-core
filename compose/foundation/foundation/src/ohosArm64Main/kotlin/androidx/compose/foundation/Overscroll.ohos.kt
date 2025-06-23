@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 @Composable
 internal actual fun rememberOverscrollEffect(): OverscrollEffect {
     val applyClip = false
-    return if (OHOSScrollConfig.isRubberBandingOverscrollEnabled) {
+    return if (LocalOverscrollEnabled.current && OHOSScrollConfig.isRubberBandingOverscrollEnabled) {
         val density = LocalDensity.current.density
         val layoutDirection = LocalLayoutDirection.current
 
