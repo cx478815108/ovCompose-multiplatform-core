@@ -47,7 +47,9 @@ internal class RenderingUIView(
     companion object : UIViewMeta() {
         override fun layerClass() = CAMetalLayer
     }
-
+    // region Tencent Code
+    private var needRedraw: Boolean = false
+    // endregion
     private val device: MTLDeviceProtocol =
         MTLCreateSystemDefaultDevice()
             ?: throw IllegalStateException("Metal is not supported on this system")
@@ -98,6 +100,9 @@ internal class RenderingUIView(
 
     private fun updateMetalLayerSize() {
         if (window == null || CGRectIsEmpty(bounds)) {
+            // region Tencent Code
+            needRedraw = true
+            // endregion
             return
         }
         val scaledSize = bounds.useContents {
@@ -115,7 +120,12 @@ internal class RenderingUIView(
 
         if (needsSynchronousDraw) {
             component.redrawer.drawSynchronously()
+        //region Tencent Code
+        } else if (needRedraw) {
+            component.needRedraw()
         }
+        needRedraw = false
+        // endregion
     }
 
     override fun canBecomeFirstResponder() = false
