@@ -138,7 +138,8 @@ static const float TMMComposeNativePathOpTypeOp = 19.0f;
     CGPoint center = CGPointMake(centerX, centerY);
     float startAngle = (startAngleDegrees / 180) * M_PI;
     float endAngle = ((startAngleDegrees + sweepAngleDegrees) / 180) * M_PI;
-    [self.bezierPath addArcWithCenter:center radius:width / 2 startAngle:startAngle endAngle:endAngle clockwise:YES];
+    bool isClockwise = sweepAngleDegrees >= 0;
+    [self.bezierPath addArcWithCenter:center radius:width / 2 startAngle:startAngle endAngle:endAngle clockwise:isClockwise];
 }
 
 - (void)addRect:(float)left top:(float)top right:(float)right bottom:(float)bottom {
