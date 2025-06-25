@@ -25,7 +25,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Canvas
-import androidx.compose.ui.graphics.kLog
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.pointer.HistoricalChange
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -92,14 +91,10 @@ import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGRectZero
 import platform.CoreGraphics.CGSize
 import platform.Foundation.NSNotification
-import platform.Foundation.NSNotificationCenter
-import platform.Foundation.NSSelectorFromString
 import platform.Foundation.NSTimeInterval
 import platform.QuartzCore.CATransaction
 import platform.UIKit.NSLayoutConstraint
 import platform.UIKit.UIEvent
-import platform.UIKit.UIKeyboardWillHideNotification
-import platform.UIKit.UIKeyboardWillShowNotification
 import platform.UIKit.UITouch
 import platform.UIKit.UITouchPhase
 import platform.UIKit.UIView
@@ -230,7 +225,7 @@ internal class ComposeSceneMediator(
     private val renderingComponentFactory: (RenderingComponent.Delegate) -> RenderingComponent<*>,
     private val boundsInWindow: (() -> IntRect)?,
     private val onContentSizeChanged: ((IntSize) -> Unit)?,
-    private val nativeReusePool: Long = 0,
+    experimentalConfig: Long = 0,
 // endregion
     composeSceneFactory: (
         invalidate: () -> Unit,
@@ -334,7 +329,6 @@ internal class ComposeSceneMediator(
             semanticsOwnerListener = semanticsOwnerListener,
             // region Tencent Code
             boundsPositionCalculator = configuration.boundsPositionCalculator,
-            nativeReusePool = nativeReusePool,
             drawInSkia = configuration.renderBackend == RenderBackend.Skia,
             // endregion
         )
@@ -498,7 +492,7 @@ internal class ComposeSceneMediator(
                 is ComposeUIViewConfiguration -> configuration.clipChildren
                 else -> true
             }
-            scene.setLayerFactory(UIViewLayerFactory(renderingView, nativeReusePool, clipChildren))
+            scene.setLayerFactory(UIViewLayerFactory(renderingView, experimentalConfig, clipChildren))
         }
         // endregion
 

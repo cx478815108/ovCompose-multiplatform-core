@@ -38,6 +38,19 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
 
 @implementation TMMAsyncTaskLayer
 
++ (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
+    if ([key isEqualToString:@"bounds"]) {
+        return NO;
+    } else if ([key isEqualToString:@"position"]) {
+        return NO;
+    } else if ([key isEqualToString:@"transform"]) {
+        return NO;
+    } else if ([key isEqualToString:@"frame"]) {
+        return NO;
+    }
+    return [super automaticallyNotifiesObserversForKey:key];
+}
+
 - (id<CAAction>)actionForKey:(NSString *)event {
     return nil;
 }

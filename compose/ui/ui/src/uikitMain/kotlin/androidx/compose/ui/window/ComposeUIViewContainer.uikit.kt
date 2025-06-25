@@ -18,7 +18,6 @@
 package androidx.compose.ui.window
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.CrashReporter
@@ -50,9 +49,10 @@ import androidx.compose.ui.uikit.ComposeUIViewConfiguration
 import androidx.compose.ui.uikit.InterfaceOrientation
 import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
+import androidx.compose.ui.uikit.utils.OVComposeConfigPtrToExperimentalConfig
+import androidx.compose.ui.uikit.utils.OVComposeExperimentalConfigCreate
+import androidx.compose.ui.uikit.utils.OVComposeExperimentalConfigRelease
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
-import androidx.compose.ui.uikit.utils.TMMNativeCreateComposeSceneReusePool
-import androidx.compose.ui.uikit.utils.TMMNativeReleaseComposeSceneReusePool
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -73,7 +73,6 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGRectMake
 import platform.CoreGraphics.CGSize
 import platform.CoreGraphics.CGSizeMake
-import platform.UIKit.UIAccessibilityElement
 import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
 import platform.UIKit.UIResponder
@@ -131,7 +130,7 @@ class ComposeUIView(
 
     private var isPresent = false
 
-    private var nativeReusePool: Long = 0
+    private var experimentalConfig: Long = 0
 
     @OptIn(ExperimentalComposeApi::class)
     private val windowContainer: UIView
@@ -200,6 +199,7 @@ class ComposeUIView(
         // In case that frame is configured on initialization.
         updateFrameSizeSpec()
 
+        processExperimentalConfig(configuration)
         setClipsToBounds(true)
         opaque = configuration.opaque
         backgroundColor = if (configuration.opaque) UIColor.whiteColor else UIColor.clearColor
@@ -214,6 +214,14 @@ class ComposeUIView(
     override fun setBounds(bounds: CValue<CGRect>) {
         super.setBounds(bounds)
         updateFrameSizeSpec()
+    }
+
+    private fun processExperimentalConfig(configuration: ComposeUIViewConfiguration) {
+        val sceneConfig =  configuration.experimentalConfig ?: return
+        val experimentalConfigPtr = OVComposeExperimentalConfigCreate()
+        val config = OVComposeConfigPtrToExperimentalConfig(experimentalConfigPtr) ?: return
+        config.enableExperimentalRotate = sceneConfig.enableExperimentalRotate
+        this.experimentalConfig = experimentalConfigPtr
     }
 
     private fun updateFrameSizeSpec() {
@@ -404,10 +412,6 @@ class ComposeUIView(
     }
 
     private fun createMediator(): ComposeSceneMediator {
-        if (ComposeTabService.viewProxyReuseEnable) {
-            releaseReusePoolIfNeeded()
-            this.nativeReusePool = TMMNativeCreateComposeSceneReusePool()
-        }
         val mediator = ComposeSceneMediator(
             container = view,
             configuration = configuration,
@@ -425,19 +429,9 @@ class ComposeUIView(
                 }
             },
             composeSceneFactory = ::createComposeScene,
-            nativeReusePool = nativeReusePool
+            experimentalConfig = experimentalConfig
         )
         return mediator
-    }
-
-    private inline fun releaseReusePoolIfNeeded() {
-        if (!ComposeTabService.viewProxyReuseEnable) {
-            return
-        }
-        if (this.nativeReusePool != 0L) {
-            TMMNativeReleaseComposeSceneReusePool(this.nativeReusePool)
-            this.nativeReusePool = 0L
-        }
     }
 
     private fun getBoundsInWindow(): IntRect {
@@ -557,7 +551,10 @@ class ComposeUIView(
         layers.fastForEach {
             it.close()
         }
-        releaseReusePoolIfNeeded()
+        if (experimentalConfig != 0L) {
+            OVComposeExperimentalConfigRelease(experimentalConfig)
+            experimentalConfig = 0L
+        }
         scheduleGCAsync()
     }
 
@@ -590,6 +587,7 @@ class ComposeUIView(
                 focusStack = if (focusable) focusStack else null,
                 windowContext = windowContext,
                 compositionContext = compositionContext,
+                experimentalConfig = experimentalConfig
             )
     }
 

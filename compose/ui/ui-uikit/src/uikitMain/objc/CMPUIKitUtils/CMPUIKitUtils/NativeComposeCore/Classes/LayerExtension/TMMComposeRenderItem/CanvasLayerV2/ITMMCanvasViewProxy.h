@@ -24,6 +24,10 @@ NS_ASSUME_NONNULL_BEGIN
 
 @protocol ITMMCanvasViewProxy <TMMNativeComposeAdaptivedCanvas>
 
+/// 设置 OVComposeExperimentalConfig
+/// - Parameter configPtr: OVComposeExperimentalConfig 的指针地址
+- (void)setExperimentalConfigPtr:(intptr_t)configPtr;
+
 /// 获取内部的真实视图, kt 侧应该尽可能不去使用该接口
 - (UIView *)view;
 

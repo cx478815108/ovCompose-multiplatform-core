@@ -73,9 +73,6 @@
 - (void)setCornerRadius:(CGFloat)cornerRadius {
 }
 
-- (void)setBounds:(CGRect)bounds {
-}
-
 - (void)setFrame:(CGRect)frame {
     [super setFrame:frame];
     CGPoint origin = frame.origin;

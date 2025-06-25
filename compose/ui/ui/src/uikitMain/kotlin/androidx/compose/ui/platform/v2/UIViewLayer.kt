@@ -3,7 +3,6 @@ package androidx.compose.ui.platform.v2
 import androidx.compose.ui.geometry.MutableRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.boundingRect
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.CanvasType
@@ -26,7 +25,6 @@ import androidx.compose.ui.platform.invertTo
 import androidx.compose.ui.platform.isInOutline
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.platform.v2.nativefoundation.IOSNativeCanvas
-import androidx.compose.ui.toCGRect
 import androidx.compose.ui.uikit.utils.ITMMCanvasViewProxyProtocol
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -34,11 +32,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.toSize
 import kotlinx.cinterop.useContents
-import platform.CoreFoundation.CFRelease
-import platform.CoreGraphics.CGPathCreateWithRect
-import platform.CoreGraphics.CGPathCreateWithRoundedRect
-import platform.CoreGraphics.CGPathRef
-import platform.UIKit.UIColor
 import platform.UIKit.UILabel
 import platform.UIKit.UIView
 import kotlin.math.abs
@@ -70,7 +63,7 @@ internal class UIViewLayer(
     private val drawBlock: (Canvas) -> Unit,
     private val onDestroy: () -> Unit = {},
     private val rootView: UIView,
-    nativeReusePool: Long = 0,
+    experimentalConfig: Long = 0,
     clipChildren: Boolean = true
 ) : OwnedLayer {
     private val id = lastId++
@@ -112,7 +105,7 @@ internal class UIViewLayer(
     private var spotShadowColor: Color = DefaultShadowColor
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
 
-    private val canvas = AdaptiveCanvas(nativeReusePool)
+    private val canvas = AdaptiveCanvas(experimentalConfig)
     val viewProxy: ITMMCanvasViewProxyProtocol = canvas.viewProxy
     private var cachedParentLayer: OwnedLayer? = null
 

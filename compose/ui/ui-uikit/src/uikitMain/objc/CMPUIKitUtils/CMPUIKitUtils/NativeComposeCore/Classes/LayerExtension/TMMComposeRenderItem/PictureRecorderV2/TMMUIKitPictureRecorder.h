@@ -59,6 +59,8 @@ struct PictureRecorder {
     static const float density;
     
     PictureRecorder() noexcept;
+    
+    bool enableExperimentalRotate = false;
 
     void startRecording(CALayer *rootLayer);
     void finishRecording(CALayer *rootLayer);
@@ -83,8 +85,6 @@ struct PictureRecorder {
 #ifdef COCOAPODS
     const DrawingItem &drawingCommandAtIndex(NSInteger index);
 #endif
-
-//    ~PictureRecorder();
 
 private:
     
@@ -122,6 +122,8 @@ private:
         bool isDirty = true;
     };
     
+    static CALayerSaveState errorSaveState;
+    
     PictureRecorderProps props;
     
     std::array<SequenceTypeItem, TMMNativeDrawingTypeCount> sequenceTable;
@@ -138,8 +140,6 @@ private:
     /// 多次或者一次  save 到 restore 之间的 clip 总数， save -> clip -> clip -> save -> clip -> restore 为 3
     int clipCountDuringOnceOperation;
     
-//    TMM_ALWAYS_INLINE void initPropsIfNeeded();
-    
     TMM_ALWAYS_INLINE constexpr void resetSequenceTableIndex();
     TMM_ALWAYS_INLINE constexpr void resetSequenceTable();
     
@@ -154,6 +154,8 @@ private:
     TMM_ALWAYS_INLINE void diffDrawingItems(CALayer *rootLayer);
     
     TMM_ALWAYS_INLINE CALayerSaveState &topState();
+    
+    TMM_ALWAYS_INLINE CALayerSaveState &safeTopState();
     
     TMM_ALWAYS_INLINE void pushSaveStack(CALayerSaveStateMakeType type);
     
