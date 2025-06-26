@@ -55,10 +55,9 @@ import androidx.compose.ui.uikit.RenderBackend
 import androidx.compose.ui.uikit.systemDensity
 import androidx.compose.ui.uikit.utils.CMPRenderBackend
 import androidx.compose.ui.uikit.utils.CMPViewController
-import androidx.compose.ui.uikit.utils.OVComposeConfigPtrToExperimentalConfig
-import androidx.compose.ui.uikit.utils.OVComposeExperimentalConfigCreate
-import androidx.compose.ui.uikit.utils.OVComposeExperimentalConfigRelease
 import androidx.compose.ui.uikit.utils.TMMComposeMarkViewForVideoReport
+import androidx.compose.ui.uikit.utils.TMMNativeCreateComposeSceneReusePool
+import androidx.compose.ui.uikit.utils.TMMNativeReleaseComposeSceneReusePool
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -76,6 +75,7 @@ import platform.CoreGraphics.CGRect
 import platform.CoreGraphics.CGSize
 import platform.CoreGraphics.CGSizeEqualToSize
 import platform.Foundation.NSStringFromClass
+import platform.UIKit.UIAccessibilityElement
 import platform.UIKit.UIApplication
 import platform.UIKit.UIColor
 import platform.UIKit.UIContentSizeCategoryAccessibilityExtraExtraExtraLarge
@@ -97,7 +97,6 @@ import platform.UIKit.UIView
 import platform.UIKit.UIViewController
 import platform.UIKit.UIViewControllerTransitionCoordinatorProtocol
 import kotlin.coroutines.CoroutineContext
-import kotlin.math.exp
 import kotlin.math.roundToInt
 
 // region Tencent Code
@@ -162,7 +161,6 @@ internal class ComposeUIViewController(
     init {
         injectForCompose(configuration.renderBackend)
         setRenderBackend(configuration.renderBackend.asNative())
-        processExperimentalConfig(configuration)
     }
 // endregion
     private var isInsideSwiftUI = false
@@ -171,7 +169,7 @@ internal class ComposeUIViewController(
     private val layoutDirection get() = getLayoutDirection()
 
     // region Tencent Code
-    private var experimentalConfig: Long = 0
+    private var nativeReusePool: Long = 0
     // endregion
 
     @OptIn(ExperimentalComposeApi::class)
@@ -443,6 +441,10 @@ internal class ComposeUIViewController(
 
     // region Tencent Code
     private fun createMediator(): ComposeSceneMediator {
+        if (ComposeTabService.viewProxyReuseEnable) {
+            releaseReusePoolIfNeeded()
+            nativeReusePool = TMMNativeCreateComposeSceneReusePool()
+        }
         val mediator = ComposeSceneMediator(
             container = view,
             configuration = configuration,
@@ -453,7 +455,7 @@ internal class ComposeUIViewController(
             boundsInWindow = null,
             onContentSizeChanged = null,
             composeSceneFactory = ::createComposeScene,
-            experimentalConfig = experimentalConfig
+            nativeReusePool = nativeReusePool
         )
         val controllerLifecycle =  UIKitLifecycle()
         this.controllerLifecycle = controllerLifecycle
@@ -466,13 +468,14 @@ internal class ComposeUIViewController(
         return mediator
     }
 
-    @OptIn(ExperimentalComposeApi::class)
-    private fun processExperimentalConfig(configuration: ComposeUIViewControllerConfiguration) {
-        val sceneConfig =  configuration.experimentalConfig ?: return
-        val experimentalConfigPtr = OVComposeExperimentalConfigCreate()
-        val config = OVComposeConfigPtrToExperimentalConfig(experimentalConfigPtr) ?: return
-        config.enableExperimentalRotate = sceneConfig.enableExperimentalRotate
-        this.experimentalConfig = experimentalConfigPtr
+    private inline fun releaseReusePoolIfNeeded() {
+        if (!ComposeTabService.viewProxyReuseEnable) {
+            return
+        }
+        if (nativeReusePool != 0L) {
+            TMMNativeReleaseComposeSceneReusePool(nativeReusePool)
+            nativeReusePool = 0L
+        }
     }
 
     private fun dispose() {
@@ -483,10 +486,7 @@ internal class ComposeUIViewController(
         layers.fastForEach {
             it.close()
         }
-        if (experimentalConfig != 0L) {
-            OVComposeExperimentalConfigRelease(experimentalConfig)
-            experimentalConfig = 0L
-        }
+        releaseReusePoolIfNeeded()
     }
     // endregion
 
@@ -515,7 +515,6 @@ internal class ComposeUIViewController(
                 focusStack = if (focusable) focusStack else null,
                 windowContext = windowContext,
                 compositionContext = compositionContext,
-                experimentalConfig = experimentalConfig
             )
     }
 

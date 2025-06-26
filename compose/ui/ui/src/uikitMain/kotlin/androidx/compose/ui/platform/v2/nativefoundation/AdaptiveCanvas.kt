@@ -78,13 +78,11 @@ fun getImageBitmapFromCanvas(canvas: Canvas?, width:Int, height: Int): ImageBitm
 
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
-internal class AdaptiveCanvas(experimentalConfig: Long = 0) : IOSNativeCanvas {
+internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNativeCanvas {
 
     override val canvasType: CanvasType get() = CanvasType.Native
 
-    val viewProxy: ITMMCanvasViewProxyProtocol = TMMCanvasViewProxyV2().apply {
-        setExperimentalConfigPtr(experimentalConfig)
-    }
+    val viewProxy: ITMMCanvasViewProxyProtocol = TMMCanvasViewProxyV2()
 
     private val nativePaint = viewProxy.paint()
 
@@ -504,5 +502,8 @@ internal class AdaptiveCanvas(experimentalConfig: Long = 0) : IOSNativeCanvas {
 
     fun destroy() {
         viewProxy.removeFromSuperView()
+//        if (ComposeTabService.viewProxyReuseEnable) {
+//            TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
+//        }
     }
 }

@@ -62,9 +62,6 @@ abstract class ComposeConfiguration {
     var canBecomeFirstResponder = false
 
     var boundsPositionCalculator: ((bounds: Rect) -> Rect)? = null
-
-    @ExperimentalComposeApi
-    var experimentalConfig: ExperimentalConfig? = null
 }
 
 class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
@@ -92,11 +89,6 @@ interface FirstFrameRenderConfig {
 
     /* First frame rendering callback */
     var firstFrameRenderCallback: (() -> Unit)?
-}
-
-interface ExperimentalConfig {
-    /* enable new rotate logic for native utils */
-    val enableExperimentalRotate: Boolean
 }
 
 /**

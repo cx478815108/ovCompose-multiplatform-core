@@ -96,17 +96,4 @@
     CGContextRestoreGState(ctx);
 }
 
-#pragma mark - debug
-- (NSDictionary *)lookin_customDebugInfos {
-    return @{
-        @"title" : @"ArcLayer",
-        @"properties" : @[ @{
-            @"title" : @"ArcLayer 信息",
-            @"valueType" : @"string",
-            @"section" : @"ArcLayer 详细信息",
-            @"value" : [NSString stringWithFormat:@"%@", self]
-        } ]
-    };
-}
-
 @end

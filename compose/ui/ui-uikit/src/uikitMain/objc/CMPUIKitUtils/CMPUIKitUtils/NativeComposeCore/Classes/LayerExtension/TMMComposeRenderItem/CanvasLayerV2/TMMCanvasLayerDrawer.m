@@ -36,13 +36,9 @@
 #import "TMMNativeLineLayer.h"
 #import "TMMNativeRoundRectLayer.h"
 #import "TVComposePointLayer.h"
-#import "TMMUIKitPictureRecorder.h"
-#import "TMMNativeClipLayer.h"
-#import "OVComposeExperimentalConfig.h"
 
 #define FLOAT_EQUAL(a, b) (ABS(a - b) < 0.00001)
 
-#pragma mark - private
 NS_INLINE CAShapeLayer *CALayerGetMask(CALayer *layerForDrawing) {
     CAShapeLayer *maskLayer = layerForDrawing.mask;
     if (![maskLayer isKindOfClass:[CAShapeLayer class]]) {
@@ -52,108 +48,17 @@ NS_INLINE CAShapeLayer *CALayerGetMask(CALayer *layerForDrawing) {
     return maskLayer;
 }
 
-TMM_ALWAYS_INLINE static void CALayerApplyCommonCoordinatesInfo(CALayer *layer, const CALayerSaveState *saveState, float density, CGRect layerFrame) {
-    const CGSize newSize = layerFrame.size;
-    /*
-     step1: 设置锚点，锚点受 translate 的影响
-     通常会先 translate(x, y) -> rotate(degree) -> translate(-x, -y)
-     1. translate 的值会立刻记录在 save -> translate(m, n) ... -> restore -> saveState->transformInfo.instantlyTranslate
-     2. 渲染的元素的位置通过前面的 save -> translate(m, n) ... -> restore 这一过程会最终体现在入参的 layerFrame
-     3. 通过入参的 layerFrame 的左上角和 instantlyTranslate 的差值，可计算出 CALayer 的锚点的准确值
-     */
-    const CGFloat defaultAnchorPointX = 0.5f;
-    const CGFloat defaultAnchorPointY = 0.5f;
-    CGFloat newAnchorPointX = 0.5f;
-    CGFloat newAnchorPointY = 0.5f;
-    if (saveState->hasRotateOrScale && newSize.width > 0 && newSize.height > 0) {
-        // 计算出 rotate 或者 scale 的元素的准确锚点值
-        const CGPoint instantlyTranslate = saveState->transformInfo.instantlyTranslate;
-        const CGFloat diffX = instantlyTranslate.x - (layerFrame.origin.x * density);
-        const CGFloat diffY = instantlyTranslate.y - (layerFrame.origin.y * density);
-        newAnchorPointX = MIN(MAX(diffX / (newSize.width * density), 0), 1);
-        newAnchorPointY = MIN(MAX(diffY / (newSize.height * density), 0), 1);
-        const CGPoint currentAnchorPoint = layer.anchorPoint;
-        if (!FLOAT_EQUAL(currentAnchorPoint.x, newAnchorPointX) ||
-            !FLOAT_EQUAL(currentAnchorPoint.y, newAnchorPointY)) {
-            layer.anchorPoint = CGPointMake(newAnchorPointX, newAnchorPointY);
-        }
-    } else {
-        // 还原到原始的 (0.5, 0.5)
-        const CGPoint currentAnchorPoint = layer.anchorPoint;
-        if (!FLOAT_EQUAL(currentAnchorPoint.x, defaultAnchorPointX) ||
-            !FLOAT_EQUAL(currentAnchorPoint.y, defaultAnchorPointY)) {
-            layer.anchorPoint = CGPointMake(defaultAnchorPointX, defaultAnchorPointY);
-        }
-    }
-    /*
-     step2: 设置正确的 position
-     layerFrame 是始终以 CGPoint defaultAnchorPoint = CGPointMake(0.5, 0.5) 来计算的。设置新的
-     anchorPoint 后需校准 position，让 layer 在父视图中的位置也就是左上角和入参的 layerFrame 的 origin 一致
-     核心思想：保持不变的是 frame.origin（图层左上角在父视图中的坐标）。我们利用这个不变性来建立一个等式。
-     frame.origin 的计算公式是：
-     frame.origin.x = position.x - bounds.width * anchorPoint.x
-     frame.origin.y = position.y - bounds.height * anchorPoint.y
-     进而推导出
-     newPosition.x = oldPosition.x + (newAnchorPoint.x - oldAnchorPoint.x) * bounds.width
-     newPosition.y = oldPosition.y + (newAnchorPoint.y - oldAnchorPoint.y) * bounds.height
-     */
-    const CGFloat oldPositionX = layerFrame.origin.x + (newSize.width / 2.0);
-    const CGFloat oldPositionY = layerFrame.origin.y + (newSize.height / 2.0);
-    CGFloat newPositionX = oldPositionX + (newAnchorPointX - defaultAnchorPointX) * newSize.width;
-    CGFloat newPositionY = oldPositionY + (newAnchorPointY - defaultAnchorPointY) * newSize.height;
-    if (!FLOAT_EQUAL(layer.position.x, newPositionX) ||
-        !FLOAT_EQUAL(layer.position.y, newPositionY)) {
-        layer.position = CGPointMake(newPositionX, newPositionY);
-    }
-    
-    if (!CATransform3DEqualToTransform(saveState->transformInfo.transform, layer.transform)) {
-        layer.transform = saveState->transformInfo.transform;
-    }
-}
-
-TMM_ALWAYS_INLINE static void CAClipLayerApplyCoordinatesInfo(TMMNativeClipLayer *layer, const CALayerSaveState *saveState, float density, CGRect layerFrame) {
-    // 通过 bounds 设置正确的 width 和 height
-    const CGSize newSize = layerFrame.size;
-    const CGRect currentBounds = layer.bounds;
-    // 注意：这一行至关重要 newBounds 需要根据 layerFrame.origin 进行偏移
-    const CGRect newBounds = CGRectMake(layerFrame.origin.x, layerFrame.origin.y, newSize.width, newSize.height);
-    if (!CGRectEqualToRect(newBounds, currentBounds)) {
-        layer.bounds = newBounds;
-    }
-    
-    CALayerApplyCommonCoordinatesInfo(layer, saveState, density, layerFrame);
-}
-
-TMM_ALWAYS_INLINE static void CALayerApplyCoordinatesInfo(CALayer *layer, const CALayerSaveState *saveState, float density, CGRect layerFrame) {
-    /*
-     通过 bounds 设置正确的 width 和 height
-     */
-    const CGSize newSize = layerFrame.size;
-    const CGRect currentBounds = layer.bounds;
-    const CGRect newBounds = CGRectMake(currentBounds.origin.x, currentBounds.origin.y, newSize.width, newSize.height);
-    if (!CGRectEqualToRect(newBounds, currentBounds)) {
-        layer.bounds = newBounds;
-    }
-    
-    CALayerApplyCommonCoordinatesInfo(layer, saveState, density, layerFrame);
-}
-
-#pragma mark - public
 void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, float topLeftCornerRadiusX, float topLeftCornerRadiusY,
                              float topRightCornerRadiusX, float topRightCornerRadiusY, float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
                              float bottomRightCornerRadiusX, float bottomRightCornerRadiusY, float density, const CALayerSaveState *saveState,
-                             CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig) {
+                             CALayer *clipLayer) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
     const CGRect layerFrame
         = CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
-    if (experimentalConfig.enableExperimentalRotate) {
-        CAClipLayerApplyCoordinatesInfo((TMMNativeClipLayer *)clipLayer, saveState, density, layerFrame);
-    } else {
-        // 注意：transform 需要在 frame 之前设置
-        clipLayer.transform = saveState->transform;
-        clipLayer.frame = layerFrame;
-    }
+    // 注意：transform 需要在 frame 之前设置
+    clipLayer.transform = saveState->transform;
+    clipLayer.frame = layerFrame;
 
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     UIBezierPath *path = nil;
@@ -177,18 +82,14 @@ void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, f
 }
 
 void TMMCALayerDrawClipLayerWithRect(float left, float top, float right, float bottom, float density, TMMNativeDrawClipOp clipOp,
-                                     const CALayerSaveState *saveState, CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig) {
+                                     const CALayerSaveState *saveState, CALayer *clipLayer) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
     const CGRect layerFrame
         = CGRectMake((translateX + left) / density, (translateY + top) / density, (right - left) / density, (bottom - top) / density);
     // 注意：transform 需要在 frame 之前设置
-    if (experimentalConfig.enableExperimentalRotate) {
-        CAClipLayerApplyCoordinatesInfo((TMMNativeClipLayer *)clipLayer, saveState, density, layerFrame);
-    } else {
-        clipLayer.transform = saveState->transform;
-        clipLayer.frame = layerFrame;
-    }
+    clipLayer.transform = saveState->transform;
+    clipLayer.frame = layerFrame;
 
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     /*
@@ -201,29 +102,25 @@ void TMMCALayerDrawClipLayerWithRect(float left, float top, float right, float b
 }
 
 void TMMCALayerDrawClipLayerWithPath(UIBezierPath *path, TMMNativeDrawClipOp clipOp, float density, const CALayerSaveState *saveState,
-                                     CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig) {
+                                     CALayer *clipLayer) {
     // 目前只支持 TMMNativeDrawClipOpIntersect
+    //  先设置 transform，再设置 frame
+    clipLayer.transform = saveState->transform;
+
     const CGRect bounds = [path bounds];
     const CGFloat originX = (saveState->translateX + bounds.origin.x) / density;
     const CGFloat originY = (saveState->translateY + bounds.origin.y) / density;
     const CGFloat width = bounds.size.width / density;
     const CGFloat height = bounds.size.height / density;
 
-    if (experimentalConfig.enableExperimentalRotate) {
-        CGRect layerFrame = CGRectMake(originX, originY, width, height);
-        CAClipLayerApplyCoordinatesInfo((TMMNativeClipLayer *)clipLayer, saveState, density, layerFrame);
-    } else {
-        //  先设置 transform，再设置 frame
-        clipLayer.transform = saveState->transform;
-        clipLayer.frame = CGRectMake(originX, originY, width, height);
-    }
+    clipLayer.frame = CGRectMake(originX, originY, width, height);
     CAShapeLayer *shapeLayer = CALayerGetMask(clipLayer);
     shapeLayer.path = [path CGPath];
 }
 
 // 线条绘制
 void TMMCALayerDrawLine(CGFloat pointX1, CGFloat pointY1, CGFloat pointX2, CGFloat pointY2, float density, TMMComposeNativePaint *paint,
-                        TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                        TMMNativeBasicShader *shader, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
     const CGFloat layerWidht = fabs(pointX2 - pointX1);
@@ -231,12 +128,8 @@ void TMMCALayerDrawLine(CGFloat pointX1, CGFloat pointY1, CGFloat pointX2, CGFlo
     const CGRect layerFrame = CGRectMake((originX + MIN(pointX1, pointX2)) / density, (originY + MIN(pointY1, pointY2)) / density,
                                          layerWidht / density, layerHeight / density);
     // 注意：transform 需要在 frame 之前设置
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
     if (!shader) {
         [(TMMNativeLineLayer *)layerForDrawing drawWithPointX1:pointX1
                                                        pointY1:pointY1
@@ -259,19 +152,16 @@ void TMMCALayerDrawLine(CGFloat pointX1, CGFloat pointY1, CGFloat pointX2, CGFlo
 
 // 矩形绘制
 void TMMCALayerDrawRect(float left, float top, float right, float bottom, float density, TMMComposeNativePaint *paint, TMMNativeBasicShader *shader,
-                        const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                        const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
 
     const float strokeWidth = paint.strokeWidth;
     const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density, (translateY + top - strokeWidth / 2) / density,
                                          (right - left + strokeWidth) / density, (bottom - top + strokeWidth) / density);
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    // 注意：transform 需要在 frame 之前设置
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
     if (layerForDrawing.cornerRadius > 0) {
         layerForDrawing.cornerRadius = 0;
     }
@@ -316,19 +206,16 @@ void TMMCALayerDrawRect(float left, float top, float right, float bottom, float 
 // 圆角矩形
 void TMMCALayerDrawRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY, float density,
                              TMMComposeNativePaint *paint, TMMNativeBasicShader *shader, const CALayerSaveState *saveState,
-                             CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                             CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX;
     const CGFloat translateY = saveState->translateY;
     const float strokeWidth = paint.strokeWidth;
     const UIColor *paintColor = [paint colorFromColorValue];
     const CGRect layerFrame = CGRectMake((translateX + left - strokeWidth / 2) / density, (translateY + top - strokeWidth / 2) / density,
                                          (right - left + strokeWidth) / density, (bottom - top + strokeWidth) / density);
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    // 注意：transform 需要在 frame 之前设置
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
     // 对比宽高，找到允许的最大半径  圆角计算最大半径应该加上strokeWidth
     float maxRadius = MIN(((bottom - top + strokeWidth) / 2 / density), (right - left + strokeWidth) / 2 / density);
     // 对比Radius和maxRadius，找到最小的Radius，避免Radius比宽高一半还大，导致样式与Skia不同的问题
@@ -381,13 +268,13 @@ void TMMCALayerDrawRoundRect(float left, float top, float right, float bottom, f
 
 // 椭圆绘制
 void TMMCALayerDrawOval(float left, float top, float right, float bottom, float density, TMMComposeNativePaint *paint,
-                        const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                        const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     // 之前也为空
 }
 
 // 圆形绘制
 void TMMCALayerDrawCircle(float centerX, float centerY, float radius, float density, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint,
-                          const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                          const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
     // TODO review 这里的  circle 的 originWidth 应该是有问题的
@@ -398,12 +285,8 @@ void TMMCALayerDrawCircle(float centerX, float centerY, float radius, float dens
     const CGFloat y = originY / density;
     const CGRect layerFrame = CGRectMake(x, y, originWidth - x, originHeight - y);
     // 注意：transform 需要在 frame 之前设置
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
     if (!shader) {
         [(TMMNativeCircleLayer *)layerForDrawing drawWithCenterX:centerX
                                                          centerY:centerY
@@ -429,7 +312,7 @@ void TMMCALayerDrawCircle(float centerX, float centerY, float radius, float dens
 
 // 圆弧绘制
 void TMMCALayerDrawArc(float left, float top, float right, float bottom, float density, float startAngle, float sweepAngle, bool useCenter,
-                       TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                       TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX;
     const CGFloat originY = saveState->translateY;
     const float strokeWidth = [paint strokeWidth] / density;
@@ -444,29 +327,23 @@ void TMMCALayerDrawArc(float left, float top, float right, float bottom, float d
                                         strokeWidth:strokeWidth
                                             density:density];
     // 注意：transform 需要在 frame 之前设置
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
 }
 
 // 路径绘制
 void TMMCALayerDrawPath(UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint, TMMNativeDrawPathOperation pathOperation,
-                        float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                        float density, const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing) {
     const CGFloat originX = saveState->translateX / density;
+    ;
     const CGFloat originY = saveState->translateY / density;
+    ;
     const CGFloat width = CGRectGetWidth(hostingLayer.frame) - originX;
     const CGFloat height = CGRectGetHeight(hostingLayer.frame) - originY;
     const CGRect layerFrame = CGRectMake(originX, originY, width, height);
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        // 注意：transform 需要在 frame 之前设置
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerFrame;
-    }
+    // 注意：transform 需要在 frame 之前设置
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerFrame;
     if (!shader) {
         [(TMMNativeRoundRectLayer *)layerForDrawing updateUIBezierPath:path
                                                            strokeWidth:[paint strokeWidth] / density
@@ -491,11 +368,11 @@ void TMMCALayerDrawPath(UIBezierPath *path, TMMNativeBasicShader *shader, TMMCom
 
 // 图像绘制
 void TMMCALayerDrawImage(intptr_t imagePointer, float topLeftOffsetX, float topLeftOffsetY, float density, TMMComposeNativePaint *paint,
-                         const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {}
+                         const CALayerSaveState *saveState, CALayer *layerForDrawing) { }
 
 // 文字位图绘制
 void TMMCALayerDrawTextSkBitmap(intptr_t skBitmap, int32_t cacheKey, int width, int height, float density, const CALayerSaveState *saveState,
-                                CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                                CALayer *layerForDrawing) {
     const float originX = saveState->translateX / density;
     const float originY = saveState->translateY / density;
     const float layerWidth = ceil(width / density);
@@ -503,33 +380,25 @@ void TMMCALayerDrawTextSkBitmap(intptr_t skBitmap, int32_t cacheKey, int width, 
 
     UIImage *image = TMMNativeComposeUIImageFromSkBitmap(skBitmap, cacheKey);
     CGRect layerForDrawingFrame = CGRectMake(originX, originY, layerWidth, layerHeight);
-    if (experimentalConfig.enableExperimentalRotate) {
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerForDrawingFrame);
-    } else {
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = layerForDrawingFrame;
-    }
+
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = layerForDrawingFrame;
     layerForDrawing.contentsGravity = kCAGravityTop;
     layerForDrawing.contentsScale = density;
     layerForDrawing.contents = (__bridge id)image.CGImage;
 }
 
 void TMMCALayerDrawTextSkBitmapWithUIImagePtr(intptr_t imagePtr, int width, int height, float density, const CALayerSaveState *saveState,
-                                              CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                                              CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX / density;
     const CGFloat translateY = saveState->translateY / density;
     
     // 需要取消之前的异步任务，否则可能异步任务执行较晚后覆盖掉当前的同步代码设置的 contents 结果
     [(TMMAsyncTaskLayer *)layerForDrawing cancelAsyncTask];
 
-    if (experimentalConfig.enableExperimentalRotate) {
-        CGRect layerFrame = CGRectMake(translateX, translateY, width / density, height / density);
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        // 注意：transform 需要在 frame 之前设置
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
-    }
+    // 注意：transform 需要在 frame 之前设置
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
     CFTypeRef cfImageRef = (CFTypeRef)imagePtr;
     UIImage *image = (__bridge UIImage *)cfImageRef;
     if (image) {
@@ -547,7 +416,7 @@ void TMMCALayerDrawTextSkBitmapWithUIImagePtr(intptr_t imagePtr, int width, int 
 void TMMCALayerDrawImageRect(intptr_t imagePointer, float srcOffsetX, float srcOffsetY, int srcSizeWidth, int srcSizeHeight, float dstOffsetX,
                              float dstOffsetY, int dstSizeWidth, int dstSizeHeight, float density, TMMComposeNativeColorFilter *colorFilter,
                              TMMGaussianBlurFilter *blurFilter, TMMComposeNativePaint *paint, const CALayerSaveState *saveState,
-                             CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                             CALayer *layerForDrawing) {
     const CGFloat originX = (saveState->translateX + dstOffsetX) / density;
     const CGFloat originY = (saveState->translateY + dstOffsetY) / density;
     const CGRect layerFrame = CGRectMake(originX, originY, dstSizeWidth / density, dstSizeHeight / density);
@@ -563,33 +432,19 @@ void TMMCALayerDrawImageRect(intptr_t imagePointer, float srcOffsetX, float srcO
                      blurFilter:blurFilter
                           paint:paint
                         density:density];
-    if (experimentalConfig.enableExperimentalRotate) {
-        // layerForDrawing.transform 在设置图片的时候会被自己内部修改，因此这里要合并两个 transform
-        CATransform3D originTransform = layerForDrawing.transform;
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-        if (!CATransform3DEqualToTransform(originTransform, saveState->transformInfo.transform)) {
-            layerForDrawing.transform = CATransform3DConcat(originTransform, saveState->transformInfo.transform);
-        }
-    } else {
-        // 注意：transform 需要在 frame 之前设置
-        // 还需要处理 transform，layerForDrawing.transform 在设置图片的时候会被自己内部修改，因此这里要合并两个transform
-        layerForDrawing.transform = CATransform3DConcat(layerForDrawing.transform, saveState->transform);
-        layerForDrawing.frame = layerFrame;
-    }
+    // 注意：transform 需要在 frame 之前设置
+    // 还需要处理 transform，layerForDrawing.transform 在设置图片的时候会被自己内部修改，因此这里要合并两个transform
+    layerForDrawing.transform = CATransform3DConcat(layerForDrawing.transform, saveState->transform);
+    layerForDrawing.frame = layerFrame;
 }
 
 void TMMCALayerDrawTextAsyncTask(TMMNativeOneResultBlock globalTask, int32_t cacheKey, int width, int height, float density,
-                                 const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                                 const CALayerSaveState *saveState, CALayer *layerForDrawing) {
     const CGFloat translateX = saveState->translateX / density;
     const CGFloat translateY = saveState->translateY / density;
-    if (experimentalConfig.enableExperimentalRotate) {
-        CGRect layerFrame = CGRectMake(translateX, translateY, width / density, height / density);
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        // 注意：transform 需要在 frame 之前设置
-        layerForDrawing.transform = saveState->transform;
-        layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
-    }
+    // 注意：transform 需要在 frame 之前设置
+    layerForDrawing.transform = saveState->transform;
+    layerForDrawing.frame = CGRectMake(translateX, translateY, ceil(width / density), ceil(height / density));
     [(TMMAsyncTaskLayer *)layerForDrawing commitAsyncTask:globalTask density:density];
 }
 
@@ -624,19 +479,15 @@ static CGRect getLayerFrameFromArray(NSArray<NSNumber *> *points, CGFloat transl
 
 // 原始layerForDrawing.transform = saveState->transform;点绘制
 void TMMCALayerDrawRawPoints(NSArray<NSNumber *> *points, TMMComposeNativePaint *paint, float density, const CALayerSaveState *saveState,
-                             CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig) {
+                             CALayer *layerForDrawing) {
     float strokeSize = paint.strokeWidth;
     UIColor *color = [paint colorFromColorValue];
     TMMNativeDrawStrokeCap strokeCap = paint.strokeCap;
     const CGRect layerFrame = getLayerFrameFromArray(points, saveState->translateX, saveState->translateY, paint.strokeWidth);
 
-    if (experimentalConfig.enableExperimentalRotate) {
-        [(TVComposePointLayer *)layerForDrawing updatePoints:points strokeSize:strokeSize color:color strokeCap:strokeCap];
-        CALayerApplyCoordinatesInfo(layerForDrawing, saveState, density, layerFrame);
-    } else {
-        // 这里之前就没有设置 transform
-        layerForDrawing.frame = layerFrame;
-    }
+    [(TVComposePointLayer *)layerForDrawing updatePoints:points strokeSize:strokeSize color:color strokeCap:strokeCap];
+
+    layerForDrawing.frame = layerFrame;
     layerForDrawing.drawsAsynchronously = NO;
     [layerForDrawing setNeedsDisplay];
 }

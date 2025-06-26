@@ -17,19 +17,11 @@
 
 #import "TMMCALayerSaveState.h"
 
-CALayerTransform3DInfo CALayerTransform3DInfoIdentity(void) {
-    CALayerTransform3DInfo info;
-    info.transform = CATransform3DIdentity;
-    info.instantlyTranslate = CGPointZero;
-    return info;
-}
-
 CALayerSaveState CALayerSaveStateCreateSafeGuard(void) {
     CALayerSaveState state;
     memset(&state, 0, sizeof(state));
     state.transform = CATransform3DIdentity;
     state.makeType = CALayerSaveStateMakeTypeSafeGuard;
-    state.transformInfo = CALayerTransform3DInfoIdentity();
     return state;
 }
 

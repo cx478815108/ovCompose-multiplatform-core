@@ -23,7 +23,6 @@
 @class TMMNativeBasicShader;
 @class TMMComposeNativeColorFilter;
 @class TMMGaussianBlurFilter;
-@class OVComposeExperimentalConfig;
 
 typedef intptr_t (^TMMNativeOneResultBlock)(void);
 
@@ -47,12 +46,11 @@ NS_ASSUME_NONNULL_BEGIN
 ///   - density: 屏幕密度比例（用于像素精确计算）
 ///   - saveState: 图层保存状态（用于恢复上下文）
 ///   - clipLayer: 目标裁剪图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayer(float left, float top, float right, float bottom, float topLeftCornerRadiusX,
                                                                  float topLeftCornerRadiusY, float topRightCornerRadiusX, float topRightCornerRadiusY,
                                                                  float bottomLeftCornerRadiusX, float bottomLeftCornerRadiusY,
                                                                  float bottomRightCornerRadiusX, float bottomRightCornerRadiusY, float density,
-                                                                 const CALayerSaveState *saveState, CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig);
+                                                                 const CALayerSaveState *saveState, CALayer *clipLayer);
 
 /// 使用矩形区域绘制裁剪图层
 ///
@@ -65,10 +63,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayer(float left, flo
 ///   - clipOp: 裁剪操作类型（并集/差集等）
 ///   - saveState: 图层保存状态
 ///   - clipLayer: 目标裁剪图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayerWithRect(float left, float top, float right, float bottom, float density,
                                                                          TMMNativeDrawClipOp clipOp, const CALayerSaveState *saveState,
-                                                                         CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig);
+                                                                         CALayer *clipLayer);
 
 /// 使用贝塞尔路径绘制裁剪图层
 ///
@@ -78,9 +75,8 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayerWithRect(float l
 ///   - density: 屏幕密度比例
 ///   - saveState: 图层保存状态
 ///   - clipLayer: 目标裁剪图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayerWithPath(UIBezierPath *path, TMMNativeDrawClipOp clipOp, float density,
-                                                                         const CALayerSaveState *saveState, CALayer *clipLayer, OVComposeExperimentalConfig *experimentalConfig);
+                                                                         const CALayerSaveState *saveState, CALayer *clipLayer);
 
 /// 绘制直线
 ///
@@ -94,10 +90,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawClipLayerWithPath(UIBezie
 ///   - shader: 着色器效果
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawLine(CGFloat pointX1, CGFloat pointY1, CGFloat pointX2, CGFloat pointY2, float density,
                                                             TMMComposeNativePaint *paint, TMMNativeBasicShader *shader,
-                                                            const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                            const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 绘制矩形
 ///
@@ -111,10 +106,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawLine(CGFloat pointX1, CGF
 ///   - shader: 着色器效果
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawRect(float left, float top, float right, float bottom, float density,
                                                             TMMComposeNativePaint *paint, TMMNativeBasicShader *shader,
-                                                            const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                            const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 绘制圆角矩形（支持椭圆圆角）
 ///
@@ -130,10 +124,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawRect(float left, float to
 ///   - shader: 着色器效果
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawRoundRect(float left, float top, float right, float bottom, float radiusX, float radiusY,
                                                                  float density, TMMComposeNativePaint *paint, TMMNativeBasicShader *shader,
-                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 绘制椭圆
 ///
@@ -146,10 +139,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawRoundRect(float left, flo
 ///   - paint: 绘制样式
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawOval(float left, float top, float right, float bottom, float density,
                                                             TMMComposeNativePaint *paint, const CALayerSaveState *saveState,
-                                                            CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                            CALayer *layerForDrawing);
 
 /// 绘制圆形
 ///
@@ -163,10 +155,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawOval(float left, float to
 ///   - saveState: 图层保存状态
 ///   - hostingLayer: 宿主图层（用于坐标转换）
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawCircle(float centerX, float centerY, float radius, float density, TMMNativeBasicShader *shader,
                                                               TMMComposeNativePaint *paint, const CALayerSaveState *saveState, CALayer *hostingLayer,
-                                                              CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                              CALayer *layerForDrawing);
 
 /// 绘制圆弧/扇形
 ///
@@ -182,10 +173,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawCircle(float centerX, flo
 ///   - paint: 绘制样式
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawArc(float left, float top, float right, float bottom, float density, float startAngle,
                                                            float sweepAngle, bool useCenter, TMMComposeNativePaint *paint,
-                                                           const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                           const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 使用贝塞尔路径绘制
 ///
@@ -198,10 +188,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawArc(float left, float top
 ///   - saveState: 图层保存状态
 ///   - hostingLayer: 宿主图层
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawPath(UIBezierPath *path, TMMNativeBasicShader *shader, TMMComposeNativePaint *paint,
                                                             TMMNativeDrawPathOperation pathOperation, float density,
-                                                            const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                            const CALayerSaveState *saveState, CALayer *hostingLayer, CALayer *layerForDrawing);
 
 /// 绘制图像（简单版）
 ///
@@ -213,10 +202,9 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawPath(UIBezierPath *path, 
 ///   - paint: 绘制样式
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawImage(intptr_t imagePointer, float topLeftOffsetX, float topLeftOffsetY, float density,
                                                              TMMComposeNativePaint *paint, const CALayerSaveState *saveState,
-                                                             CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                             CALayer *layerForDrawing);
 
 /// 绘制Skia位图文字
 ///
@@ -228,9 +216,8 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawImage(intptr_t imagePoint
 ///   - density: 屏幕密度比例
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextSkBitmap(intptr_t skBitmap, int32_t cacheKey, int width, int height, float density,
-                                                                    const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                    const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 使用 UIImage 指针绘制文字位图
 ///
@@ -241,9 +228,8 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextSkBitmap(intptr_t skB
 ///   - density: 屏幕密度比例
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextSkBitmapWithUIImagePtr(intptr_t imagePtr, int width, int height, float density,
-                                                                                  const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                                  const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 绘制图像矩形区域（支持裁剪和滤镜）
 ///
@@ -263,12 +249,11 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextSkBitmapWithUIImagePt
 ///   - paint: 绘制样式
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawImageRect(intptr_t imagePointer, float srcOffsetX, float srcOffsetY, int srcSizeWidth,
                                                                  int srcSizeHeight, float dstOffsetX, float dstOffsetY, int dstSizeWidth,
                                                                  int dstSizeHeight, float density, TMMComposeNativeColorFilter *colorFilter,
                                                                  TMMGaussianBlurFilter *blurFilter, TMMComposeNativePaint *paint,
-                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 异步绘制文本
 ///
@@ -280,9 +265,8 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawImageRect(intptr_t imageP
 ///   - density: 屏幕密度比例
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextAsyncTask(TMMNativeOneResultBlock globalTask, int32_t cacheKey, int width, int height,
-                                                                     float density, const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                     float density, const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 /// 绘制原始点集
 ///
@@ -292,8 +276,7 @@ FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawTextAsyncTask(TMMNativeOn
 ///   - density: 屏幕密度比例
 ///   - saveState: 图层保存状态
 ///   - layerForDrawing: 目标绘制图层
-///   - experimentalConfig: 实验配置
 FOUNDATION_EXTERN TMM_ALWAYS_INLINE void TMMCALayerDrawRawPoints(NSArray<NSNumber *> *points, TMMComposeNativePaint *paint, float density,
-                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing, OVComposeExperimentalConfig *experimentalConfig);
+                                                                 const CALayerSaveState *saveState, CALayer *layerForDrawing);
 
 NS_ASSUME_NONNULL_END

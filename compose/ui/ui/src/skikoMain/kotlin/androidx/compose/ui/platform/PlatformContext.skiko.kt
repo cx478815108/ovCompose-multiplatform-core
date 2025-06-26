@@ -90,6 +90,10 @@ interface PlatformContext {
      */
     val boundsPositionCalculator: ((offset: Rect) -> Rect)? get() = null
 
+    /*
+    * native objects reusePool pointer
+    */
+    val nativeReusePool: Long
     // endregion
 
     interface RootForTestListener {
@@ -130,6 +134,10 @@ interface PlatformContext {
                 isWindowFocused = true
             }
             override val inputModeManager: InputModeManager = DefaultInputModeManager()
+
+            // region Tencent Code
+            override val nativeReusePool: Long = 0
+            // end region
         }
     }
 }

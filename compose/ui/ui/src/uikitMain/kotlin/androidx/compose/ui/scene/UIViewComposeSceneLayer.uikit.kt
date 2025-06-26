@@ -62,7 +62,6 @@ internal class UIViewComposeSceneLayer(
     focusStack: FocusStack<UIView>?,
     windowContext: PlatformWindowContext,
     compositionContext: CompositionContext,
-    private val experimentalConfig: Long
 ) : ComposeSceneLayer {
 
     override var focusable: Boolean = focusStack != null
@@ -133,7 +132,6 @@ internal class UIViewComposeSceneLayer(
             renderingComponentFactory = ::createRenderingComponent,
             boundsInWindow = null,
             onContentSizeChanged = null,
-            experimentalConfig = experimentalConfig,
             // endregion
             composeSceneFactory = ::createComposeScene
         )

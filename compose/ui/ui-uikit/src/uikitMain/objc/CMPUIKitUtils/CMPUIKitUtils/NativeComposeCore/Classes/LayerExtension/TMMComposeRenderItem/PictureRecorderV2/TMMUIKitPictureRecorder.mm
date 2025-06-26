@@ -95,8 +95,6 @@ void PictureRecorder::PictureRecorderProps::prepareForReuse() {
 #pragma mark - PictureRecorder
 const float PictureRecorder::density = TMMComposeCoreDeviceDensity();
 
-CALayerSaveState PictureRecorder::errorSaveState = CALayerSaveStateCreateSafeGuard();
-
 PictureRecorder::PictureRecorder() noexcept {
     saveStack.reserve(4);
     saveStack.emplace_back(CALayerSaveStateCreateSafeGuard());
@@ -186,13 +184,6 @@ CALayerSaveState &PictureRecorder::topState() {
     return saveStack[saveStack.size() - 1];
 }
 
-CALayerSaveState &PictureRecorder::safeTopState() {
-    if (saveStack.size() > 0) {
-        return saveStack[saveStack.size() - 1];
-    }
-    return PictureRecorder::errorSaveState;
-}
-
 void PictureRecorder::translate(float dx, float dy) {
     CALayerSaveState &currentState = topState();
     currentState.translateX += dx;
@@ -201,24 +192,12 @@ void PictureRecorder::translate(float dx, float dy) {
 
 void PictureRecorder::scale(float sx, float sy) {
     CALayerSaveState &currentState = topState();
-    if (enableExperimentalRotate) {
-        currentState.hasRotateOrScale = true;
-        currentState.transformInfo.instantlyTranslate = CGPointMake(currentState.translateX, currentState.translateY);
-        currentState.transformInfo.transform = CATransform3DScale(currentState.transformInfo.transform, sx, sy, 1);
-    } else {
-        currentState.transform = CATransform3DScale(currentState.transform, sx, sy, 1);
-    }
+    currentState.transform = CATransform3DScale(currentState.transform, sx, sy, 1);
 }
 
 void PictureRecorder::rotate(float degrees) {
     CALayerSaveState &currentState = topState();
-    if (enableExperimentalRotate) {
-        currentState.hasRotateOrScale = true;
-        currentState.transformInfo.transform = CATransform3DRotate(currentState.transformInfo.transform, degrees * (M_PI / 180), 0, 0, 1);
-        currentState.transformInfo.instantlyTranslate = CGPointMake(currentState.translateX, currentState.translateY);
-    } else {
-        currentState.transform = CATransform3DRotate(currentState.transform, degrees * (M_PI / 180), 0, 0, 1);
-    }
+    currentState.transform = CATransform3DRotate(currentState.transform, degrees * (M_PI / 180), 0, 0, 1);
 }
 
 void PictureRecorder::finishRecording(CALayer *rootLayer) {
@@ -287,17 +266,6 @@ PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
 }
 
 void PictureRecorder::pushSaveStack(CALayerSaveStateMakeType type) {
-    if (enableExperimentalRotate) {
-        const CALayerSaveState &currentState = safeTopState();
-        saveStack.emplace_back((CALayerSaveState) {
-            .transformInfo = currentState.transformInfo,
-            .translateX = currentState.translateX,
-            .translateY = currentState.translateY,
-            .makeType = type,
-            .hasRotateOrScale = false,
-        });
-        return;
-    }
     const CALayerSaveState &currentState = topState();
     saveStack.emplace_back((CALayerSaveState) {
         .transform = currentState.transform,
@@ -315,7 +283,6 @@ void PictureRecorder::pushClip() {
     drawingItem.clipIndex = clipCountDuringOnceOperation;
     CALayerSaveState &saveState = topState();
     // transform 已经在 clipLayer 上应用了，会对所有的孩子去生效,因此这里需要复位
-    saveState.transformInfo = CALayerTransform3DInfoIdentity();
     saveState.transform = CATransform3DIdentity;
     saveState.clipCount += 1;
 }
