@@ -574,6 +574,11 @@ internal class TextAnnotatedStringNode(
 
         if (ComposeTabService.textAsyncPaint && !drawInSkia) {
             val layoutCache = getLayoutCache(this)
+            // region Tencent Code
+            if (layoutCache.layoutOrNull == null) {
+                // no-up for layout is null. The node did not measure again.
+                return
+            }
             val textLayoutResult = layoutCache.textLayoutResult
             asyncDrawIntoCanvas(textLayoutResult)
             return
@@ -581,6 +586,11 @@ internal class TextAnnotatedStringNode(
         drawIntoCanvas { canvas ->
             var currentParagraphHashCode = 0
             val layoutCache = getLayoutCache(this)
+            // region Tencent Code
+            if (layoutCache.layoutOrNull == null) {
+                // no-up for layout is null. The node did not measure again.
+                return
+            }
             val textLayoutResult = layoutCache.textLayoutResult
             val localParagraph = textLayoutResult.multiParagraph
             // region Tencent Code

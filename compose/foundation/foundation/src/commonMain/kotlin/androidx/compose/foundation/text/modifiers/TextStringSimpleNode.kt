@@ -485,6 +485,13 @@ internal class TextStringSimpleNode(
             return
         }
 
+        // region Tencent Code
+        if (layoutCache.paragraph == null) {
+            // no-up for paragraph is null. The node did not measure.
+            return
+        }
+        // endregion
+
         val localParagraph = requireNotNull(layoutCache.paragraph) { "no paragraph" }
         // region Tencent Code
         if (ComposeTabService.textAsyncPaint && !drawInSkia) {
