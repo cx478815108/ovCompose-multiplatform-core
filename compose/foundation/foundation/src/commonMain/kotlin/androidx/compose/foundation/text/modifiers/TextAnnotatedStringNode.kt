@@ -548,7 +548,7 @@ internal class TextAnnotatedStringNode(
                     platformTextDelegate?.imageFromImageBitmap(canvas, currentParagraphHashCode, newBitmap) ?: 0
                 } finally {
                     if (willClip) {
-                        canvas.restore()
+                        renderCanvas.restore()
                     }
                 }
             }
@@ -655,7 +655,7 @@ internal class TextAnnotatedStringNode(
                 // endregion
             } finally {
                 if (willClip) {
-                    canvas.restore()
+                    renderCanvas.restore()
                 }
             }
         }
