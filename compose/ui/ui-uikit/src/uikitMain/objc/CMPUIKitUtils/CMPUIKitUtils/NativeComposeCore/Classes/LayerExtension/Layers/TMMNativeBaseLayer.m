@@ -23,6 +23,19 @@
     return nil;
 }
 
++ (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
+    if ([key isEqualToString:@"bounds"]) {
+        return NO;
+    } else if ([key isEqualToString:@"position"]) {
+        return NO;
+    } else if ([key isEqualToString:@"transform"]) {
+        return NO;
+    } else if ([key isEqualToString:@"frame"]) {
+        return NO;
+    }
+    return [super automaticallyNotifiesObserversForKey:key];
+}
+
 #pragma mark - debug
 - (NSDictionary *)lookin_customDebugInfos {
     return @{

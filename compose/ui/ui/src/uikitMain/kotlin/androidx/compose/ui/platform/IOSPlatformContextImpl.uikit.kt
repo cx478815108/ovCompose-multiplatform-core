@@ -32,7 +32,6 @@ internal class IOSPlatformContextImpl(
     // region Tencent Code
     override val boundsPositionCalculator: ((offset: Rect) -> Rect)?,
 
-    override val nativeReusePool: Long,
     override val drawInSkia: Boolean = false
     // endregion
 ) : PlatformContext by PlatformContext.Empty {

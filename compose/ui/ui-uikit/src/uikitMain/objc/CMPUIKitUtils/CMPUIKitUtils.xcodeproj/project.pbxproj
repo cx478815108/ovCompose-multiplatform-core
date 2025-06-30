@@ -29,6 +29,9 @@
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
+		F83C3AA72E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA52E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm */; };
+		F83C3AA82E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA32E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m */; };
+		F83C3AA92E12718900DD5EB5 /* OVComposePictureRecorder.mm in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA12E12718900DD5EB5 /* OVComposePictureRecorder.mm */; };
 		F8565E9D2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m in Sources */ = {isa = PBXBuildFile; fileRef = F8565E9C2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m */; };
 		F85774FE2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m in Sources */ = {isa = PBXBuildFile; fileRef = F85774FD2CEDDB6D00C9150C /* UIImage+TMMBlendMode.m */; };
 		F85FA0E32D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F85FA0DA2D8990C0001F40DD /* TMMFastTintColorImageContentLayer.m */; };
@@ -54,6 +57,7 @@
 		F868170D2C7CB50500310F5E /* TMMNativeRadialGradientShader.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816D52C7CB50500310F5E /* TMMNativeRadialGradientShader.m */; };
 		F868170E2C7CB50500310F5E /* TMMComposeNativePath.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816D82C7CB50500310F5E /* TMMComposeNativePath.m */; };
 		F86817152C7CB50500310F5E /* TMMComposeTextLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */; };
+		F86FF4012E0A9AC400288B28 /* OVComposeExperimentalConfig.m in Sources */ = {isa = PBXBuildFile; fileRef = F86FF4002E0A9AC400288B28 /* OVComposeExperimentalConfig.m */; };
 		F89161632D2D514200EB3EAB /* TMMAsyncTaskLayer.m in Sources */ = {isa = PBXBuildFile; fileRef = F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */; };
 		F8A852422D1BF84600E58B40 /* TMMRenderReuseCache.m in Sources */ = {isa = PBXBuildFile; fileRef = F8A852412D1BF84600E58B40 /* TMMRenderReuseCache.m */; };
 		F8AC61812DDD752800925798 /* OVComposeSkiaOptFuncs.m in Sources */ = {isa = PBXBuildFile; fileRef = F8AC61802DDD752800925798 /* OVComposeSkiaOptFuncs.m */; };
@@ -152,6 +156,12 @@
 		F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIView+TMMDispatchEvent.m"; sourceTree = "<group>"; };
 		F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeSignPost.h; sourceTree = "<group>"; };
 		F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeSignPost.m; sourceTree = "<group>"; };
+		F83C3AA02E12718900DD5EB5 /* OVComposePictureRecorder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposePictureRecorder.h; sourceTree = "<group>"; };
+		F83C3AA12E12718900DD5EB5 /* OVComposePictureRecorder.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = OVComposePictureRecorder.mm; sourceTree = "<group>"; };
+		F83C3AA22E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasLayerDrawerV3.h; sourceTree = "<group>"; };
+		F83C3AA32E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMCanvasLayerDrawerV3.m; sourceTree = "<group>"; };
+		F83C3AA42E12718900DD5EB5 /* TMMCanvasViewProxyV3.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasViewProxyV3.h; sourceTree = "<group>"; };
+		F83C3AA52E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = TMMCanvasViewProxyV3.mm; sourceTree = "<group>"; };
 		F8565E9B2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposeKeyboardVisibilityListener.h; sourceTree = "<group>"; };
 		F8565E9C2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OVComposeKeyboardVisibilityListener.m; sourceTree = "<group>"; };
 		F85774FC2CEDDB6D00C9150C /* UIImage+TMMBlendMode.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "UIImage+TMMBlendMode.h"; sourceTree = "<group>"; };
@@ -204,6 +214,8 @@
 		F86816ED2C7CB50500310F5E /* TMMComposeTextLayer.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeTextLayer.m; sourceTree = "<group>"; };
 		F86816EE2C7CB50500310F5E /* TMMComposeTextLayer.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeTextLayer.h; sourceTree = "<group>"; };
 		F86816FA2C7CB50500310F5E /* TMMNativeRoundRect.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMNativeRoundRect.h; sourceTree = "<group>"; };
+		F86FF3FF2E0A9AC400288B28 /* OVComposeExperimentalConfig.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposeExperimentalConfig.h; sourceTree = "<group>"; };
+		F86FF4002E0A9AC400288B28 /* OVComposeExperimentalConfig.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = OVComposeExperimentalConfig.m; sourceTree = "<group>"; };
 		F89161612D2D514200EB3EAB /* TMMAsyncTaskLayer.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMAsyncTaskLayer.h; sourceTree = "<group>"; };
 		F89161622D2D514200EB3EAB /* TMMAsyncTaskLayer.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMAsyncTaskLayer.m; sourceTree = "<group>"; };
 		F8A852402D1BF84600E58B40 /* TMMRenderReuseCache.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMRenderReuseCache.h; sourceTree = "<group>"; };
@@ -355,6 +367,19 @@
 				F14C32952D939F020085F1FE /* TMMNativeInteractiveView.m */,
 			);
 			path = Interop;
+			sourceTree = "<group>";
+		};
+		F83C3AA62E12718900DD5EB5 /* PictureRecorderV3 */ = {
+			isa = PBXGroup;
+			children = (
+				F83C3AA02E12718900DD5EB5 /* OVComposePictureRecorder.h */,
+				F83C3AA12E12718900DD5EB5 /* OVComposePictureRecorder.mm */,
+				F83C3AA22E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.h */,
+				F83C3AA32E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m */,
+				F83C3AA42E12718900DD5EB5 /* TMMCanvasViewProxyV3.h */,
+				F83C3AA52E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm */,
+			);
+			path = PictureRecorderV3;
 			sourceTree = "<group>";
 		};
 		F85774FA2CEDDB4100C9150C /* Extension */ = {
@@ -523,6 +548,7 @@
 		F86816E02C7CB50500310F5E /* TMMComposeRenderItem */ = {
 			isa = PBXGroup;
 			children = (
+				F83C3AA62E12718900DD5EB5 /* PictureRecorderV3 */,
 				F8E1E5142D7855160003C334 /* CanvasLayerV2 */,
 				F8E1E5042D78550D0003C334 /* PictureRecorderV2 */,
 				F8EF41E12D1BC00400AC170D /* Reuse */,
@@ -606,6 +632,8 @@
 		F8E1E5142D7855160003C334 /* CanvasLayerV2 */ = {
 			isa = PBXGroup;
 			children = (
+				F86FF3FF2E0A9AC400288B28 /* OVComposeExperimentalConfig.h */,
+				F86FF4002E0A9AC400288B28 /* OVComposeExperimentalConfig.m */,
 				F8E1E6572D7AF67F0003C334 /* TMMCanvasDrawerUitls.h */,
 				F8E1E6582D7AF67F0003C334 /* TMMCanvasDrawerUitls.m */,
 				F8E1E50C2D7855160003C334 /* TMMCanvasLayerDrawer.h */,
@@ -783,6 +811,9 @@
 				F8E1E5162D7855160003C334 /* TMMCanvasViewProxyV2.mm in Sources */,
 				F8E1E5172D7855160003C334 /* TMMComposeAdaptivedCanvasViewV2.m in Sources */,
 				F8E1E5182D7855160003C334 /* TMMUIKitCanvasLayer.m in Sources */,
+				F83C3AA72E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm in Sources */,
+				F83C3AA82E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m in Sources */,
+				F83C3AA92E12718900DD5EB5 /* OVComposePictureRecorder.mm in Sources */,
 				F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */,
 				F8AC61812DDD752800925798 /* OVComposeSkiaOptFuncs.m in Sources */,
 				F86817042C7CB50500310F5E /* TMMNativeBaseLayer.m in Sources */,
@@ -805,6 +836,7 @@
 				F8E1E5082D78550D0003C334 /* xxhash.c in Sources */,
 				F8E1E5092D78550D0003C334 /* TMMCALayerSaveState.m in Sources */,
 				F8E1E50A2D78550D0003C334 /* TMMXXHashFuncs.mm in Sources */,
+				F86FF4012E0A9AC400288B28 /* OVComposeExperimentalConfig.m in Sources */,
 				F8565E9D2DC0CD010069A352 /* OVComposeKeyboardVisibilityListener.m in Sources */,
 				F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */,
 				F8E1E50B2D78550D0003C334 /* TMMPictureRecorderDiffer.mm in Sources */,

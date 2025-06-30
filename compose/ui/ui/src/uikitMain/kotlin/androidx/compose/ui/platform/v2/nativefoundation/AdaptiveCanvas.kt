@@ -1,3 +1,20 @@
+/*
+ * Tencent is pleased to support the open source community by making tvCompose available.
+ * Copyright (C) 2025 THL A29 Limited, a Tencent company. All rights reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package androidx.compose.ui.platform.v2.nativefoundation
 
 import androidx.compose.ui.geometry.CornerRadius
@@ -20,8 +37,10 @@ import androidx.compose.ui.graphics.UikitImageBitmap
 import androidx.compose.ui.graphics.Vertices
 import androidx.compose.ui.graphics.asCGImage
 import androidx.compose.ui.graphics.skBitmapPtr
+import androidx.compose.ui.uikit.ExperimentalConfig
 import androidx.compose.ui.uikit.utils.ITMMCanvasViewProxyProtocol
 import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyV2
+import androidx.compose.ui.uikit.utils.TMMCanvasViewProxyV3
 import androidx.compose.ui.uikit.utils.TMMComposeNativePaint
 import androidx.compose.ui.uikit.utils.TMMNativeComposeHasTextImageCache
 import androidx.compose.ui.uikit.utils.TMMNativeDrawClipOp
@@ -78,13 +97,22 @@ fun getImageBitmapFromCanvas(canvas: Canvas?, width:Int, height: Int): ImageBitm
 
 @OptIn(ExperimentalObjCRefinement::class)
 @HiddenFromObjC
-internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNativeCanvas {
+internal class AdaptiveCanvas(experimentalConfig: ExperimentalConfig?) : IOSNativeCanvas {
 
     override val canvasType: CanvasType get() = CanvasType.Native
 
-    val viewProxy: ITMMCanvasViewProxyProtocol = TMMCanvasViewProxyV2()
+    val viewProxy: ITMMCanvasViewProxyProtocol = createViewProxy(experimentalConfig)
 
     private val nativePaint = viewProxy.paint()
+
+    private inline fun createViewProxy(experimentalConfig: ExperimentalConfig?): ITMMCanvasViewProxyProtocol {
+        return if (experimentalConfig != null && experimentalConfig.enableExperimentalRotate) {
+            val experimentalConfigPtr:Long = (experimentalConfig as ExperimentalConfigImpl).nativeExperimentalConfigPtr
+            TMMCanvasViewProxyV3.canvasViewProxyV3WithExperimentalConfigPtr(experimentalConfigPtr)
+        } else {
+            TMMCanvasViewProxyV2()
+        }
+    }
 
     override fun save() {
         viewProxy.save()
@@ -166,6 +194,10 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
                 bottomRightCornerRadiusY = rect.bottomRightCornerRadius.y,
             )
         }
+    }
+
+    override fun clipEnd() {
+        viewProxy.clipEnd()
     }
 
     override fun clipPath(path: Path, clipOp: ClipOp) {
@@ -365,10 +397,7 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
         dstSizeHeight: Int,
         paint: TMMComposeNativePaint
     ) {
-        val imageRef = image.asCGImage()
-        if (imageRef == null) {
-            return
-        }
+        val imageRef = image.asCGImage() ?: return
         viewProxy.drawImageRect(
             imagePointer = imageRef,
             srcOffsetX = srcOffsetX,
@@ -502,8 +531,5 @@ internal class AdaptiveCanvas(private val nativeReusePool: Long = 0) : IOSNative
 
     fun destroy() {
         viewProxy.removeFromSuperView()
-//        if (ComposeTabService.viewProxyReuseEnable) {
-//            TMMCanvasViewProxyEnqueToReusePool(viewProxy, nativeReusePool)
-//        }
     }
 }

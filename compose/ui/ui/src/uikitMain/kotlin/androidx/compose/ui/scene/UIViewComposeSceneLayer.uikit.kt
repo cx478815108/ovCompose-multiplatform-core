@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.toDpOffset
 import androidx.compose.ui.uikit.ComposeConfiguration
+import androidx.compose.ui.uikit.ExperimentalConfig
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -62,6 +63,7 @@ internal class UIViewComposeSceneLayer(
     focusStack: FocusStack<UIView>?,
     windowContext: PlatformWindowContext,
     compositionContext: CompositionContext,
+    private val experimentalConfig: ExperimentalConfig?
 ) : ComposeSceneLayer {
 
     override var focusable: Boolean = focusStack != null
@@ -132,6 +134,7 @@ internal class UIViewComposeSceneLayer(
             renderingComponentFactory = ::createRenderingComponent,
             boundsInWindow = null,
             onContentSizeChanged = null,
+            experimentalConfig = experimentalConfig,
             // endregion
             composeSceneFactory = ::createComposeScene
         )
