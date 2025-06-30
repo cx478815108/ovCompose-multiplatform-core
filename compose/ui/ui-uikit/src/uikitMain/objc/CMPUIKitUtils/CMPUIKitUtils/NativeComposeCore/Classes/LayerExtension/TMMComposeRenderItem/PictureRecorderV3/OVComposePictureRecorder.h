@@ -76,6 +76,8 @@ struct PictureRecorder {
     
     TMM_ALWAYS_INLINE PictureRecorderUpdateInfo clip(uint64_t drawingContentHash);
     
+    TMM_ALWAYS_INLINE void clipEnd();
+    
     PictureRecorderUpdateInfo draw(TMMNativeDrawingType drawingType, uint64_t drawingContentHash);
     
     void prepareForReuse();
@@ -83,8 +85,6 @@ struct PictureRecorder {
 #ifdef COCOAPODS
     const TMM::DrawingItem &drawingCommandAtIndex(NSInteger index);
 #endif
-
-//    ~PictureRecorder();
 
 private:
     
@@ -122,6 +122,8 @@ private:
         bool isDirty = true;
     };
     
+    static CALayerSaveState errorSaveState;
+    
     PictureRecorderProps props;
     
     std::array<SequenceTypeItem, TMMNativeDrawingTypeCount> sequenceTable;
@@ -134,11 +136,6 @@ private:
     bool isFirstRender = true;
     
     NSInteger rootLayerHash = 0;
-    
-    /// 多次或者一次  save 到 restore 之间的 clip 总数， save -> clip -> clip -> save -> clip -> restore 为 3
-    int clipCountDuringOnceOperation;
-    
-//    TMM_ALWAYS_INLINE void initPropsIfNeeded();
     
     TMM_ALWAYS_INLINE constexpr void resetSequenceTableIndex();
     TMM_ALWAYS_INLINE constexpr void resetSequenceTable();
@@ -155,12 +152,12 @@ private:
     
     TMM_ALWAYS_INLINE CALayerSaveState &topState();
     
+    TMM_ALWAYS_INLINE CALayerSaveState &safeTopState();
+    
     TMM_ALWAYS_INLINE void pushSaveStack(CALayerSaveStateMakeType type);
     
     // 将会开启子层级进行 clip，为了不影响坐标系的计算，clipLayer 使用 bounds 做偏移
     TMM_ALWAYS_INLINE void pushClip();
-    
-    TMM_ALWAYS_INLINE void popClip();
     
     TMM_ALWAYS_INLINE void resetDrawingItemContentsHash(TMMNativeDrawingType type, uint64_t itemHash);
 };

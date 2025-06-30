@@ -339,6 +339,10 @@ using namespace TMM;
     }
 }
 
+- (void)clipEnd { 
+    // 老版本方法补全，不用处理逻辑
+}
+
 - (void)drawLayer:(CALayer *)layer {
     _pictureRecorder.drawLayer(layer);
     NSLog(@"[PV2] <view:%p layer:%p> drawLayer361:<view:%p layer:%p>", self.view, self.adaptivedCanvas, layer.delegate, layer);

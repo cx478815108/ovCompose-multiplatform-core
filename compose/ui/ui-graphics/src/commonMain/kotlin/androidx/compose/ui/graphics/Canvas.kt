@@ -606,5 +606,7 @@ interface Canvas {
     // region Tencent Code
     val canvasType: CanvasType
         get() = CanvasType.Skia
+
+    fun clipEnd() = Unit
     // endregion
 }

@@ -64,6 +64,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// ⚠️⚠️⚠️ 重要： Kt 侧 restore 后可以直接从 clipRect 变为 clipRoundRect，不同类型是互斥的
 - (void)clearClip;
 
+/// 标记结束 clip
+- (void)clipEnd;
+
 @end
 
 NS_ASSUME_NONNULL_END

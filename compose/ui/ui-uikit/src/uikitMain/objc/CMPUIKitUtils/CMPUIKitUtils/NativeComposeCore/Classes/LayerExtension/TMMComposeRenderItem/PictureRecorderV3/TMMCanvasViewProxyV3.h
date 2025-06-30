@@ -23,6 +23,13 @@ NS_ASSUME_NONNULL_BEGIN
 /// 该类的作用是避免 Kt 侧主动直接持有 UIView 或 CALayer，隔离方便后续优化
 @interface TMMCanvasViewProxyV3 : NSObject <ITMMCanvasViewProxy>
 
+/// 根据 OVComposeExperimentalConfig 的指针初始化一个 TMMCanvasViewProxyV3，该参数主要方便内部做 AB 实验
+/// - Parameter configPtr: 入参可为空
++ (instancetype)canvasViewProxyV3WithExperimentalConfigPtr:(intptr_t)configPtr;
+
+- (instancetype)init NS_UNAVAILABLE;
++ (instancetype)new NS_UNAVAILABLE;
+
 @end
 
 NS_ASSUME_NONNULL_END

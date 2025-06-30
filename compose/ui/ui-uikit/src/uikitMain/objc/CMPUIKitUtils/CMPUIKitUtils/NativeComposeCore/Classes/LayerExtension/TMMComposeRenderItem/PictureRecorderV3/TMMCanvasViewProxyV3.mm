@@ -28,6 +28,7 @@
 #import "OVComposePictureRecorder.h"
 #import "TMMXXHashFuncs.h"
 #import "UIViewUtils.h"
+#import "OVComposeExperimentalConfig.h"
 
 #define NSLog(...)
 
@@ -56,20 +57,33 @@ using namespace TMM;
 /// 当前 Canvas 上的 BlurFilter 的 模糊参数
 @property (nonatomic, assign) CGFloat blurRadius;
 
+/// 实验性质的配置，用于一些开关逻辑
+@property (nonatomic, strong) OVComposeExperimentalConfig *experimentalConfig;
+
 @end
 
 @implementation TMMCanvasViewProxyV3 {
     ovcompose::PictureRecorder _pictureRecorder;
 }
 
-- (instancetype)init {
++ (instancetype)canvasViewProxyV3WithExperimentalConfigPtr:(intptr_t)configPtr {
+    return [[self alloc] initWithExperimentalConfigPtr:configPtr];
+}
+
+- (instancetype)initWithExperimentalConfigPtr:(intptr_t)configPtr {
     if (self = [super init]) {
         _canvasView = [[TMMComposeAdaptivedCanvasViewV2 alloc] init];
         _adaptivedCanvas = (TMMUIKitCanvasLayer *)_canvasView.layer;
+        // 这里只在 kotlin 侧的 Compose 容器初始化的时候，会传递过来，不需要关心 else 分支
+        if (configPtr != 0) {
+            OVComposeExperimentalConfig *experimentalConfig = OVComposeConfigPtrToExperimentalConfig(configPtr);
+            _experimentalConfig = experimentalConfig;
+        }
     }
     return self;
 }
 
+#pragma mark - ITMMCanvasViewProxy
 - (UIView *)view {
     return _canvasView;
 }
@@ -310,7 +324,7 @@ using namespace TMM;
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
         TMMCALayerDrawClipLayerV3(left, top, right, bottom, topLeftCornerRadiusX, topLeftCornerRadiusY, topRightCornerRadiusX, topRightCornerRadiusY,
                                   bottomLeftCornerRadiusX, bottomLeftCornerRadiusY, bottomRightCornerRadiusX, bottomRightCornerRadiusY,
-                                  ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+                                  ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -323,7 +337,7 @@ using namespace TMM;
           bottom, static_cast<long>(clipOp), isDirty);
     if (isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawClipLayerWithRectV3(left, top, right, bottom, ovcompose::PictureRecorder::density, clipOp, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawClipLayerWithRectV3(left, top, right, bottom, ovcompose::PictureRecorder::density, clipOp, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -335,8 +349,12 @@ using namespace TMM;
     if (isDirty) {
         UIBezierPath *bezierPath = [path bezierPath];
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawClipLayerWithPathV3(bezierPath, clipOp, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawClipLayerWithPathV3(bezierPath, clipOp, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
+}
+
+- (void)clipEnd { 
+    _pictureRecorder.clipEnd();
 }
 
 - (void)drawLayer:(CALayer *)layer {
@@ -355,7 +373,7 @@ using namespace TMM;
     CALayer *layerForDrawing = nil;
     if (isDirty) {
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawLineV3(pointX1, pointY1, pointX2, pointY2, ovcompose::PictureRecorder::density, paint, shader, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawLineV3(pointX1, pointY1, pointX2, pointY2, ovcompose::PictureRecorder::density, paint, shader, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p layerForDrawing:%@ drawLine385:(pointX1:%lf,...) shader:%@ dirty:%d", self.adaptivedCanvas, layerForDrawing, pointX1,
           shader, isDirty);
@@ -371,7 +389,7 @@ using namespace TMM;
     CALayer *layerForDrawing = nil;
     if (isDirty) {
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawLineV3(left, top, right, bottom, ovcompose::PictureRecorder::density, paint, shader, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawRectV3(left, top, right, bottom, ovcompose::PictureRecorder::density, paint, shader, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p layerForDrawing:%p drawRect407:(left:%lf, top:%lf, right:%lf, bottom:%lf) shader:%@ dirty:%d", self.adaptivedCanvas,
           layerForDrawing, left, top, right, bottom, shader, isDirty);
@@ -396,7 +414,7 @@ using namespace TMM;
     if (isDirty) {
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
         TMMCALayerDrawRoundRectV3(left, top, right, bottom, radiusX, radiusY, ovcompose::PictureRecorder::density, paint, shader, &(updateItem.saveState),
-                                  layerForDrawing);
+                                  layerForDrawing, _experimentalConfig);
     }
     NSLog(
           @"[PV2] layer:%p layerForDrawing:%p drawRoundRect434:(left:%lf, top:%lf, right:%lf, bottom:%lf, radiusX:%lf radiusY:%lf) shader:%@ dirty:%d",
@@ -417,7 +435,7 @@ using namespace TMM;
     CALayer *layerForDrawing = nil;
     if (isDirty) {
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawCircleV3(centerX, centerY, radius, ovcompose::PictureRecorder::density, shader, paint, &(updateItem.saveState), self.adaptivedCanvas, layerForDrawing);
+        TMMCALayerDrawCircleV3(centerX, centerY, radius, ovcompose::PictureRecorder::density, shader, paint, &(updateItem.saveState), self.adaptivedCanvas, layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p layerForDrawing:%p drawCircle:(centerX:%lf, centerY:%lf, radius:%lf) shader:%@ isDirty:%d", self.adaptivedCanvas,
           @(isDirty), centerX, centerY, radius, shader, isDirty);
@@ -439,7 +457,7 @@ using namespace TMM;
     if (updateItem.isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
         TMMCALayerDrawArcV3(left, top, right, bottom, ovcompose::PictureRecorder::density, startAngle, sweepAngle, useCenter, paint, &(updateItem.saveState),
-                            layerForDrawing);
+                            layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -454,7 +472,7 @@ using namespace TMM;
         UIBezierPath *bezierPath = [path bezierPath];
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
         TMMCALayerDrawPathV3(bezierPath, shader, paint, path.pathOperation, ovcompose::PictureRecorder::density, &(updateItem.saveState), self.adaptivedCanvas,
-                           layerForDrawing);
+                             layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p layerForDrawing:%@ drawPath:%@ shader:%@ dirty:%d", self.adaptivedCanvas, layerForDrawing, path, shader, isDirty);
 }
@@ -481,7 +499,7 @@ using namespace TMM;
         self.colorFilter = paint.colorFilter;
         layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
         TMMCALayerDrawImageRectV3(address, srcOffsetX, srcOffsetY, srcSizeWidth, srcSizeHeight, dstOffsetX, dstOffsetY, dstSizeWidth, dstSizeHeight,
-                                  ovcompose::PictureRecorder::density, self.colorFilter, self.blurFilter, paint, &(updateItem.saveState), layerForDrawing);
+                                  ovcompose::PictureRecorder::density, self.colorFilter, self.blurFilter, paint, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p layerForDrawing:%p drawImageRect543(ptr:%p, srcOffsetX:%lf, srcOffsetY:%lf, srcSizeWidth:%d, srcSizeHeight:%d, "
           @"dstOffsetX:%f, dstOffsetY:%f, dstSizeWidth:%d, dstSizeHeight:%d) dirty:%d",
@@ -497,7 +515,7 @@ using namespace TMM;
     NSLog(@"[PV2] layer:%p drawTextSkBitmap552(ptr:%ld, width:%d, height:%d) dirty:%d", self.adaptivedCanvas, skBitmap, width, height, isDirty);
     if (isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawTextSkBitmapV3(skBitmap, cacheKey, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawTextSkBitmapV3(skBitmap, cacheKey, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -508,7 +526,7 @@ using namespace TMM;
     bool isDirty = updateItem.isDirty;
     if (isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawTextSkBitmapWithUIImagePtrV3(imagePtr, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawTextSkBitmapWithUIImagePtrV3(imagePtr, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
     NSLog(@"[PV2] layer:%p dirty:%@ drawTextSkBitmapWithUIImagePtr566(imagePtr:%ld, width:%d, height:%d)", self.adaptivedCanvas, @(isDirty), imagePtr,
           width, height);
@@ -521,7 +539,7 @@ using namespace TMM;
     ovcompose::PictureRecorderUpdateInfo updateItem = _pictureRecorder.draw(drawingType, drawingContentHash);
     if (updateItem.isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawTextAsyncTaskV3(globalTask, cacheKey, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawTextAsyncTaskV3(globalTask, cacheKey, width, height, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -542,7 +560,7 @@ using namespace TMM;
     ovcompose::PictureRecorderUpdateInfo updateItem = _pictureRecorder.draw(drawingType, drawingContentHash);
     if (updateItem.isDirty) {
         CALayer *layerForDrawing = _pictureRecorder.getOrCreateLayerForDrawing(updateItem.drawingType, updateItem.itemHash);
-        TMMCALayerDrawRawPointsV3(points, paint, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing);
+        TMMCALayerDrawRawPointsV3(points, paint, ovcompose::PictureRecorder::density, &(updateItem.saveState), layerForDrawing, _experimentalConfig);
     }
 }
 
@@ -581,7 +599,7 @@ using namespace TMM;
 }
 
 - (NSString *)description {
-    return [NSString stringWithFormat:@"<ViewProxyV2:%p, view:%p layer:%p>", self, self.canvasView, self.canvasView.layer];
+    return [NSString stringWithFormat:@"<ViewProxyV3:%p, view:%p layer:%p>", self, self.canvasView, self.canvasView.layer];
 }
 
 @end

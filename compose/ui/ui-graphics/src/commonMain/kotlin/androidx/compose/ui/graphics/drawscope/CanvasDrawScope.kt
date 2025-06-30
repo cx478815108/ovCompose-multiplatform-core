@@ -787,4 +787,8 @@ private fun DrawContext.asDrawTransform(): DrawTransform = object : DrawTransfor
     override fun transform(matrix: Matrix) {
         this@asDrawTransform.canvas.concat(matrix)
     }
+
+    override fun clipEnd() {
+        this@asDrawTransform.canvas.clipEnd()
+    }
 }

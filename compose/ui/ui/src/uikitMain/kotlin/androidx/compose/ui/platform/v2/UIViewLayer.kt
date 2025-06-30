@@ -388,6 +388,10 @@ internal class UIViewLayer(
         }
 
         drawBlock(canvas)
+        if (clip) {
+            // clipEnd 最好放在 restore 之前
+            canvas.clipEnd()
+        }
         canvas.restore()
         if (clip) {
             canvas.restore()

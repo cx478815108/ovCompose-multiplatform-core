@@ -18,6 +18,7 @@
 
 #import "TMMAsyncTaskLayer.h"
 #import "TMMDrawUtils.h"
+#import "TMMCALayerSaveState.h"
 
 NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
     static dispatch_queue_t queue = NULL;
@@ -37,6 +38,19 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
 @end
 
 @implementation TMMAsyncTaskLayer
+
++ (BOOL)automaticallyNotifiesObserversForKey:(NSString *)key {
+    if ([key isEqualToString:@"bounds"]) {
+        return NO;
+    } else if ([key isEqualToString:@"position"]) {
+        return NO;
+    } else if ([key isEqualToString:@"transform"]) {
+        return NO;
+    } else if ([key isEqualToString:@"frame"]) {
+        return NO;
+    }
+    return [super automaticallyNotifiesObserversForKey:key];
+}
 
 - (id<CAAction>)actionForKey:(NSString *)event {
     return nil;
@@ -71,16 +85,18 @@ NS_INLINE dispatch_queue_t TextAsyncPaintQueue(void) {
     });
 }
 
+#ifdef DEBUG
 - (NSDictionary *)lookin_customDebugInfos {
     return @{
-        @"title" : @"Text",
+        @"title" : [NSString stringWithFormat:@"Text-%ld", self.debugTag],
         @"properties" : @[ @{
             @"title" : @"Layer 信息",
             @"valueType" : @"string",
             @"section" : @"Layer 详细信息",
-            @"value" : [NSString stringWithFormat:@"%@", self]
+            @"value" : [NSString stringWithFormat:@"%@ {skBitmap:%ld} transform:%@", self, self.debugTag, TMMNSStringFromCATransform3D(self.transform)]
         } ]
     };
 }
+#endif
 
 @end

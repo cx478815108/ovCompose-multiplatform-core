@@ -50,7 +50,7 @@ static TMM_ALWAYS_INLINE uint64_t CALayerSaveStateHash(const CALayerSaveState &s
     return XXH64(&saveState, sizeof(CALayerSaveState), 0);
 }
 
-static TMM_ALWAYS_INLINE Class TMMDrawingLayerClassFromTypeV2(TMMNativeDrawingType type) {
+TMM_ALWAYS_INLINE Class TMMDrawingLayerClassFromTypeV2(TMMNativeDrawingType type) {
     switch (type) {
         case TMMNativeDrawingTypeShaderRect:
         case TMMNativeDrawingTypeShaderCircle:
@@ -96,6 +96,8 @@ void PictureRecorder::PictureRecorderProps::prepareForReuse() {
 
 #pragma mark - PictureRecorder
 const float PictureRecorder::density = TMMComposeCoreDeviceDensity();
+
+CALayerSaveState PictureRecorder::errorSaveState = CALayerSaveStateCreateSafeGuard();
 
 PictureRecorder::PictureRecorder() noexcept {
     saveStack.reserve(4);
@@ -158,23 +160,15 @@ PictureRecorder::SequenceIdInfo PictureRecorder::allocSequenceIdInfo(TMMNativeDr
 #pragma mark - Drawing API
 void PictureRecorder::save() {
     pushSaveStack(CALayerSaveStateMakeTypeSave);
-    /*
-     save -> clip -> clip -> save -> restore
-     clip -> save 这里 save 的时候 并没有 restore 掉 clip，所以仍然继续累加，这里不能 clipCountDuringOnceOperation = 0;
-     */
 }
 
 void PictureRecorder::restore() {
     if (saveStack.size() >= 2) {
-        popClip();
-        if (saveStack.size() >= 2) {
-            saveStack.pop_back();
-        }
+        saveStack.pop_back();
     }
 }
 
 void PictureRecorder::startRecording(CALayer *rootLayer) {
-    clipCountDuringOnceOperation = 0;
     rootLayerHash = [rootLayer hash];
     resetSequenceTableIndex();
     if (!isFirstRender) {
@@ -186,6 +180,13 @@ CALayerSaveState &PictureRecorder::topState() {
     return saveStack[saveStack.size() - 1];
 }
 
+CALayerSaveState &PictureRecorder::safeTopState() {
+    if (saveStack.size() > 0) {
+        return saveStack[saveStack.size() - 1];
+    }
+    return PictureRecorder::errorSaveState;
+}
+
 void PictureRecorder::translate(float dx, float dy) {
     CALayerSaveState &currentState = topState();
     currentState.translateX += dx;
@@ -194,12 +195,16 @@ void PictureRecorder::translate(float dx, float dy) {
 
 void PictureRecorder::scale(float sx, float sy) {
     CALayerSaveState &currentState = topState();
-    currentState.transform = CATransform3DScale(currentState.transform, sx, sy, 1);
+    currentState.hasRotateOrScale = true;
+    currentState.transformInfo.instantlyTranslate = CGPointMake(currentState.translateX, currentState.translateY);
+    currentState.transformInfo.transform = CATransform3DScale(currentState.transformInfo.transform, sx, sy, 1);
 }
 
 void PictureRecorder::rotate(float degrees) {
     CALayerSaveState &currentState = topState();
-    currentState.transform = CATransform3DRotate(currentState.transform, degrees * (M_PI / 180), 0, 0, 1);
+    currentState.hasRotateOrScale = true;
+    currentState.transformInfo.transform = CATransform3DRotate(currentState.transformInfo.transform, degrees * (M_PI / 180), 0, 0, 1);
+    currentState.transformInfo.instantlyTranslate = CGPointMake(currentState.translateX, currentState.translateY);
 }
 
 void PictureRecorder::finishRecording(CALayer *rootLayer) {
@@ -240,6 +245,12 @@ PictureRecorderUpdateInfo PictureRecorder::clip(uint64_t drawingContentHash) {
     return updateItem;
 }
 
+void PictureRecorder::clipEnd() {
+    // TODO 这里应该要还原一下 translate 否则会造成 UI 渲染异常
+    currentDrawHash = hashMerge(currentDrawHash, DrawingItem::DrawingPopItem.contentsHash);
+    props.currentDrawingItems.emplace_back(DrawingItem::DrawingPopItem);
+}
+
 PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
     const TMMNativeDrawingType drawingType = TMMNativeDrawingTypeDrawLayer;
     const uint64_t drawLayerUniqueHash = [layer hash];
@@ -268,50 +279,23 @@ PictureRecorderUpdateInfo PictureRecorder::drawLayer(CALayer *layer) {
 }
 
 void PictureRecorder::pushSaveStack(CALayerSaveStateMakeType type) {
-    const CALayerSaveState &currentState = topState();
+    const CALayerSaveState &currentState = safeTopState();
     saveStack.emplace_back((CALayerSaveState) {
-        .transform = currentState.transform,
+        .transformInfo = currentState.transformInfo,
         .translateX = currentState.translateX,
         .translateY = currentState.translateY,
         .makeType = type,
+        .hasRotateOrScale = false,
     });
 }
 
 void PictureRecorder::pushClip() {
     pushSaveStack(CALayerSaveStateMakeTypeClip);
-    clipCountDuringOnceOperation += 1;
-    auto &currentDrawingItems = props.currentDrawingItems;
-    DrawingItem &drawingItem = currentDrawingItems[currentDrawingItems.size() - 1];
-    drawingItem.clipIndex = clipCountDuringOnceOperation;
     CALayerSaveState &saveState = topState();
     // transform 已经在 clipLayer 上应用了，会对所有的孩子去生效,因此这里需要复位
+    saveState.transformInfo = CALayerTransform3DInfoIdentity();
     saveState.transform = CATransform3DIdentity;
     saveState.clipCount += 1;
-}
-
-void PictureRecorder::popClip() {
-    int popCount = 0;
-    for (NSInteger i = saveStack.size() - 1; i >= 0; i--) {
-        const CALayerSaveState &saveStateItem = saveStack[i];
-        if (saveStateItem.makeType == CALayerSaveStateMakeTypeClip) {
-            popCount += 1;
-        } else {
-            break;
-        }
-    }
-
-    if (popCount > 0) {
-        clipCountDuringOnceOperation -= popCount;
-        while (popCount > 0) {
-            popCount -= 1;
-            saveStack.pop_back();
-        }
-
-        // 每一次 对应着 一个 popItem 帮助构建 UI 层级
-        // 比如 save -> clip -> drawxxx -> restore -> drawxxx2 -> popItem
-        // 只有在 restore 的后面新增一个 popItem 才能让 drawxxx2 的父层级是更上一层级
-        props.currentDrawingItems.emplace_back(DrawingItem::DrawingPopItem);
-    }
 }
 
 /// 每一次 drawCommon 主要做两件事

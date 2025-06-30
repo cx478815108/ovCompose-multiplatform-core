@@ -27,12 +27,14 @@ internal class ExperimentalConfigImpl(
 ) : ExperimentalConfig by outerConfig {
 
     /* 这里暂时只有一个属性，先不创建 OC 的 object，后面可以动态调整 */
-    val nativeExperimentalConfigPtr: Long =
+    var nativeExperimentalConfigPtr: Long =
         if (outerConfig.enableExperimentalRotate) OVComposeExperimentalConfigCreate() else 0L
+        private set
 
     fun dispose() {
         if (nativeExperimentalConfigPtr != 0L) {
             OVComposeExperimentalConfigRelease(nativeExperimentalConfigPtr)
+            nativeExperimentalConfigPtr = 0L
         }
     }
 }
