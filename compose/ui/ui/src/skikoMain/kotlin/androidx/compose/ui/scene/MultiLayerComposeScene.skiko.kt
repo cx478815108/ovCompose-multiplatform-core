@@ -299,6 +299,9 @@ private class MultiLayerComposeSceneImpl(
         forEachOwner { it.draw(canvas) }
     }
 
+    override fun processCancelledPointerInputEvent() {
+    }
+
     /**
      * Find hovered owner for position of first pointer.
      */

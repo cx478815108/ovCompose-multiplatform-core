@@ -753,6 +753,7 @@ internal class ComposeSceneMediator(
 
     fun viewDidAppear(animated: Boolean) {
         keyboardVisibilityListener.prepare()
+
         // region Tencent Code Modify
         /*
         NSNotificationCenter.defaultCenter.addObserver(
@@ -788,6 +789,13 @@ internal class ComposeSceneMediator(
         */
         // end region
     }
+    //region Tencent Code
+    fun viewDidDisappear(animated: Boolean) {
+        ComposeTabService.composeHitTestLog("composeSceneMediator viewDidDisappear")
+        scene.processCancelledPointerInputEvent()
+        onComposeSceneInvalidate()
+    }
+    //endregion
 
     fun getViewHeight(): Double = renderingView.frame.useContents {
         size.height

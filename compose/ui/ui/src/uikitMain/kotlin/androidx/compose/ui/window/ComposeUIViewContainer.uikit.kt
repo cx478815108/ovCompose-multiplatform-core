@@ -323,6 +323,7 @@ class ComposeUIView(
     }
 
     private fun viewDidDisappear() {
+        mediator?.viewDidDisappear(false)
         configuration.delegate.viewDidDisappear(false)
         viewLifecycle.viewDidDisappear()
     }

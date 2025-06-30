@@ -287,6 +287,8 @@ interface ComposeScene {
      * notify outer container scroll offset changed
      */
     fun outerContainerOffsetChange(x: Float, y: Float)
+
+    fun processCancelledPointerInputEvent()
     // endregion
 
 }

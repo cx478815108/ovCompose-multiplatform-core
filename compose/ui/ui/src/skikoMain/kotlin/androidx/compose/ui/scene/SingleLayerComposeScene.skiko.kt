@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputEvent
 import androidx.compose.ui.node.OwnedLayerFactory
 import androidx.compose.ui.node.RootNodeOwner
@@ -214,6 +215,12 @@ private class SingleLayerComposeSceneImpl(
         focusable = focusable,
         compositionContext = compositionContext
     )
+
+    // region Tencent Code
+    override fun processCancelledPointerInputEvent() {
+        mainOwner.processCancelledPointerInputEvent()
+    }
+    // endregion
 
     private fun onOwnerAppended(owner: RootNodeOwner) {
         owner.focusOwner.takeFocus()

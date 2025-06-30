@@ -352,7 +352,6 @@ internal class ComposeUIViewController(
 
     override fun viewWillDisappear(animated: Boolean) {
         super.viewWillDisappear(animated)
-        mediator?.viewWillDisappear(animated)
         layers.fastForEach {
             it.viewWillDisappear(animated)
         }
@@ -363,6 +362,7 @@ internal class ComposeUIViewController(
         super.viewDidDisappear(animated)
 
         // region Tencent Code
+        mediator?.viewDidDisappear(animated)
         scheduleGCAsync()
         // endregion
 

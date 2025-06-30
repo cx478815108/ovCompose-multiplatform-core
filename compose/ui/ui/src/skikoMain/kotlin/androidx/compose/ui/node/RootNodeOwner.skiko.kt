@@ -230,6 +230,14 @@ internal class RootNodeOwner(
         // endregion
     }
 
+    //region Tencent Code
+    fun processCancelledPointerInputEvent() {
+        pointerInputEventProcessor.processCancel()
+        inputHandler.onChangeContent()
+    }
+    //endregion
+
+
     fun onKeyEvent(keyEvent: KeyEvent): Boolean {
         return focusOwner.dispatchKeyEvent(keyEvent)
     }
