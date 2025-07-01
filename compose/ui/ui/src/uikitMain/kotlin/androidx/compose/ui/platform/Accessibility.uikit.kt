@@ -543,10 +543,16 @@ private class AccessibilityElement(
         return value as T
     }
 
-    override fun accessibilityLabel(): String? =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityLabel) {
+    override fun accessibilityLabel(): String? {
+        // region Tencent Code
+        if (!isAlive) {
+            return null
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityLabel) {
             node.accessibilityLabel
         }
+    }
 
     override fun accessibilityElementDidBecomeFocused() {
         if (!isAlive) {
@@ -619,30 +625,60 @@ private class AccessibilityElement(
         return isAlive && node.isAccessibilityElement
     }
 
-    override fun accessibilityIdentifier(): String? =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityIdentifier) {
+    override fun accessibilityIdentifier(): String? {
+        // region Tencent Code
+        if (!isAlive) {
+            return null
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityIdentifier) {
             node.accessibilityIdentifier
         }
+    }
 
-    override fun accessibilityHint(): String? =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityHint) {
+    override fun accessibilityHint(): String? {
+        // region Tencent Code
+        if (!isAlive) {
+            return null
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityHint) {
             node.accessibilityHint
         }
+    }
 
-    override fun accessibilityCustomActions(): List<UIAccessibilityCustomAction> =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityCustomActions) {
+    override fun accessibilityCustomActions(): List<UIAccessibilityCustomAction> {
+        // region Tencent Code
+        if (!isAlive) {
+            return emptyList()
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityCustomActions) {
             node.accessibilityCustomActions
         }
+    }
 
-    override fun accessibilityTraits(): UIAccessibilityTraits =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityTraits) {
+    override fun accessibilityTraits(): UIAccessibilityTraits {
+        // region Tencent Code
+        if (!isAlive) {
+            return UIAccessibilityTraitNone
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityTraits) {
             node.accessibilityTraits
         }
+    }
 
-    override fun accessibilityValue(): String? =
-        getOrElse(CachedAccessibilityPropertyKeys.accessibilityValue) {
+    override fun accessibilityValue(): String? {
+        // region Tencent Code
+        if (!isAlive) {
+            return null
+        }
+        // end region
+        return getOrElse(CachedAccessibilityPropertyKeys.accessibilityValue) {
             node.accessibilityValue
         }
+    }
 
     override fun accessibilityPerformEscape(): Boolean {
         if (!isAlive) {
