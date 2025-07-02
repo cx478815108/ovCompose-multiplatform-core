@@ -20,8 +20,10 @@ import androidx.compose.ui.platform.EmptyInputTraits
 import androidx.compose.ui.platform.IOSSkikoInput
 import androidx.compose.ui.platform.SkikoUITextInputTraits
 import androidx.compose.ui.platform.TextActions
+import androidx.compose.ui.scene.getConstraintsToFillParent
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.CValue
+import kotlinx.cinterop.ObjCAction
 import kotlinx.cinterop.readValue
 import kotlinx.cinterop.useContents
 import platform.CoreGraphics.CGPoint
@@ -32,12 +34,16 @@ import platform.CoreGraphics.CGRectNull
 import platform.CoreGraphics.CGRectZero
 import platform.Foundation.NSComparisonResult
 import platform.Foundation.NSDictionary
+import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOrderedAscending
 import platform.Foundation.NSOrderedDescending
 import platform.Foundation.NSOrderedSame
 import platform.Foundation.NSRange
 import platform.Foundation.NSSelectorFromString
 import platform.Foundation.dictionary
+import platform.Foundation.removeObserver
+import platform.QuartzCore.CATransaction
+import platform.UIKit.NSLayoutConstraint
 import platform.UIKit.NSWritingDirection
 import platform.UIKit.NSWritingDirectionLeftToRight
 import platform.UIKit.UIEvent
@@ -52,6 +58,7 @@ import platform.UIKit.UITextAutocapitalizationType
 import platform.UIKit.UITextAutocorrectionType
 import platform.UIKit.UITextContentType
 import platform.UIKit.UITextInputDelegateProtocol
+import platform.UIKit.UITextInputMode
 import platform.UIKit.UITextInputProtocol
 import platform.UIKit.UITextInputStringTokenizer
 import platform.UIKit.UITextInputTokenizerProtocol
@@ -80,6 +87,42 @@ internal class IntermediateTextInputUIView(
     var input: IOSSkikoInput? = null
     private var _currentTextMenuActions: TextActions? = null
     var inputTraits: SkikoUITextInputTraits = EmptyInputTraits
+    var cursorRect = CGRectZero.readValue()
+    var parentConstraints: List<NSLayoutConstraint>? = null
+    private val selectorNameFirst = "UIKeyboard"
+    private val selectedNameMiddle = "DidBegin"
+    private val selectedNameEnd = "DictationNotification"
+
+    init {
+        val notificationCenter = NSNotificationCenter.defaultCenter
+        val selectorName = selectorNameFirst + selectedNameMiddle + selectedNameEnd
+        notificationCenter.addObserver(
+            this,
+            NSSelectorFromString(::inputModeDidChange.name),
+            selectorName,
+            null
+        )
+    }
+
+    fun dispose() {
+        val notificationCenter = NSNotificationCenter.defaultCenter
+        val selectorName = selectorNameFirst + selectedNameMiddle + selectedNameEnd
+        notificationCenter.removeObserver(this, selectorName)
+    }
+
+    @ObjCAction
+    fun inputModeDidChange() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        parentConstraints?.let {
+            superview?.removeConstraints(it)
+            NSLayoutConstraint.deactivateConstraints(it)
+        }
+        cursorRect.let { this.setFrame(it) }
+        this.setNeedsLayout()
+        this.layoutIfNeeded()
+        CATransaction.commit()
+    }
 
     override fun canBecomeFirstResponder() = true
 
