@@ -24,7 +24,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.arkui.ArkUIViewController
 import androidx.compose.ui.napi.JsEnv
 import androidx.compose.ui.napi.JsFunction
 import androidx.compose.ui.napi.JsObject
@@ -36,6 +35,7 @@ import androidx.compose.ui.platform.AvoidAreaType.TYPE_NAVIGATION_INDICATOR
 import androidx.compose.ui.platform.AvoidAreaType.TYPE_SYSTEM
 import androidx.compose.ui.platform.AvoidAreaType.TYPE_SYSTEM_GESTURE
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import kotlin.reflect.KProperty
 
@@ -76,27 +76,23 @@ val LocalPlatformInsetsHolder = staticCompositionLocalOf<PlatformInsetsHolder> {
 }
 
 @InternalComposeApi
-class PlatformInsetsHolder internal constructor(owner: ArkUIViewController) {
-    val statusBars by LazyStateHolder { initInsetsValue(owner.context, TYPE_SYSTEM) }
-    val displayCutout by LazyStateHolder { initInsetsValue(owner.context, TYPE_CUTOUT) }
-    val systemGestures by LazyStateHolder { initInsetsValue(owner.context, TYPE_SYSTEM_GESTURE) }
-    val navigationBars by LazyStateHolder { initInsetsValue(owner.context, TYPE_NAVIGATION_INDICATOR) }
+class PlatformInsetsHolder(context: Context, lifecycle: Lifecycle) {
+    val statusBars by LazyStateHolder { initInsetsValue(context, TYPE_SYSTEM) }
+    val displayCutout by LazyStateHolder { initInsetsValue(context, TYPE_CUTOUT) }
+    val systemGestures by LazyStateHolder { initInsetsValue(context, TYPE_SYSTEM_GESTURE) }
+    val navigationBars by LazyStateHolder { initInsetsValue(context, TYPE_NAVIGATION_INDICATOR) }
 
     private var callback: JsFunction<PlatformInsetsHolder, Unit>? = null
 
     init {
-        owner.lifecycle.addObserver(
+        lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onCreate(owner: LifecycleOwner) {
-                    if (owner is ArkUIViewController) {
-                        bindListener(owner.context)
-                    }
+                    bindListener(context)
                 }
 
                 override fun onDestroy(owner: LifecycleOwner) {
-                    if (owner is ArkUIViewController) {
-                        unbindListener(owner.context)
-                    }
+                    unbindListener(context)
                 }
             }
         )

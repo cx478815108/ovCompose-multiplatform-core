@@ -87,7 +87,7 @@ internal class ComposeArkUIViewContainer(
     internal val systemThemeState: MutableState<SystemTheme> = mutableStateOf(SystemTheme.Unknown)
 
     internal val insetsHolder by lazy {
-        PlatformInsetsHolder(this)
+        PlatformInsetsHolder(context, lifecycle)
     }
 
     override fun onSurfaceCreated(component: OHNativeXComponent, width: Int, height: Int) {
