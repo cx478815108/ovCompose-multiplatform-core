@@ -19,25 +19,20 @@ package androidx.compose.ui.platform
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.NativeKeyEvent
-import androidx.compose.ui.scene.getConstraintsToFillParent
 import androidx.compose.ui.text.input.*
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.IntermediateTextInputUIView
 import androidx.compose.ui.window.KeyboardEventHandler
-import kotlinx.cinterop.readValue
-import kotlinx.cinterop.useContents
+import androidx.compose.ui.scene.getConstraintsToFillParent
+import androidx.compose.ui.unit.Density
+import kotlin.math.absoluteValue
+import kotlin.math.min
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import org.jetbrains.skia.BreakIterator
 import org.jetbrains.skiko.SkikoKey
 import org.jetbrains.skiko.SkikoKeyboardEventKind
-import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGRectZero
-import platform.QuartzCore.CATransaction
 import platform.UIKit.*
-import kotlin.math.absoluteValue
-import kotlin.math.min
 
 internal class UIKitTextInputService(
     private val updateView: () -> Unit,
@@ -100,7 +95,7 @@ internal class UIKitTextInputService(
      */
     private var _tempCursorPos: Int? = null
     private val mainScope = MainScope()
-    private var lastTextUIViewFrame = CGRectZero.readValue()
+
     override fun startInput(
         value: TextFieldValue,
         imeOptions: ImeOptions,
@@ -120,18 +115,13 @@ internal class UIKitTextInputService(
         ).also {
             rootView.addSubview(it)
             it.translatesAutoresizingMaskIntoConstraints = false
-            it.parentConstraints = getConstraintsToFillParent(it, rootView)
             NSLayoutConstraint.activateConstraints(
-                it.parentConstraints!!
+                getConstraintsToFillParent(it, rootView)
             )
         }
         textUIView?.input = createSkikoInput(value)
         textUIView?.inputTraits = getUITextInputTraits(imeOptions)
-        rootView.setNeedsLayout()
-        rootView.layoutIfNeeded()
-        textUIView?.let {
-            lastTextUIViewFrame = it.frame
-        }
+
         showSoftwareKeyboard()
     }
 
@@ -163,22 +153,6 @@ internal class UIKitTextInputService(
             focusStack?.popUntilNext(it)
         }
     }
-
-    override fun notifyFocusedRect(rect: Rect) {
-        textUIView?.let {
-            var width = 0f
-            var height = 0f
-            it.frame.useContents {
-                width = size.width.toFloat()
-                height = size.height.toFloat()
-            }
-            val top = rect.top / it.density.density
-            val left = rect.left / it.density.density
-            it.cursorRect =
-                CGRectMake(left.toDouble(), top.toDouble(), width.toDouble(), height.toDouble())
-        }
-    }
-
 
     override fun updateState(oldValue: TextFieldValue?, newValue: TextFieldValue) {
         val internalOldValue = _tempCurrentInputSession?.toTextFieldValue()
@@ -289,21 +263,6 @@ internal class UIKitTextInputService(
 
     private fun getState(): TextFieldValue? = currentInput?.value
 
-    private fun refreshTextUIViewRect(rect: Rect) {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        textUIView?.let {
-            it.setFrame(lastTextUIViewFrame)
-            it.translatesAutoresizingMaskIntoConstraints = false
-            it.parentConstraints = getConstraintsToFillParent(it, rootView)
-            NSLayoutConstraint.activateConstraints(
-                it.parentConstraints!!
-            )
-        }
-        notifyFocusedRect(rect)
-        CATransaction.commit()
-    }
-
     override fun showMenu(
         rect: Rect,
         onCopyRequested: (() -> Unit)?,
@@ -311,7 +270,6 @@ internal class UIKitTextInputService(
         onCutRequested: (() -> Unit)?,
         onSelectAllRequested: (() -> Unit)?
     ) {
-        refreshTextUIViewRect(rect)
         textUIView?.let {
             val skiaRect = with(densityProvider()) {
                 org.jetbrains.skia.Rect.makeLTRB(
