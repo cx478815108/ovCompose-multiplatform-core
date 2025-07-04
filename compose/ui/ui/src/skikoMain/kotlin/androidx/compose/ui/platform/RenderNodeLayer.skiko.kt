@@ -92,6 +92,8 @@ internal class RenderNodeLayer(
         }
     }
 
+    override val underlyingMatrix: Matrix get() = matrix
+
     override fun mapOffset(point: Offset, inverse: Boolean): Offset {
         return if (inverse) {
             inverseMatrix

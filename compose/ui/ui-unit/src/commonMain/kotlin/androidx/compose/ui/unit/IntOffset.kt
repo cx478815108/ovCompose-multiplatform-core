@@ -43,7 +43,7 @@ fun IntOffset(x: Int, y: Int): IntOffset =
  */
 @Immutable
 @kotlin.jvm.JvmInline
-value class IntOffset internal constructor(@PublishedApi internal val packedValue: Long) {
+value class IntOffset(val packedValue: Long) {
 
     /**
      * The horizontal aspect of the position in [Int] pixels.
@@ -132,6 +132,7 @@ value class IntOffset internal constructor(@PublishedApi internal val packedValu
 
     companion object {
         val Zero = IntOffset(0, 0)
+        val Max = IntOffset(0x7FFF_FFFF_7FFF_FFFF)
     }
 }
 

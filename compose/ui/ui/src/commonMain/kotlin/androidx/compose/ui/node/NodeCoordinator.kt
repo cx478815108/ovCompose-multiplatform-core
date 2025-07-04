@@ -446,7 +446,13 @@ internal abstract class NodeCoordinator(
                 layoutNode.innerLayerCoordinatorIsDirty = true
                 invalidateParentLayer()
             } else if (updateParameters) {
-                updateLayerParameters()
+                val positionalPropertiesChanged = updateLayerParameters()
+                if (positionalPropertiesChanged) {
+                    layoutNode
+                        .requireOwner()
+                        .rectManager
+                        .onLayoutLayerPositionalPropertiesChanged(layoutNode)
+                }
             }
         } else {
             layer?.let {
@@ -462,7 +468,7 @@ internal abstract class NodeCoordinator(
         }
     }
 
-    private fun updateLayerParameters(invokeOnLayoutChange: Boolean = true) {
+    private fun updateLayerParameters(invokeOnLayoutChange: Boolean = true): Boolean {
         val layer = layer
         if (layer != null) {
             val layerBlock = checkNotNull(layerBlock) {
@@ -476,6 +482,7 @@ internal abstract class NodeCoordinator(
             }
             val layerPositionalProperties = layerPositionalProperties
                 ?: LayerPositionalProperties().also { layerPositionalProperties = it }
+            tmpLayerPositionalProperties.copyFrom(layerPositionalProperties)
             layerPositionalProperties.copyFrom(graphicsLayerScope)
             layer.updateLayerProperties(
                 graphicsLayerScope,
@@ -484,11 +491,15 @@ internal abstract class NodeCoordinator(
             )
             isClipping = graphicsLayerScope.clip
             lastLayerAlpha = graphicsLayerScope.alpha
+            val positionalPropertiesChanged =
+                !tmpLayerPositionalProperties.hasSameValuesAs(layerPositionalProperties)
             if (invokeOnLayoutChange) {
                 layoutNode.owner?.onLayoutChange(layoutNode)
             }
+            return positionalPropertiesChanged
         } else {
             check(layerBlock == null) { "null layer with a non-null layerBlock" }
+            return false
         }
     }
 
@@ -1293,6 +1304,9 @@ internal abstract class NodeCoordinator(
                                 .notifyChildrenUsingCoordinatesWhilePlacing()
                         }
                         layoutNode.owner?.requestOnPositionedCallback(layoutNode)
+                        val owner = layoutNode.requireOwner()
+                        owner.rectManager.onLayoutLayerPositionalPropertiesChanged(layoutNode)
+                        owner.requestOnPositionedCallback(layoutNode)
                     }
                 }
             }
