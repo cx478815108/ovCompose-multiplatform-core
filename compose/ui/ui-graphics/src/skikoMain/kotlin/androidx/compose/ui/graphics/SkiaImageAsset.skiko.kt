@@ -71,6 +71,39 @@ fun ImageBitmap.asSkiaBitmap(): Bitmap  =
         else -> throw UnsupportedOperationException("Unable to obtain org.jetbrains.skia.Image")
     }
 
+// region Tencent Code
+/**
+ * create [SkiaDirectImageBitmap] with [Image]
+ */
+fun createSkiaDirectImageBitmap(image: Image): ImageBitmap = SkiaDirectImageBitmap(image)
+
+/**
+ * [SkiaDirectImageBitmap] is only used to wrap [Image],reducing the creation of [Bitmap]
+ */
+internal class SkiaDirectImageBitmap(val image: Image) : ImageBitmap {
+    override val colorSpace = image.colorSpace.toComposeColorSpace()
+    override val config = image.colorType.toComposeConfig()
+    override val hasAlpha = !image.isOpaque
+    override val height get() = image.height
+    override val width get() = image.width
+    override fun prepareToDraw() = Unit
+
+    override fun readPixels(
+        buffer: IntArray,
+        startX: Int,
+        startY: Int,
+        width: Int,
+        height: Int,
+        bufferOffset: Int,
+        stride: Int
+    ) {
+        // Do Nothing
+    }
+
+    override fun toSkiaBackedImageBitmap(): ImageBitmap = image.toBitmap().asComposeImageBitmap()
+}
+// endregion
+
 internal class SkiaBackedImageBitmap(val bitmap: Bitmap) : ImageBitmap {
     override val colorSpace = bitmap.colorSpace.toComposeColorSpace()
     override val config = bitmap.colorType.toComposeConfig()

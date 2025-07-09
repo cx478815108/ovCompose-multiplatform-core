@@ -254,6 +254,29 @@ internal class SkiaBackedCanvas(val skia: org.jetbrains.skia.Canvas) : Canvas {
         if (EnableSkiaBackedCanvasLog) {
             kLog("[drawImageRect] srcOffset=$srcOffset, srcSize=$srcSize, dstOffset=$dstOffset, dstSize$dstSize")
         }
+        // region Tencent Code
+        if (image is SkiaDirectImageBitmap) {
+            skia.drawImageRect(
+                image.image,
+                SkRect.makeXYWH(
+                    srcOffset.x,
+                    srcOffset.y,
+                    srcSize.width,
+                    srcSize.height
+                ),
+                SkRect.makeXYWH(
+                    dstOffset.x,
+                    dstOffset.y,
+                    dstSize.width,
+                    dstSize.height
+                ),
+                paint.filterQuality.toSkia(),
+                paint.skia,
+                true
+            )
+            return
+        }
+        // endregion
         val bitmap = image.asSkiaBitmap()
         // TODO(gorshenev): need to use skiko's .use() rather than jvm one here.
         // But can't do that as skiko is jvmTarget=11 for now, so can't inline
