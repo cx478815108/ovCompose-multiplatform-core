@@ -15,10 +15,23 @@
  * limitations under the License.
  */
 
-#import <CoreText/CoreText.h>
+#import "OVComposeSkiaOptFuncs.h"
 #import <UIKit/UIKit.h>
 #include <dlfcn.h>
- 
+
+#pragma mark - Skia All
+// 默认为开，后续可以直接关闭做反向实验
+static bool gOVMPSkiaGlobalFOOMFixEnable = true;
+
+bool OVMPSkiaGlobalFOOMGetFixEnable(void) {
+    return gOVMPSkiaGlobalFOOMFixEnable;
+}
+
+void OVMPSkiaGlobalFOOMSetFixEnable(bool fixEnable) {
+    gOVMPSkiaGlobalFOOMFixEnable = fixEnable;
+}
+
+#pragma mark - SkTypeface_Mac::getVariationAxes
 /**
  * CTFontCopyVariationAxes provides the localized name of all axes, making it very slow.
  * This is unfortunate, its result is needed just to see if there are any axes at all.
@@ -29,7 +42,11 @@
 
 typedef CFArrayRef (*CTFontCopyVariationAxesInternalFunc)(CTFontRef font);
 
-extern CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font) {
+FOUNDATION_EXTERN CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font) {
+    // 该功能已经全量，直接由全局开关进行控制
+    if (!gOVMPSkiaGlobalFOOMFixEnable) {
+        return CTFontCopyVariationAxes(font);
+    }
     static dispatch_once_t onceToken;
     static CTFontCopyVariationAxesInternalFunc _CTFontCopyVariationAxesInternalFunc = NULL;
     dispatch_once(&onceToken, ^{
@@ -46,28 +63,44 @@ extern CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font) {
     return CTFontCopyVariationAxes(font);
 }
 
-#pragma mark -
+#pragma mark - SkCTFontGetDataFontWeightMapping
 /// 暂时先默认为关
 static bool gOVMPSkCTFontGetDataFontWeightMappingCrashFix = false;
 
 /// CMPUtils 内部决定 Skia 内部是否走新逻辑，原因是 Skia 的 SkCTFontGetDataFontWeightMapping 内使用的 CoreText API 导致业务线上 ANR
 /// - Parameter enable: 业务测作为开关使用的函数
-extern void OVMPSkCTFontGetDataFontWeightMappingNewMappingSetEnable(bool enable) {
+void OVMPSkCTFontGetDataFontWeightMappingNewMappingSetEnable(bool enable) {
     gOVMPSkCTFontGetDataFontWeightMappingCrashFix = enable;
 }
 
-// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定使用新的 Mapping 函数
-extern bool OVMPSkCTFontGetDataFontWeightMappingNewMappingEnable(void) {
-    return gOVMPSkCTFontGetDataFontWeightMappingCrashFix;
+// 返回是否开启 SkCTFontGetDataFontWeightMapping crash 修复的开关，由 Skia 调用
+FOUNDATION_EXTERN bool OVMPSkCTFontGetDataFontWeightMappingFixEnable(void) {
+    return gOVMPSkiaGlobalFOOMFixEnable && gOVMPSkCTFontGetDataFontWeightMappingCrashFix;
 }
 
-// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定是否使用 Mapping 修复逻辑
-extern bool OVMPSkCTFontGetDataFontWeightMappingFixEnable(void) {
-    return gOVMPSkCTFontGetDataFontWeightMappingCrashFix;
+/// 当 Skia 内部调用 OVMPSkCTFontGetDataFontWeightMappingFixEnable() 为 true 后，将会调用此方法，代替原本的 SkCTFontGetDataFontWeightMapping 方法
+/// 避免 crash，这里开放该函数是为了后面找到新的权重替代逻辑
+FOUNDATION_EXTERN void OVMPSkCTFontGetDataFontWeightMapping(double outArray[11]) {
+    // 经过测试 SkCTFontGetDataFontWeightMapping 内部的值，可以不用被修改，Skia 内部有正确的兜底逻辑，此处不用处理
 }
 
-/// 修改了 Skia 内部的源码，通过 extern 方式，让 skia 调用到这里决定使用新的 Mapping 数组，实际测试对文本渲染没有影响，
-/// 这里开放该函数是为了后面找到新的权重替代逻辑
-extern void OVMPSkCTFontGetDataFontWeightMapping(double outArray[11]) {
+
+#pragma mark - SkCTFontGetSmoothBehavior
+/// SkCTFontGetSmoothBehavior ANR 修复开关，暂时先默认为关
+static bool gOVMPSkCTFontGetSmoothBehaviorFixEnable = false;
+
+/// 设置是否打开 SkCTFontSetSmoothBehavior crash 修复的开关
+void OVMPSkCTFontSetSmoothBehaviorFixEnable(bool enable) {
+    gOVMPSkCTFontGetSmoothBehaviorFixEnable = enable;
 }
 
+/// 返回是否开启 SkCTFontGetSmoothBehavior 修复，由 Skia 调用
+FOUNDATION_EXTERN bool OVMPSkCTFontGetSmoothBehaviorFixEnable(void) {
+    return gOVMPSkiaGlobalFOOMFixEnable && gOVMPSkCTFontGetSmoothBehaviorFixEnable;
+}
+
+/// 当 Skia 内部调用 OVMPSkCTFontGetSmoothBehaviorFixEnable() 为 true 后，将会调用此方法，代替原本的 SkCTFontGetSmoothBehavior 方法，避免 crash
+FOUNDATION_EXTERN int OVMPSkCTFontGetSmoothBehavior(void) {
+    // iOS 实际测试 Skia 运行完整的 SkCTFontGetSmoothBehavior 后都是返回为 0，所以这里可以固定返回为 0
+    return 0;
+}

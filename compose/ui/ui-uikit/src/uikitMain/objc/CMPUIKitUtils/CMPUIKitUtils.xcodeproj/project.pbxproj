@@ -29,6 +29,7 @@
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
+		F82F43DD2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm in Sources */ = {isa = PBXBuildFile; fileRef = F82F43DC2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm */; };
 		F83C3AA72E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA52E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm */; };
 		F83C3AA82E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA32E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m */; };
 		F83C3AA92E12718900DD5EB5 /* OVComposePictureRecorder.mm in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA12E12718900DD5EB5 /* OVComposePictureRecorder.mm */; };
@@ -156,6 +157,8 @@
 		F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIView+TMMDispatchEvent.m"; sourceTree = "<group>"; };
 		F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeSignPost.h; sourceTree = "<group>"; };
 		F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeSignPost.m; sourceTree = "<group>"; };
+		F82F43DB2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposeSkCopyTableFromFont.h; sourceTree = "<group>"; };
+		F82F43DC2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = OVComposeSkCopyTableFromFont.mm; sourceTree = "<group>"; };
 		F83C3AA02E12718900DD5EB5 /* OVComposePictureRecorder.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposePictureRecorder.h; sourceTree = "<group>"; };
 		F83C3AA12E12718900DD5EB5 /* OVComposePictureRecorder.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = OVComposePictureRecorder.mm; sourceTree = "<group>"; };
 		F83C3AA22E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMCanvasLayerDrawerV3.h; sourceTree = "<group>"; };
@@ -511,6 +514,8 @@
 				F8644C982DDDBB4F00887095 /* OVComposePreloadFuncs.h */,
 				F8644C992DDDBB4F00887095 /* OVComposePreloadFuncs.m */,
 				F8AC61802DDD752800925798 /* OVComposeSkiaOptFuncs.m */,
+				F82F43DB2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.h */,
+				F82F43DC2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm */,
 				F86816DF2C7CB50500310F5E /* TMMDrawUtils.h */,
 				F86816CA2C7CB50500310F5E /* TMMDrawUtils.m */,
 				F86816C52C7CB50500310F5E /* TMMNativeBezierPathUtil.h */,
@@ -812,6 +817,7 @@
 				F8E1E5172D7855160003C334 /* TMMComposeAdaptivedCanvasViewV2.m in Sources */,
 				F8E1E5182D7855160003C334 /* TMMUIKitCanvasLayer.m in Sources */,
 				F83C3AA72E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm in Sources */,
+				F82F43DD2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm in Sources */,
 				F83C3AA82E12718900DD5EB5 /* TMMCanvasLayerDrawerV3.m in Sources */,
 				F83C3AA92E12718900DD5EB5 /* OVComposePictureRecorder.mm in Sources */,
 				F1A1F9D82CDA4C2E00CA15A8 /* TMMInteropBaseView.m in Sources */,
