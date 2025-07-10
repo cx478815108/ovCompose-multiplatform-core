@@ -19,6 +19,12 @@
 #import <UIKit/UIKit.h>
 #include <dlfcn.h>
 
+typedef NS_ENUM(int, OVMPSkCTFontSmoothBehavior) {
+    OVMPSkCTFontSmoothBehaviorNone = 0,
+    OVMPSkCTFontSmoothBehaviorSome = 1,
+    OVMPSkCTFontSmoothBehaviorSubpixel = 2,
+};
+
 #pragma mark - Skia All
 // 默认为开，后续可以直接关闭做反向实验
 static bool gOVMPSkiaGlobalFOOMFixEnable = true;
@@ -89,6 +95,9 @@ FOUNDATION_EXTERN void OVMPSkCTFontGetDataFontWeightMapping(double outArray[11])
 /// SkCTFontGetSmoothBehavior ANR 修复开关，暂时先默认为关
 static bool gOVMPSkCTFontGetSmoothBehaviorFixEnable = false;
 
+/// 强制 Skia 开启 SmoothBehaviorSubpixel 的开关，默认为关
+static bool gOVMPSkiaSmoothBehaviorSubpixelOptimizationEnable = false;
+
 /// 设置是否打开 SkCTFontSetSmoothBehavior crash 修复的开关
 void OVMPSkCTFontSetSmoothBehaviorFixEnable(bool enable) {
     gOVMPSkCTFontGetSmoothBehaviorFixEnable = enable;
@@ -99,8 +108,15 @@ FOUNDATION_EXTERN bool OVMPSkCTFontGetSmoothBehaviorFixEnable(void) {
     return gOVMPSkiaGlobalFOOMFixEnable && gOVMPSkCTFontGetSmoothBehaviorFixEnable;
 }
 
+FOUNDATION_EXTERN void OVMPSetSkiaSmoothBehaviorSubpixelOptimization(bool enable) {
+    gOVMPSkiaSmoothBehaviorSubpixelOptimizationEnable = enable;
+}
+
 /// 当 Skia 内部调用 OVMPSkCTFontGetSmoothBehaviorFixEnable() 为 true 后，将会调用此方法，代替原本的 SkCTFontGetSmoothBehavior 方法，避免 crash
 FOUNDATION_EXTERN int OVMPSkCTFontGetSmoothBehavior(void) {
+    if (gOVMPSkiaSmoothBehaviorSubpixelOptimizationEnable) {
+        return OVMPSkCTFontSmoothBehaviorSubpixel;
+    }
     // iOS 实际测试 Skia 运行完整的 SkCTFontGetSmoothBehavior 后都是返回为 0，所以这里可以固定返回为 0
-    return 0;
+    return OVMPSkCTFontSmoothBehaviorNone;
 }

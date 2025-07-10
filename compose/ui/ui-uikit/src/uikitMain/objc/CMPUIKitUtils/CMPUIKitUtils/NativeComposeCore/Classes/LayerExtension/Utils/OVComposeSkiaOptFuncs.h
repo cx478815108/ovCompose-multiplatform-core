@@ -35,6 +35,9 @@ FOUNDATION_EXTERN void OVMPSkCTFontGetDataFontWeightMappingNewMappingSetEnable(b
 
 #pragma mark - SkCTFontGetSmoothBehavior
 
+/// 设置强制开始 Skia 的字体 Subpixel 优化，前提是 OVMPSkCTFontSetSmoothBehaviorFixEnable 开启
+FOUNDATION_EXTERN void OVMPSetSkiaSmoothBehaviorSubpixelOptimization(bool enable);
+
 /// 设置是否打开 SkCTFontSetSmoothBehavior crash 修复的开关，由 Skia 内部调用过来
 FOUNDATION_EXTERN void OVMPSkCTFontSetSmoothBehaviorFixEnable(bool enable);
 
