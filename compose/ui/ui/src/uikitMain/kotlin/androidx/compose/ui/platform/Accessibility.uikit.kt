@@ -115,10 +115,14 @@ import platform.UIKit.accessibilityElements
 import platform.UIKit.accessibilityFrame
 import platform.UIKit.isAccessibilityElement
 import platform.UIKit.setAccessibilityElements
+import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.NSEC_PER_SEC
 import platform.darwin.NSInteger
 import platform.darwin.NSObject
+import platform.darwin.dispatch_after
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
+import platform.darwin.dispatch_time
 
 private val DUMMY_UI_ACCESSIBILITY_CONTAINER = NSObject()
 
@@ -903,6 +907,11 @@ internal class AccessibilityMediator(
     private val accessibilityElementsMap =
         mutableMapOf<AccessibilityElementKey, AccessibilityElement>()
 
+    // region Tencent Code
+    private val delayedReleaseElements = mutableListOf<AccessibilityElement>()
+    // endregion
+
+
     internal fun accessibilityElementWithIdentifier(identifier: String) : Any? {
         activateAccessibilityIfNeeded()
         val iterator = accessibilityElementsMap.iterator()
@@ -979,10 +988,24 @@ internal class AccessibilityMediator(
                     root.element = null
                     UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, null)
                 }
+                releaseDisposedElements()
                 // endregion
             }
         }
     }
+
+    // region Tencent Code
+    private fun releaseDisposedElements() {
+        /*
+        延迟释放避免 crash，猜测是 delayedReleaseElements 中的元素被 dispose 后，
+        被 GC 回收后，UIAccessibilityPostNotification 后系统仍然在访问，因此需要移动到 PostNotification 后，
+        这里暂定 3s 解除引用
+        */
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC.toLong()), dispatch_get_main_queue()) {
+            delayedReleaseElements.clear()
+        }
+    }
+    // endregion
 
     /**
      * Indicates that accessibility has recently been requested and can be considered active.
@@ -1017,6 +1040,7 @@ internal class AccessibilityMediator(
         isAccessibilityActive = true
         if (root.element == null) {
             sync().postNotification()
+            releaseDisposedElements()
         }
         cancelAccessibilityDisabling()
     }
@@ -1251,7 +1275,14 @@ internal class AccessibilityMediator(
 
             if (!isPresent) {
                 accessibilityDebugLogger?.log { "$it removed" }
+                // region Tencent Code Modify
+                /*
                 checkNotNull(accessibilityElementsMap[it]).dispose()
+                */
+                val disposedElement = accessibilityElementsMap[it]
+                checkNotNull(disposedElement).dispose()
+                delayedReleaseElements.add(disposedElement)
+                // end region
             }
 
             isPresent
