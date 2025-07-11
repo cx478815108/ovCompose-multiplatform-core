@@ -143,6 +143,7 @@ internal class UIViewLayer(
     override fun destroy() {
         if (!isDestroyed) {
             isDestroyed = true
+            this.canvas.detached()
             onDestroy()
             this.canvas.destroy()
         }

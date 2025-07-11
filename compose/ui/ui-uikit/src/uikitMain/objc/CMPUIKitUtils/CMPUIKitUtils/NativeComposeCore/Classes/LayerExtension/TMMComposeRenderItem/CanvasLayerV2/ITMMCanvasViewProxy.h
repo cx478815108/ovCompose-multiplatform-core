@@ -83,6 +83,12 @@ NS_ASSUME_NONNULL_BEGIN
 /// - Parameter rootView: UIView
 - (void)attachToRootView:(UIView *)rootView;
 
+/// 从 rootView 上 detach
+- (void)detached;
+
+/// 是否 attach rootViewh
+- (BOOL)isAttached;
+
 /// 同步矩阵信息
 - (void)applyTransformMatrix:(float)rotationX
                    rotationY:(float)rotationY

@@ -56,6 +56,9 @@ using namespace TMM;
 /// 当前 Canvas 上的 BlurFilter 的 模糊参数
 @property (nonatomic, assign) CGFloat blurRadius;
 
+/// 是否 attach rootview
+@property (nonatomic, assign) BOOL attached;
+
 @end
 
 @implementation TMMCanvasViewProxyV2 {
@@ -152,7 +155,16 @@ using namespace TMM;
 - (void)attachToRootView:(UIView *)rootView {
     if (self.canvasView.superview != rootView) {
         TMMCMPUIViewFastAddSubview(rootView, self.canvasView);
+        _attached = YES;
     }
+}
+
+- (void)detached {
+    _attached = NO;
+}
+
+- (BOOL)isAttached {
+    return _attached;
 }
 
 - (void)applyTransformMatrix:(float)rotationX

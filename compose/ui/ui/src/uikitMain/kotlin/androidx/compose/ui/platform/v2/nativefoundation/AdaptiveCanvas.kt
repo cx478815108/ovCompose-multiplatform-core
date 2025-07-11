@@ -529,6 +529,10 @@ internal class AdaptiveCanvas(experimentalConfig: ExperimentalConfig?) : IOSNati
         )
     }
 
+    fun detached() {
+        viewProxy.detached()
+    }
+
     fun destroy() {
         viewProxy.removeFromSuperView()
     }

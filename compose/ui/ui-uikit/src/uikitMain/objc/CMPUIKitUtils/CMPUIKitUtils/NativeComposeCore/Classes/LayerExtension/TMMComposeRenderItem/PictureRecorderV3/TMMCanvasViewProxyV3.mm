@@ -60,6 +60,9 @@ using namespace TMM;
 /// 实验性质的配置，用于一些开关逻辑
 @property (nonatomic, strong) OVComposeExperimentalConfig *experimentalConfig;
 
+/// 是否 attach rootview
+@property (nonatomic, assign) BOOL attached;
+
 @end
 
 @implementation TMMCanvasViewProxyV3 {
@@ -166,7 +169,16 @@ using namespace TMM;
 - (void)attachToRootView:(UIView *)rootView {
     if (self.canvasView.superview != rootView) {
         TMMCMPUIViewFastAddSubview(rootView, self.canvasView);
+        _attached = YES;
     }
+}
+
+- (void)detached {
+    _attached = NO;
+}
+
+- (BOOL)isAttached {
+    return _attached;
 }
 
 - (void)applyTransformMatrix:(float)rotationX
