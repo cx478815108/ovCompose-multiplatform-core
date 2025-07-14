@@ -100,6 +100,7 @@ private val DefaultEmptyComposeContent: @Composable @UiComposable () -> Unit = {
  * @param onResize May be used to custom resize logic.
  * @param interactive If true, then user touches will be passed to this UIView
  */
+
 @Composable
 fun <T : UIView> UIKitView(
     factory: () -> T,
@@ -115,6 +116,25 @@ fun <T : UIView> UIKitView(
     when (renderBackend) {
         RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
         RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive)
+    }
+    // endregion
+}
+@Composable
+fun <T : UIView> UIKitView(
+    factory: () -> T,
+    modifier: Modifier,
+    update: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    background: Color = Color.Unspecified,
+    onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
+    onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
+    interactive: Boolean = true,
+    highestPriorityResponseTouch: Boolean = false
+) {
+    // region Tencent Code
+    val renderBackend = LocalRenderBackend.current
+    when (renderBackend) {
+        RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
+        RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, highestPriorityResponseTouch)
     }
     // endregion
 }
@@ -145,7 +165,7 @@ fun <T : UIView> UIKitView2(
     val renderBackend = LocalRenderBackend.current
     when (renderBackend) {
         RenderBackend.Skia -> UIKitViewForSkiaBackend(factory, modifier, update, background, onRelease, onResize, interactive)
-        RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, true)
+        RenderBackend.UIView -> UIKitViewForUIViewBackend(factory, modifier, update, background, onRelease, onResize, interactive, false,true)
     }
 }
 
@@ -170,7 +190,8 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
     onRelease: (T) -> Unit = STUB_CALLBACK_WITH_RECEIVER,
     onResize: (view: T, rect: CValue<CGRect>) -> Unit = DefaultViewResize,
     interactive: Boolean = true,
-    enableNestedScroll: Boolean = false
+    highestPriorityResponseTouch: Boolean = false,
+    enableNestedScroll: Boolean = false,
 ) {
     val interopContext = LocalUIKitInteropContext.current
     val embeddedInteropComponent = remember {
@@ -216,7 +237,7 @@ private fun <T : UIView> UIKitViewForUIViewBackend(
                 }
             }.let {
                 if (interactive) {
-                    it.pointerInteropFilter(wrappingView = embeddedInteropComponent.wrappingView)
+                    it.pointerInteropFilter(wrappingView = embeddedInteropComponent.wrappingView, highestPriorityResponseTouch)
                 } else {
                     it
                 }

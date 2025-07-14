@@ -28,8 +28,9 @@ import platform.UIKit.UIView
  * but currently not in use.
  */
 @ExperimentalComposeUiApi
-internal fun Modifier.pointerInteropFilter(wrappingView: UIView): Modifier {
+internal fun Modifier.pointerInteropFilter(wrappingView: UIView, highestPriorityResponseTouch: Boolean = false): Modifier {
     val filter = InteropViewCatchPointerModifier()
+    filter.highestPriorityResponseTouch = highestPriorityResponseTouch
     filter.onTouchEvent = { nativeEvent ->
         TMMCMPUIViewShouldConsumeEvent(nativeEvent, wrappingView)
     }

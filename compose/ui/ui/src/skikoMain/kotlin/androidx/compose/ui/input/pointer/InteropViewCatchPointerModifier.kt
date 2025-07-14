@@ -26,7 +26,7 @@ import androidx.compose.ui.util.fastForEach
 internal class InteropViewCatchPointerModifier : PointerInputModifier {
 
     var onTouchEvent: ((Any?) -> Boolean) = { _ -> false }
-
+    var highestPriorityResponseTouch: Boolean = false
     /**
      * The 3 possible states
      */

@@ -83,6 +83,7 @@ object ComposeTabService {
 
     private const val COMPOSE_IOS_TEXT_ASYNC_PAINT_CONFIG = "ios_compose_text_async_paint_config"
     private const val VIDEO_DETAIL_SCENE_ENABLE = "enable_kmm_video_detail_page_2"
+    private const val COMPOSE_IOS_DISABLE_NATIVE_VIEW_FORCE_TOUCH = "ios_compose_disable_native_view_force_touch"
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
@@ -98,6 +99,10 @@ object ComposeTabService {
 
     val composeIOSHitTestLogEnable: Boolean by lazy {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_HIT_TEST_LOG_ENABLE, false) ?: false)
+    }
+
+    val composeIOSNativeViewDisableForceTouch: Boolean by lazy {
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_DISABLE_NATIVE_VIEW_FORCE_TOUCH, false) ?: false)
     }
 
     /**

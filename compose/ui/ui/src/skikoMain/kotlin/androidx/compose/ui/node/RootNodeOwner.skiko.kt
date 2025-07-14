@@ -255,8 +255,16 @@ internal class RootNodeOwner(
         }
         if (!owner.drawInSkia) {
             val last = result.lastOrNull()
-            val element = (last as? BackwardsCompatNode)?.element
-            return element is InteropViewCatchPointerModifier
+            val isHitInteropView = (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
+            if (ComposeTabService.composeIOSNativeViewDisableForceTouch) {
+                return isHitInteropView
+            } else {
+                val hasHighestInteropNode =  result.filter {
+                    val element = (it as? BackwardsCompatNode)?.element
+                    element is InteropViewCatchPointerModifier && element.highestPriorityResponseTouch
+                }
+                return isHitInteropView || hasHighestInteropNode.isNotEmpty()
+            }
         } else {
             val last = result.lastOrNull()
             return (last as? BackwardsCompatNode)?.element is InteropViewCatchPointerModifier
