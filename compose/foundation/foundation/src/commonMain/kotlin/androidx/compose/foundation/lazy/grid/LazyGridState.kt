@@ -22,6 +22,7 @@ import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.monitor.ApplyScrollableMonitor
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.layout.AwaitFirstLayoutModifier
@@ -71,7 +72,11 @@ fun rememberLazyGridState(
             initialFirstVisibleItemIndex,
             initialFirstVisibleItemScrollOffset
         )
+    // region Tencent Code
+    }.also {
+        ApplyScrollableMonitor(it)
     }
+    // endregion
 }
 
 /**

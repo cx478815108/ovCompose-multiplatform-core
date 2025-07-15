@@ -19,6 +19,7 @@ package androidx.compose.foundation.gestures
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.gestures.extention.DefaultScrollingStateListener
+import androidx.compose.foundation.gestures.monitor.ApplyScrollableMonitor
 import androidx.compose.foundation.internal.JvmDefaultWithCompatibility
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -145,6 +146,11 @@ fun ScrollableState(consumeScrollDelta: (Float) -> Float): ScrollableState {
 fun rememberScrollableState(consumeScrollDelta: (Float) -> Float): ScrollableState {
     val lambdaState = rememberUpdatedState(consumeScrollDelta)
     return remember { ScrollableState { lambdaState.value.invoke(it) } }
+        // region Tencent Code
+        .also {
+            ApplyScrollableMonitor(it)
+        }
+        // endregion
 }
 
 /**

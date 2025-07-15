@@ -23,6 +23,7 @@ import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.monitor.ApplyScrollableMonitor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlin.jvm.JvmName
@@ -46,7 +47,11 @@ fun rememberTextFieldScrollState(
 ): TextFieldScrollState {
     return remember(orientation) {
         TextFieldScrollState(orientation, initial)
+    // region Tencent Code
+    }.also {
+        ApplyScrollableMonitor(it)
     }
+    // endregion
 }
 
 /**
