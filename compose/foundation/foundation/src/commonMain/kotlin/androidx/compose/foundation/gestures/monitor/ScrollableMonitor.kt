@@ -11,7 +11,7 @@ interface ScrollableMonitor {
         get() = false
 
     @OptIn(ExperimentalObjCName::class)
-    @ObjCName("onStart")
+    @ObjCName("onStartScroll")
     fun onStartScroll(@ObjCName("withName") name: String)
 
     @ObjCName("onStopScroll")
