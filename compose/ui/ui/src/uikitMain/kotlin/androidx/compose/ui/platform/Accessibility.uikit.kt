@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.platformSynchronizedObject
 import androidx.compose.runtime.synchronized
@@ -949,6 +950,10 @@ internal class AccessibilityMediator(
 
     private val forceEnable = syncOptions is AccessibilitySyncOptions.Always
 
+    // region Tencent Code
+    private val isIOSSortEnable = ComposeTabService.composeIOSSemanticSortEnable
+    // endregion
+
     init {
         accessibilityDebugLogger?.log { "AccessibilityMediator for $view created" }
         view.accessibilityElements = listOf(root)
@@ -1245,7 +1250,18 @@ internal class AccessibilityMediator(
                 node, visibleChildren, beforeChildren, afterChildren
             )
 
-            val sortedChildren = node.sortByGeometryGroupings(visibleChildren)
+            // region Tencent Code Modify
+            /**
+             *  val sortedChildren = node.sortByGeometryGroupings(visibleChildren)
+             */
+            val zIndexMap = mutableMapOf<Int, Int>()
+            visibleChildren.forEachIndexed { index, node ->
+                zIndexMap[node.id] = index
+            }
+
+            val sortedChildren = node.sortByGeometryGroupings(visibleChildren, zIndexMap = zIndexMap, isIOS = isIOSSortEnable)
+            // endregion
+
             beforeChildren.sortWith(BeyondBoundsComparator(node.isRTL))
             afterChildren.sortWith(BeyondBoundsComparator(node.isRTL))
 

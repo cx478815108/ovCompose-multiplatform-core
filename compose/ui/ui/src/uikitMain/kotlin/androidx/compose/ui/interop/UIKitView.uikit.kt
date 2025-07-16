@@ -52,7 +52,7 @@ import androidx.compose.ui.node.ComposeUiNode.Companion.SetResolvedCompositionLo
 import androidx.compose.ui.node.LayoutNode
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
-import androidx.compose.ui.semantics.AccessibilityKey
+import androidx.compose.ui.semantics.NonFocusableAccessibilityKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.uikit.LocalRenderBackend
@@ -714,7 +714,7 @@ private class Updater<T : Any>(
     }
 }
 
-internal val NativeAccessibilityViewSemanticsKey = AccessibilityKey<TMMInteropWrapView>(
+internal val NativeAccessibilityViewSemanticsKey = NonFocusableAccessibilityKey<TMMInteropWrapView>(
     name = "NativeAccessibilityView",
     mergePolicy = { parentValue, childValue ->
         if (parentValue == null) {

@@ -85,6 +85,8 @@ object ComposeTabService {
     private const val VIDEO_DETAIL_SCENE_ENABLE = "enable_kmm_video_detail_page_2"
     private const val COMPOSE_IOS_DISABLE_NATIVE_VIEW_FORCE_TOUCH = "ios_compose_disable_native_view_force_touch"
 
+    private const val COMPOSE_SEMANTIC_SORT_ENABLE = "ios_semantic_sort_enable"
+
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
     private val isIOSPlatForm: Boolean = CurrentPlatform == PlatformType.IOS
@@ -103,6 +105,10 @@ object ComposeTabService {
 
     val composeIOSNativeViewDisableForceTouch: Boolean by lazy {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_DISABLE_NATIVE_VIEW_FORCE_TOUCH, false) ?: false)
+    }
+
+    val composeIOSSemanticSortEnable: Boolean by lazy {
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_SEMANTIC_SORT_ENABLE, true) ?: true)
     }
 
     /**

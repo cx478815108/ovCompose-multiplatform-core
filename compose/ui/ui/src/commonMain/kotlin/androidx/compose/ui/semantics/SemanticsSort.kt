@@ -97,11 +97,22 @@ private fun SemanticsNode.geometryDepthFirstSearch(
  * If [containerChildrenMapping] exists, there are additional children to add, as well as the sorted
  * parent itself
  */
+// region Tencent Code Modify
+/**
+ * internal fun SemanticsNode.sortByGeometryGroupings(
+ *     parentListToSort: List<SemanticsNode>,
+ *     isFocusableContainer: (SemanticsNode) -> Boolean = { false },
+ *     containerChildrenMapping: IntObjectMap<List<SemanticsNode>> = intObjectMapOf(),
+ * ): List<SemanticsNode> {
+ */
 internal fun SemanticsNode.sortByGeometryGroupings(
     parentListToSort: List<SemanticsNode>,
     isFocusableContainer: (SemanticsNode) -> Boolean = { false },
-    containerChildrenMapping: IntObjectMap<List<SemanticsNode>> = intObjectMapOf()
+    containerChildrenMapping: IntObjectMap<List<SemanticsNode>> = intObjectMapOf(),
+    zIndexMap: Map<Int, Int> = mapOf(),
+    isIOS: Boolean = false
 ): List<SemanticsNode> {
+    // endregion
     val layoutIsRtl = layoutInfo.layoutDirection == LayoutDirection.Rtl
 
     // RowGroupings list consists of pairs, first = a rectangle of the bounds of the row
@@ -111,7 +122,7 @@ internal fun SemanticsNode.sortByGeometryGroupings(
     for (entryIndex in 0..parentListToSort.lastIndex) {
         val currEntry = parentListToSort[entryIndex]
         // If this is the first entry, or vertical groups don't overlap
-        if (entryIndex == 0 || !placedEntryRowOverlaps(rowGroupings, currEntry)) {
+        if (entryIndex == 0 || !placedEntryRowOverlaps(rowGroupings, currEntry, isIOS)) {
             val newRect = currEntry.boundsInWindow
             rowGroupings.add(Pair(newRect, mutableListOf(currEntry)))
         } // otherwise, we've already iterated through, found and placed it in a matching group
@@ -122,11 +133,40 @@ internal fun SemanticsNode.sortByGeometryGroupings(
 
     val returnList = ArrayList<SemanticsNode>()
     val comparator = semanticComparators[if (layoutIsRtl) 0 else 1]
+    // region Tencent Code Modify
+    /**
+     *     rowGroupings.fastForEach { row ->
+     *         // Sort each individual row's parent nodes
+     *         row.second.sortWith(comparator)
+     *         returnList.addAll(row.second)
+     *     }
+     */
+    val iosFriendlyComparator = Comparator<SemanticsNode> { nodeA, nodeB ->
+
+        val boundsA = nodeA.boundsInWindow
+        val boundsB = nodeB.boundsInWindow
+        val overlaps = boundsA.overlaps(boundsB)
+
+        if (overlaps) {
+            val zIndexA = zIndexMap.getValue(nodeA.id)
+            val zIndexB = zIndexMap.getValue(nodeB.id)
+            return@Comparator zIndexB.compareTo(zIndexA)
+        }
+        return@Comparator comparator.compare(nodeA, nodeB)
+    }
+
+    val finalComparator = if (isIOS) {
+        iosFriendlyComparator
+    } else {
+        comparator
+    }
+
     rowGroupings.fastForEach { row ->
         // Sort each individual row's parent nodes
-        row.second.sortWith(comparator)
+        row.second.sortWith(finalComparator)
         returnList.addAll(row.second)
     }
+    // endregion
 
     returnList.sortWith(UnmergedConfigComparator)
 
@@ -160,10 +200,19 @@ internal fun SemanticsNode.sortByGeometryGroupings(
 }
 
 // check to see if this entry overlaps with any groupings in rowGroupings
+// region Tencent Code Modify
+/**
+ * private fun placedEntryRowOverlaps(
+ *     rowGroupings: ArrayList<Pair<Rect, MutableList<SemanticsNode>>>,
+ *     node: SemanticsNode
+ * ): Boolean {
+ */
 private fun placedEntryRowOverlaps(
     rowGroupings: ArrayList<Pair<Rect, MutableList<SemanticsNode>>>,
-    node: SemanticsNode
+    node: SemanticsNode,
+    isIOS: Boolean = false
 ): Boolean {
+//region Tencent Code Modify
     // Conversion to long is needed in order to utilize `until`, which has no float ver
     val entryTopCoord = node.boundsInWindow.top
     val entryBottomCoord = node.boundsInWindow.bottom
@@ -179,8 +228,32 @@ private fun placedEntryRowOverlaps(
 
         // If it overlaps with this row group, update cover and add node
         if (groupOverlapsEntry) {
+            // region Tencent Code Modify
+            /**
+             *  val newRect = currRect.intersect(
+             *                         0f,
+             *                         entryTopCoord,
+             *                         Float.POSITIVE_INFINITY,
+             *                         entryBottomCoord)
+             */
             val newRect =
-                currRect.intersect(0f, entryTopCoord, Float.POSITIVE_INFINITY, entryBottomCoord)
+                if (isIOS) {
+                    currRect.union(
+                        0f,
+                        entryTopCoord,
+                        Float.POSITIVE_INFINITY,
+                        entryBottomCoord
+                    )
+                } else {
+                    currRect.intersect(
+                        0f,
+                        entryTopCoord,
+                        Float.POSITIVE_INFINITY,
+                        entryBottomCoord
+                    )
+                }
+            // endregion
+
             // Replace the cover rectangle, copying over the old list of nodes
             rowGroupings[currIndex] = Pair(newRect, rowGroupings[currIndex].second)
             // Add current node
