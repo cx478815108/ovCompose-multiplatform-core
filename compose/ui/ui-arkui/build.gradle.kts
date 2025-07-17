@@ -15,6 +15,7 @@
  * limitations under the License.
  */
 
+import org.gradle.internal.os.OperatingSystem
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeCompilation
 
 plugins {
@@ -68,14 +69,33 @@ class CMakeSettingsHolder(private val compilation: KotlinNativeCompilation) {
         val sourceDir = file(sourceDirString)
         val buildDir = "${project.buildDir}/cpp/${target.name}/$name"
         val binaryFile = File(buildDir, "lib${name}.a")
-        val userHomeDir = System.getProperty("user.home")
-        val osArch = System.getProperty("os.arch").lowercase()
-        val suffix: String = when (osArch) {
-            "aarch64", "arm64" -> "aarch64"
-            "x86_64", "x64", "amd64" -> "x64"
-            else -> "aarch64"
+
+        val os = OperatingSystem.current()
+        // Prefer
+        var harmonyNativeDir = if (os.isWindows) {
+            "C:/Program Files/Huawei/DevEco Studio/sdk/default/openharmony/native"
+        } else if (os.isMacOsX) {
+            "/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/native"
+        } else {
+            throw GradleException("Unsupported os ${os.name}.")
         }
-        val harmonyNativeDir = "$userHomeDir/.konan/dependencies/native-15-ohos-macos-${suffix}"
+        if (!file(harmonyNativeDir).exists()) {
+            val userHomeDir = System.getProperty("user.home")
+            val osArch = System.getProperty("os.arch").lowercase()
+            val suffix: String = when (osArch) {
+                "aarch64", "arm64" -> "aarch64"
+                "x86_64", "x64", "amd64" -> "x64"
+                else -> "aarch64"
+            }
+            val osName = when {
+                os.isMacOsX -> "macos"
+                os.isWindows -> "windows"
+                os.isLinux -> "linux"
+                else -> "unknown"
+            }
+            harmonyNativeDir = "$userHomeDir/.konan/dependencies/native-15-ohos-${osName}-${suffix}"
+        }
+
         val cmakePath = File("$harmonyNativeDir/build-tools/cmake/bin/cmake")
         val cmakeToolChainPath = File("$harmonyNativeDir/build/cmake/ohos.toolchain.cmake")
         val taskCmakeConfig = "${compileTaskProvider.name}lib${name}CMakeConfig"
