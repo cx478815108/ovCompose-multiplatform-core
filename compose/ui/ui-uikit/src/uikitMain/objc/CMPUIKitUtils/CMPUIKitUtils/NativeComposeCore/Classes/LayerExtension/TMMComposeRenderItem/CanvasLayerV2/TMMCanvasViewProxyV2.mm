@@ -174,7 +174,8 @@ using namespace TMM;
                       scaleY:(float)scaleY
                 translationX:(float)translationX
                 translationY:(float)translationY
-                transformM34:(double)transformM34 {
+                transformM34:(double)transformM34
+        optimizeForTransform:(BOOL)optimizeForTransform{
     // TODO review 这里是否合理
     CATransform3D transform = CATransform3DIdentity;
     // 处理translation
@@ -201,7 +202,18 @@ using namespace TMM;
     transform.m43 = 0;
     // 设置矩阵
     self.adaptivedCanvas.transform = transform;
-    NSLog(@"[PV2] layer:%p applyTransformMatrix:(%lf, %lf, %lf)", self.adaptivedCanvas, rotationX, rotationY, rotationZ);
+    
+    BOOL hasTransform = !CATransform3DIsIdentity(transform);
+    if (optimizeForTransform && hasTransform) {
+        if (self.adaptivedCanvas.shouldRasterize != hasTransform) {
+            self.adaptivedCanvas.shouldRasterize = hasTransform;
+        }
+        if (self.adaptivedCanvas.rasterizationScale != [UIScreen mainScreen].scale && optimizeForTransform) {
+            self.adaptivedCanvas.rasterizationScale = [UIScreen mainScreen].scale;
+        }
+    }
+    
+    NSLog(@"[PV2] layer:%p applyTransformMatrix:(%f, %f, %f), rasterized: %d", self.adaptivedCanvas, rotationX, rotationY, rotationZ, self.adaptivedCanvas.shouldRasterize);
 }
 
 - (void)setClipsToBounds:(BOOL)clipsToBounds {

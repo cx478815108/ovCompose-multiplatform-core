@@ -43,7 +43,8 @@ interface IOSNativeCanvas : Canvas {
         scaleY: Float,
         translationX: Float,
         translationY: Float,
-        m34Transform: Double
+        m34Transform: Double,
+        optimizeForTransform: Boolean
     )
 
     fun drawParagraphImage(image: ImageBitmap, width: Int, height: Int, paragraphHashCode: Int)

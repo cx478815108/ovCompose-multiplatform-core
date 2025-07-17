@@ -105,6 +105,7 @@ internal class UIViewLayer(
     private var ambientShadowColor: Color = DefaultShadowColor
     private var spotShadowColor: Color = DefaultShadowColor
     private var compositingStrategy: CompositingStrategy = CompositingStrategy.Auto
+    private var optimizeForTransform: Boolean = false
 
     private val canvas = AdaptiveCanvas(experimentalConfig)
     val viewProxy: ITMMCanvasViewProxyProtocol = canvas.viewProxy
@@ -250,6 +251,7 @@ internal class UIViewLayer(
         this.ambientShadowColor = scope.ambientShadowColor
         this.spotShadowColor = scope.spotShadowColor
         this.compositingStrategy = scope.compositingStrategy
+        this.optimizeForTransform = scope.optimizeForTransform
         outlineCache.shape = scope.shape
         outlineCache.layoutDirection = layoutDirection
         outlineCache.density = density
@@ -315,7 +317,8 @@ internal class UIViewLayer(
             scaleY,
             translationX / density.density,
             translationY / density.density,
-            m34Transform
+            m34Transform,
+            optimizeForTransform
         )
     }
 

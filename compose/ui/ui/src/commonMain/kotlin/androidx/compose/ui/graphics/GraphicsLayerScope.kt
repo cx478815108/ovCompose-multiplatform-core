@@ -216,6 +216,11 @@ interface GraphicsLayerScope : Density {
      */
     val size: Size
         get() = Size.Unspecified
+
+    /**
+     * Optimize for graphics transforms.
+     */
+    var optimizeForTransform: Boolean
 }
 
 /**
@@ -242,6 +247,7 @@ internal object Fields {
     const val Clip: Int = 0b1 shl 14
     const val CompositingStrategy: Int = 0b1 shl 15
     const val RenderEffect: Int = 0b1 shl 17
+    const val OptimizeForTransform: Int = 0b1 shl 14
 
     const val MatrixAffectingFields = ScaleX or
         ScaleY or
@@ -387,6 +393,14 @@ internal class ReusableGraphicsLayerScope : GraphicsLayerScope {
             }
         }
 
+    override var optimizeForTransform: Boolean = false
+        set(value) {
+            if (field != value) {
+                mutatedFields = mutatedFields or Fields.OptimizeForTransform
+                field = value
+            }
+        }
+
     fun reset() {
         scaleX = 1f
         scaleY = 1f
@@ -408,5 +422,6 @@ internal class ReusableGraphicsLayerScope : GraphicsLayerScope {
         size = Size.Unspecified
         // mutatedFields should be reset last as all the setters above modify it.
         mutatedFields = 0
+        optimizeForTransform = false
     }
 }

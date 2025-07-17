@@ -97,7 +97,8 @@ NS_ASSUME_NONNULL_BEGIN
                       scaleY:(float)scaleY
                 translationX:(float)translationX
                 translationY:(float)translationY
-                transformM34:(double)transformM34;
+                transformM34:(double)transformM34
+        optimizeForTransform:(BOOL)optimizeForTransform;
 
 /// 设置阴影信息
 - (void)setShadowWithElevation:(float)shadowElevation

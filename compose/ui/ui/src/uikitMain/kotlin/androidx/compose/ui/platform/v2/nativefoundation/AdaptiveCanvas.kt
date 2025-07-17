@@ -515,7 +515,8 @@ internal class AdaptiveCanvas(experimentalConfig: ExperimentalConfig?) : IOSNati
         scaleY: Float,
         translationX: Float,
         translationY: Float,
-        m34Transform: Double
+        m34Transform: Double,
+        optimizeForTransform: Boolean
     ) {
         viewProxy.applyTransformMatrix(
             rotationX,
@@ -525,7 +526,8 @@ internal class AdaptiveCanvas(experimentalConfig: ExperimentalConfig?) : IOSNati
             scaleY,
             translationX,
             translationY,
-            m34Transform
+            m34Transform,
+            optimizeForTransform
         )
     }
 
