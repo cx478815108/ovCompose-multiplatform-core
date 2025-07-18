@@ -22,14 +22,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 
 internal val StaticScrollableMonitor = staticCompositionLocalOf<ScrollableMonitor?> { null }
-internal val StaticPageName = staticCompositionLocalOf<String?> { null }
+internal val StaticPageNames = staticCompositionLocalOf<List<String>> { emptyList() }
 
 @Composable
 fun InstallScrollableMonitor(pageName: String, content: @Composable () -> Unit) {
     val localMonitor = sharedScrollableMonitor
     CompositionLocalProvider(
         StaticScrollableMonitor provides localMonitor,
-        StaticPageName provides pageName
+        StaticPageNames provides StaticPageNames.current + pageName
     ) {
         content()
     }

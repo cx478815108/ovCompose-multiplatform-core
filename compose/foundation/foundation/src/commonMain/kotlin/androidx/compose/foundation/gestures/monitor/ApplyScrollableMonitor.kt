@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 
 /**
  * Apply scrollable monitor to the [ScrollableState] if monitor and page name are available.
@@ -35,23 +36,24 @@ internal fun ApplyScrollableMonitor(state: ScrollableState) {
     val monitor = StaticScrollableMonitor.current
     if (monitor != null) {
         // Get pageName only if the monitor is nonnull to avoid
-        val pageName = StaticPageName.current
-        if (!pageName.isNullOrBlank()) {
+        val pageNames = StaticPageNames.current
+        if (pageNames.isNotEmpty()) {
             var isScrollInProgressSaved by remember { mutableStateOf(false) }
-            val isScrollInProgressNew = state.isScrollInProgress
-            LaunchedEffect(isScrollInProgressNew) {
-                // value of state.isScrollInProgress may change again.
-                val isScrollInProgress =
-                    if (monitor.isAggressive) isScrollInProgressNew else state.isScrollInProgress
+            LaunchedEffect(Unit) {
+                snapshotFlow { state.isScrollInProgress }.collect { isScrollInProgressNew ->
+                    // value of state.isScrollInProgress may change again.
+                    val isScrollInProgress =
+                        if (monitor.isAggressive) isScrollInProgressNew else state.isScrollInProgress
 
-                // Get rid of the first call of onComposeListStopScroll.
-                if (isScrollInProgressSaved != isScrollInProgress) {
-                    if (isScrollInProgress) {
-                        monitor.onStartScroll(pageName)
-                    } else {
-                        monitor.onStopScroll()
+                    // Get rid of the first call of onComposeListStopScroll.
+                    if (isScrollInProgressSaved != isScrollInProgress) {
+                        if (isScrollInProgress) {
+                            monitor.onStartScroll(pageNames)
+                        } else {
+                            monitor.onStopScroll()
+                        }
+                        isScrollInProgressSaved = isScrollInProgress
                     }
-                    isScrollInProgressSaved = isScrollInProgress
                 }
             }
 
