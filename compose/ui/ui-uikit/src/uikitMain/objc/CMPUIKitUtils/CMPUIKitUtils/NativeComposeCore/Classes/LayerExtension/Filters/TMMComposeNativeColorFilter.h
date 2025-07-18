@@ -33,12 +33,6 @@ NS_ASSUME_NONNULL_BEGIN
 /// kt 侧 设置的 blendMode
 @property (nonatomic, assign) TMMNativeDrawBlendMode blendMode;
 
-// TMMNativeColorFilterTypeMatrix
-@property (nonatomic, assign) CGFloat *matrix;
-
-/// 矩阵 size
-@property (nonatomic) NSUInteger matrixSize;
-
 /// TMMNativeColorFilterTypeLighting
 @property (nonatomic, assign) uint64_t multiply;
 
@@ -49,9 +43,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// - Parameter colorFilter: TMMComposeNativeColorFilter
 - (void)setColorFilterInfo:(TMMComposeNativeColorFilter *_Nonnull)colorFilter;
 
-/// 根据 imageRef 获取一个处理后的 UIImage
-/// - Parameter imageRef: CGImageRef
-- (nullable UIImage *)filterImageWithImageRef:(CGImageRef)imageRef;
+/// 更新颜色矩阵
+- (void)updateColorMatrixValues:(float)r0c0 r0c1:(float)r0c1 r0c2:(float)r0c2 r0c3:(float)r0c3 r0c4:(float)r0c4
+                           r1c0:(float)r1c0 r1c1:(float)r1c1 r1c2:(float)r1c2 r1c3:(float)r1c3 r1c4:(float)r1c4
+                           r2c0:(float)r2c0 r2c1:(float)r2c1 r2c2:(float)r2c2 r2c3:(float)r2c3 r2c4:(float)r2c4
+                           r3c0:(float)r3c0 r3c1:(float)r3c1 r3c2:(float)r3c2 r3c3:(float)r3c3 r3c4:(float)r3c4;
+
+/// 获取颜色矩阵
+- (const CGFloat *)matrix;
 
 @end
 

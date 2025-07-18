@@ -32,7 +32,7 @@ import platform.CoreGraphics.kCGBitmapAlphaInfoMask
 import platform.CoreGraphics.kCGColorSpaceModelMonochrome
 import platform.CoreGraphics.kCGColorSpaceModelRGB
 import platform.UIKit.UIImage
-import androidx.compose.ui.uikit.utils.tmm_decodedData
+import androidx.compose.ui.uikit.utils.ovCompose_decodedData
 
 class UikitImageBitmap(val uiImage: UIImage ?= null, val skiaBackedImageBitmap: ImageBitmap? = null) : ImageBitmap {
     constructor(image: UIImage) : this(image, null) {
@@ -96,7 +96,7 @@ class UikitImageBitmap(val uiImage: UIImage ?= null, val skiaBackedImageBitmap: 
     }
 
     override fun toSkiaBackedImageBitmap(): ImageBitmap?
-            = skiaBackedImageBitmap ?: uiImage?.tmm_decodedData()?.tmmToImageBitmapFromDecoded(this.width, this.height)
+            = skiaBackedImageBitmap ?: uiImage?.ovCompose_decodedData()?.tmmToImageBitmapFromDecoded(this.width, this.height)
 }
 
 fun ImageBitmap.skBitmapPtr(): Long = if (this is SkiaBackedImageBitmap) getPtr(this.bitmap).toLong() else 0L

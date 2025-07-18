@@ -81,6 +81,25 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
            paint:(TMMComposeNativePaint *)paint
          density:(CGFloat)density {
     [self clearContents];
+    
+    if (colorFilter.type == TMMNativeColorFilterTypeMatrix) {
+        self.blurFilter = blurFilter;
+        UIImage *image = [UIImage imageWithCGImage:imagePointer];
+        dispatch_async(dispatch_get_global_queue(0, 0), ^{
+            UIImage *renderImage = [image ovCompose_imageByColorMatrix:[colorFilter matrix]];
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [self renderImageWithNoBlendMode:renderImage.CGImage
+                                       srcOffset:srcOffset
+                                         srcSize:srcSize
+                                       dstOffset:dstOffset
+                                         dstSize:dstSize
+                                       tintColor:nil
+                                         density:density];
+            });
+        });
+        return;
+    }
+    
     // 最常见 case: colorFilter 和 colorFilter 均未设置的，直接使用原图展示
     if (colorFilter == nil && blurFilter == nil) {
         UIColor *tinitColor = nil;
@@ -114,7 +133,7 @@ NS_INLINE BOOL CALayerShouldClipImage(CGImageRef image, const CGPoint &srcOffset
         UIColor *tintColor = TMMComposeCoreMakeUIColorFromULong(colorFilter.colorValue);
         UIImage *finalImage = originImage;
         if (colorFilter && finalImage) {
-            finalImage = [originImage tmmcompose_imageWithTintColor:tintColor blendMode:colorFilter.blendMode];
+            finalImage = [originImage ovCompose_imageByTintColor:tintColor blendMode:colorFilter.blendMode];
         }
 
         if (blurFilter && finalImage) {

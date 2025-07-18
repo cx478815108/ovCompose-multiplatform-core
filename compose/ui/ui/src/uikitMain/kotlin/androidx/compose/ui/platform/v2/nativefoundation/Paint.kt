@@ -38,7 +38,6 @@ import androidx.compose.ui.uikit.utils.TMMNativeDrawFilterQuality
 import androidx.compose.ui.uikit.utils.TMMNativeDrawPaintingStyle
 import androidx.compose.ui.uikit.utils.TMMNativeDrawStrokeCap
 import androidx.compose.ui.uikit.utils.TMMNativeDrawStrokeJoin
-import kotlinx.cinterop.set
 
 /*
  * Tencent is pleased to support the open source community by making ovCompose available.
@@ -99,6 +98,7 @@ internal fun BlendMode.asNativeBlendMode(): TMMNativeDrawBlendMode {
         BlendMode.Src -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrc
         BlendMode.Dst -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDst
         BlendMode.SrcOver -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcOver
+        BlendMode.SrcAtop -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcAtop
         BlendMode.DstOver -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstOver
         BlendMode.SrcIn -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeSrcIn
         BlendMode.DstIn -> TMMNativeDrawBlendMode.TMMNativeDrawBlendModeDstIn
@@ -163,26 +163,14 @@ internal inline fun TMMComposeNativeColorFilter.fillWithSkiaFilter(skiaFilter: C
 
         is ColorMatrixColorFilter -> {
             type = TMMNativeColorFilterType.TMMNativeColorFilterTypeMatrix
-            // 这里总共三次拷贝，目前看耗时不高，先这样吧。
-            // 如果未来PictureRecorder机制还在，最多可以优化到一次拷贝。
-            // 如果采用同步绘制，未来可以不拷贝。
-            ColorMatrix().apply {
-                // 第一次拷贝，将skia的matrix复制出来。
-                skiaFilter.copyColorMatrix(this)
-                // 第二次拷贝，将复制出来的matrix设置给通用Paint中的TMMComposeNativeColorFilter
-                // 第三次拷贝，将通用Paint中的TMMComposeNativeColorFilter的内容赋值给图片的
-                // TMMComposeNativeColorFilter，代码在TMMComposeNativeColorFilter.setColorFilterInfo
-                for (i in values.indices) {
-                    // TODO 做一个20大小的保护，并且减少拷贝次数
-                    matrix?.set(i, values[i].toDouble())
-                }
-            }
+            val matrix = skiaFilter.copyColorMatrix()
+            syncMatrix(matrix)
         }
 
         is LightingColorFilter -> {
             val sMultiply = skiaFilter.multiply
             val sAdd = skiaFilter.add
-            ColorMatrix().apply {
+            val matrix = ColorMatrix().apply {
                 if (isRGBZero(sAdd)) {
                     type = TMMNativeColorFilterType.TMMNativeColorFilterTypeBlend
                     blendMode = TMMNativeDrawBlendMode.TMMNativeDrawBlendModeModulate
@@ -191,12 +179,9 @@ internal inline fun TMMComposeNativeColorFilter.fillWithSkiaFilter(skiaFilter: C
                     type = TMMNativeColorFilterType.TMMNativeColorFilterTypeLighting
                     skiaScale(sMultiply.red, sMultiply.green, sMultiply.blue, 1f)
                     skiaTranslate(sAdd.red.to255(), sAdd.green.to255(), sAdd.blue.to255(), 0f)
-                    for (i in values.indices) {
-                        // TODO 做一个20大小的保护，并且减少拷贝次数
-                        matrix?.set(i, values[i].toDouble())
-                    }
                 }
             }
+            syncMatrix(matrix)
         }
     }
 }
@@ -232,4 +217,32 @@ fun ColorMatrix.skiaTranslate(
     this[1, 4] += dg
     this[2, 4] += db
     this[3, 4] += da
+}
+
+private inline fun TMMComposeNativeColorFilter.syncMatrix(matrix:ColorMatrix) {
+    this.updateColorMatrixValues(
+        r0c0 = matrix[0, 0],
+        r0c1 = matrix[0, 1],
+        r0c2 = matrix[0, 2],
+        r0c3 = matrix[0, 3],
+        r0c4 = matrix[0, 4],
+
+        r1c0 = matrix[1, 0],
+        r1c1 = matrix[1, 1],
+        r1c2 = matrix[1, 2],
+        r1c3 = matrix[1, 3],
+        r1c4 = matrix[1, 4],
+
+        r2c0 = matrix[2, 0],
+        r2c1 = matrix[2, 1],
+        r2c2 = matrix[2, 2],
+        r2c3 = matrix[2, 3],
+        r2c4 = matrix[2, 4],
+
+        r3c0 = matrix[3, 0],
+        r3c1 = matrix[3, 1],
+        r3c2 = matrix[3, 2],
+        r3c3 = matrix[3, 3],
+        r3c4 = matrix[3, 4],
+    )
 }

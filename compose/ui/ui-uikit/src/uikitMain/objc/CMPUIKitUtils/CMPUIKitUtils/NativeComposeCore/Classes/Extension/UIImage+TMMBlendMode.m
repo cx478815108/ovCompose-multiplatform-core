@@ -16,6 +16,17 @@
  */
 
 #import "UIImage+TMMBlendMode.h"
+#import <ImageIO/ImageIO.h>
+#import <CoreImage/CoreImage.h>
+#import <Accelerate/Accelerate.h>
+#import <CoreText/CoreText.h>
+
+static NSString *const gCIColorMatrixKey = @"CIColorMatrix";
+static NSString *const gCIFilterInputRVectorKey = @"inputRVector";
+static NSString *const gCIFilterInputBVectorKey = @"inputBVector";
+static NSString *const gCIFilterInputGVectorKey = @"inputGVector";
+static NSString *const gCIFilterInputAVectorKey = @"inputAVector";
+static NSString *const gCIFilterInputBiasVectorKey = @"inputBiasVector";
 
 NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode blendMode) {
     switch (blendMode) {
@@ -76,32 +87,122 @@ NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode 
     }
 }
 
-@implementation UIImage (TMMBlendMode)
-
-- (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode {
-    UIGraphicsBeginImageContextWithOptions(self.size, NO, self.scale);
-
-    CGContextRef ctx = UIGraphicsGetCurrentContext();
-    CGRect area = CGRectMake(0, 0, self.size.width, self.size.height);
-    // Flip the image
-    CGContextScaleCTM(ctx, 1, -1);
-    CGContextTranslateCTM(ctx, 0, -area.size.height);
-    CGContextDrawImage(ctx, area, self.CGImage);
-    CGContextSaveGState(ctx);
-
-    CGContextClipToMask(ctx, area, self.CGImage);
-    CGContextSetFillColorWithColor(ctx, tintColor.CGColor);
-    CGBlendMode cgBlendMode = CGBlendModeFromNativeDrawBlendMode(blendMode);
-    CGContextSetBlendMode(ctx, cgBlendMode);
-
-    CGContextFillRect(ctx, area);
-    CGContextRestoreGState(ctx);
-    UIImage *newImage = UIGraphicsGetImageFromCurrentImageContext();
-    UIGraphicsEndImageContext();
-    return newImage;
+/// 释放 vImage 的 buffer
+static void cleanupImageBuffer(void *userData, void *buf_data) {
+    free(buf_data);
 }
 
-- (NSData *)tmm_decodedData {
+NS_INLINE CIContext *UIImageSharedCIContext(void) {
+    static CIContext *ctx = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        ctx = [CIContext context];
+    });
+    return ctx;
+}
+
+@implementation UIImage (TMMBlendMode)
+
+- (UIImage *)ovCompose_imageByTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode {
+    const CGBlendMode cgBlendMode = CGBlendModeFromNativeDrawBlendMode(blendMode);
+    
+    if (self.size.width < 1 || self.size.height < 1 || !self.CGImage) {
+        return nil;
+    }
+    
+    CGFloat saturation = 0.0f;
+    [tintColor getHue:NULL saturation:&saturation brightness:NULL alpha:NULL];
+    
+    BOOL hasSaturation = fabs(saturation - 1.0) > __FLT_EPSILON__;
+    
+    vImage_Buffer effect = { 0 };
+    vImage_Buffer scratch = { 0 };
+    vImage_Buffer *input = NULL;
+    vImage_Buffer *output = NULL;
+    
+    vImage_CGImageFormat format = {
+        .bitsPerComponent = 8,
+        .bitsPerPixel = 32,
+        .colorSpace = NULL,
+        .bitmapInfo = kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Little,
+        .version = 0,
+        .decode = NULL,
+        .renderingIntent = kCGRenderingIntentDefault
+    };
+    
+    vImage_Error err = vImageBuffer_InitWithCGImage(&effect, &format, NULL, self.CGImage, kvImagePrintDiagnosticsToConsole);
+    if (err != kvImageNoError) {
+        return nil;
+    }
+    err = vImageBuffer_Init(&scratch, effect.height, effect.width, format.bitsPerPixel, kvImageNoFlags);
+    if (err != kvImageNoError) {
+        return nil;
+    }
+    
+    input = &effect;
+    output = &scratch;
+    
+    if (hasSaturation) {
+        const CGFloat s = saturation;
+        CGFloat matrixFloat[] = {
+            0.0722 + 0.9278 * s,  0.0722 - 0.0722 * s,  0.0722 - 0.0722 * s,  0,
+            0.7152 - 0.7152 * s,  0.7152 + 0.2848 * s,  0.7152 - 0.7152 * s,  0,
+            0.2126 - 0.2126 * s,  0.2126 - 0.2126 * s,  0.2126 + 0.7873 * s,  0,
+            0,                    0,                    0,                    1,
+        };
+        const int32_t divisor = 256;
+        const NSUInteger matrixSize = sizeof(matrixFloat) / sizeof(matrixFloat[0]);
+        int16_t matrix[matrixSize];
+        for (NSUInteger i = 0; i < matrixSize; ++i) {
+            matrix[i] = (int16_t)roundf(matrixFloat[i] * divisor);
+        }
+        vImageMatrixMultiply_ARGB8888(input, output, matrix, divisor, NULL, NULL, kvImageNoFlags);
+        vImage_Buffer *template = input;
+        input = output;
+        output = template;
+    }
+    
+    CGImageRef intermediateImage = vImageCreateCGImageFromBuffer(input, &format, &cleanupImageBuffer, NULL, kvImageNoAllocate, NULL);
+    if (intermediateImage == NULL) {
+        intermediateImage = vImageCreateCGImageFromBuffer(input, &format, NULL, NULL, kvImageNoFlags, NULL);
+        free(input->data);
+    }
+    free(output->data);
+    UIImage *outputImage = [self ovCompose_mergeImageRef:intermediateImage
+                                               tintColor:tintColor
+                                               blendMode:cgBlendMode];
+    CGImageRelease(intermediateImage);
+    return outputImage;
+}
+
+
+- (UIImage *)ovCompose_mergeImageRef:(CGImageRef)effectCGImage
+                           tintColor:(UIColor *)tintColor
+                           blendMode:(CGBlendMode)blendMode {
+    const CGSize size = self.size;
+    const CGFloat scale = self.scale;
+    const CGRect rect = CGRectMake(0, 0, size.width, size.height);
+    
+    UIGraphicsBeginImageContextWithOptions(size, NO, scale);
+    CGContextRef context = UIGraphicsGetCurrentContext();
+    CGContextScaleCTM(context, 1.0, -1.0);
+    CGContextTranslateCTM(context, 0, -size.height);
+    CGContextDrawImage(context, rect, effectCGImage);
+    
+    const BOOL hasTint = tintColor != nil && CGColorGetAlpha(tintColor.CGColor) > __FLT_EPSILON__;
+    if (hasTint) {
+        CGContextSaveGState(context);
+        CGContextSetBlendMode(context, blendMode);
+        CGContextSetFillColorWithColor(context, tintColor.CGColor);
+        CGContextFillRect(context, rect);
+        CGContextRestoreGState(context);
+    }
+    UIImage *outputImage = UIGraphicsGetImageFromCurrentImageContext();
+    UIGraphicsEndImageContext();
+    return outputImage;
+}
+
+- (NSData *)ovCompose_decodedData {
     CGImageRef cgImage = self.CGImage;
     if (!cgImage) {
         return nil;
@@ -113,7 +214,7 @@ NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode 
     size_t bytesPerPixel = 4;
     size_t bytesPerRow = width * bytesPerPixel;
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
-    CGBitmapInfo bitmapInfo = kCGImageAlphaPremultipliedLast;
+    CGBitmapInfo bitmapInfo = (CGBitmapInfo)kCGImageAlphaPremultipliedLast;
 
     CGContextRef context = CGBitmapContextCreate(NULL,
                                                  width,
@@ -141,6 +242,33 @@ NS_INLINE CGBlendMode CGBlendModeFromNativeDrawBlendMode(TMMNativeDrawBlendMode 
     CGContextRelease(context);
     CGColorSpaceRelease(colorSpace);
     return decodedData;
+}
+
+- (nullable UIImage *)ovCompose_imageByColorMatrix:(const CGFloat *)colorMatrix {
+    UIImage *origin = [UIImage imageWithCGImage:self.CGImage];
+    CIImage *inImage = [CIImage imageWithCGImage:self.CGImage];
+    CIFilter *filter = [CIFilter filterWithName:gCIColorMatrixKey
+                            withInputParameters:@{
+                                kCIInputImageKey : inImage,
+                                gCIFilterInputRVectorKey : [CIVector vectorWithValues:colorMatrix count:4],
+                                gCIFilterInputGVectorKey : [CIVector vectorWithValues:colorMatrix + 5 count:4],
+                                gCIFilterInputBVectorKey : [CIVector vectorWithValues:colorMatrix + 10 count:4],
+                                gCIFilterInputAVectorKey : [CIVector vectorWithValues:colorMatrix + 15 count:4],
+                                gCIFilterInputBiasVectorKey : [CIVector vectorWithX:colorMatrix[4] / 255 Y:colorMatrix[9] / 255 Z:colorMatrix[14] / 255 W:colorMatrix[19] / 255]
+                            }];
+
+    CIImage *output = [filter outputImage];
+    if (output != nil) {
+        CIContext *context = UIImageSharedCIContext();
+        CGRect outputExtent = output.extent;
+        CGImageRef cgImage = [context createCGImage:output fromRect:outputExtent];
+        if (cgImage != NULL) {
+            UIImage *result = [UIImage imageWithCGImage:cgImage];
+            CGImageRelease(cgImage);
+            return result;
+        }
+    }
+    return origin;
 }
 
 @end

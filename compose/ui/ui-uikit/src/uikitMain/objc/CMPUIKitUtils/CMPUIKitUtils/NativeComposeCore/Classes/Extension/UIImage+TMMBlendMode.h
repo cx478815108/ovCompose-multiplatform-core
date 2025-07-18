@@ -26,10 +26,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// - Parameters:
 ///   - tintColor: 染色的颜色
 ///   - blendMode: 混合模式
-- (UIImage *)tmmcompose_imageWithTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode;
+- (UIImage *)ovCompose_imageByTintColor:(UIColor *)tintColor blendMode:(TMMNativeDrawBlendMode)blendMode;
 
-/// 将UIImage转换成NSData
-- (NSData *)tmm_decodedData;
+/// 根据 ColorMatrix 返回 UIImage
+/// - Parameter colorMatrix: const CGFloat *
+- (nullable UIImage *)ovCompose_imageByColorMatrix:(const CGFloat *)colorMatrix;
+
+/// 将 UIImage 转换成 NSData
+- (NSData *)ovCompose_decodedData;
 
 @end
 
