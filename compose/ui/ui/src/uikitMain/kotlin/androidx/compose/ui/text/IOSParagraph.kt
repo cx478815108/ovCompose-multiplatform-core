@@ -14,6 +14,7 @@ import androidx.compose.ui.graphics.drawscope.DrawStyle
 import androidx.compose.ui.platform.v2.nativefoundation.AdaptiveCanvas
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TinyBoxInfo
 import androidx.compose.ui.uikit.utils.ITMMComposeTextProtocol
 import androidx.compose.ui.unit.Constraints
 import kotlinx.cinterop.useContents
@@ -309,6 +310,21 @@ open class IOSParagraph(
             }
         }
     }
+
+    // region Tencent Code
+    override fun getLineTinyBoxInfo(lineIndex: Int): TinyBoxInfo {
+        return TinyBoxInfo(
+            bounds = Rect(
+                left = getLineLeft(lineIndex),
+                top = getLineTop(lineIndex),
+                right = getLineRight(lineIndex),
+                bottom = getLineBottom(lineIndex)
+            ),
+            // TODO 此分支暂时用不到，先返回第一行的 baseline
+            baseline = firstBaseline
+        )
+    }
+    // end region
 
     override fun fillBoundingBoxes(range: TextRange, array: FloatArray, arrayStart: Int) {
         TODO("Not yet implemented")

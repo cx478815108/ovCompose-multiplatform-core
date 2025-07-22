@@ -28,6 +28,7 @@ import androidx.compose.ui.text.platform.cursorHorizontalPosition
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TinyBoxInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.isUnspecified
 import kotlin.math.floor
@@ -432,6 +433,24 @@ internal class SkiaParagraph(
         val box = getBoxForwardByOffset(offset) ?: getBoxBackwardByOffset(offset, text.length)!!
         return box.rect.toComposeRect()
     }
+
+    // region Tencent Code
+    override fun getLineTinyBoxInfo(lineIndex: Int): TinyBoxInfo {
+        val arrayInfo = paragraph.getLineTinyBoxInfo(lineIndex)
+        if (arrayInfo.size != 5) {
+            return TinyBoxInfo()
+        }
+        return TinyBoxInfo(
+            bounds = Rect(
+                left = arrayInfo[0],
+                top = arrayInfo[1],
+                right = arrayInfo[2],
+                bottom = arrayInfo[3]
+            ),
+            baseline = arrayInfo[4]
+        )
+    }
+    // end region
 
     override fun fillBoundingBoxes(
         range: TextRange,

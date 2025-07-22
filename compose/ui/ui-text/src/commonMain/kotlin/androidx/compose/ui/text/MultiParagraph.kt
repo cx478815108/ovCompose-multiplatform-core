@@ -34,12 +34,12 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.text.platform.drawMultiParagraph
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TinyBoxInfo
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.util.fastFlatMap
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.util.fastMap
-import kotlin.math.max
 
 /**
  * Lays out and renders multiple paragraphs at once. Unlike [Paragraph], supports multiple
@@ -510,6 +510,21 @@ class MultiParagraph(
             paragraph.getBoundingBox(offset.toLocalIndex()).toGlobal()
         }
     }
+
+    // region Tencent Code
+    /**
+     * Used for centering text.
+     * Returns the rectangle coordinates tightly enclosing the text and the baseline coordinate.
+     */
+    fun getLineTinyBoxInfo(lineIndex: Int): TinyBoxInfo {
+        requireIndexInRange(lineIndex)
+
+        val paragraphIndex = findParagraphByIndex(paragraphInfoList, lineIndex)
+        return with(paragraphInfoList[paragraphIndex]) {
+            paragraph.getLineTinyBoxInfo(lineIndex.toLocalIndex())
+        }
+    }
+    // end region
 
     /**
      * Fills the bounding boxes for characters provided in the [range] into [array]. The array is
