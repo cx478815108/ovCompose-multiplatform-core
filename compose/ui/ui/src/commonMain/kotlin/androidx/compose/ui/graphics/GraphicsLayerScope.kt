@@ -247,7 +247,9 @@ internal object Fields {
     const val Clip: Int = 0b1 shl 14
     const val CompositingStrategy: Int = 0b1 shl 15
     const val RenderEffect: Int = 0b1 shl 17
-    const val OptimizeForTransform: Int = 0b1 shl 14
+    // region Tencent Code
+    const val OptimizeForTransform: Int = 0b1 shl 18
+    // endregion
 
     const val MatrixAffectingFields = ScaleX or
         ScaleY or
@@ -393,6 +395,7 @@ internal class ReusableGraphicsLayerScope : GraphicsLayerScope {
             }
         }
 
+    // region Tencent Code
     override var optimizeForTransform: Boolean = false
         set(value) {
             if (field != value) {
@@ -400,6 +403,7 @@ internal class ReusableGraphicsLayerScope : GraphicsLayerScope {
                 field = value
             }
         }
+    // endregion
 
     fun reset() {
         scaleX = 1f
@@ -420,8 +424,10 @@ internal class ReusableGraphicsLayerScope : GraphicsLayerScope {
         renderEffect = null
         compositingStrategy = CompositingStrategy.Auto
         size = Size.Unspecified
+        // region Tencent Code
+        optimizeForTransform = false
+        // endregion
         // mutatedFields should be reset last as all the setters above modify it.
         mutatedFields = 0
-        optimizeForTransform = false
     }
 }
