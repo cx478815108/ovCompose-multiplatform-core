@@ -121,7 +121,6 @@ import platform.darwin.NSEC_PER_SEC
 import platform.darwin.NSInteger
 import platform.darwin.NSObject
 import platform.darwin.dispatch_after
-import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
 import platform.darwin.dispatch_time
 
@@ -1125,7 +1124,16 @@ internal class AccessibilityMediator(
         isAccessibilityActive = false
 
         root.element = null
+        // region Tencent Code Modify
+        /*
         accessibilityElementsMap.clear()
+        */
+        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, null)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC.toLong()), dispatch_get_main_queue()) {
+            accessibilityElementsMap.clear()
+            delayedReleaseElements.clear()
+        }
+        //endregion
     }
 
     private var focusedScrollableParentsIdsUpdateJob: Job? = null

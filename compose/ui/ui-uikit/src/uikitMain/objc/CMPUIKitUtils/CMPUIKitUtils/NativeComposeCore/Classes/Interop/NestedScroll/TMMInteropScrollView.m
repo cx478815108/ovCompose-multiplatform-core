@@ -18,6 +18,7 @@
 #import "TMMInteropScrollView.h"
 #import "TMMComposeAspects.h"
 #import "ITMMCanvasViewProxy.h"
+#import "TMMComposeAdaptivedCanvasViewV2.h"
 
 @interface TMMInteropScrollView ()
 
@@ -107,12 +108,11 @@
     // self.superview.superview -> ViewV2
     // self.superview.superview.superview -> ViewV2.superview
     BOOL isAttached = YES;
-    if ([self.superview.superview conformsToProtocol:@protocol(ITMMCanvasViewProxy)]) {
-        id<ITMMCanvasViewProxy> proxy = (id<ITMMCanvasViewProxy>)self.superview.superview;
-        isAttached = proxy.isAttached;
+    TMMComposeAdaptivedCanvasViewV2 *attachedParent = (TMMComposeAdaptivedCanvasViewV2 *)self.superview.superview;
+    if ([attachedParent isKindOfClass:[TMMComposeAdaptivedCanvasViewV2 class]]) {
+        isAttached = attachedParent.isAttached;
     }
-   
-    return self.window != nil && self.composeInteropContainer && self.superview.superview.superview != nil && isAttached;
+    return isAttached && self.window != nil && self.composeInteropContainer && self.superview.superview.superview != nil;
 }
 
 #pragma mark - public

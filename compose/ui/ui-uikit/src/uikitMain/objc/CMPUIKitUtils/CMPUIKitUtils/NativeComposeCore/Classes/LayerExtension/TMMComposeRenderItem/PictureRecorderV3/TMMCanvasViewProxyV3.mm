@@ -60,9 +60,6 @@ using namespace TMM;
 /// 实验性质的配置，用于一些开关逻辑
 @property (nonatomic, strong) OVComposeExperimentalConfig *experimentalConfig;
 
-/// 是否 attach rootview
-@property (nonatomic, assign) BOOL attached;
-
 @end
 
 @implementation TMMCanvasViewProxyV3 {
@@ -153,7 +150,7 @@ using namespace TMM;
 }
 
 - (void)setParent:(nullable id<ITMMCanvasViewProxy>)parentProxy {
-    UIView *subview = self.canvasView;
+    TMMComposeAdaptivedCanvasViewV2 *subview = self.canvasView;
     UIView *superview = parentProxy.view;
     /*
      这里的 if 判断不仅仅是为了提升性能，更是为了避免 bug，原因是 view 如何反复地添加到相同的父 view 上，
@@ -161,24 +158,21 @@ using namespace TMM;
      */
     if (subview.superview != superview) {
         NSLog(@"[PV2] layer:%p setParent:%@", self.adaptivedCanvas, superview.layer);
-
+        subview.isAttached = YES;
         TMMCMPUIViewFastAddSubview(superview, subview);
     }
 }
 
 - (void)attachToRootView:(UIView *)rootView {
-    if (self.canvasView.superview != rootView) {
-        TMMCMPUIViewFastAddSubview(rootView, self.canvasView);
-        _attached = YES;
+    TMMComposeAdaptivedCanvasViewV2 *canvasView = self.canvasView;
+    if (canvasView.superview != rootView) {
+        TMMCMPUIViewFastAddSubview(rootView, canvasView);
+        canvasView.isAttached = YES;
     }
 }
 
 - (void)detached {
-    _attached = NO;
-}
-
-- (BOOL)isAttached {
-    return _attached;
+    self.canvasView.isAttached = NO;
 }
 
 - (void)applyTransformMatrix:(float)rotationX

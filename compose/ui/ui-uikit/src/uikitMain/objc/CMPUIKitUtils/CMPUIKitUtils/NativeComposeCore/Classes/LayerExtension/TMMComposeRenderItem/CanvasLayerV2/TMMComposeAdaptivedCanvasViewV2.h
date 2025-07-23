@@ -22,6 +22,9 @@ NS_ASSUME_NONNULL_BEGIN
 /// 用于充当 Compose Canvas 的 View，在 kt 侧是每一个 UIViewLayer 持有当前对象
 @interface TMMComposeAdaptivedCanvasViewV2 : UIView
 
+/// 如果 kt 侧 destory 后该标志位为 false
+@property (nonatomic, assign) BOOL isAttached;
+
 /// 准备复用
 - (void)prepareForReuse;
 
