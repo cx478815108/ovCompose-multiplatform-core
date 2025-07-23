@@ -24,14 +24,17 @@ import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.IntermediateTextInputUIView
 import androidx.compose.ui.window.KeyboardEventHandler
 import androidx.compose.ui.scene.getConstraintsToFillParent
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.Density
 import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.skia.BreakIterator
 import org.jetbrains.skiko.SkikoKey
 import org.jetbrains.skiko.SkikoKeyboardEventKind
+import platform.CoreGraphics.CGRectMake
 import platform.UIKit.*
 
 internal class UIKitTextInputService(
@@ -42,8 +45,8 @@ internal class UIKitTextInputService(
     private val keyboardEventHandler: KeyboardEventHandler,
 ) : PlatformTextInputService, TextToolbar {
 
+    private var currentOnEditCommand: ((List<EditCommand>) -> Unit)? = null
     private val rootView get() = rootViewProvider()
-    private var currentInput: CurrentInput? = null
     private var currentImeOptions: ImeOptions? = null
     private var currentImeActionHandler: ((ImeAction) -> Unit)? = null
     private var textUIView: IntermediateTextInputUIView? = null
@@ -69,7 +72,7 @@ internal class UIKitTextInputService(
      * state change in the Compose side, updateState calls the 4 methods because the new value holds
      * these changes.
      */
-    private var _tempCurrentInputSession: EditProcessor? = null
+    private var sessionEditProcessor: EditProcessor? = null
 
     /**
      * Workaround to prevent IME action from being called multiple times with hardware keyboards.
@@ -102,10 +105,10 @@ internal class UIKitTextInputService(
         onEditCommand: (List<EditCommand>) -> Unit,
         onImeActionPerformed: (ImeAction) -> Unit
     ) {
-        currentInput = CurrentInput(value, onEditCommand)
-        _tempCurrentInputSession = EditProcessor().apply {
+        sessionEditProcessor = EditProcessor().apply {
             reset(value, null)
         }
+        currentOnEditCommand = onEditCommand
         currentImeOptions = imeOptions
         currentImeActionHandler = onImeActionPerformed
 
@@ -126,8 +129,7 @@ internal class UIKitTextInputService(
     }
 
     override fun stopInput() {
-        currentInput = null
-        _tempCurrentInputSession = null
+        sessionEditProcessor = null
         currentImeOptions = null
         currentImeActionHandler = null
         hideSoftwareKeyboard()
@@ -149,13 +151,21 @@ internal class UIKitTextInputService(
     }
 
     override fun hideSoftwareKeyboard() {
+        // region Tencent Code
+        sessionEditProcessor?.let { processor ->
+            processor.reset(
+                processor.toTextFieldValue()
+                    .copy(selection = TextRange.Zero, composition = null), null
+            )
+        }
+        // endregion
         textUIView?.let {
             focusStack?.popUntilNext(it)
         }
     }
 
     override fun updateState(oldValue: TextFieldValue?, newValue: TextFieldValue) {
-        val internalOldValue = _tempCurrentInputSession?.toTextFieldValue()
+        val internalOldValue = sessionEditProcessor?.toTextFieldValue()
         val textChanged = internalOldValue == null || internalOldValue.text != newValue.text
         val selectionChanged =
             textChanged || internalOldValue == null || internalOldValue.selection != newValue.selection
@@ -165,9 +175,8 @@ internal class UIKitTextInputService(
         if (selectionChanged) {
             textUIView?.selectionWillChange()
         }
-        _tempCurrentInputSession?.reset(newValue, null)
-        currentInput?.let { input ->
-            input.value = newValue
+        sessionEditProcessor?.let {
+            it.reset(newValue, null)
             _tempCursorPos = null
         }
         if (textChanged) {
@@ -214,11 +223,27 @@ internal class UIKitTextInputService(
         return event.kind == SkikoKeyboardEventKind.DOWN
     }
 
+    private val editCommandsBatch = mutableListOf<EditCommand>()
+    private var editBatchDepth: Int = 0
+        set(value) {
+            field = value
+            flushEditCommandsIfNeeded()
+        }
+
     private fun sendEditCommand(vararg commands: EditCommand) {
         val commandList = commands.toList()
-        _tempCurrentInputSession?.apply(commandList)
-        currentInput?.let { input ->
-            input.onEditCommand(commandList)
+        sessionEditProcessor?.apply(commandList)
+
+        editCommandsBatch.addAll(commands)
+        flushEditCommandsIfNeeded()
+    }
+
+    fun flushEditCommandsIfNeeded(force: Boolean = false) {
+        if ((force || editBatchDepth == 0) && editCommandsBatch.isNotEmpty()) {
+            val commandList = editCommandsBatch.toList()
+            editCommandsBatch.clear()
+
+            currentOnEditCommand?.invoke(commandList)
         }
     }
 
@@ -261,7 +286,7 @@ internal class UIKitTextInputService(
         return true
     }
 
-    private fun getState(): TextFieldValue? = currentInput?.value
+    private fun getState(): TextFieldValue? = sessionEditProcessor?.toTextFieldValue()
 
     override fun showMenu(
         rect: Rect,
@@ -296,6 +321,24 @@ internal class UIKitTextInputService(
      */
     override fun hide() {
         textUIView?.hideTextMenu()
+        if ((textUIView != null) && (sessionEditProcessor == null)) { // means that editing context menu shown in selection container
+            textUIView?.resignFirstResponder()
+            textUIView?.let { view ->
+                val outOfBoundsFrame = CGRectMake(-100000.0, 0.0, 1.0, 1.0)
+                // Set out-of-bounds non-empty frame to hide text keyboard focus frame
+                view.setFrame(outOfBoundsFrame)
+
+                mainScope.launch {
+                    delay(10L)
+                    view.removeFromSuperview()
+                }
+            }
+            textUIView = null
+        }
+    }
+
+    fun dispose() {
+        stopInput()
     }
 
     override val status: TextToolbarStatus
