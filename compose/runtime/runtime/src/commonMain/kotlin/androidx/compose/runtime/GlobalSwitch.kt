@@ -86,6 +86,8 @@ object ComposeTabService {
     private const val COMPOSE_IOS_DISABLE_NATIVE_VIEW_FORCE_TOUCH = "ios_compose_disable_native_view_force_touch"
 
     private const val COMPOSE_SEMANTIC_SORT_ENABLE = "ios_semantic_sort_enable"
+    private const val COMPOSE_IOS_TEXT_FIELD_STATE_CLEAN_ENABLE = "ios_text_field_state_clean_enable"
+    private const val COMPOSE_IOS_KEYBOARD_DICTATION_LAYOUT_ENABLE = "ios_keyboard_diction_layout_enable"
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
@@ -109,6 +111,14 @@ object ComposeTabService {
 
     val composeIOSSemanticSortEnable: Boolean by lazy {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_SEMANTIC_SORT_ENABLE, true) ?: true)
+    }
+
+    val composeIOSTextFieldStateCleanEnable: Boolean by lazy {
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_TEXT_FIELD_STATE_CLEAN_ENABLE, true) ?: true)
+    }
+
+    val composeIOSKeyboardDictationLayoutEnable: Boolean by lazy {
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_KEYBOARD_DICTATION_LAYOUT_ENABLE, true) ?: true)
     }
 
     /**

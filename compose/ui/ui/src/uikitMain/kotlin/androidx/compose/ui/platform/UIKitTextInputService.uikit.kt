@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.NativeKeyEvent
@@ -23,8 +24,8 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.IntermediateTextInputUIView
 import androidx.compose.ui.window.KeyboardEventHandler
-import androidx.compose.ui.scene.getConstraintsToFillParent
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.toCGRect
 import androidx.compose.ui.unit.Density
 import kotlin.math.absoluteValue
 import kotlin.math.min
@@ -118,9 +119,11 @@ internal class UIKitTextInputService(
         ).also {
             rootView.addSubview(it)
             it.translatesAutoresizingMaskIntoConstraints = false
-            NSLayoutConstraint.activateConstraints(
+            // region Tencent Code Delete
+            /*NSLayoutConstraint.activateConstraints(
                 getConstraintsToFillParent(it, rootView)
-            )
+            )*/
+            // endregion
         }
         textUIView?.input = createSkikoInput(value)
         textUIView?.inputTraits = getUITextInputTraits(imeOptions)
@@ -152,11 +155,13 @@ internal class UIKitTextInputService(
 
     override fun hideSoftwareKeyboard() {
         // region Tencent Code
-        sessionEditProcessor?.let { processor ->
-            processor.reset(
-                processor.toTextFieldValue()
-                    .copy(selection = TextRange.Zero, composition = null), null
-            )
+        if (ComposeTabService.composeIOSTextFieldStateCleanEnable) {
+            sessionEditProcessor?.let { processor ->
+                processor.reset(
+                    processor.toTextFieldValue()
+                        .copy(selection = TextRange.Zero, composition = null), null
+                )
+            }
         }
         // endregion
         textUIView?.let {
@@ -189,6 +194,10 @@ internal class UIKitTextInputService(
             updateView()
             textUIView?.reloadInputViews()
         }
+    }
+
+    override fun notifyTextFieldRectInRoot(rect: Rect) {
+        textUIView?.setFrame(rect.toCGRect(UIScreen.mainScreen.scale))
     }
 
     fun onPreviewKeyEvent(event: KeyEvent): Boolean {
