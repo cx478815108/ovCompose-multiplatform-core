@@ -88,6 +88,8 @@ object ComposeTabService {
     private const val COMPOSE_SEMANTIC_SORT_ENABLE = "ios_semantic_sort_enable"
     private const val COMPOSE_IOS_TEXT_FIELD_STATE_CLEAN_ENABLE = "ios_text_field_state_clean_enable"
     private const val COMPOSE_IOS_KEYBOARD_DICTATION_LAYOUT_ENABLE = "ios_keyboard_diction_layout_enable"
+    private const val COMPOSE_IOS_SKIA_ANR_TEXT_LAYOUT_FIX_ENABLE = "enable_skia_text_layout_anr_fix"
+    private const val COMPOSE_SKIA_ANR_ALL_FIX_DISABLE = "disable_skia_all_crash_fix"
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
@@ -99,6 +101,12 @@ object ComposeTabService {
 
     val composeGestureEnable: Boolean by lazy {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_GESTURE_ENABLE, true) ?: true)
+    }
+
+    val textLayoutANRFixEnable: Boolean by lazy {
+        isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_SKIA_ANR_TEXT_LAYOUT_FIX_ENABLE, false)
+            ?: false) && !(tabService?.isOn(COMPOSE_SKIA_ANR_ALL_FIX_DISABLE, false)
+            ?: false)
     }
 
     val composeIOSHitTestLogEnable: Boolean by lazy {

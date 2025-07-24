@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.text.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.isUnspecified
 import androidx.compose.ui.graphics.*
@@ -155,18 +156,39 @@ internal class ParagraphLayouter(
         }
     }
 
+    // region Tencent Code
+    private inline fun Paragraph.safeLayout(width: Float): Paragraph {
+        val fixANR = ComposeTabService.textLayoutANRFixEnable
+        return if (fixANR) {
+             layout2(width)
+        } else {
+            layout(width)
+        }
+    }
+    // end region
+
     fun layoutParagraph(width: Float): Paragraph {
         val paragraph = paragraphCache
         return if (paragraph != null) {
             if (!this.width.sameValueAs(width)) {
                 this.width = width
-                paragraph.layout(width)
+                // region Tencent Code Modify
+                /*
+                * paragraph.layout(width)
+                */
+                paragraph.safeLayout(width)
+                // end region
             }
             paragraph
         } else {
             builder.build().apply {
                 paragraphCache = this
-                layout(width)
+                // region Tencent Code Modify
+                /*
+                * paragraph.layout(width)
+                */
+                safeLayout(width)
+                // end region
             }
         }
     }
