@@ -909,6 +909,8 @@ internal class AccessibilityMediator(
 
     // region Tencent Code
     private val delayedReleaseElements = mutableListOf<AccessibilityElement>()
+
+    private var disposed = false
     // endregion
 
 
@@ -1030,8 +1032,9 @@ internal class AccessibilityMediator(
             // elements tree. If no new reads occur during this time, it is assumed that iOS
             // Accessibility has been disabled and resources can be cleaned up.
             delay(2000)
-
-            cleanUp()
+            if (!disposed) {
+                cleanUp()
+            }
         }
     }
 
@@ -1105,6 +1108,7 @@ internal class AccessibilityMediator(
     }
 
     fun dispose() {
+        disposed = true
         job.cancel()
         disableAccessibilityJob?.cancel()
 
@@ -1115,25 +1119,29 @@ internal class AccessibilityMediator(
         for (element in accessibilityElementsMap.values) {
             element.dispose()
         }
-
-        cleanUp()
+        cleanUp2()
     }
+
+    // region Tencent Code
+    private fun cleanUp2() {
+        disableAccessibilityJob = null
+        isAccessibilityActive = false
+
+        root.element = null
+        UIAccessibilityPostNotification(UIAccessibilityLayoutChangedNotification, null)
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC.toLong()), dispatch_get_main_queue()) {
+            accessibilityElementsMap.clear()
+            delayedReleaseElements.clear()
+        }
+    }
+    // end region
 
     private fun cleanUp() {
         disableAccessibilityJob = null
         isAccessibilityActive = false
 
         root.element = null
-        // region Tencent Code Modify
-        /*
         accessibilityElementsMap.clear()
-        */
-        UIAccessibilityPostNotification(UIAccessibilityScreenChangedNotification, null)
-        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC.toLong()), dispatch_get_main_queue()) {
-            accessibilityElementsMap.clear()
-            delayedReleaseElements.clear()
-        }
-        //endregion
     }
 
     private var focusedScrollableParentsIdsUpdateJob: Job? = null
