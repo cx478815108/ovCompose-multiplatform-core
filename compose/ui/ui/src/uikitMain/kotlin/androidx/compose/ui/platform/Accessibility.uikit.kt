@@ -696,8 +696,17 @@ private class AccessibilityElement(
         }
     }
 
-    override fun accessibilityContainerType(): UIAccessibilityContainerType =
+    override fun accessibilityContainerType(): UIAccessibilityContainerType {
+        // region Tencent Code Modify
+        /*
         node.accessibilityContainerType
+        */
+        if (!isAlive) {
+            return UIAccessibilityContainerTypeNone
+        }
+        return node.accessibilityContainerType
+        // end region
+    }
 
     private fun debugContainmentChain() = debugContainmentChain(this)
 
