@@ -29,6 +29,9 @@ internal class UIViewRedrawer(
     private val canvas = DumpComposeCanvas()
 
     override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
+        if (isDisposed) {
+            return
+        }
         if (!PerformanceTrace.enabled) {
             callbacks.render(canvas, targetTimestamp)
             callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }

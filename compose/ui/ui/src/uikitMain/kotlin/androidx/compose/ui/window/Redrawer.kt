@@ -24,7 +24,7 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
 
     var isForcedToPresentWithTransactionEveryFrame: Boolean = false
 
-    private var isDisposed = false
+    protected var isDisposed = false
 
     /**
      * null after [dispose] call
