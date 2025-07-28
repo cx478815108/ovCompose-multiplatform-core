@@ -87,7 +87,7 @@ class ComposeUIViewControllerConfiguration : ComposeConfiguration() {
 // region Tencent Code
 interface FirstFrameRenderConfig {
 
-    /* Flag whether the first frame has finished rendering; if ready, trigger the callback. */
+    /* Flag whether the first frame has finished rendering; if ready, trigger the callback. then this flag changed to false */
     var firstFrameReady: Boolean
 
     /* First frame rendering callback */
