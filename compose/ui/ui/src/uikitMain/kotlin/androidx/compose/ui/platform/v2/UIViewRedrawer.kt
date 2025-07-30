@@ -17,10 +17,14 @@
 
 package androidx.compose.ui.platform.v2
 
+import androidx.compose.ui.platform.ChoreographerManager
+import androidx.compose.ui.platform.TraceScene
+import androidx.compose.ui.scene.toNanoSeconds
 import androidx.compose.ui.util.fastForEach
 import androidx.compose.ui.window.Redrawer
 import androidx.compose.ui.window.RedrawerCallbacks
 import platform.Foundation.NSTimeInterval
+import platform.Foundation.NSUnitDuration
 
 internal class UIViewRedrawer(
     callbacks: RedrawerCallbacks
@@ -28,19 +32,18 @@ internal class UIViewRedrawer(
 
     private val canvas = DumpComposeCanvas()
 
-    override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
+    override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
         if (isDisposed) {
             return
         }
         if (!PerformanceTrace.enabled) {
-            callbacks.render(canvas, targetTimestamp)
+            callbacks.render(canvas, targetTimestamp, duration, lastFrameTimestamp)
             callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }
             return
         }
-
         val vsyncId = PerformanceTrace.increaseVsyncId()
         PerformanceTrace.traceSync(TraceScene.DrawFrame.value, vsyncId) {
-            callbacks.render(canvas, targetTimestamp)
+            callbacks.render(canvas, targetTimestamp, duration, lastFrameTimestamp)
             callbacks.retrieveInteropTransaction().actions.fastForEach { it.invoke() }
         }
     }

@@ -53,6 +53,19 @@ object PerformanceTrace {
             result
         }
     }
+
+    inline fun <T> traceSync(scene: Int, block: () -> T): T {
+        val trace = traceImpl
+        return if (trace == null) {
+            block()
+        } else {
+            val vsyncId = globalVsyncId
+            trace.startTrace(scene, vsyncId)
+            val result = block()
+            trace.endTrace(scene, vsyncId)
+            result
+        }
+    }
 }
 
 interface SyncTraceInterface {
@@ -61,21 +74,12 @@ interface SyncTraceInterface {
     fun endTrace(scene: Int, taskId: Long)
 }
 
-value class TraceScene private constructor(val value: Int) {
-    companion object {
-        val None = TraceScene(0)
-
-        // Compose Scene draw
-        val DrawFrame = TraceScene(1)
-    }
-}
-
 object DefaultSignPostSyncTrace : SyncTraceInterface {
     override fun startTrace(scene: Int, taskId: Long) {
-        TMMNativeTraceBegin(TMMNativeTraceScene.TMMNativeTraceSceneDrawFrame.value, taskId)
+        TMMNativeTraceBegin(scene.toLong(), taskId)
     }
 
     override fun endTrace(scene: Int, taskId: Long) {
-        TMMNativeTraceEnd(TMMNativeTraceScene.TMMNativeTraceSceneDrawFrame.value, taskId)
+        TMMNativeTraceEnd(scene.toLong(), taskId)
     }
 }

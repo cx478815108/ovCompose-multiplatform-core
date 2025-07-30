@@ -36,6 +36,7 @@ import androidx.compose.ui.interop.UIKitInteropContext
 import androidx.compose.ui.interop.UIKitInteropTransaction
 import androidx.compose.ui.platform.AccessibilityMediator
 import androidx.compose.ui.platform.AccessibilitySyncOptions
+import androidx.compose.ui.platform.ChoreographerManager
 import androidx.compose.ui.platform.IOSPlatformContextImpl
 import androidx.compose.ui.platform.LocalLayoutMargins
 import androidx.compose.ui.platform.LocalSafeArea
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.PlatformContext
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowContext
 import androidx.compose.ui.platform.UIKitTextInputService
+import androidx.compose.ui.platform.v2.PerformanceTrace
 import androidx.compose.ui.platform.v2.UIViewLayerFactory
 import androidx.compose.ui.semantics.SemanticsOwner
 import androidx.compose.ui.uikit.systemDensity
@@ -65,6 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.unit.toOffset
+import androidx.compose.ui.window.Choreographer
 import androidx.compose.ui.window.FocusStack
 import androidx.compose.ui.window.HitTestViewType
 import androidx.compose.ui.window.InteractionUIView
@@ -72,6 +75,7 @@ import androidx.compose.ui.window.InteropContainer
 import androidx.compose.ui.window.KeyboardEventHandler
 import androidx.compose.ui.window.KeyboardVisibilityListenerImpl
 import androidx.compose.ui.window.KeyboardVisibilityListenerImplV2
+import androidx.compose.ui.window.LocalChoreographer
 import androidx.compose.ui.window.RenderingComponent
 import androidx.compose.ui.window.UITouchesEventPhase
 import kotlin.coroutines.CoroutineContext
@@ -157,6 +161,7 @@ private class RenderingUIViewDelegateImpl(
     private val getBoundsInPx: () -> IntRect,
     private val scene: ComposeScene,
 // region Tencent Code
+    private val choreographer: Choreographer? = null,
     private val onContentSizeChanged: ((IntSize) -> Unit)?
 ) : RenderingComponent.Delegate {
 
@@ -167,10 +172,13 @@ private class RenderingUIViewDelegateImpl(
         interopContext.retrieve()
 
     // region Tencent Code
-    override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
+    override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
         val topLeft = getBoundsInPx().topLeft.toOffset()
         canvas.translate(-topLeft.x, -topLeft.y)
-        scene.render(canvas, targetTimestamp.toNanoSeconds())
+        val timestamp = targetTimestamp.toNanoSeconds()
+        ChoreographerManager.onVsync(timestamp)
+        scene.render(canvas, timestamp)
+        choreographer?.onDraw(timestamp, duration.toNanoSeconds(), lastFrameTimestamp.toNanoSeconds())
         canvas.translate(topLeft.x, topLeft.y)
 
         if (onContentSizeChanged != null) {
@@ -264,6 +272,8 @@ internal class ComposeSceneMediator(
     private val focusManager get() = scene.focusManager
 
     // region Tencent Code
+    private val choreographer by lazy { Choreographer() }
+
     private val renderingComponent by lazy {
         renderingComponentFactory(renderDelegate)
     }
@@ -444,7 +454,8 @@ internal class ComposeSceneMediator(
             interopContext = interopContext,
             getBoundsInPx = ::getBoundsInPx,
             scene = scene,
-            onContentSizeChanged = onContentSizeChanged
+            choreographer = choreographer,
+            onContentSizeChanged = onContentSizeChanged,
         )
     }
 
@@ -579,6 +590,7 @@ internal class ComposeSceneMediator(
             LocalLayoutMargins provides layoutMarginsState.value,
             LocalInteropContainer provides interopViewContainer,
             LocalDrawInSkia provides drawInSkiaState.value,
+            LocalChoreographer provides choreographer,
             content = content
         )
 

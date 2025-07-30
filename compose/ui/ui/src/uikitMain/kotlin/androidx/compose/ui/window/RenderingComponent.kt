@@ -34,7 +34,7 @@ internal sealed class RenderingComponent<T : UIView> {
 
     interface Delegate {
         fun retrieveInteropTransaction(): UIKitInteropTransaction
-        fun render(canvas: Canvas, targetTimestamp: NSTimeInterval)
+        fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval)
     }
 
     var onAttachedToWindow: (() -> Unit)? = null
@@ -81,8 +81,8 @@ internal class RenderingComponentForSkia(renderDelegate: Delegate) :
     override val redrawer: MetalRedrawer = MetalRedrawer(
         view.layer as CAMetalLayer,
         callbacks = object : RedrawerCallbacks {
-            override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
-                renderDelegate.render(canvas, targetTimestamp)
+            override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
+                renderDelegate.render(canvas, targetTimestamp, duration, lastFrameTimestamp)
             }
 
             override fun retrieveInteropTransaction(): UIKitInteropTransaction =
@@ -101,8 +101,8 @@ internal class RenderingComponentForUIView(
 
     override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
 
-        override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval) {
-            renderDelegate.render(canvas, targetTimestamp)
+        override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
+            renderDelegate.render(canvas, targetTimestamp, duration, lastFrameTimestamp)
             val config = firstFrameRenderConfig ?: return
             if (config.firstFrameReady) {
                 config.firstFrameRenderCallback?.invoke()

@@ -23,6 +23,14 @@
 typedef NS_ENUM(NSInteger, TMMNativeTraceScene) {
     TMMNativeTraceSceneNone,
     TMMNativeTraceSceneDrawFrame,
+    TMMNativeTraceSceneScheduledTasks,
+    TMMNativeTraceSceneRecomposition,
+    TMMNativeTraceSceneLayout,
+    TMMNativeTraceSceneEffects,
+    TMMNativeTraceScenePointInput,
+    TMMNativeTraceSceneDraw,
+    TMMNativeTraceScenePreCompose,
+    TMMNativeTraceScenePreMeasure,
 };
 
 FOUNDATION_EXTERN void TMMNativeTraceBegin(NSInteger scene, NSInteger frameId);

@@ -58,25 +58,82 @@ os_log_t _Nonnull TMMPerformanceLog(void) {
     return logT;
 }
 
-NS_INLINE char *stringFromSceneKind(NSInteger scene) {
-    TMMNativeTraceScene type = (TMMNativeTraceScene)scene;
-    switch (type) {
+#pragma mark - public
+static NSString *DrawFrameIdentifier = @"DrawFrameIdentifier";
+static NSString *ScheduledTasksIdentifier = @"ScheduledTasksIdentifier";
+static NSString *RecompositionIdentifier = @"RecompositionIdentifier";
+static NSString *LayoutIdentifier = @"LayoutIdentifier";
+static NSString *EffectsIdentifier = @"EffectsIdentifier";
+static NSString *PointInputIdentifier = @"PointInputIdentifier";
+static NSString *DrawIdentifier = @"DrawIdentifier";
+static NSString *ListPreComposeIdentifier = @"ListPreComposeIdentifier";
+static NSString *ListPreMeasureIdentifier = @"ListPreMeasureIdentifier";
+static NSString *ListPreVsyncIdentifier = @"ListPreVsyncIdentifier";
+
+void TMMNativeTraceBegin(NSInteger scene, NSInteger frameId) {
+    switch (scene) {
         case TMMNativeTraceSceneDrawFrame:
-            return "drawFrame";
+            TraceSPBegin("DrawFrame", DrawFrameIdentifier, "%s-%ld", "DrawFrame", frameId);
+            break;
+        case TMMNativeTraceSceneScheduledTasks:
+            TraceSPBegin("ScheduledTasks", ScheduledTasksIdentifier, "%s-%ld", "ScheduledTasks", frameId);
+            break;
+        case TMMNativeTraceSceneRecomposition:
+            TraceSPBegin("Recomposition", RecompositionIdentifier, "%s-%ld", "Recomposition", frameId);
+            break;
+        case TMMNativeTraceSceneLayout:
+            TraceSPBegin("Layout", LayoutIdentifier, "%s-%ld", "Layout", frameId);
+            break;
+        case TMMNativeTraceSceneEffects:
+            TraceSPBegin("Effects", EffectsIdentifier, "%s-%ld", "Effects", frameId);
+            break;
+        case TMMNativeTraceScenePointInput:
+            TraceSPBegin("PointInput", PointInputIdentifier, "%s-%ld", "PointInput", frameId);
+            break;
+        case TMMNativeTraceSceneDraw:
+            TraceSPBegin("Draw", DrawIdentifier, "%s-%ld", "Draw", frameId);
+            break;
+        case TMMNativeTraceScenePreCompose:
+            TraceSPBegin("ListPreCompose", ListPreComposeIdentifier, "%s-%ld", "ListPreCompose", frameId);
+            break;
+        case TMMNativeTraceScenePreMeasure:
+            TraceSPBegin("ListPreMeasure", ListPreMeasureIdentifier, "%s-%ld", "ListPreMeasure", frameId);
+            break;
         default:
-            return "none";
+            break;
     }
 }
 
-#pragma mark - public
-static NSString *DrawFrameIdentifier = @"DrawFrameIdentifier";
-
-void TMMNativeTraceBegin(NSInteger scene, NSInteger frameId) {
-    const char *string = stringFromSceneKind(scene);
-    TraceSPBegin("iOSV2", DrawFrameIdentifier, "%s-%ld", string, frameId);
-}
-
 void TMMNativeTraceEnd(NSInteger scene, NSInteger frameId) {
-    const char *string = stringFromSceneKind(scene);
-    TraceSPEnd("iOSV2", DrawFrameIdentifier, "%s-%ld", string, frameId);
+    switch (scene) {
+        case TMMNativeTraceSceneDrawFrame:
+            TraceSPEnd("DrawFrame", DrawFrameIdentifier, "%s-%ld", "DrawFrame", frameId);
+            break;
+        case TMMNativeTraceSceneScheduledTasks:
+            TraceSPEnd("ScheduledTasks", ScheduledTasksIdentifier, "%s-%ld", "ScheduledTasks", frameId);
+            break;
+        case TMMNativeTraceSceneRecomposition:
+            TraceSPEnd("Recomposition", RecompositionIdentifier, "%s-%ld", "Recomposition", frameId);
+            break;
+        case TMMNativeTraceSceneLayout:
+            TraceSPEnd("Layout", LayoutIdentifier, "%s-%ld", "Layout", frameId);
+            break;
+        case TMMNativeTraceSceneEffects:
+            TraceSPEnd("Effects", EffectsIdentifier, "%s-%ld", "Effects", frameId);
+            break;
+        case TMMNativeTraceScenePointInput:
+            TraceSPEnd("PointInput", PointInputIdentifier, "%s-%ld", "PointInput", frameId);
+            break;
+        case TMMNativeTraceSceneDraw:
+            TraceSPEnd("Draw", DrawIdentifier, "%s-%ld", "Draw", frameId);
+            break;
+        case TMMNativeTraceScenePreCompose:
+            TraceSPEnd("ListPreCompose", ListPreComposeIdentifier, "%s-%ld", "ListPreCompose", frameId);
+            break;
+        case TMMNativeTraceScenePreMeasure:
+            TraceSPEnd("ListPreMeasure", ListPreMeasureIdentifier, "%s-%ld", "ListPreMeasure", frameId);
+            break;
+        default:
+            break;
+    }
 }

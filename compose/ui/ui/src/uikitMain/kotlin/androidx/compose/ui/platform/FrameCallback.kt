@@ -15,29 +15,8 @@
  * limitations under the License.
  */
 
-package androidx.compose.foundation.lazy.layout
+package androidx.compose.ui.platform
 
-import androidx.compose.ui.platform.DefaultException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.Runnable
-import kotlinx.coroutines.launch
-
-internal object LazyUtils {
-
-    private val coroutineScope = CoroutineScope(Dispatchers.Main)
-
-    private val jobs = mutableMapOf<Runnable, Job>()
-
-    fun post(action: Runnable) {
-        jobs[action] = coroutineScope.launch {
-            action.run()
-            jobs.remove(action)
-        }
-    }
-
-    fun remove(action: Runnable) {
-        jobs.remove(action)?.cancel(DefaultException.exception)
-    }
+interface FrameCallback {
+    fun doFrame(frameTimeNanos: Long)
 }

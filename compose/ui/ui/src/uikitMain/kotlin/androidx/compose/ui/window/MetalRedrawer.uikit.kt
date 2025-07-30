@@ -142,7 +142,7 @@ internal class MetalRedrawer(
         context.close()
     }
 
-    override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval) {
+    override fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
     // endregion
         check(NSThread.isMainThread)
 
@@ -168,7 +168,7 @@ internal class MetalRedrawer(
             ).also { canvas ->
                 canvas.clear(if (metalLayer.opaque) Color.WHITE else Color.TRANSPARENT)
                 // region Tencent Code
-                callbacks.render(canvas.asComposeCanvas(), lastRenderTimestamp)
+                callbacks.render(canvas.asComposeCanvas(), lastRenderTimestamp, duration, lastFrameTimestamp)
                 // endregion
             }
 

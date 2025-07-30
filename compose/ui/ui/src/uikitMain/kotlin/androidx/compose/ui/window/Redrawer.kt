@@ -39,19 +39,25 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
                     dispatch_async(dispatch_get_main_queue()) {
                         if (!isDisposed) {
                             // Do not call draw after disposed.
-                            draw(waitUntilCompletion = false, targetTimestamp)
+                            draw(waitUntilCompletion = false, targetTimestamp, duration, lastFrameTimestamp)
                         }
                     }
                 } else {
-                    draw(waitUntilCompletion = false, targetTimestamp)
+                    draw(waitUntilCompletion = false, targetTimestamp, duration, lastFrameTimestamp)
                 }
             }
         },
         selector = NSSelectorFromString(DisplayLinkProxy::handleDisplayLinkTick.name)
     )
 
-    private val currentTargetTimestamp: NSTimeInterval?
-        get() = caDisplayLink?.targetTimestamp
+    private val currentTargetTimestamp: NSTimeInterval
+        get() = caDisplayLink?.targetTimestamp ?: 0.0
+
+    private val lastFrameTimestamp: NSTimeInterval
+        get() = caDisplayLink?.timestamp ?: 0.0
+
+    private val duration: NSTimeInterval
+        get() = caDisplayLink?.duration ?: 0.0
 
     protected val displayLinkConditions = DisplayLinkConditions { paused ->
         caDisplayLink?.paused = paused
@@ -102,7 +108,7 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
      */
     fun needRedraw() = displayLinkConditions.needRedraw()
 
-    protected abstract fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval)
+    protected abstract fun draw(waitUntilCompletion: Boolean, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval)
 
     protected open fun onApplicationStateChanged(isApplicationActive: Boolean) {}
 
@@ -128,7 +134,8 @@ internal abstract class Redrawer(protected val callbacks: RedrawerCallbacks) {
         if (displayLinkConditions.scheduledRedrawsCount > 0) {
             displayLinkConditions.scheduledRedrawsCount -= 1
         }
-        draw(waitUntilCompletion = true, CACurrentMediaTime())
+        // why use CACurrentMediaTime() instead of targetTimestamp?
+        draw(waitUntilCompletion = true, CACurrentMediaTime(), duration, lastFrameTimestamp)
     }
 }
 
@@ -257,7 +264,7 @@ internal interface RedrawerCallbacks {
      * @param canvas Canvas to encode draw operations into.
      * @param targetTimestamp Timestamp indicating the expected draw result presentation time. Implementation should forward its internal time clock to this targetTimestamp to achieve smooth visual change cadence.
      */
-    fun render(canvas: Canvas, targetTimestamp: NSTimeInterval)
+    fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval)
 
     /**
      * Retrieve a transaction object, containing a list of pending actions
