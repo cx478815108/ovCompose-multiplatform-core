@@ -34,3 +34,22 @@ fun InstallScrollableMonitor(pageName: String, content: @Composable () -> Unit) 
         content()
     }
 }
+
+@Composable
+inline fun InstallScrollableMonitor(
+    vararg pageNames: String,
+    noinline content: @Composable () -> Unit
+) {
+    InstallScrollableMonitor(pageNames.asList(), content)
+}
+
+@Composable
+fun InstallScrollableMonitor(pageNames: List<String>, content: @Composable () -> Unit) {
+    val localMonitor = sharedScrollableMonitor
+    CompositionLocalProvider(
+        StaticScrollableMonitor provides localMonitor,
+        StaticPageNames provides StaticPageNames.current + pageNames
+    ) {
+        content()
+    }
+}
