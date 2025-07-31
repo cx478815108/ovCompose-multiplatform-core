@@ -70,8 +70,8 @@ FOUNDATION_EXTERN CFArrayRef OVMPCTFontCopyVariationAxesInternal(CTFontRef font)
 }
 
 #pragma mark - SkCTFontGetDataFontWeightMapping
-/// 暂时先默认为关
-static bool gOVMPSkCTFontGetDataFontWeightMappingCrashFix = false;
+/// 默认为开
+static bool gOVMPSkCTFontGetDataFontWeightMappingCrashFix = true;
 
 /// CMPUtils 内部决定 Skia 内部是否走新逻辑，原因是 Skia 的 SkCTFontGetDataFontWeightMapping 内使用的 CoreText API 导致业务线上 ANR
 /// - Parameter enable: 业务测作为开关使用的函数
@@ -92,11 +92,11 @@ FOUNDATION_EXTERN void OVMPSkCTFontGetDataFontWeightMapping(double outArray[11])
 
 
 #pragma mark - SkCTFontGetSmoothBehavior
-/// SkCTFontGetSmoothBehavior ANR 修复开关，暂时先默认为关
-static bool gOVMPSkCTFontGetSmoothBehaviorFixEnable = false;
+/// SkCTFontGetSmoothBehavior ANR 修复开关，默认为开
+static bool gOVMPSkCTFontGetSmoothBehaviorFixEnable = true;
 
-/// 强制 Skia 开启 SmoothBehaviorSubpixel 的开关，默认为关
-static bool gOVMPSkiaSmoothBehaviorSubpixelOptimizationEnable = false;
+/// 强制 Skia 开启 SmoothBehaviorSubpixel 的开关，默认为开
+static bool gOVMPSkiaSmoothBehaviorSubpixelOptimizationEnable = true;
 
 /// 设置是否打开 SkCTFontSetSmoothBehavior crash 修复的开关
 void OVMPSkCTFontSetSmoothBehaviorFixEnable(bool enable) {
