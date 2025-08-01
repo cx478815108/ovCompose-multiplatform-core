@@ -100,13 +100,14 @@ internal class RenderingComponentForUIView(
 ) : RenderingComponent<RenderingUIViewForUIViewBackend>() {
 
     override val redrawer: UIViewRedrawer = UIViewRedrawer(object : RedrawerCallbacks {
+        private var firstFrameExecuted = false
 
         override fun render(canvas: Canvas, targetTimestamp: NSTimeInterval, duration: NSTimeInterval, lastFrameTimestamp: NSTimeInterval) {
             renderDelegate.render(canvas, targetTimestamp, duration, lastFrameTimestamp)
             val config = firstFrameRenderConfig ?: return
-            if (config.firstFrameReady) {
+            if (config.firstFrameReady && !firstFrameExecuted) {
+                firstFrameExecuted = true
                 config.firstFrameRenderCallback?.invoke()
-                config.firstFrameReady = false
             }
         }
 
