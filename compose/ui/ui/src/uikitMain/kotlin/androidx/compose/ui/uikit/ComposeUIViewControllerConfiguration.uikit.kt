@@ -92,6 +92,17 @@ interface FirstFrameRenderConfig {
 
     /* First frame rendering callback */
     var firstFrameRenderCallback: (() -> Unit)?
+
+    /**
+     * Indicates whether the target frame (specific frame of interest) has finished rendering.
+     * When true, it signals that the target frame is ready for processing/display.
+     **/
+    var targetFrameReady: Boolean
+
+    /**
+     * Callback function invoked when targetFrameReady is true. Then targetFrameReady will be set to false
+     **/
+    var targetFrameCallBack: (() -> Unit)?
 }
 
 interface ExperimentalConfig {

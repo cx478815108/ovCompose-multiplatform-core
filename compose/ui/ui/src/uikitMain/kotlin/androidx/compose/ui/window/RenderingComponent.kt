@@ -109,6 +109,11 @@ internal class RenderingComponentForUIView(
                 firstFrameExecuted = true
                 config.firstFrameRenderCallback?.invoke()
             }
+
+            if (config.targetFrameReady) {
+                config.targetFrameCallBack?.invoke()
+                config.targetFrameReady = false
+            }
         }
 
         override fun retrieveInteropTransaction(): UIKitInteropTransaction =
