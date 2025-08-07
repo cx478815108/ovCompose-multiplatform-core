@@ -90,6 +90,7 @@ object ComposeTabService {
     private const val COMPOSE_IOS_KEYBOARD_DICTATION_LAYOUT_ENABLE = "ios_keyboard_diction_layout_enable"
     private const val COMPOSE_IOS_SKIA_ANR_TEXT_LAYOUT_FIX_ENABLE = "enable_skia_text_layout_anr_fix"
     private const val COMPOSE_SKIA_ANR_ALL_FIX_DISABLE = "disable_skia_all_crash_fix"
+    private const val COMPOSE_DOUBLE_TAP_CONFIG = "ios_compose_double_tap_config"
 
     private var tabService: TabService? = null
     private var logService: ((tag: String, msg: String) -> Unit)? = null
@@ -173,6 +174,20 @@ object ComposeTabService {
         }
     }
 
+    val doubleTapConfig: DoubleTapConfig by lazy {
+        val configMap = tabService?.getConfigMap(COMPOSE_DOUBLE_TAP_CONFIG) ?: return@lazy DoubleTapConfig()
+        val enableMode = configMap["enableMode"]?.toString()?.toIntOrNull() ?: return@lazy DoubleTapConfig()
+        // 需要额外标记位，标记为开启，才可以，防止意外情况
+        if (enableMode == 1) {
+            DoubleTapConfig(
+                doubleTapTimeoutMillis = configMap["max"]?.toString()?.toLongOrNull() ?: 300L,
+                doubleTapMinTimeMillis = configMap["min"]?.toString()?.toLongOrNull() ?: 40L,
+            )
+        } else {
+            DoubleTapConfig()
+        }
+    }
+
     val iOSFlingConfig: IOSFlingConfig by lazy {
         tabService?.getConfigMap(COMPOSE_IOS_FLING_CONFIG)?.let { map ->
             IOSFlingConfig(
@@ -212,6 +227,11 @@ class IOSFlingConfig(
     val maximumVelocity: Float = Float.MAX_VALUE,
     val decelerationRate: Float? = null,
     val alwaysUseDataPoints: Boolean = false
+)
+
+class DoubleTapConfig(
+    val doubleTapTimeoutMillis: Long = 300,
+    val doubleTapMinTimeMillis: Long = 40
 )
 
 object CrashReporter {

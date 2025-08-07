@@ -67,6 +67,22 @@ interface PressGestureScope : Density {
 
 private val NoPressGesture: suspend PressGestureScope.(Offset) -> Unit = { }
 
+// region Tencent Code
+private fun PointerInputScope.increaseDoubleTapCount() {
+    val tapCounter = viewConfiguration.tapCounter
+    if (tapCounter != null) {
+        tapCounter.doubleTapCount += 1
+    }
+}
+
+private fun PointerInputScope.increaseSingleTapCount() {
+    val tapCounter = viewConfiguration.tapCounter
+    if (tapCounter != null) {
+        tapCounter.singleTapCount += 1
+    }
+}
+// end Region
+
 /**
  * Detects tap, double-tap, and long press gestures and calls [onTap], [onDoubleTap], and
  * [onLongPress], respectively, when detected. [onPress] is called when the press is detected
@@ -102,6 +118,24 @@ suspend fun PointerInputScope.detectTapGestures(
     // special signal to indicate to the sending side that it shouldn't intercept and consume
     // cancel/up events as we're only require down events
     val pressScope = PressGestureScopeImpl(this@detectTapGestures)
+
+    // region Tencent Code
+    @Suppress("NAME_SHADOWING")
+    val onDoubleTap: ((Offset) -> Unit)? = if (onDoubleTap != null) {
+        {
+            increaseDoubleTapCount()
+            onDoubleTap.invoke(it)
+        }
+    } else null
+
+    @Suppress("NAME_SHADOWING")
+    val onTap: ((Offset) -> Unit)? = if (onTap != null) {
+        {
+            increaseSingleTapCount()
+            onTap.invoke(it)
+        }
+    } else null
+    // end Region
 
     awaitEachGesture {
         val down = awaitFirstDown()

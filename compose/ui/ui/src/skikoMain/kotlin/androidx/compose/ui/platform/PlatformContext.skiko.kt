@@ -15,6 +15,7 @@
  */
 package androidx.compose.ui.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -151,8 +152,14 @@ internal class DefaultInputModeManager(
 
 internal object EmptyViewConfiguration : ViewConfiguration {
     override val longPressTimeoutMillis: Long = 500
-    override val doubleTapTimeoutMillis: Long = 300
-    override val doubleTapMinTimeMillis: Long = 40
+    // region Tencent Code Modify
+    /*
+    // override val doubleTapTimeoutMillis: Long = 300
+    // override val doubleTapMinTimeMillis: Long = 40
+    */
+    override val doubleTapTimeoutMillis: Long = ComposeTabService.doubleTapConfig.doubleTapTimeoutMillis
+    override val doubleTapMinTimeMillis: Long = ComposeTabService.doubleTapConfig.doubleTapMinTimeMillis
+    // end region
     override val touchSlop: Float = 18f
 }
 

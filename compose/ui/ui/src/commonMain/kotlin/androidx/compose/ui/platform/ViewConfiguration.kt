@@ -20,6 +20,15 @@ import androidx.compose.ui.internal.JvmDefaultWithCompatibility
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
+// region Tencent Code
+interface TapCounter {
+
+    var singleTapCount: Long
+
+    var doubleTapCount: Long
+}
+// end region
+
 /**
  * Contains methods to standard constants used in the UI for timeouts, sizes, and distances.
  */
@@ -59,4 +68,9 @@ interface ViewConfiguration {
      * The maximum velocity a fling have at any given time. This value should be in pixels/second.
      */
     val maximumFlingVelocity: Float get() = Float.MAX_VALUE
+
+    // region Tencent Code
+    /* Count click events for reporting  */
+    val tapCounter: TapCounter? get() = null
+    // end region
 }
