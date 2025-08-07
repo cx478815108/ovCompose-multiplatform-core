@@ -19,6 +19,11 @@
 #import "TMMComposeAspects.h"
 #import "ITMMCanvasViewProxy.h"
 #import "TMMComposeAdaptivedCanvasViewV2.h"
+#import "TMMComposeInjectCommonServiceImpl.h"
+#import "TMMInteropBaseView.h"
+
+static NSString* const gLogTag = @"TMMInteropScrollView";
+static NSString* const gTabSwtich = @"ios_compose_ineropscrollview_tab";
 
 @interface TMMInteropScrollView ()
 
@@ -107,12 +112,34 @@
     // self.superview -> TMMInteropWrapView
     // self.superview.superview -> ViewV2
     // self.superview.superview.superview -> ViewV2.superview
+    BOOL fix = [TMMComposeInjectCommonServiceImpl.sharedInstance tmm_getTabToggleIsOnKey:gTabSwtich defaultValue:NO];
     BOOL isAttached = YES;
-    TMMComposeAdaptivedCanvasViewV2 *attachedParent = (TMMComposeAdaptivedCanvasViewV2 *)self.superview.superview;
-    if ([attachedParent isKindOfClass:[TMMComposeAdaptivedCanvasViewV2 class]]) {
-        isAttached = attachedParent.isAttached;
+    if (fix) {
+        TMMComposeAdaptivedCanvasViewV2 *attachedParent = (TMMComposeAdaptivedCanvasViewV2 *)[self findCanvasView:self];
+        if ([attachedParent isKindOfClass:[TMMComposeAdaptivedCanvasViewV2 class]]) {
+            isAttached = attachedParent.isAttached;
+        }
+        NSString *logMsg = [NSString stringWithFormat:@"attachedParent:%@ isAttached:%d window:%d composeInteropContainer:%@  superview:%@",attachedParent, isAttached, !!self.window, self.composeInteropContainer, self.superview];
+        [TMMComposeInjectCommonServiceImpl.sharedInstance tmm_logMessage:gLogTag message:logMsg];
+        
+        return isAttached && self.window != nil && self.composeInteropContainer && attachedParent.superview != nil;
+    } else {
+        TMMComposeAdaptivedCanvasViewV2 *attachedParent = (TMMComposeAdaptivedCanvasViewV2 *)self.superview.superview;
+        if ([attachedParent isKindOfClass:[TMMComposeAdaptivedCanvasViewV2 class]]) {
+            isAttached = attachedParent.isAttached;
+        }
+        return isAttached && self.window != nil && self.composeInteropContainer && self.superview.superview.superview != nil;
     }
-    return isAttached && self.window != nil && self.composeInteropContainer && self.superview.superview.superview != nil;
+}
+
+- (UIView *)findCanvasView:(UIView *)view {
+    if ([view isKindOfClass:[TMMComposeAdaptivedCanvasViewV2 class]]) {
+        return view;
+    }
+    if ([view isKindOfClass:[TMMInteropBaseView class]] || !view) {
+        return nil;
+    }
+    return [self findCanvasView:view.superview];
 }
 
 #pragma mark - public

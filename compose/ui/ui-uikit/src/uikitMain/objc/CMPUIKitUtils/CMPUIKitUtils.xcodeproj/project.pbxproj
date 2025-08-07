@@ -28,6 +28,7 @@
 		F1AD65232C85DAD2000C57E9 /* TMMTextKitRender.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65222C85DAD2000C57E9 /* TMMTextKitRender.m */; };
 		F1AD65262C85DAE8000C57E9 /* TMMTextKitContext.m in Sources */ = {isa = PBXBuildFile; fileRef = F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */; };
 		F1B658842D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m in Sources */ = {isa = PBXBuildFile; fileRef = F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */; };
+		F1BE20C92E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.m in Sources */ = {isa = PBXBuildFile; fileRef = F1BE20C72E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.m */; };
 		F82BC5A02C7DBB32003878A6 /* TMMComposeSignPost.m in Sources */ = {isa = PBXBuildFile; fileRef = F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */; };
 		F82F43DD2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm in Sources */ = {isa = PBXBuildFile; fileRef = F82F43DC2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.mm */; };
 		F83C3AA72E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm in Sources */ = {isa = PBXBuildFile; fileRef = F83C3AA52E12718900DD5EB5 /* TMMCanvasViewProxyV3.mm */; };
@@ -155,6 +156,8 @@
 		F1AD65252C85DAE8000C57E9 /* TMMTextKitContext.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMTextKitContext.m; sourceTree = "<group>"; };
 		F1B658812D9C1305008FA0D4 /* UIView+TMMDispatchEvent.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "UIView+TMMDispatchEvent.h"; sourceTree = "<group>"; };
 		F1B658822D9C1305008FA0D4 /* UIView+TMMDispatchEvent.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "UIView+TMMDispatchEvent.m"; sourceTree = "<group>"; };
+		F1BE20C62E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = TMMComposeInjectCommonServiceImpl.h; sourceTree = "<group>"; };
+		F1BE20C72E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TMMComposeInjectCommonServiceImpl.m; sourceTree = "<group>"; };
 		F82BC59E2C7DBB31003878A6 /* TMMComposeSignPost.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = TMMComposeSignPost.h; sourceTree = "<group>"; };
 		F82BC59F2C7DBB32003878A6 /* TMMComposeSignPost.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = TMMComposeSignPost.m; sourceTree = "<group>"; };
 		F82F43DB2E1E664D00FED764 /* OVComposeSkCopyTableFromFont.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = OVComposeSkCopyTableFromFont.h; sourceTree = "<group>"; };
@@ -372,6 +375,15 @@
 			path = Interop;
 			sourceTree = "<group>";
 		};
+		F1BE20C82E4482C9001B70B9 /* CommonService */ = {
+			isa = PBXGroup;
+			children = (
+				F1BE20C62E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.h */,
+				F1BE20C72E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.m */,
+			);
+			path = CommonService;
+			sourceTree = "<group>";
+		};
 		F83C3AA62E12718900DD5EB5 /* PictureRecorderV3 */ = {
 			isa = PBXGroup;
 			children = (
@@ -430,6 +442,7 @@
 		F86816AA2C7CB50500310F5E /* Classes */ = {
 			isa = PBXGroup;
 			children = (
+				F1BE20C82E4482C9001B70B9 /* CommonService */,
 				F8AB11132DBFB4180041D7F3 /* Keyboard */,
 				F8DE70932DA67004006BB0D5 /* TextKit */,
 				F85774FA2CEDDB4100C9150C /* Extension */,
@@ -806,6 +819,7 @@
 				F86817062C7CB50500310F5E /* TMMNativeBezierPathUtil.m in Sources */,
 				F868170B2C7CB50500310F5E /* TMMNativeBasicShader.m in Sources */,
 				F86816FC2C7CB50500310F5E /* TMMGaussianBlurFilter.m in Sources */,
+				F1BE20C92E4482C9001B70B9 /* TMMComposeInjectCommonServiceImpl.m in Sources */,
 				F86816FD2C7CB50500310F5E /* TMMNativeCircleLayer.m in Sources */,
 				F8AD99352D0AFB540093716A /* TMMImageBitmapUtil.m in Sources */,
 				F86817092C7CB50500310F5E /* TMMNativeLinearGradientShader.m in Sources */,

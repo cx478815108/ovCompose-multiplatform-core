@@ -67,6 +67,10 @@ interface TabService {
     fun getConfigString(key: String): String?
 
     fun getConfigMap(key: String): Map<String, Any?>?
+
+    fun getConfigGrayPolicyId(key: String, needReport: Boolean): Int
+
+    fun getToggleGrayPolicyId(key: String, needReport: Boolean): Int
 }
 
 object ComposeTabService {
@@ -92,8 +96,8 @@ object ComposeTabService {
     private const val COMPOSE_SKIA_ANR_ALL_FIX_DISABLE = "disable_skia_all_crash_fix"
     private const val COMPOSE_DOUBLE_TAP_CONFIG = "ios_compose_double_tap_config"
 
-    private var tabService: TabService? = null
-    private var logService: ((tag: String, msg: String) -> Unit)? = null
+    var tabService: TabService? = null
+    var logService: ((tag: String, msg: String) -> Unit)? = null
     private val isIOSPlatForm: Boolean = CurrentPlatform == PlatformType.IOS
 
     val composeIOSScrollAnimationFixUpEnable: Boolean by lazy {
@@ -205,11 +209,16 @@ object ComposeTabService {
             override fun isOn(key: String, defaultValue: Boolean, needReport: Boolean) = service(key, defaultValue)
             override fun getConfigString(key: String): String? = null
             override fun getConfigMap(key: String): Map<String, Any?>? = null
+            override fun getConfigGrayPolicyId(key: String, needReport: Boolean): Int = 0
+            override fun getToggleGrayPolicyId(key: String, needReport: Boolean): Int = 0
         }
     }
 
     fun injectTabService(service: TabService) {
         tabService = service
+    }
+
+    fun injectTMMNativeTabService() {
     }
 
     fun injectLogService(service: (tag: String, msg: String) -> Unit) {
