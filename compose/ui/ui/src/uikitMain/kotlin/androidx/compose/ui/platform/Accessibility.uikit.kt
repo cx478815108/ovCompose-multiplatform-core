@@ -877,14 +877,22 @@ internal class AccessibilityMediator(
     val performEscape: () -> Boolean,
     onKeyboardPresses: (Set<*>) -> Unit,
     val onScreenReaderActive: (Boolean) -> Unit,
-    syncOptions: AccessibilitySyncOptions
+    // region Tencent Code Modify
+    // val syncOptions: AccessibilitySyncOptions
+    private val syncOptions: AccessibilitySyncOptions
+    // end region
 ) {
     private var focusMode: AccessibilityElementFocusMode = AccessibilityElementFocusMode.None
         set(value) {
             field = value
             accessibilityDebugLogger?.log {"Focus mode: $focusMode"}
 
-            scheduleFocusedScrollableParentsIdsUpdate()
+            //Tencent Code Modify
+            /* scheduleFocusedScrollableParentsIdsUpdate() */
+            if (syncOptions != AccessibilitySyncOptions.Never) {
+                scheduleFocusedScrollableParentsIdsUpdate()
+            }
+            //end region
         }
 
     var focusedNodesScrollableParentsIds = setOf<Int>()
@@ -966,8 +974,23 @@ internal class AccessibilityMediator(
 
     init {
         accessibilityDebugLogger?.log { "AccessibilityMediator for $view created" }
-        view.accessibilityElements = listOf(root)
+        // region Tencent Code Modifiy
+        /*
+            原始代码：
+            view.accessibilityElements = listOf(root)
+            coroutineScope.launch { ... }
+            这里修改为 if (syncOptions != AccessibilitySyncOptions.Never) {}
+            由于直接加 return 是不允许的语法规则，所以抽了函数去掉用
+        */
+        if (syncOptions != AccessibilitySyncOptions.Never) {
+            view.accessibilityElements = listOf(root)
+            launchSyncScope()
+        }
+        // end region
+    }
 
+    // region Tencent Code
+    private fun launchSyncScope() {
         coroutineScope.launch {
             // The main loop that listens for invalidations and performs the tree syncing
             // Will exit on CancellationException from within await on `invalidationChannel.receive()`
@@ -1009,7 +1032,6 @@ internal class AccessibilityMediator(
         }
     }
 
-    // region Tencent Code
     private fun releaseDisposedElements() {
         /*
         延迟释放避免 crash，猜测是 delayedReleaseElements 中的元素被 dispose 后，
@@ -1053,6 +1075,9 @@ internal class AccessibilityMediator(
     }
 
     fun activateAccessibilityIfNeeded() {
+        if (syncOptions == AccessibilitySyncOptions.Never) {
+            return
+        }
         isAccessibilityActive = true
         if (root.element == null) {
             sync().postNotification()

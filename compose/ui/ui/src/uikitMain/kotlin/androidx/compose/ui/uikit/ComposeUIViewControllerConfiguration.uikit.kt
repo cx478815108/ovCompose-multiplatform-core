@@ -47,8 +47,11 @@ abstract class ComposeConfiguration {
      * logging is disabled.
      */
     @ExperimentalComposeApi
+    // region Tencent Code Modify
+    // var accessibilitySyncOptions: AccessibilitySyncOptions = AccessibilitySyncOptions.WhenRequiredByAccessibilityServices(debugLogger = null)
     var accessibilitySyncOptions: AccessibilitySyncOptions =
-        AccessibilitySyncOptions.WhenRequiredByAccessibilityServices(debugLogger = null)
+        AccessibilitySyncOptions.Never
+    // end region
 
     /**
      * Determines whether the Compose view should have an opaque background.
