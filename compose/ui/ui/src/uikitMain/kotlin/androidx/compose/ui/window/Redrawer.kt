@@ -234,6 +234,14 @@ internal class ApplicationStateListener(
             UIApplicationDidEnterBackgroundNotification,
             null
         )
+
+        // region Tencent Code
+        dispatch_async(dispatch_get_main_queue()) {
+            val currentState = UIApplication.sharedApplication.applicationState
+            val isActive = currentState != UIApplicationState.UIApplicationStateBackground
+            callback(isActive)
+        }
+        // endregion
     }
 
     @ObjCAction
