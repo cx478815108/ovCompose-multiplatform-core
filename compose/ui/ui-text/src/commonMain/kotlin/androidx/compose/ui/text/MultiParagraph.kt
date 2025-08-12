@@ -517,11 +517,12 @@ class MultiParagraph(
      * Returns the rectangle coordinates tightly enclosing the text and the baseline coordinate.
      */
     fun getLineTinyBoxInfo(lineIndex: Int): TinyBoxInfo {
-        requireIndexInRange(lineIndex)
-
-        val paragraphIndex = findParagraphByIndex(paragraphInfoList, lineIndex)
+        if (lineIndex < 0 || lineIndex >= lineCount) {
+            return TinyBoxInfo()
+        }
+        val paragraphIndex = findParagraphByLineIndex(paragraphInfoList, lineIndex)
         return with(paragraphInfoList[paragraphIndex]) {
-            paragraph.getLineTinyBoxInfo(lineIndex.toLocalIndex())
+            paragraph.getLineTinyBoxInfo(lineIndex.toLocalLineIndex())
         }
     }
     // end region
