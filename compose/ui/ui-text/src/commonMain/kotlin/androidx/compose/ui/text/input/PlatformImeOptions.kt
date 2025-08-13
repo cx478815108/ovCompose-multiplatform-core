@@ -26,6 +26,5 @@ import androidx.compose.runtime.Immutable
 expect class PlatformImeOptions
 
 // region Tencent Code
-@Composable
 expect fun createPlatformImeOptions(isLight: Boolean): PlatformImeOptions?
 // endregion

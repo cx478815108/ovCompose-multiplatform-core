@@ -48,7 +48,6 @@ actual class PlatformImeOptions(
 }
 
 // region Tencent Code
-@Composable
 actual fun createPlatformImeOptions(isLight: Boolean): PlatformImeOptions? {
     return null
 }
