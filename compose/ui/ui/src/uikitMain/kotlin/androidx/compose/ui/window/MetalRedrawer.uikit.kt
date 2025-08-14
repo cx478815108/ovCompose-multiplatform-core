@@ -16,6 +16,7 @@
 
 package androidx.compose.ui.window
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.graphics.asComposeCanvas
 import androidx.compose.ui.interop.UIKitInteropState
 import androidx.compose.ui.interop.doLocked
@@ -224,7 +225,15 @@ internal class MetalRedrawer(
             val encodeAndPresentBlock = {
                 surface.canvas.drawPicture(picture)
                 picture.close()
-                surface.flushAndSubmit()
+                // region Tencent Code Modify
+                // surface.flushAndSubmit()
+                val fixANR = ComposeTabService.skiaSwitchStateANRFixEnable
+                if (fixANR) {
+                    surface.flushAndSubmit2()
+                } else {
+                    surface.flushAndSubmit()
+                }
+                // end region
 
                 val commandBuffer = queue.commandBuffer()!!
                 commandBuffer.label = "Present"

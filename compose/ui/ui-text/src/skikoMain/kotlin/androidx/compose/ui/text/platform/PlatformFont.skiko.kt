@@ -15,6 +15,7 @@
  */
 package androidx.compose.ui.text.platform
 
+import androidx.compose.runtime.ComposeTabService
 import org.jetbrains.skia.Typeface as SkTypeface
 import androidx.compose.ui.text.Cache
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -222,6 +223,12 @@ internal class FontCache {
     ): FontLoadResult {
         val aliases = ensureRegistered(fontFamily)
         val style = fontStyle.toSkFontStyle().withWeight(fontWeight.weight)
+        // region Tencent Code
+        val fixANR = ComposeTabService.skiaSwitchStateANRFixEnable
+        if (fixANR) {
+            return FontLoadResult(fonts.findTypefaces2(aliases.toTypedArray(), style).first(), aliases)
+        }
+        // end region
         return FontLoadResult(fonts.findTypefaces(aliases.toTypedArray(), style).first(), aliases)
     }
 

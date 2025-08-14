@@ -15,6 +15,7 @@
  */
 package androidx.compose.ui.text.platform
 
+import androidx.compose.runtime.ComposeTabService
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -281,7 +282,15 @@ internal data class ComputedStyle(
         }
 
         baselineShift?.let {
-            val fontMetrics = res.fontMetrics
+            // region Tencent Code Modify
+            // val fontMetrics = res.fontMetrics
+            val fixANR = ComposeTabService.skiaSwitchStateANRFixEnable
+            val fontMetrics = if (fixANR) {
+                res.fontMetrics2
+            } else {
+                res.fontMetrics
+            }
+            // end region
             res.baselineShift = it.multiplier * fontMetrics.ascent
         }
         lineHeight?.let {

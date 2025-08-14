@@ -108,7 +108,7 @@ object ComposeTabService {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_GESTURE_ENABLE, true) ?: true)
     }
 
-    val textLayoutANRFixEnable: Boolean by lazy {
+    val skiaSwitchStateANRFixEnable: Boolean by lazy {
         isIOSPlatForm && (tabService?.isOn(COMPOSE_IOS_SKIA_ANR_TEXT_LAYOUT_FIX_ENABLE, false)
             ?: false) && !(tabService?.isOn(COMPOSE_SKIA_ANR_ALL_FIX_DISABLE, false)
             ?: false)

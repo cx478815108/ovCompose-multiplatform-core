@@ -27,12 +27,10 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.ResolvedTextDirection
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Density
 import kotlin.math.abs
-import org.jetbrains.skia.Paint
 import org.jetbrains.skia.paragraph.LineMetrics
 import org.jetbrains.skia.paragraph.Paragraph
 
@@ -158,7 +156,7 @@ internal class ParagraphLayouter(
 
     // region Tencent Code
     private inline fun Paragraph.safeLayout(width: Float): Paragraph {
-        val fixANR = ComposeTabService.textLayoutANRFixEnable
+        val fixANR = ComposeTabService.skiaSwitchStateANRFixEnable
         return if (fixANR) {
              layout2(width)
         } else {
