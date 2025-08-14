@@ -431,7 +431,7 @@ UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddre
         return nil;
     }
     UIImage *image = nil;
-    BOOL isNoCopy = [TMMComposeInjectCommonServiceImpl.sharedInstance tmm_getTabToggleIsOnKey:gTabSwtich defaultValue:YES];
+    BOOL isNoCopy = [TMMComposeInjectCommonServiceImpl.sharedInstance tmm_getTabToggleIsOnKey:gTabSwtich defaultValue:NO];
     if (isNoCopy) {
         image = TMMNativeComposeUIImageFromSkBitmapPtr2(skBitmapPtr);
     } else {
