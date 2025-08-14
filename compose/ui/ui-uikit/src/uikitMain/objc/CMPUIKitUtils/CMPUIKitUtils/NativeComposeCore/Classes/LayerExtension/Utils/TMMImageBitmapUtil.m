@@ -81,7 +81,7 @@ SKIKO_EXPORT KBoolean org_jetbrains_skia_Bitmap__1nReadPixels(KNativePointer ptr
                                                               KNativePointer colorSpacePtr, KInt rowBytes, KInt srcX, KInt srcY, KByte *resultBytes);
 
 
-SKIKO_EXPORT KNativePointer org_jetbrains_skia_Pixmap__1nGetAddr();
+SKIKO_EXPORT KNativePointer org_jetbrains_skia_Pixmap__1nGetAddr(KNativePointer ptr);
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Bitmap__1nPeekPixels(KNativePointer ptr);
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Pixmap__1nGetFinalizer(void);
 
@@ -311,7 +311,8 @@ static UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmapPtr2(KNativePointer
 
     // 创建一个不拥有内存的 NSData。
     NSData *dataObject = [[NSData alloc] initWithBytesNoCopy:pixels
-                                                      length:totalBytes];
+                                                      length:totalBytes
+                                                freeWhenDone:NO];
 
     CFDataRef cfData = (__bridge CFDataRef)dataObject;
     CGDataProviderRef dataRef = CGDataProviderCreateWithCFData(cfData);
