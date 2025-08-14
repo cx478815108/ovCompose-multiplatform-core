@@ -19,6 +19,7 @@
 #import "TMMImageBitmapUtil.h"
 #import "TMMComposeMemoryCache.h"
 #import "TMMDrawUtils.h"
+#import "TMMComposeInjectCommonServiceImpl.h"
 
 typedef int8_t KBoolean;
 typedef int8_t KByte;
@@ -78,6 +79,12 @@ SKIKO_EXPORT KInt org_jetbrains_skia_Bitmap__1nComputeByteSize(KNativePointer pt
 
 SKIKO_EXPORT KBoolean org_jetbrains_skia_Bitmap__1nReadPixels(KNativePointer ptr, KInt width, KInt height, KInt colorType, KInt alphaType,
                                                               KNativePointer colorSpacePtr, KInt rowBytes, KInt srcX, KInt srcY, KByte *resultBytes);
+
+
+SKIKO_EXPORT KNativePointer org_jetbrains_skia_Pixmap__1nGetAddr();
+SKIKO_EXPORT KNativePointer org_jetbrains_skia_Bitmap__1nPeekPixels(KNativePointer ptr);
+SKIKO_EXPORT KNativePointer org_jetbrains_skia_Pixmap__1nGetFinalizer(void);
+
 
 SKIKO_EXPORT KNativePointer org_jetbrains_skia_Bitmap__1nGetPixels(KNativePointer ptr);
 
@@ -249,6 +256,92 @@ NS_INLINE CGBitmapInfo CGBitmapInfoIntValueFromColorTypeAndAlphaType(TMMSkiaColo
     return (CGBitmapInfo)bitmapInfo;
 }
 
+static UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmapPtr2(KNativePointer clonedSkBitmapPtr) {
+    KNativePointer skBitmapPtr = (KNativePointer)clonedSkBitmapPtr;
+    if (skBitmapPtr == NULL) {
+        return nil;
+    }
+
+    /*
+     step1: 从 skBitmapPtr 中获取 imageInfo
+     */
+    KInt imageInfoArray[4] = { 0 };
+    intptr_t *colorSpaceArray[1] = { 0 };
+    void *colorSpacePtr = &colorSpaceArray[0];
+    org_jetbrains_skia_Bitmap__1nGetImageInfo(skBitmapPtr, imageInfoArray, &colorSpacePtr);
+    const KInt imageWidth = imageInfoArray[0];
+    const KInt imageHeight = imageInfoArray[1];
+    const TMMSkiaColorType colorType = imageInfoArray[2];
+    const TMMSkiaColorAlphaType alphaType = imageInfoArray[3];
+    
+    // 获取 SkBitmap 的 C++ 析构函数指针，后面 deallocator 需要用
+    SkiaBitmapReleaseFunc releaseBitmapFunc = (SkiaBitmapReleaseFunc)org_jetbrains_skia_Bitmap__1nGetFinalizer();
+
+    if (imageWidth <= 0 || imageHeight <= 0) {
+        return nil;
+    }
+
+    /*
+     step2: 使用 _1nPeekPixels 获取一个指向像素的 SkPixmap 对象
+     */
+    KNativePointer skPixmapPtr = org_jetbrains_skia_Bitmap__1nPeekPixels(skBitmapPtr);
+    if (skPixmapPtr == NULL) {
+        // Peek 失败，意味着无法访问像素，释放 Bitmap clone
+        return nil;
+    }
+
+    // 从 SkPixmap 中获取像素缓冲区的真实地址
+    void *pixels = org_jetbrains_skia_Pixmap__1nGetAddr(skPixmapPtr);
+
+    if (pixels == NULL) {
+        // Pixmap 有，但像素地址为空，同样需要释放 Bitmap clone
+        return nil;
+    }
+
+    /*
+     step3: 将 byteArray 转化为 UIImage，使用无拷贝方式
+     */
+    UIImage *image = nil;
+    const KInt rowBytes = org_jetbrains_skia_Bitmap__1nGetRowBytes(skBitmapPtr);
+    const size_t totalBytes = imageHeight * rowBytes;
+    
+    const int bitsPerPixel = bytesPerPixelFromColorType(colorType) * 8;
+    const int bitsPerComponent = colorType == TMMSkiaColorTypeARGB_4444 ? 4 : 8;
+    const CGBitmapInfo bitmapInfo = CGBitmapInfoIntValueFromColorTypeAndAlphaType(colorType, alphaType);
+
+    // 创建一个不拥有内存的 NSData。
+    NSData *dataObject = [[NSData alloc] initWithBytesNoCopy:pixels
+                                                      length:totalBytes];
+
+    CFDataRef cfData = (__bridge CFDataRef)dataObject;
+    CGDataProviderRef dataRef = CGDataProviderCreateWithCFData(cfData);
+
+    if (dataRef) {
+        static CGColorSpaceRef colorSpace;
+        static dispatch_once_t onceToken;
+        dispatch_once(&onceToken, ^{
+            colorSpace = CGColorSpaceCreateDeviceRGB();
+        });
+        CGImageRef imageRef = CGImageCreate(imageWidth, imageHeight, bitsPerComponent, bitsPerPixel, rowBytes, colorSpace, bitmapInfo, dataRef,
+                                            NULL, false, kCGRenderingIntentDefault);
+        
+        if (imageRef) {
+            image = [UIImage imageWithCGImage:imageRef];
+            CGImageRelease(imageRef);
+        }
+        
+        CGDataProviderRelease(dataRef);
+    }
+    
+    // 获取 Pixmap 的析构函数并立刻释放 Pixmap 对象，我们不再需要它了
+    SkiaBitmapReleaseFunc releasePixmapFunc = (SkiaBitmapReleaseFunc)org_jetbrains_skia_Pixmap__1nGetFinalizer();
+    if (releasePixmapFunc && skPixmapPtr) {
+        releasePixmapFunc(skPixmapPtr); // 释放临时的 SkPixmap 对象
+    }
+    
+    return image;
+}
+
 static UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmapPtr(KNativePointer clonedSkBitmapPtr) {
     KNativePointer skBitmapPtr = (KNativePointer)clonedSkBitmapPtr;
     if (skBitmapPtr == NULL) {
@@ -330,12 +423,21 @@ FOUNDATION_EXTERN CGSize TMMNativeComposeUIImageSizeFromSkBitmap(intptr_t skBitm
     return CGSizeMake(imageWidth, imageHeight);
 }
 
+static NSString* const gTabSwtich = @"ios_compose_skia_bitmap_no_copy";
+
 UIImage *_Nullable TMMNativeComposeUIImageFromSkBitmap(intptr_t skBitmapPtrAddress, int cacheKey) {
     KNativePointer skBitmapPtr = (KNativePointer)skBitmapPtrAddress;
     if (skBitmapPtr == NULL) {
         return nil;
     }
-    UIImage *image = TMMNativeComposeUIImageFromSkBitmapPtr(skBitmapPtr);
+    UIImage *image = nil;
+    BOOL isNoCopy = [TMMComposeInjectCommonServiceImpl.sharedInstance tmm_getTabToggleIsOnKey:gTabSwtich defaultValue:YES];
+    if (isNoCopy) {
+        image = TMMNativeComposeUIImageFromSkBitmapPtr2(skBitmapPtr);
+    } else {
+        image = TMMNativeComposeUIImageFromSkBitmapPtr(skBitmapPtr);
+    }
+    
     if (image) {
         [[TMMComposeMemoryCache sharedInstance] setObject:image forKey:@(cacheKey)];
     }
