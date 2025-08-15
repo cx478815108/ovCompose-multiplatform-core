@@ -57,6 +57,14 @@ interface ViewConfiguration {
     val touchSlop: Float
 
     /**
+     * Factor to determine the direction of the scroll, the larger the value, the stricter the direction of the gesture,
+     * for example, 0 means no limit, 1 means equalization.
+     */
+    // region Tencent Code
+    val touchDirectionFactor: Float get() = 0f
+    // endregion
+
+    /**
      * The minimum touch target size. If layout has reduced the pointer input bounds below this,
      * the touch target will be expanded evenly around the layout to ensure that it is at least
      * this big.
